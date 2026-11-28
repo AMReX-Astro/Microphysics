@@ -170,7 +170,7 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
 
     // The integrator may not always fail even though it can lead to
     // unphysical states.  Add some checks that indicate a burn fail
-    // even if Vthe integrator thinks the integration was successful.
+    // even if the integrator thinks the integration was successful.
 
     if (istate != IERR_SUCCESS) {
         state.success = false;
