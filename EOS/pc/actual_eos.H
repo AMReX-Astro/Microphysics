@@ -15,7 +15,7 @@
 #include <extern_parameters.H>
 
 // Equation of state for fully ionized electron-ion plasmas (EOS EIP)
-// A.Y.Potekhin & G.Chabrier, Contrib. Plasma Phys., 50 (2010) 82, 
+// A.Y.Potekhin & G.Chabrier, Contrib. Plasma Phys., 50 (2010) 82,
 //       and references therein
 // Please communicate comments/suggestions to Alexander Potekhin:
 //                                            palex@astro.ioffe.ru
@@ -60,7 +60,7 @@
 //  ELECT11 - for an ideal electron gas of arbitrary degeneracy and
 //          relativity at given temperature and electron chemical
 //          potential, renders number density (in atomic units), free
-//          energy, pressure, internal energy, entropy, heat capacity 
+//          energy, pressure, internal energy, entropy, heat capacity
 //          (normalized to the electron ideal-gas values), logarithmic
 //          derivatives of pressure over temperature and density.
 //  EXCOR7 - electron-electron (exchange-correlation) contributions to
@@ -958,7 +958,7 @@ void excor7 (double RS, double GAME,
                 CDH * EDH / E + C * EDHH / E - C * (EDH / E) * (EDH / E);
     amrex::Real DISCR = std::sqrt(4.0_rt * E - D * D);
     amrex::Real DIDH = 0.5_rt / DISCR * (4.0_rt * EDH - 2.0_rt * D * DDH);
-    amrex::Real DIDHH = (-std::pow((2.0_rt * EDH - D * DDH) / DISCR, 2) + 2.0_rt * EDHH -
+    amrex::Real DIDHH = (-amrex::Math::powi<2>((2.0_rt * EDH - D * DDH) / DISCR) + 2.0_rt * EDHH -
                   DDH * DDH - D * DDHH) / DISCR;
     amrex::Real S1 = -C / E * GAME;
     amrex::Real S1H = CDH / C - EDH / E;
@@ -1450,7 +1450,7 @@ void fscrsol8 (amrex::Real RS, amrex::Real GAMI, amrex::Real ZNUCL, amrex::Real 
     // Version 28.05.08
     // undefined zero variable Q1DXG is wiped out 21.06.10
     // accuracy-loss safeguard added 10.08.16
-    // safequard against Zion < 1 added 27.05.17
+    // safeguard against Zion < 1 added 27.05.17
     // Fit to the el.-ion screening in bcc or fcc Coulomb solid
     // Stems from FSCRsol8 v.09.06.07. Included a check for RS = 0.
     //   INPUT: RS - el. density parameter, GAMI - ion coupling parameter,
@@ -1780,9 +1780,9 @@ void hlfit12 (amrex::Real eta,
                ((UP2 * DN - DN2 * UP) * DN - 2.0_rt * (UP1 * DN - DN1 * UP) * DN1) / (DN * DN * DN); // -d2f/d\eta^2
     U = DF1 * eta;
     CV = DF2 * eta2;
-    amrex::Real DF3 = -ALPHA * ALPHA * ALPHA * EA / std::pow(1.0_rt - EA, 3) * (1.0_rt + EA) -
-               BETA * BETA * BETA * EB / std::pow(1.0_rt - EB, 3) * (1.0_rt + EB) -
-               GAMMA * GAMMA * GAMMA * EG / std::pow(1.0_rt - EG, 3) * (1.0_rt + EG) +
+    amrex::Real DF3 = -ALPHA * ALPHA * ALPHA * EA / amrex::Math::powi<3>(1.0_rt - EA) * (1.0_rt + EA) -
+               BETA * BETA * BETA * EB / amrex::Math::powi<3>(1.0_rt - EB) * (1.0_rt + EB) -
+               GAMMA * GAMMA * GAMMA * EG / amrex::Math::powi<3>(1.0_rt - EG) * (1.0_rt + EG) +
                UP3 / DN - (3.0_rt * UP2 * DN1 + 3.0_rt * UP1 * DN2 + UP * DN3) / (DN * DN) +
                6.0_rt * DN1 * (UP1 * DN1 + UP * DN2) / (DN * DN * DN) -
                6.0_rt * UP * DN1 * DN1 * DN1 / (DN * DN * DN * DN); // -d3f/d\eta^3
@@ -1848,7 +1848,7 @@ void cormix (amrex::Real RS, amrex::Real GAME, amrex::Real Zmean, amrex::Real Z2
         Dif0 = Z52 - std::sqrt(Z2mean * Z2mean * Z2mean / Zmean);
     }
     else {
-        Dif0 = Z321 - std::sqrt(std::pow(Z2mean + Zmean, 3) / Zmean);
+        Dif0 = Z321 - std::sqrt(amrex::Math::powi<3>(Z2mean + Zmean) / Zmean);
     }
 
     amrex::Real DifR = Dif0 / Z52;
@@ -1981,7 +1981,7 @@ void fscrliq8 (amrex::Real RS, amrex::Real GAME, amrex::Real Zion,
     amrex::Real H1DX = H1 * H1X;
     amrex::Real H1DXX = H1DX * H1X +
                  H1 * (0.4_rt / H1U - (0.4_rt * X / H1U) * (0.4_rt * X / H1U) - 2.0_rt * Q2 / H1D +
-                       std::pow((Q1 + 2.0_rt * Q2 * X) / H1D, 2.0_rt));
+                       amrex::Math::powi<2>((Q1 + 2.0_rt * Q2 * X) / H1D));
     amrex::Real UP = CDH * SQG + P01 * CTF * TX * COR0 * H1;
     amrex::Real UPDX = P01 * CTF * TX * (COR0DX * H1 + COR0 * H1DX);
     amrex::Real UPDG = 0.5_rt * CDH / SQG + P01 * CTF * (TXDG * COR0 + TX * COR0DG) * H1;
@@ -2079,7 +2079,7 @@ void eosfi8(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex
     //        Zion,CMI  -  ion charge and mass numbers,
     //        RS = r_s (electronic density parameter),
     //        GAMI = Gamma_i (ion coupling),
-    // Output: FC1 and UC1  -  non - ideal "ii + ie + ee" contribution to the 
+    // Output: FC1 and UC1  -  non - ideal "ii + ie + ee" contribution to the
     //         free and internal energies (per ion per kT),
     //         PC1  -  analogous contribution to pressure divided by (n_i kT),
     //         CV1  -  "ii + ie + ee" heat capacity per ion [units of k]
@@ -2323,8 +2323,8 @@ void melange9 (EOSState& state)
         zbar = zbar + number_fractions[i] * zion[i];
         z2bar = z2bar + number_fractions[i] * zion[i] * zion[i];
         amrex::Real Z13 = std::pow(zion[i], C13);
-        Z53 = Z53 + number_fractions[i] * std::pow(Z13, 5);
-        Z73 = Z73 + number_fractions[i] * std::pow(Z13, 7);
+        Z53 = Z53 + number_fractions[i] * amrex::Math::powi<5>(Z13);
+        Z73 = Z73 + number_fractions[i] * amrex::Math::powi<7>(Z13);
         Z52 = Z52 + number_fractions[i] * std::pow(zion[i], 2.5_rt);
         Z321 = Z321 + number_fractions[i] * zion[i] * std::pow(zion[i] + 1.0_rt, 1.5_rt); // 26.12.09
         abar = abar + number_fractions[i] * aion[i];
