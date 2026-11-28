@@ -9,19 +9,29 @@ namespace eos_inversion {
 
 constexpr int max_newton = 100;
 
-// The input mode determines the targets and independent variables once,
-// before entering the Newton loop.
+// Map each input mode to the supplied thermodynamic targets and the
+// independent variables Newton updates. The rho-T mode uses neither.
 template <eos_input_t Input>
 struct inversion_traits {
+    // Pressure-entropy and pressure-enthalpy solve for both rho and T.
     static constexpr bool double_iter = Input == eos_input_ps || Input == eos_input_ph;
-    static constexpr EOS::eos_iter var =
-        Input == eos_input_rh || Input == eos_input_th ? EOS::ienth :
-        Input == eos_input_re ? EOS::iener : EOS::ipres;
+    static constexpr EOS::eos_iter var = [] {
+        if constexpr (Input == eos_input_rh || Input == eos_input_th) {
+            return EOS::ienth;
+        } else if constexpr (Input == eos_input_re) {
+            return EOS::iener;
+        } else {
+            return EOS::ipres;
+        }
+    }();
+
+    // Only the two-variable modes use var2. Only the one-variable modes use dvar.
     static constexpr EOS::eos_iter var2 = Input == eos_input_ps ? EOS::ientr : EOS::ienth;
     static constexpr EOS::eos_iter dvar =
         Input == eos_input_tp || Input == eos_input_th ? EOS::idens : EOS::itemp;
 };
 
+// A reduced EOS state can omit properties and their derivatives.
 template <EOS::eos_iter Var, typename T>
 inline constexpr bool has_quantity =
     (Var == EOS::ipres && has_pressure<T>) ||
@@ -35,7 +45,7 @@ struct eos_quantity {
     amrex::Real drho;
 };
 
-// Share the property selection between the one- and two-variable updates.
+// Select a target property and its rho and T derivatives at compile time.
 template <EOS::eos_iter Var, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 eos_quantity quantity (const T& state)
@@ -54,6 +64,7 @@ eos_quantity quantity (const T& state)
 }
 
 
+// Match Var by varying DVar and holding the other independent variable fixed.
 template <EOS::eos_iter Var, EOS::eos_iter DVar, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void single_iter_update (T& state, amrex::Real v_want, bool& converged)
@@ -75,7 +86,7 @@ void single_iter_update (T& state, amrex::Real v_want, bool& converged)
         xtol = eos_rp::eos_dtol;
     }
 
-    // Now do the calculation for the next guess for T/rho
+    // Take a Newton step using the derivative with respect to DVar.
     amrex::Real xnew = x - (q.value - v_want) / dvdx;
 
     // Don't let the temperature/density change by more than a factor of two
@@ -106,16 +117,12 @@ void double_iter_update (T& state, amrex::Real v1_want, amrex::Real v2_want,
     amrex::Real told = state.T;
     amrex::Real rold = state.rho;
 
-    // Two functions, f and g, to iterate over
+    // Solve the linearized system for the density and temperature corrections:
+    // dv1dr * delr + dv1dt * delt = v1_want - v1
+    // dv2dr * delr + dv2dt * delt = v2_want - v2
     amrex::Real v1i = v1_want - v1;
     amrex::Real v2i = v2_want - v2;
 
-    //
-    // 0 = f + dfdr * delr + dfdt * delt
-    // 0 = g + dgdr * delr + dgdt * delt
-    //
-
-    // note that dfi/dT = - df/dT
     amrex::Real delr = (-v1i * dv2dt + v2i * dv1dt) /
         (dv2dr * dv1dt - dv2dt * dv1dr);
 
@@ -145,6 +152,9 @@ void double_iter_update (T& state, amrex::Real v1_want, amrex::Real v2_want,
 }
 
 
+// The EOS implementation supplies apply_eos() to evaluate properties and
+// derivatives at the current rho and T, and finalize_state() to finish
+// updating the state using the saved targets.
 template <eos_input_t Input, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool invert_eos_impl (T& state)
@@ -160,6 +170,7 @@ bool invert_eos_impl (T& state)
     if constexpr (!supported) {
         return false;
     } else {
+        // Save the input targets before apply_eos() overwrites those fields.
         amrex::Real v_want{}, v1_want{}, v2_want{};
         if constexpr (Input != eos_input_rt) {
             if constexpr (traits::double_iter) {
@@ -204,6 +215,8 @@ bool invert_eos_impl (T& state)
 
 } // namespace eos_inversion
 
+// Dispatch once on the runtime input mode so the Newton loop is specialized
+// for both that mode and the state type. Return whether the solve converged.
 template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool invert_eos (eos_input_t input, T& state)
