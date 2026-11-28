@@ -949,6 +949,8 @@ void actual_eos (I input, T& state)
 
 #ifndef AMREX_USE_GPU
     if (! converged) {
+        std::cout << "input : " << static_cast<int>(input) << std::endl;
+        std::cout << state << std::endl;
         amrex::Error("EOS did not converge");
     }
 #endif
