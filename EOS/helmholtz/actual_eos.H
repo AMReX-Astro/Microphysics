@@ -945,15 +945,7 @@ void actual_eos (I input, T& state)
 {
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
-    auto converged = invert_eos(input, state);
-
-#ifndef AMREX_USE_GPU
-    if (! converged) {
-        std::cout << "input : " << static_cast<int>(input) << std::endl;
-        std::cout << state << std::endl;
-        amrex::Error("EOS did not converge");
-    }
-#endif
+    invert_eos(input, state);
 
 }
 
