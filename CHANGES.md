@@ -14,7 +14,7 @@
     * Rosenbrock: specalize stage loops at compile time (#2121)
     * Rosenbrock: add `reject_scale` to stage rejection logic (#2119)
     * RKC: remove unnecessary copies (#2138)
-    * fix typo in commont (#2142)
+    * fix typo in comment (#2142)
 
   * NSE
 
