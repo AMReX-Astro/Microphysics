@@ -35,7 +35,12 @@ For GNUplot, run as:
 and then you can plot via:
 
 ```
-plot "eosdata.out" using 1:2:3 with image
+set logscale
+set format x "%.2h"
+set autoscale fix
+set xlabel "rho"
+set ylabel "T"
+plot 'out' using 2:1:3 with image
 ```
 
 ### python / matplotlib
