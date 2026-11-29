@@ -181,19 +181,6 @@ energy. This allows us to easily call the EOS during the burn to obtain the temp
 <a class="reference internal" href="neutrinos.html#neutrino-loss"><span class="std std-ref">Neutrino Losses</span></a>) in addition to the energy release from the
 changing binding energy of the fusion products.</p>
 </div>
-<div class="admonition note" id="index-0">
-<p class="admonition-title">Note</p>
-<p>By setting <code class="docutils literal notranslate"><span class="pre">integrator.use_number_densities=1</span></code>, number densities will be
-integrated instead of mass fractions.  This makes the system:</p>
-<div class="math notranslate nohighlight" id="equation-eq-spec-n-integrate">
-<span class="eqno">(3)<a class="headerlink" href="#equation-eq-spec-n-integrate" title="Link to this equation"></a></span>\[\frac{dn_k}{dt} = \dot{\omega}_k(\rho,n_k,T)\]</div>
-<div class="math notranslate nohighlight" id="equation-eq-enuc-n-integrate">
-<span class="eqno">(4)<a class="headerlink" href="#equation-eq-enuc-n-integrate" title="Link to this equation"></a></span>\[\frac{de}{dt} = \epsilon(\rho,n_k,T)\]</div>
-<p>The effect of this flag in the integrators is that we don’t worry
-about converting between mass and molar fractions when calling the
-righthand side function and Jacobian, and we don’t do any normalization
-requiring <span class="math notranslate nohighlight">\(\sum_k X_k = 1\)</span>.</p>
-</div>
 <p>While the system above is the most common way to construct the set of
 burn equations, and is used in most of our production networks,
 all of them are ultimately implemented by the network itself, which
@@ -204,7 +191,7 @@ that converts a temperature update to <span class="math notranslate nohighlight"
 are always explicitly done by the individual networks rather than
 being handled by the integration backend. This allows you to write a
 new network that defines the RHS in whatever way you like.</p>
-<p id="index-1">The standard reaction rates can all be boosted by a constant factor by
+<p id="index-0">The standard reaction rates can all be boosted by a constant factor by
 setting the <code class="docutils literal notranslate"><span class="pre">integrator.react_boost</span></code> runtime parameter.  This will simply
 multiply the righthand sides of each species evolution equation (and
 appropriate Jacobian terms) by the specified constant amount.</p>
@@ -235,7 +222,7 @@ to pass both the specific integrator’s type (e.g. <code class="docutils litera
 example).  Most of the setup and cleanup after calling the particular
 integration routine is the same for all integrators, and is handled by
 the functions <code class="docutils literal notranslate"><span class="pre">integrator_setup()</span></code> and <code class="docutils literal notranslate"><span class="pre">integrator_cleanup()</span></code>.</p>
-<span id="index-2"></span><ol class="arabic simple" id="index-3">
+<span id="index-1"></span><ol class="arabic simple" id="index-2">
 <li><p>Call the EOS directly on the input <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> state using
 <span class="math notranslate nohighlight">\(\rho\)</span> and <span class="math notranslate nohighlight">\(T\)</span> as inputs.</p></li>
 <li><p>Scale the absolute energy tolerance if we are using
@@ -253,12 +240,12 @@ not part of the integration state will be obtained from the
 <li><p>If we set <code class="docutils literal notranslate"><span class="pre">integrator.subtract_internal_energy</span></code>, then subtract
 off the energy offset, the energy stored is now just that generated
 by reactions.</p></li>
-<li><p>Normalize the abundances so they sum to 1 (except if <code class="docutils literal notranslate"><span class="pre">integrator.use_number_density</span></code> is set).</p></li>
+<li><p>Normalize the abundances so they sum to 1.</p></li>
 <li><p>Output statistics on the integration if we set <code class="docutils literal notranslate"><span class="pre">integrator.burner_verbose</span></code>.
 This is not recommended for big simulations, as it will output information
 for every zone’s burn.</p></li>
 </ol>
-<div class="admonition important" id="index-4">
+<div class="admonition important" id="index-3">
 <p class="admonition-title">Important</p>
 <p>By default, upon exit, <code class="docutils literal notranslate"><span class="pre">burn_t</span> <span class="pre">burn_state.e</span></code> is the energy <em>released</em> during
 the burn, and not the actual internal energy of the state.</p>
@@ -337,7 +324,7 @@ dX_k/dt\)</span>.</p>
 </section>
 <section id="jacobian-implementation">
 <h3>Jacobian implementation<a class="headerlink" href="#jacobian-implementation" title="Link to this heading"></a></h3>
-<p id="index-5">Either an analytic or numerical Jacobian is used for the implicit
+<p id="index-4">Either an analytic or numerical Jacobian is used for the implicit
 integrators, selected via the <code class="docutils literal notranslate"><span class="pre">integrator.jacobian</span></code> runtime
 parameter (<code class="docutils literal notranslate"><span class="pre">1</span></code> = analytic; <code class="docutils literal notranslate"><span class="pre">2</span></code> = numerical).  For VODE, the
 numerical Jacobian is computed internally.  For the other integrators,
@@ -529,7 +516,7 @@ calling the Jacobian wrapper, likely because we just called the RHS
 wrapper above which did the <code class="docutils literal notranslate"><span class="pre">clean_state</span></code> and
 <code class="docutils literal notranslate"><span class="pre">update_thermodynamics</span></code> calls.</p>
 </div>
-<ol class="arabic" id="index-6">
+<ol class="arabic" id="index-5">
 <li><p>call <code class="docutils literal notranslate"><span class="pre">integrator_to_burn()</span></code> to update the <code class="docutils literal notranslate"><span class="pre">burn_t</span></code></p></li>
 <li><p>call <code class="docutils literal notranslate"><span class="pre">actual_jac()</span></code> to have the network fill the Jacobian array</p></li>
 <li><p>convert the derivative to be mass-fraction-based.</p>
@@ -553,7 +540,7 @@ were in terms of <span class="math notranslate nohighlight">\(T\)</span> and not
 \[\left . \frac{\partial q}{\partial X_k} \right |_{\rho, e, X_{j,j\ne k}} =
        \left . \frac{\partial q}{\partial X_k} \right  |_{\rho, T, X_{j,j\ne k}} - \frac{e_{X_k}}{c_v} \left . \frac{\partial q}{\partial T} \right |_{\rho, X_k}\]</div>
 <p>where <span class="math notranslate nohighlight">\(e_{X_k} = \partial e / \partial X_k |_{\rho, T, X_{j,j\ne k}}\)</span>.</p>
-<p>This correction term is described in <span class="bibtex-citation" id="id1">[<a class="reference internal" href="zreferences.html#id42" title="M. Zingale, M. P. Katz, A. Nonaka, and M. Rasmussen. An improved method for coupling hydrodynamics with astrophysical reaction networks. The Astrophysical Journal, 936(1):6, aug 2022. URL: https://dx.doi.org/10.3847/1538-4357/ac8478, doi:10.3847/1538-4357/ac8478.">43</a>]</span>.</p>
+<p>This correction term is described in <span class="bibtex-citation" id="id1">[<a class="reference internal" href="zreferences.html#id42" title="M. Zingale, M. P. Katz, A. Nonaka, and M. Rasmussen. An improved method for coupling hydrodynamics with astrophysical reaction networks. The Astrophysical Journal, 936(1):6, aug 2022. URL: https://dx.doi.org/10.3847/1538-4357/ac8478, doi:10.3847/1538-4357/ac8478.">36</a>]</span>.</p>
 </li>
 <li><p>apply any boosting to the rates if <code class="docutils literal notranslate"><span class="pre">integrator.react_boost</span></code> &gt; 0</p></li>
 </ol>
@@ -612,13 +599,13 @@ an EOS call and is the default behavior of the integration.</p>
 <p>Note also that for the Jacobian, we need the specific heat,
 <span class="math notranslate nohighlight">\(c_v\)</span>, since we usually calculate derivatives with respect to
 temperature (as this is the form the rates are commonly provided in).</p>
-<div class="admonition note" id="index-7">
+<div class="admonition note" id="index-6">
 <p class="admonition-title">Note</p>
 <p>If desired, the EOS call can be skipped and the temperature and
 <span class="math notranslate nohighlight">\(c_v\)</span> kept frozen over the entire time interval of the integration
 by setting <code class="docutils literal notranslate"><span class="pre">integrator.call_eos_in_rhs=0</span></code>.</p>
 </div>
-<p id="index-8">We also provide the option to completely remove the energy equation from
+<p id="index-7">We also provide the option to completely remove the energy equation from
 the system by setting <code class="docutils literal notranslate"><span class="pre">integrator.integrate_energy=0</span></code>.</p>
 </section>
 </section>
