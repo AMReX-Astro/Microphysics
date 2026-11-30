@@ -100,6 +100,7 @@ endif
 .PHONY: table nsetable
 
 table:
+	@if [ ! ${EOS_PATH}/helm_table_p128_q400.dat ]; then unxz helm_table_p128_q400.dat.xz; fi
 	@if [ ! -f helm_table.dat ]; then echo Linking helm_table.dat; ln -s $(EOS_PATH)/helm_table.dat .;  fi
 
 # USE_ALL_NSE will be used if any of the NSE techniques is applied
