@@ -100,8 +100,8 @@ endif
 .PHONY: table nsetable
 
 table:
-	@if [ ! ${EOS_PATH}/helm_table_p128_q400.dat ]; then unxz helm_table_p128_q400.dat.xz; fi
-	@if [ ! -f helm_table.dat ]; then echo Linking helm_table.dat; ln -s $(EOS_PATH)/helm_table.dat .;  fi
+	if [ ! -f ${EOS_PATH}/helm_table_p128_q400.dat ]; then unxz ${EOS_PATH}/helm_table_p128_q400.dat.xz; fi
+	@if [ ! -f helm_table_p128_q400.dat ]; then echo Linking helm_table_p128_q400.dat; ln -s $(EOS_PATH)/helm_table_p128_q400.dat .;  fi
 
 # USE_ALL_NSE will be used if any of the NSE techniques is applied
 ifeq ($(USE_NSE_TABLE),TRUE)
@@ -187,6 +187,7 @@ endif
 
 clean::
 	@if [ -L helm_table.dat ]; then rm -f helm_table.dat; fi
+	@if [ -L helm_table_p128_q400.dat ]; then rm -f helm_table_p128_q400.dat; fi
 	@if [ -L reaclib_rate_metadata.dat ]; then rm -f reaclib_rate_metadata.dat; fi
 	@set -e; for t in nse*.tbl; do \
 	    if [ -L "$$t" ]; then rm -f "$$t"; fi; \
