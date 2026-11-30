@@ -37,6 +37,11 @@
     * linkcheck fixes (#2135)
     * add concurrency groups to CI (#2136)
 
+  * other
+
+    * remove the chemistry networks and support.  Quokka will
+      distribute these directly now (#2129)
+
 ## 26.11
 
   * networks
