@@ -139,8 +139,8 @@
   <section id="build-system">
 <h1>Build System<a class="headerlink" href="#build-system" title="Link to this heading"></a></h1>
 <p>Microphysics leverages the AMReX build system.  GNU make is the
-primary build system, but CMake is partially supported.  Here we focus
-on the GNU make build system.</p>
+primary build system (GNU make 4.3 or newer is required), but CMake is
+partially supported.  Here we focus on the GNU make build system.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>All of the build variables supported by the AMReX build system can
@@ -186,11 +186,16 @@ the sub-directory may have a different name).</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code> : this defines the properties of the composition that
 make up the network (and therefore, used by the equation of state and other
-physics).</p></li>
+physics).  It is regenerated when the network input, generation scripts,
+header template, or preprocessor defines change.  A companion
+<code class="docutils literal notranslate"><span class="pre">network_properties.options</span></code> file records the selected input and defines.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code> : this defines all of the runtime parameters that are
 part of the build.  At the moment, they are treated as global variables
 (using managed memory on GPUs), but a <code class="docutils literal notranslate"><span class="pre">struct</span></code> that carries their values
-is also available through <code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code>.</p></li>
+is also available through <code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code>.  The runtime parameter files
+(<code class="docutils literal notranslate"><span class="pre">extern_parameters.cpp</span></code>, <code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code>, <code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">extern_job_info_tests.H</span></code>) are generated together; removing any one of
+them causes the group to be regenerated on the next build.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">AMReX_buildInfo.cpp</span></code> : this defines functions that return the git hashes,
 compilers, compiler flags, and more meta-data about the build.  This file
 is automatically deleted once it is built to insure it is always up-to-date.
@@ -305,8 +310,6 @@ should always do <code class="docutils literal notranslate"><span class="pre">ma
 </div>
 <p>Some other targets include:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">nettables</span></code> : create the symlinks for any weak reaction rate tables that are part of the
-network.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">table</span></code> : create a symlink for the <code class="docutils literal notranslate"><span class="pre">helm_table.dat</span></code> EOS table if the <code class="docutils literal notranslate"><span class="pre">helmholtz</span></code> EOS is used.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">nsetable</span></code> : create a symlink for the NSE table if <code class="docutils literal notranslate"><span class="pre">USE_NSE_TABLE=TRUE</span></code> is set.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">build_status</span></code> : report the current git versions of Microphysics and AMReX</p></li>
