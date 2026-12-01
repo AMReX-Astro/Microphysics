@@ -22,6 +22,7 @@
     * use monotonic cubic Hermite interpolation for NSE table (#2092)
     * fix derivatives of NSE table when doing trilinear (#2110)
     * fix fallback from NSE Newton-Raphson solver (#2145)
+    * add a check on NSE EOS convergence (#2148)
 
   * docs
 
