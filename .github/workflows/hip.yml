@@ -18,7 +18,7 @@ jobs:
           echo "AMREX_HOME=${GITHUB_WORKSPACE}/external/amrex" >> "$GITHUB_ENV"
 
       - name: Dependencies
-        run: .github/workflows/dependencies/dependencies_hip.sh 6.3.2
+        run: .github/workflows/dependencies/dependencies_hip.sh 7.2.4
 
       - name: compile test_react with HIP (iso7)
         run: |
