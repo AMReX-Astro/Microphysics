@@ -998,6 +998,7 @@ void actual_eos_init ()
         }
 
         std::string line;
+        std::istringstream data;
 
         // read in the free energy table
         int idx = 0;
@@ -1007,7 +1008,8 @@ void actual_eos_init ()
                 if (line.empty()) {
                     amrex::Error("Error reading free energy from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> f_local[idx] >> f_local[idx+3] >> f_local[idx+1]
                      >> f_local[idx+4] >> f_local[idx+2] >> f_local[idx+5]
                      >> f_local[idx+6] >> f_local[idx+7] >> f_local[idx+8];
@@ -1023,7 +1025,8 @@ void actual_eos_init ()
                 if (line.empty()) {
                     amrex::Error("Error reading pressure derivative from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> dpdf_local[idx] >> dpdf_local[idx+2]
                      >> dpdf_local[idx+1] >> dpdf_local[idx+3];
                 idx += 4;
@@ -1038,7 +1041,8 @@ void actual_eos_init ()
                 if (line.empty()) {
                     amrex::Error("Error reading electron chemical potential from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> ef_local[idx] >> ef_local[idx+2]
                      >> ef_local[idx+1] >> ef_local[idx+3];
                 idx += 4;
@@ -1053,7 +1057,8 @@ void actual_eos_init ()
                 if (line.empty()) {
                     amrex::Error("Error reading number density from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> xf_local[idx] >> xf_local[idx+2]
                      >> xf_local[idx+1] >> xf_local[idx+3];
                 idx += 4;
