@@ -719,6 +719,14 @@ void get_ydot_weak(const burn_t& state,
     [[maybe_unused]] const amrex::Real rhoy = state.rho * state.y_e;
 
     const tf_t tfactors = evaluate_tfactors(state.T);
+<<<<<<< HEAD
+=======
+
+    // fill only the weak rates
+    rate_util::fill_weak_rates(tfactors, state.T, state.rho, rhoy, Y, rate_eval);
+
+    // assemble Ydot for just the weak rate evolution
+>>>>>>> development
 
     // get screening terms for weak rates only
 #ifdef SCREENING
@@ -743,12 +751,15 @@ void get_ydot_weak(const burn_t& state,
     }
 #endif
 
+<<<<<<< HEAD
 
     // fill only the weak rates
     rate_util::fill_weak_rates(tfactors, state.T, state.rho, rhoy, Y, rate_eval);
 
     // assemble Ydot for just the weak rate evolution
 
+=======
+>>>>>>> development
     const auto& screened_rates = rate_eval.screened_rates;
 
     ydot_nuc(H1) =
@@ -845,14 +856,14 @@ void rhs_nuc(const burn_t& state,
         -screened_rates(k_p_p_to_d_electron_capture_reaclib)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho)*state.y_e +
         -screened_rates(k_d_p_to_He3_reaclib)*Y(H2)*Y(H1)*state.rho +
         -screened_rates(k_He3_p_to_He4_beta_pos_reaclib)*Y(He3)*Y(H1)*state.rho +
-        (-screened_rates(k_Be7_p_to_B8_reaclib)*Y(Be7)*Y(H1)*state.rho + screened_rates(k_B8_to_p_Be7_reaclib)*Y(B8)) +
+        (-screened_rates(k_Be7_p_to_B8_reaclib)*Y(Be7)*Y(H1)*state.rho + screened_rates(k_B8_to_p_Be7_derived)*Y(B8)) +
         -screened_rates(k_B11_p_to_C12_reaclib)*Y(B11)*Y(H1)*state.rho +
         -screened_rates(k_C12_p_to_N13_reaclib)*Y(C12)*Y(H1)*state.rho +
         -screened_rates(k_C13_p_to_N14_reaclib)*Y(C13)*Y(H1)*state.rho +
         -screened_rates(k_N13_p_to_O14_reaclib)*Y(N13)*Y(H1)*state.rho +
         -screened_rates(k_N14_p_to_O15_reaclib)*Y(N14)*Y(H1)*state.rho +
         -screened_rates(k_N15_p_to_O16_reaclib)*Y(N15)*Y(H1)*state.rho +
-        (-screened_rates(k_O16_p_to_F17_reaclib)*Y(O16)*Y(H1)*state.rho + screened_rates(k_F17_to_p_O16_reaclib)*Y(F17)) +
+        (-screened_rates(k_O16_p_to_F17_reaclib)*Y(O16)*Y(H1)*state.rho + screened_rates(k_F17_to_p_O16_derived)*Y(F17)) +
         -screened_rates(k_O17_p_to_F18_reaclib)*Y(O17)*Y(H1)*state.rho +
         -screened_rates(k_O18_p_to_F19_reaclib)*Y(O18)*Y(H1)*state.rho +
         -screened_rates(k_F17_p_to_Ne18_reaclib)*Y(F17)*Y(H1)*state.rho +
@@ -865,14 +876,14 @@ void rhs_nuc(const burn_t& state,
         screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(He4)*Y(O14)*state.rho +
         -screened_rates(k_O17_p_to_He4_N14_reaclib)*Y(O17)*Y(H1)*state.rho +
         -screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(O18)*Y(H1)*state.rho +
-        screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho +
         -screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho +
         screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(F18)*Y(He4)*state.rho +
         -screened_rates(k_F19_p_to_He4_O16_reaclib)*Y(F19)*Y(H1)*state.rho +
         screened_rates(k_He3_He3_to_p_p_He4_reaclib)*amrex::Math::powi<2>(Y(He3))*state.rho +
         screened_rates(k_Be7_d_to_p_He4_He4_reaclib)*Y(Be7)*Y(H2)*state.rho +
         -screened_rates(k_B11_p_to_3He4_reaclib)*Y(B11)*Y(H1)*state.rho +
-        2.0*screened_rates(k_Be7_He3_to_p_p_He4_He4_reaclib)*Y(Be7)*Y(He3)*state.rho;
+        2.0*screened_rates(k_Be7_He3_to_p_p_He4_He4_reaclib)*Y(Be7)*Y(He3)*state.rho +
+        screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
 
     ydot_nuc(H2) =
         0.5*screened_rates(k_p_p_to_d_beta_pos_reaclib)*amrex::Math::powi<2>(Y(H1))*state.rho +
@@ -910,7 +921,6 @@ void rhs_nuc(const burn_t& state,
         -screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(He4)*Y(O14)*state.rho +
         screened_rates(k_O17_p_to_He4_N14_reaclib)*Y(O17)*Y(H1)*state.rho +
         screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(O18)*Y(H1)*state.rho +
-        -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho +
         screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho +
         -screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(F18)*Y(He4)*state.rho +
         screened_rates(k_F19_p_to_He4_O16_reaclib)*Y(F19)*Y(H1)*state.rho +
@@ -918,7 +928,8 @@ void rhs_nuc(const burn_t& state,
         2.0*screened_rates(k_Be7_d_to_p_He4_He4_reaclib)*Y(Be7)*Y(H2)*state.rho +
         3.0*screened_rates(k_B11_p_to_3He4_reaclib)*Y(B11)*Y(H1)*state.rho +
         2.0*screened_rates(k_Be7_He3_to_p_p_He4_He4_reaclib)*Y(Be7)*Y(He3)*state.rho +
-        -0.5*screened_rates(k_He4_He4_He4_to_C12_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
+        -0.5*screened_rates(k_He4_He4_He4_to_C12_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho) +
+        -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
 
     ydot_nuc(Li7) =
         screened_rates(k_Be7_to_Li7_electron_capture_reaclib)*Y(Be7)*state.rho*state.y_e +
@@ -928,13 +939,13 @@ void rhs_nuc(const burn_t& state,
     ydot_nuc(Be7) =
         -screened_rates(k_Be7_to_Li7_electron_capture_reaclib)*Y(Be7)*state.rho*state.y_e +
         screened_rates(k_He3_He4_to_Be7_reaclib)*Y(He3)*Y(He4)*state.rho +
-        (-screened_rates(k_Be7_p_to_B8_reaclib)*Y(Be7)*Y(H1)*state.rho + screened_rates(k_B8_to_p_Be7_reaclib)*Y(B8)) +
+        (-screened_rates(k_Be7_p_to_B8_reaclib)*Y(Be7)*Y(H1)*state.rho + screened_rates(k_B8_to_p_Be7_derived)*Y(B8)) +
         -screened_rates(k_Be7_d_to_p_He4_He4_reaclib)*Y(Be7)*Y(H2)*state.rho +
         -screened_rates(k_Be7_He3_to_p_p_He4_He4_reaclib)*Y(Be7)*Y(He3)*state.rho;
 
     ydot_nuc(B8) =
         -screened_rates(k_B8_to_He4_He4_beta_pos_reaclib)*Y(B8) +
-        (screened_rates(k_Be7_p_to_B8_reaclib)*Y(Be7)*Y(H1)*state.rho + -screened_rates(k_B8_to_p_Be7_reaclib)*Y(B8));
+        (screened_rates(k_Be7_p_to_B8_reaclib)*Y(Be7)*Y(H1)*state.rho + -screened_rates(k_B8_to_p_Be7_derived)*Y(B8));
 
     ydot_nuc(B11) =
         screened_rates(k_Li7_He4_to_B11_reaclib)*Y(He4)*Y(Li7)*state.rho +
@@ -987,7 +998,7 @@ void rhs_nuc(const burn_t& state,
     ydot_nuc(O16) =
         screened_rates(k_C12_He4_to_O16_reaclib)*Y(C12)*Y(He4)*state.rho +
         screened_rates(k_N15_p_to_O16_reaclib)*Y(N15)*Y(H1)*state.rho +
-        (-screened_rates(k_O16_p_to_F17_reaclib)*Y(O16)*Y(H1)*state.rho + screened_rates(k_F17_to_p_O16_reaclib)*Y(F17)) +
+        (-screened_rates(k_O16_p_to_F17_reaclib)*Y(O16)*Y(H1)*state.rho + screened_rates(k_F17_to_p_O16_derived)*Y(F17)) +
         -screened_rates(k_O16_He4_to_Ne20_reaclib)*Y(He4)*Y(O16)*state.rho +
         screened_rates(k_N13_He4_to_p_O16_reaclib)*Y(He4)*Y(N13)*state.rho +
         screened_rates(k_F19_p_to_He4_O16_reaclib)*Y(F19)*Y(H1)*state.rho;
@@ -1004,10 +1015,10 @@ void rhs_nuc(const burn_t& state,
         screened_rates(k_F18_to_O18_electron_capture_weaktab)*Y(F18);
 
     ydot_nuc(F17) =
-        (screened_rates(k_O16_p_to_F17_reaclib)*Y(O16)*Y(H1)*state.rho + -screened_rates(k_F17_to_p_O16_reaclib)*Y(F17)) +
+        (screened_rates(k_O16_p_to_F17_reaclib)*Y(O16)*Y(H1)*state.rho + -screened_rates(k_F17_to_p_O16_derived)*Y(F17)) +
         -screened_rates(k_F17_p_to_Ne18_reaclib)*Y(F17)*Y(H1)*state.rho +
         screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(He4)*Y(O14)*state.rho +
-        -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho +
+        -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho +
         -screened_rates(k_F17_to_O17_electron_capture_weaktab)*Y(F17);
 
     ydot_nuc(F18) =
@@ -1039,7 +1050,7 @@ void rhs_nuc(const burn_t& state,
     ydot_nuc(Ne20) =
         screened_rates(k_O16_He4_to_Ne20_reaclib)*Y(He4)*Y(O16)*state.rho +
         screened_rates(k_F19_p_to_Ne20_reaclib)*Y(F19)*Y(H1)*state.rho +
-        screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
+        screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
 
     ydot_nuc(Ne21) =
         screened_rates(k_O17_He4_to_Ne21_reaclib)*Y(He4)*Y(O17)*state.rho +
@@ -1147,7 +1158,7 @@ void jac_nuc(const burn_t& state,
               - screened_rates(k_He3_p_to_He4_beta_pos_reaclib)*Y(H1)*state.rho;
     jac.set(H1, He3, scratch);
 
-    scratch = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*state.rho
+    scratch = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*state.rho
               + screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(F18)*state.rho
               + screened_rates(k_N13_He4_to_p_O16_reaclib)*Y(N13)*state.rho
               + screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(O14)*state.rho;
@@ -1161,7 +1172,7 @@ void jac_nuc(const burn_t& state,
               - screened_rates(k_Be7_p_to_B8_reaclib)*Y(H1)*state.rho;
     jac.set(H1, Be7, scratch);
 
-    scratch = screened_rates(k_B8_to_p_Be7_reaclib);
+    scratch = screened_rates(k_B8_to_p_Be7_derived);
     jac.set(H1, B8, scratch);
 
     scratch = -screened_rates(k_B11_p_to_3He4_reaclib)*Y(H1)*state.rho
@@ -1201,9 +1212,9 @@ void jac_nuc(const burn_t& state,
               - screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(H1)*state.rho;
     jac.set(H1, O18, scratch);
 
-    scratch = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(He4)*state.rho
+    scratch = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(He4)*state.rho
               - screened_rates(k_F17_p_to_Ne18_reaclib)*Y(H1)*state.rho
-              + screened_rates(k_F17_to_p_O16_reaclib);
+              + screened_rates(k_F17_to_p_O16_derived);
     jac.set(H1, F17, scratch);
 
     scratch = screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(He4)*state.rho
@@ -1628,7 +1639,7 @@ void jac_nuc(const burn_t& state,
     jac.set(He4, He3, scratch);
 
     scratch = -screened_rates(k_C12_He4_to_O16_reaclib)*Y(C12)*state.rho
-              - screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*state.rho
+              - screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*state.rho
               - screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(F18)*state.rho
               - screened_rates(k_He3_He4_to_Be7_reaclib)*Y(He3)*state.rho
               - 1.5*screened_rates(k_He4_He4_He4_to_C12_reaclib)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(state.rho)
@@ -1689,7 +1700,7 @@ void jac_nuc(const burn_t& state,
     scratch = screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(H1)*state.rho;
     jac.set(He4, O18, scratch);
 
-    scratch = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(He4)*state.rho;
+    scratch = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(He4)*state.rho;
     jac.set(He4, F17, scratch);
 
     scratch = -screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(He4)*state.rho
@@ -1956,7 +1967,7 @@ void jac_nuc(const burn_t& state,
               - screened_rates(k_Be7_to_Li7_electron_capture_reaclib)*state.rho*state.y_e;
     jac.set(Be7, Be7, scratch);
 
-    scratch = screened_rates(k_B8_to_p_Be7_reaclib);
+    scratch = screened_rates(k_B8_to_p_Be7_derived);
     jac.set(Be7, B8, scratch);
 
     jac.set(Be7, B11, 0.0);
@@ -2044,7 +2055,7 @@ void jac_nuc(const burn_t& state,
     jac.set(B8, Be7, scratch);
 
     scratch = -screened_rates(k_B8_to_He4_He4_beta_pos_reaclib)
-              - screened_rates(k_B8_to_p_Be7_reaclib);
+              - screened_rates(k_B8_to_p_Be7_derived);
     jac.set(B8, B8, scratch);
 
     jac.set(B8, B11, 0.0);
@@ -2848,7 +2859,7 @@ void jac_nuc(const burn_t& state,
 
     jac.set(O16, O18, 0.0);
 
-    scratch = screened_rates(k_F17_to_p_O16_reaclib);
+    scratch = screened_rates(k_F17_to_p_O16_derived);
     jac.set(O16, F17, scratch);
 
     jac.set(O16, F18, 0.0);
@@ -3081,7 +3092,7 @@ void jac_nuc(const burn_t& state,
 
     jac.set(F17, He3, 0.0);
 
-    scratch = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*state.rho
+    scratch = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*state.rho
               + screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(O14)*state.rho;
     jac.set(F17, He4, scratch);
 
@@ -3115,10 +3126,10 @@ void jac_nuc(const burn_t& state,
 
     jac.set(F17, O18, 0.0);
 
-    scratch = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(He4)*state.rho
+    scratch = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(He4)*state.rho
               - screened_rates(k_F17_p_to_Ne18_reaclib)*Y(H1)*state.rho
               - screened_rates(k_F17_to_O17_electron_capture_weaktab)
-              - screened_rates(k_F17_to_p_O16_reaclib);
+              - screened_rates(k_F17_to_p_O16_derived);
     jac.set(F17, F17, scratch);
 
     jac.set(F17, F18, 0.0);
@@ -3526,7 +3537,7 @@ void jac_nuc(const burn_t& state,
 
     jac.set(Ne20, He3, 0.0);
 
-    scratch = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*state.rho
+    scratch = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*state.rho
               + screened_rates(k_O16_He4_to_Ne20_reaclib)*Y(O16)*state.rho;
     jac.set(Ne20, He4, scratch);
 
@@ -3559,7 +3570,7 @@ void jac_nuc(const burn_t& state,
 
     jac.set(Ne20, O18, 0.0);
 
-    scratch = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(He4)*state.rho;
+    scratch = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(He4)*state.rho;
     jac.set(Ne20, F17, scratch);
 
     jac.set(Ne20, F18, 0.0);

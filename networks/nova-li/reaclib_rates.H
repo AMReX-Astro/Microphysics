@@ -161,61 +161,6 @@ namespace reaclib_rates {
 
     template <typename T>
     AMREX_GPU_DEVICE AMREX_INLINE
-    void rate_B8_to_p_Be7_reaclib(T& rate_eval, const tf_t& tfactors) {
-
-        // B8 --> p + Be7
-
-        amrex::Real rate{}, drate_dT{};
-        amrex::Real ln_set_rate{0.0};
-        amrex::Real dln_set_rate_dT9{0.0};
-        amrex::Real set_rate{0.0};
-
-        // nacrr
-        ln_set_rate =  31.0163 + -8.93482 * tfactors.T9i;
-
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  8.93482 * tfactors.T9i * tfactors.T9i;
-
-        }
-
-        // avoid underflows by zeroing rates in [0.0, 1.e-100]
-        ln_set_rate = std::max(ln_set_rate, -230.0_rt);
-        set_rate = std::exp(ln_set_rate);
-        rate += set_rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            if (ln_set_rate > -230.0_rt) {
-                drate_dT += set_rate * dln_set_rate_dT9 * 1.0e-9;
-            }
-        }
-
-        // nacrn
-        ln_set_rate =  35.8138 + -1.58982 * tfactors.T9i + -10.264 * tfactors.T913i + -0.203472 * tfactors.T913
-                             + 0.121083 * tfactors.T9 + -0.00700063 * tfactors.T953 + 0.833333 * tfactors.lnT9;
-
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  1.58982 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -10.264 * tfactors.T943i + (1.0/3.0) * -0.203472 * tfactors.T923i
-                                      + 0.121083 + (5.0/3.0) * -0.00700063 * tfactors.T923 + 0.833333 * tfactors.T9i;
-
-        }
-
-        // avoid underflows by zeroing rates in [0.0, 1.e-100]
-        ln_set_rate = std::max(ln_set_rate, -230.0_rt);
-        set_rate = std::exp(ln_set_rate);
-        rate += set_rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            if (ln_set_rate > -230.0_rt) {
-                drate_dT += set_rate * dln_set_rate_dT9 * 1.0e-9;
-            }
-        }
-
-        rate_eval.screened_rates(k_B8_to_p_Be7_reaclib) = rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            rate_eval.dscreened_rates_dT(k_B8_to_p_Be7_reaclib) = drate_dT;
-        }
-    }
-
-    template <typename T>
-    AMREX_GPU_DEVICE AMREX_INLINE
     void rate_B8_to_He4_He4_beta_pos_reaclib(T& rate_eval, const tf_t& tfactors) {
 
         // B8 --> He4 + He4
@@ -247,43 +192,6 @@ namespace reaclib_rates {
         rate_eval.screened_rates(k_B8_to_He4_He4_beta_pos_reaclib) = rate;
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             rate_eval.dscreened_rates_dT(k_B8_to_He4_He4_beta_pos_reaclib) = drate_dT;
-        }
-    }
-
-    template <typename T>
-    AMREX_GPU_DEVICE AMREX_INLINE
-    void rate_F17_to_p_O16_reaclib(T& rate_eval, const tf_t& tfactors) {
-
-        // F17 --> p + O16
-
-        amrex::Real rate{}, drate_dT{};
-        amrex::Real ln_set_rate{0.0};
-        amrex::Real dln_set_rate_dT9{0.0};
-        amrex::Real set_rate{0.0};
-
-        // ia08n
-        ln_set_rate =  40.9135 + -6.96583 * tfactors.T9i + -16.696 * tfactors.T913i + -1.16252 * tfactors.T913
-                             + 0.267703 * tfactors.T9 + -0.0338411 * tfactors.T953 + 0.833333 * tfactors.lnT9;
-
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  6.96583 * tfactors.T9i * tfactors.T9i + -(1.0/3.0) * -16.696 * tfactors.T943i + (1.0/3.0) * -1.16252 * tfactors.T923i
-                                      + 0.267703 + (5.0/3.0) * -0.0338411 * tfactors.T923 + 0.833333 * tfactors.T9i;
-
-        }
-
-        // avoid underflows by zeroing rates in [0.0, 1.e-100]
-        ln_set_rate = std::max(ln_set_rate, -230.0_rt);
-        set_rate = std::exp(ln_set_rate);
-        rate += set_rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            if (ln_set_rate > -230.0_rt) {
-                drate_dT += set_rate * dln_set_rate_dT9 * 1.0e-9;
-            }
-        }
-
-        rate_eval.screened_rates(k_F17_to_p_O16_reaclib) = rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            rate_eval.dscreened_rates_dT(k_F17_to_p_O16_reaclib) = drate_dT;
         }
     }
 
@@ -3001,46 +2909,6 @@ namespace reaclib_rates {
         rate_eval.screened_rates(k_O18_p_to_He4_N15_reaclib) = rate;
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             rate_eval.dscreened_rates_dT(k_O18_p_to_He4_N15_reaclib) = drate_dT;
-        }
-    }
-
-    template <typename T>
-    AMREX_GPU_DEVICE AMREX_INLINE
-    void rate_F17_He4_to_p_Ne20_reaclib(T& rate_eval, const tf_t& tfactors, const amrex::Real log_scor, const amrex::Real dlog_scor_dT) {
-
-        // F17 + He4 --> p + Ne20
-
-        amrex::Real rate{}, drate_dT{};
-        amrex::Real ln_set_rate{0.0};
-        amrex::Real dln_set_rate_dT9{0.0};
-        amrex::Real set_rate{0.0};
-
-        // nacr 
-        ln_set_rate =  38.6287 + -43.18 * tfactors.T913i + 4.46827 * tfactors.T913
-                             + -1.63915 * tfactors.T9 + 0.123483 * tfactors.T953 + -0.666667 * tfactors.lnT9;
-
-        ln_set_rate += log_scor;
-
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 =  + -(1.0/3.0) * -43.18 * tfactors.T943i + (1.0/3.0) * 4.46827 * tfactors.T923i
-                                      + -1.63915 + (5.0/3.0) * 0.123483 * tfactors.T923 + -0.666667 * tfactors.T9i;
-
-            dln_set_rate_dT9 += dlog_scor_dT * 1.0e9_rt;
-        }
-
-        // avoid underflows by zeroing rates in [0.0, 1.e-100]
-        ln_set_rate = std::max(ln_set_rate, -230.0_rt);
-        set_rate = std::exp(ln_set_rate);
-        rate += set_rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            if (ln_set_rate > -230.0_rt) {
-                drate_dT += set_rate * dln_set_rate_dT9 * 1.0e-9;
-            }
-        }
-
-        rate_eval.screened_rates(k_F17_He4_to_p_Ne20_reaclib) = rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            rate_eval.dscreened_rates_dT(k_F17_He4_to_p_Ne20_reaclib) = drate_dT;
         }
     }
 

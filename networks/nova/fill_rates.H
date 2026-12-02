@@ -44,6 +44,13 @@ namespace rate_util {
 
         // rates are filled in a topologically-sorted order
 
+<<<<<<< HEAD
+=======
+        part_fun::pf_cache_t pf_cache{};
+
+        pf_cache.index_temp_array_1 = interp_net::find_index(tfactors.T9, part_fun::temp_array_1);
+
+>>>>>>> development
         {
             // N13_to_C13_beta_pos_reaclib
             reaclib_rates::rate_N13_to_C13_beta_pos_reaclib(rate_eval, tfactors);
@@ -60,11 +67,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F17_to_O17_beta_pos_reaclib
             reaclib_rates::rate_F17_to_O17_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
@@ -407,6 +417,206 @@ namespace rate_util {
             reaclib_rates::rate_He4_He4_He4_to_C12_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
         }
 
+<<<<<<< HEAD
+=======
+        {
+            // F17_to_O17_electron_capture_weaktab
+            tabular_weak_rates::rate_F17_to_O17_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
+        }
+
+        {
+            // O17_to_F17_beta_neg_weaktab
+            tabular_weak_rates::rate_O17_to_F17_beta_neg_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
+        }
+
+        {
+            // He3_to_p_d_derived
+            derived_rates::rate_He3_to_p_d_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He4_to_d_d_derived
+            derived_rates::rate_He4_to_d_d_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Be7_to_He4_He3_derived
+            derived_rates::rate_Be7_to_He4_He3_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // B8_to_p_Be7_derived
+            derived_rates::rate_B8_to_p_Be7_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N13_to_p_C12_derived
+            derived_rates::rate_N13_to_p_C12_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N14_to_p_C13_derived
+            derived_rates::rate_N14_to_p_C13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O14_to_p_N13_derived
+            derived_rates::rate_O14_to_p_N13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O15_to_p_N14_derived
+            derived_rates::rate_O15_to_p_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O16_to_p_N15_derived
+            derived_rates::rate_O16_to_p_N15_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O16_to_He4_C12_derived
+            derived_rates::rate_O16_to_He4_C12_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F17_to_p_O16_derived
+            derived_rates::rate_F17_to_p_O16_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F18_to_p_O17_derived
+            derived_rates::rate_F18_to_p_O17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F18_to_He4_N14_derived
+            derived_rates::rate_F18_to_He4_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // C12_to_3He4_derived
+            derived_rates::rate_C12_to_3He4_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He4_p_to_d_He3_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_He4);
+            }
+#endif
+            derived_rates::rate_He4_p_to_d_He3_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C12_He4_to_p_N15_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_C12);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C12);
+            }
+#endif
+            derived_rates::rate_C12_He4_to_p_N15_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // N14_He4_to_p_O17_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_N14);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N14);
+            }
+#endif
+            derived_rates::rate_N14_He4_to_p_O17_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O15_He4_to_p_F18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_O15);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O15);
+            }
+#endif
+            derived_rates::rate_O15_He4_to_p_F18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O16_p_to_He4_N13_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_O16);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O16);
+            }
+#endif
+            derived_rates::rate_O16_p_to_He4_N13_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // F17_p_to_He4_O14_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_F17);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_F17);
+            }
+#endif
+            derived_rates::rate_F17_p_to_He4_O14_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_p_p_to_He3_He3_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_p) + rate_eval.log_screen(k_He2_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_p) + rate_eval.dlog_screen_dT(k_He2_He4);
+            }
+#endif
+            derived_rates::rate_He4_p_p_to_He3_He3_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_to_d_Be7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_to_d_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_p_to_He3_Be7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_p) + rate_eval.log_screen(k_He2_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_p) + rate_eval.dlog_screen_dT(k_He2_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_p_to_He3_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+>>>>>>> development
 
     }
 
@@ -450,11 +660,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F17_to_O17_beta_pos_reaclib
             reaclib_rates::rate_F17_to_O17_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
@@ -498,6 +711,19 @@ namespace rate_util {
             reaclib_rates::rate_He3_p_to_He4_beta_pos_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
         }
 
+<<<<<<< HEAD
+=======
+        {
+            // F17_to_O17_electron_capture_weaktab
+            tabular_weak_rates::rate_F17_to_O17_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
+        }
+
+        {
+            // O17_to_F17_beta_neg_weaktab
+            tabular_weak_rates::rate_O17_to_F17_beta_neg_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
+        }
+
+>>>>>>> development
 
     }
 

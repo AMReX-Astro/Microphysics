@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 pynucastro version: 3.2.0-100-g8848f5226
+=======
+pynucastro version: 3.2.0-20-g84f0ad0c3
+>>>>>>> development
 
 Network summary
 ---------------
@@ -13,13 +17,21 @@ Network summary
   rates explicitly connecting nuclei: 54
   hidden rates: 0
 
+<<<<<<< HEAD
   reaclib rates: 50
+=======
+  reaclib rates: 47
+>>>>>>> development
   starlib rates: 0
   temperature tabular rates: 0
   weak tabular rates: 4
   beta-limited rates: 0
   approximate rates: 0
+<<<<<<< HEAD
   derived rates: 0
+=======
+  derived rates: 3
+>>>>>>> development
   branched rates: 0
   modified rates: 0
   custom rates: 0

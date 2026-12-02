@@ -44,6 +44,13 @@ namespace rate_util {
 
         // rates are filled in a topologically-sorted order
 
+<<<<<<< HEAD
+=======
+        part_fun::pf_cache_t pf_cache{};
+
+        pf_cache.index_temp_array_1 = interp_net::find_index(tfactors.T9, part_fun::temp_array_1);
+
+>>>>>>> development
         {
             // Be7_to_Li7_electron_capture_reaclib
             reaclib_rates::rate_Be7_to_Li7_electron_capture_reaclib(rate_eval, tfactors);
@@ -100,6 +107,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // d_to_n_p_reaclib
             reaclib_rates::rate_d_to_n_p_reaclib(rate_eval, tfactors);
         }
@@ -145,11 +153,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // B10_to_p_Be9_reaclib
             reaclib_rates::rate_B10_to_p_Be9_reaclib(rate_eval, tfactors);
         }
@@ -1790,11 +1801,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn59_to_p_Ni58_beta_pos_reaclib
             reaclib_rates::rate_Zn59_to_p_Ni58_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Zn60_to_n_Zn59_reaclib
             reaclib_rates::rate_Zn60_to_n_Zn59_reaclib(rate_eval, tfactors);
         }
@@ -1980,6 +1994,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // p_n_to_d_reaclib
             reaclib_rates::rate_p_n_to_d_reaclib(rate_eval, tfactors);
         }
@@ -5855,11 +5871,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // He3_n_to_d_d_reaclib
             reaclib_rates::rate_He3_n_to_d_d_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // He3_d_to_p_He4_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -5873,6 +5892,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // He3_He4_to_p_Li6_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -5925,6 +5945,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Li6_p_to_He4_He3_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -5964,6 +5986,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Li6_He4_to_p_Be9_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6003,6 +6026,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Li7_p_to_He4_He4_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6016,6 +6041,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Li7_He4_to_n_B10_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6029,21 +6055,27 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Be7_n_to_p_Li7_reaclib
             reaclib_rates::rate_Be7_n_to_p_Li7_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Be7_n_to_d_Li6_reaclib
             reaclib_rates::rate_Be7_n_to_d_Li6_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Be7_n_to_He4_He4_reaclib
             reaclib_rates::rate_Be7_n_to_He4_He4_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Be7_He4_to_p_B10_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6057,6 +6089,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Be9_p_to_He4_Li6_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6153,6 +6187,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // C12_n_to_He4_Be9_reaclib
             reaclib_rates::rate_C12_n_to_He4_Be9_reaclib(rate_eval, tfactors);
         }
@@ -6197,6 +6232,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // C12_C12_to_p_Na23_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6236,6 +6273,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // C13_p_to_He4_B10_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6249,6 +6287,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // C13_d_to_n_N14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6275,6 +6315,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // C14_p_to_n_N14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6301,6 +6342,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // C14_d_to_n_N15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6314,6 +6357,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // C14_He4_to_n_O17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6337,6 +6381,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // N13_He4_to_p_O16_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6355,6 +6401,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // N14_n_to_d_C13_reaclib
             reaclib_rates::rate_N14_n_to_d_C13_reaclib(rate_eval, tfactors);
         }
@@ -6365,6 +6412,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // N14_p_to_n_O14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6391,6 +6440,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // N14_He4_to_p_O17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6409,6 +6459,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // N15_p_to_n_O15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6435,6 +6487,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // N15_He4_to_n_F18_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6466,6 +6519,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // O14_He4_to_p_F17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6479,16 +6534,20 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // O15_n_to_p_N15_reaclib
             reaclib_rates::rate_O15_n_to_p_N15_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // O15_n_to_He4_C12_reaclib
             reaclib_rates::rate_O15_n_to_He4_C12_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // O15_He4_to_n_Ne18_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6559,6 +6618,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // O16_C12_to_p_Al27_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6616,6 +6677,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // O17_p_to_n_F17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6629,6 +6691,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // O17_p_to_He4_N14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6655,6 +6719,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // O18_p_to_n_F18_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6668,6 +6733,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // O18_p_to_He4_N15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6699,6 +6766,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F17_n_to_He4_N14_reaclib
             reaclib_rates::rate_F17_n_to_He4_N14_reaclib(rate_eval, tfactors);
         }
@@ -6730,6 +6798,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // F18_n_to_p_O18_reaclib
             reaclib_rates::rate_F18_n_to_p_O18_reaclib(rate_eval, tfactors);
         }
@@ -6740,6 +6810,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F18_p_to_n_Ne18_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6753,6 +6824,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // F18_p_to_He4_O15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6766,6 +6839,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F18_He4_to_n_Na21_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6779,6 +6853,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // F18_He4_to_p_Ne21_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6818,6 +6894,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F19_He4_to_n_Na22_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6831,6 +6908,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // F19_He4_to_p_Ne22_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6867,11 +6946,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ne19_n_to_p_F19_reaclib
             reaclib_rates::rate_Ne19_n_to_p_F19_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Ne19_n_to_He4_O16_reaclib
             reaclib_rates::rate_Ne19_n_to_He4_O16_reaclib(rate_eval, tfactors);
         }
@@ -6890,11 +6972,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ne20_n_to_He4_O17_reaclib
             reaclib_rates::rate_Ne20_n_to_He4_O17_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Ne20_p_to_He4_F17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6908,6 +6993,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ne20_He4_to_n_Mg23_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6947,6 +7033,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ne20_C12_to_p_P31_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6973,6 +7061,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ne21_n_to_He4_O18_reaclib
             reaclib_rates::rate_Ne21_n_to_He4_O18_reaclib(rate_eval, tfactors);
         }
@@ -7004,6 +7093,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ne21_He4_to_n_Mg24_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7017,6 +7108,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ne22_p_to_n_Na22_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7043,6 +7135,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ne22_He4_to_n_Mg25_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7066,6 +7160,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Na21_p_to_He4_Ne18_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7092,6 +7187,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Na22_n_to_p_Ne22_reaclib
             reaclib_rates::rate_Na22_n_to_p_Ne22_reaclib(rate_eval, tfactors);
         }
@@ -7102,6 +7199,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Na22_p_to_He4_Ne19_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7128,6 +7226,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Na22_He4_to_p_Mg25_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7167,6 +7267,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Na23_p_to_C12_C12_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7193,6 +7294,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Na23_He4_to_p_Mg26_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7206,11 +7309,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mg23_n_to_p_Na23_reaclib
             reaclib_rates::rate_Mg23_n_to_p_Na23_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Mg23_n_to_He4_Ne20_reaclib
             reaclib_rates::rate_Mg23_n_to_He4_Ne20_reaclib(rate_eval, tfactors);
         }
@@ -7234,11 +7340,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mg24_n_to_He4_Ne21_reaclib
             reaclib_rates::rate_Mg24_n_to_He4_Ne21_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Mg24_p_to_He4_Na21_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7252,6 +7361,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mg24_He4_to_p_Al27_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7309,6 +7419,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mg25_He4_to_n_Si28_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7322,6 +7434,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mg26_p_to_n_Al26_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7348,6 +7461,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mg26_He4_to_n_Si29_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7394,6 +7509,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Al26_p_to_He4_Mg23_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7420,6 +7536,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Al26_He4_to_p_Si29_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7446,6 +7564,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Al27_p_to_C12_O16_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7459,6 +7578,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Al27_He4_to_n_P30_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7485,6 +7606,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Si28_n_to_He4_Mg25_reaclib
             reaclib_rates::rate_Si28_n_to_He4_Mg25_reaclib(rate_eval, tfactors);
         }
@@ -7651,6 +7773,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Si31_p_to_n_P31_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7677,6 +7801,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Si32_p_to_n_P32_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7703,6 +7828,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // P29_n_to_p_Si29_reaclib
             reaclib_rates::rate_P29_n_to_p_Si29_reaclib(rate_eval, tfactors);
         }
@@ -7731,6 +7858,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // P30_n_to_He4_Al27_reaclib
             reaclib_rates::rate_P30_n_to_He4_Al27_reaclib(rate_eval, tfactors);
         }
@@ -7749,6 +7877,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // P30_He4_to_p_S33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7762,11 +7892,14 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // P31_n_to_p_Si31_reaclib
             reaclib_rates::rate_P31_n_to_p_Si31_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // P31_p_to_He4_Si28_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7780,6 +7913,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // P31_p_to_C12_Ne20_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7819,6 +7953,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // P31_He4_to_p_S34_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7863,6 +7999,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // P32_He4_to_n_Cl35_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7902,6 +8039,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // P33_p_to_He4_Si30_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7915,6 +8054,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // P33_He4_to_n_Cl36_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7946,11 +8086,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // S32_n_to_He4_Si29_reaclib
             reaclib_rates::rate_S32_n_to_He4_Si29_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // S32_p_to_He4_P29_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7977,6 +8120,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // S33_n_to_p_P33_reaclib
             reaclib_rates::rate_S33_n_to_p_P33_reaclib(rate_eval, tfactors);
         }
@@ -7987,6 +8132,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // S33_p_to_n_Cl33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8070,6 +8216,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // S34_He4_to_n_Ar37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8101,6 +8249,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // S35_p_to_n_Cl35_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8114,6 +8263,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // S35_p_to_He4_P32_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8140,6 +8291,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // S36_p_to_n_Cl36_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8153,6 +8305,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // S36_p_to_He4_P33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8166,6 +8320,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // S36_He4_to_n_Ar39_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8179,6 +8334,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cl33_n_to_p_S33_reaclib
             reaclib_rates::rate_Cl33_n_to_p_S33_reaclib(rate_eval, tfactors);
         }
@@ -8212,6 +8369,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cl34_He4_to_n_K37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8225,6 +8383,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cl34_He4_to_p_Ar37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8261,6 +8421,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cl35_He4_to_n_K38_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8274,6 +8435,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cl35_He4_to_p_Ar38_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8297,6 +8460,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cl36_p_to_n_Ar36_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8310,6 +8474,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cl36_p_to_He4_S33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8323,6 +8489,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cl36_He4_to_n_K39_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8401,6 +8568,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ar36_n_to_p_Cl36_reaclib
             reaclib_rates::rate_Ar36_n_to_p_Cl36_reaclib(rate_eval, tfactors);
         }
@@ -8411,6 +8580,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ar36_p_to_He4_Cl33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8437,11 +8607,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ar37_n_to_p_Cl37_reaclib
             reaclib_rates::rate_Ar37_n_to_p_Cl37_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ar37_n_to_He4_S34_reaclib
             reaclib_rates::rate_Ar37_n_to_He4_S34_reaclib(rate_eval, tfactors);
         }
@@ -8556,11 +8729,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ar39_n_to_He4_S36_reaclib
             reaclib_rates::rate_Ar39_n_to_He4_S36_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ar39_p_to_n_K39_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8574,6 +8750,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ar39_p_to_He4_Cl36_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8587,6 +8765,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ar39_He4_to_n_Ca42_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8613,6 +8792,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ar40_p_to_He4_Cl37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8626,6 +8807,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ar40_He4_to_n_Ca43_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8639,6 +8821,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // K37_n_to_p_Ar37_reaclib
             reaclib_rates::rate_K37_n_to_p_Ar37_reaclib(rate_eval, tfactors);
         }
@@ -8708,6 +8892,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // K39_He4_to_p_Ca42_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8721,6 +8906,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // K40_n_to_p_Ar40_reaclib
             reaclib_rates::rate_K40_n_to_p_Ar40_reaclib(rate_eval, tfactors);
         }
@@ -8757,6 +8944,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // K40_He4_to_n_Sc43_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8770,6 +8958,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // K40_He4_to_p_Ca43_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8835,16 +9025,20 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ca40_n_to_p_K40_reaclib
             reaclib_rates::rate_Ca40_n_to_p_K40_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Ca40_n_to_He4_Ar37_reaclib
             reaclib_rates::rate_Ca40_n_to_He4_Ar37_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ca40_p_to_He4_K37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8876,11 +9070,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ca41_n_to_He4_Ar38_reaclib
             reaclib_rates::rate_Ca41_n_to_He4_Ar38_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ca41_p_to_He4_K38_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8920,6 +9117,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ca42_n_to_He4_Ar39_reaclib
             reaclib_rates::rate_Ca42_n_to_He4_Ar39_reaclib(rate_eval, tfactors);
         }
@@ -8938,6 +9137,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ca42_He4_to_n_Ti45_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8964,11 +9164,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ca43_n_to_He4_Ar40_reaclib
             reaclib_rates::rate_Ca43_n_to_He4_Ar40_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ca43_p_to_n_Sc43_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8995,6 +9198,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ca43_He4_to_n_Ti46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9008,6 +9213,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ca43_He4_to_p_Sc46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9086,6 +9292,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ca45_He4_to_n_Ti48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9099,6 +9307,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ca45_He4_to_p_Sc48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9151,6 +9360,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ca47_p_to_n_Sc47_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9177,6 +9388,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ca48_p_to_n_Sc48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9203,6 +9415,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc43_n_to_p_Ca43_reaclib
             reaclib_rates::rate_Sc43_n_to_p_Ca43_reaclib(rate_eval, tfactors);
         }
@@ -9226,6 +9440,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc43_He4_to_n_V46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9239,6 +9454,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc43_He4_to_p_Ti46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9257,6 +9474,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc44_n_to_He4_K41_reaclib
             reaclib_rates::rate_Sc44_n_to_He4_K41_reaclib(rate_eval, tfactors);
         }
@@ -9275,6 +9493,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc44_p_to_He4_Ca41_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9288,6 +9508,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc44_He4_to_n_V47_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9301,6 +9522,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc44_He4_to_p_Ti47_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9319,6 +9542,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc45_p_to_n_Ti45_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9332,6 +9556,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc45_p_to_He4_Ca42_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9345,6 +9571,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc45_He4_to_n_V48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9358,6 +9585,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc45_He4_to_p_Ti48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9428,6 +9657,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc47_n_to_p_Ca47_reaclib
             reaclib_rates::rate_Sc47_n_to_p_Ca47_reaclib(rate_eval, tfactors);
         }
@@ -9446,6 +9676,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc47_p_to_He4_Ca44_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9459,6 +9691,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc47_He4_to_n_V50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9472,6 +9705,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Sc47_He4_to_p_Ti50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9568,6 +9803,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Sc49_He4_to_n_V52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9581,6 +9817,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti44_n_to_p_Sc44_reaclib
             reaclib_rates::rate_Ti44_n_to_p_Sc44_reaclib(rate_eval, tfactors);
         }
@@ -9614,6 +9852,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ti45_He4_to_n_Cr48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9627,6 +9866,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti45_He4_to_p_V48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9640,6 +9881,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ti46_n_to_p_Sc46_reaclib
             reaclib_rates::rate_Ti46_n_to_p_Sc46_reaclib(rate_eval, tfactors);
         }
@@ -9702,6 +9944,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti47_n_to_p_Sc47_reaclib
             reaclib_rates::rate_Ti47_n_to_p_Sc47_reaclib(rate_eval, tfactors);
         }
@@ -9712,6 +9956,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ti47_p_to_n_V47_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9831,11 +10076,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti49_n_to_He4_Ca46_reaclib
             reaclib_rates::rate_Ti49_n_to_He4_Ca46_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ti49_p_to_n_V49_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9862,6 +10110,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti49_He4_to_n_Cr52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9875,6 +10125,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ti49_He4_to_p_V52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9932,6 +10183,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti51_n_to_He4_Ca48_reaclib
             reaclib_rates::rate_Ti51_n_to_He4_Ca48_reaclib(rate_eval, tfactors);
         }
@@ -9950,6 +10203,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ti51_p_to_He4_Sc48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9963,6 +10217,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ti51_He4_to_n_Cr54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10009,6 +10265,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V47_p_to_He4_Ti44_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10035,6 +10292,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V47_He4_to_p_Cr50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10058,6 +10317,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V48_p_to_n_Cr48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10097,6 +10357,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V48_He4_to_p_Cr51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10115,6 +10377,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V49_n_to_He4_Sc46_reaclib
             reaclib_rates::rate_V49_n_to_He4_Sc46_reaclib(rate_eval, tfactors);
         }
@@ -10133,6 +10396,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V49_p_to_He4_Ti46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10146,6 +10411,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V49_He4_to_n_Mn52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10159,6 +10425,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V49_He4_to_p_Cr52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10208,6 +10476,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V50_He4_to_n_Mn53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10221,6 +10490,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V50_He4_to_p_Cr53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10234,6 +10505,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V51_n_to_p_Ti51_reaclib
             reaclib_rates::rate_V51_n_to_p_Ti51_reaclib(rate_eval, tfactors);
         }
@@ -10257,6 +10529,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V51_p_to_He4_Ti48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10270,6 +10544,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // V51_He4_to_n_Mn54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10296,6 +10571,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // V52_n_to_He4_Sc49_reaclib
             reaclib_rates::rate_V52_n_to_He4_Sc49_reaclib(rate_eval, tfactors);
         }
@@ -10373,6 +10650,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cr49_p_to_He4_V46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10399,6 +10677,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cr49_He4_to_p_Mn52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10412,16 +10692,20 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cr50_n_to_p_V50_reaclib
             reaclib_rates::rate_Cr50_n_to_p_V50_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // Cr50_n_to_He4_Ti47_reaclib
             reaclib_rates::rate_Cr50_n_to_He4_Ti47_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Cr50_p_to_n_Mn50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10474,6 +10758,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cr51_n_to_p_V51_reaclib
             reaclib_rates::rate_Cr51_n_to_p_V51_reaclib(rate_eval, tfactors);
         }
@@ -10484,6 +10770,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cr51_p_to_n_Mn51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10598,11 +10885,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cr53_n_to_He4_Ti50_reaclib
             reaclib_rates::rate_Cr53_n_to_He4_Ti50_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Cr53_p_to_n_Mn53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10660,6 +10950,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cr54_p_to_He4_V51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10673,6 +10965,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cr54_He4_to_n_Fe57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10686,6 +10979,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn50_n_to_p_Cr50_reaclib
             reaclib_rates::rate_Mn50_n_to_p_Cr50_reaclib(rate_eval, tfactors);
         }
@@ -10696,6 +10991,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn50_He4_to_n_Co53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10709,6 +11005,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn50_He4_to_p_Fe53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10732,6 +11030,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn51_p_to_He4_Cr48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10758,6 +11057,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn51_He4_to_p_Fe54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10781,6 +11082,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn52_p_to_n_Fe52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10820,6 +11122,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn52_He4_to_p_Fe55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10843,6 +11147,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn53_p_to_n_Fe53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10856,6 +11161,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn53_p_to_He4_Cr50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10869,6 +11176,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn53_He4_to_n_Co56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10882,6 +11190,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn53_He4_to_p_Fe56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10905,6 +11215,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn54_p_to_n_Fe54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10918,6 +11229,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn54_p_to_He4_Cr51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10931,6 +11244,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn54_He4_to_n_Co57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10975,6 +11289,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Mn55_p_to_He4_Cr52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10988,6 +11304,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Mn55_He4_to_n_Co58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11014,6 +11331,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe52_n_to_p_Mn52_reaclib
             reaclib_rates::rate_Fe52_n_to_p_Mn52_reaclib(rate_eval, tfactors);
         }
@@ -11047,6 +11366,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Fe53_p_to_n_Co53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11086,6 +11406,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe53_He4_to_p_Co56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11109,6 +11431,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Fe54_p_to_n_Co54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11161,6 +11484,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe55_n_to_p_Mn55_reaclib
             reaclib_rates::rate_Fe55_n_to_p_Mn55_reaclib(rate_eval, tfactors);
         }
@@ -11171,6 +11496,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Fe55_p_to_n_Co55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11223,11 +11549,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe56_n_to_He4_Cr53_reaclib
             reaclib_rates::rate_Fe56_n_to_He4_Cr53_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Fe56_p_to_n_Co56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11280,11 +11609,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe57_n_to_He4_Cr54_reaclib
             reaclib_rates::rate_Fe57_n_to_He4_Cr54_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Fe57_p_to_n_Co57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11298,6 +11630,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe57_p_to_He4_Mn54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11311,6 +11645,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Fe57_He4_to_n_Ni60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11337,6 +11672,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Fe58_p_to_He4_Mn55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11350,6 +11687,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Fe58_He4_to_n_Ni61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11363,6 +11701,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co53_n_to_p_Fe53_reaclib
             reaclib_rates::rate_Co53_n_to_p_Fe53_reaclib(rate_eval, tfactors);
         }
@@ -11396,6 +11736,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co54_He4_to_n_Cu57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11409,6 +11750,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co54_He4_to_p_Ni57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11432,6 +11775,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co55_p_to_He4_Fe52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11458,6 +11802,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co55_He4_to_p_Ni58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11481,6 +11827,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co56_p_to_n_Ni56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11520,6 +11867,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co56_He4_to_p_Ni59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11543,6 +11892,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co57_p_to_n_Ni57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11556,6 +11906,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co57_p_to_He4_Fe54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11569,6 +11921,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co57_He4_to_n_Cu60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11582,6 +11935,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co57_He4_to_p_Ni60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11605,6 +11960,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co58_p_to_n_Ni58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11618,6 +11974,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co58_p_to_He4_Fe55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11631,6 +11989,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co58_He4_to_n_Cu61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11670,6 +12029,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Co59_p_to_He4_Fe56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11683,6 +12044,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Co59_He4_to_n_Cu62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11709,6 +12071,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni56_n_to_p_Co56_reaclib
             reaclib_rates::rate_Ni56_n_to_p_Co56_reaclib(rate_eval, tfactors);
         }
@@ -11719,6 +12083,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ni56_p_to_He4_Co53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11758,6 +12123,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni57_n_to_p_Co57_reaclib
             reaclib_rates::rate_Ni57_n_to_p_Co57_reaclib(rate_eval, tfactors);
         }
@@ -11768,6 +12135,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ni57_p_to_n_Cu57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11820,6 +12188,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni58_n_to_p_Co58_reaclib
             reaclib_rates::rate_Ni58_n_to_p_Co58_reaclib(rate_eval, tfactors);
         }
@@ -11830,6 +12200,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ni58_p_to_n_Cu58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11882,6 +12253,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni59_n_to_p_Co59_reaclib
             reaclib_rates::rate_Ni59_n_to_p_Co59_reaclib(rate_eval, tfactors);
         }
@@ -11892,6 +12265,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ni59_p_to_n_Cu59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11944,11 +12318,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni60_n_to_He4_Fe57_reaclib
             reaclib_rates::rate_Ni60_n_to_He4_Fe57_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ni60_p_to_n_Cu60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12001,11 +12378,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni61_n_to_He4_Fe58_reaclib
             reaclib_rates::rate_Ni61_n_to_He4_Fe58_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Ni61_p_to_n_Cu61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12019,6 +12399,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni61_p_to_He4_Co58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12032,6 +12414,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ni61_He4_to_n_Zn64_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12071,6 +12454,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ni62_p_to_He4_Co59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12084,6 +12469,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ni62_He4_to_n_Zn65_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12149,6 +12535,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu57_n_to_p_Ni57_reaclib
             reaclib_rates::rate_Cu57_n_to_p_Ni57_reaclib(rate_eval, tfactors);
         }
@@ -12182,6 +12570,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu58_He4_to_p_Zn61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12195,6 +12584,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu59_n_to_p_Ni59_reaclib
             reaclib_rates::rate_Cu59_n_to_p_Ni59_reaclib(rate_eval, tfactors);
         }
@@ -12205,6 +12596,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu59_p_to_n_Zn59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12218,6 +12610,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu59_p_to_He4_Ni56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12231,6 +12625,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu59_He4_to_n_Ga62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12257,6 +12652,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu60_n_to_p_Ni60_reaclib
             reaclib_rates::rate_Cu60_n_to_p_Ni60_reaclib(rate_eval, tfactors);
         }
@@ -12267,6 +12664,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu60_p_to_n_Zn60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12280,6 +12678,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu60_p_to_He4_Ni57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12293,6 +12693,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu60_He4_to_n_Ga63_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12319,6 +12720,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu61_n_to_p_Ni61_reaclib
             reaclib_rates::rate_Cu61_n_to_p_Ni61_reaclib(rate_eval, tfactors);
         }
@@ -12329,6 +12732,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu61_p_to_n_Zn61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12342,6 +12746,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu61_p_to_He4_Ni58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12355,6 +12761,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu61_He4_to_n_Ga64_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12381,6 +12788,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu62_n_to_p_Ni62_reaclib
             reaclib_rates::rate_Cu62_n_to_p_Ni62_reaclib(rate_eval, tfactors);
         }
@@ -12391,6 +12800,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu62_p_to_n_Zn62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12404,6 +12814,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu62_p_to_He4_Ni59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12417,6 +12829,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu62_He4_to_p_Zn65_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12430,11 +12843,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu63_n_to_p_Ni63_reaclib
             reaclib_rates::rate_Cu63_n_to_p_Ni63_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Cu63_p_to_n_Zn63_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12448,6 +12864,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu63_p_to_He4_Ni60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12461,6 +12879,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu63_He4_to_p_Zn66_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12474,11 +12893,14 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu64_n_to_p_Ni64_reaclib
             reaclib_rates::rate_Cu64_n_to_p_Ni64_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // Cu64_p_to_n_Zn64_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12492,6 +12914,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu64_p_to_He4_Ni61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12505,6 +12929,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Cu65_p_to_n_Zn65_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12518,6 +12943,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Cu65_p_to_He4_Ni62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12541,6 +12968,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Zn59_He4_to_p_Ga62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12554,6 +12982,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn60_n_to_p_Cu60_reaclib
             reaclib_rates::rate_Zn60_n_to_p_Cu60_reaclib(rate_eval, tfactors);
         }
@@ -12564,6 +12994,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Zn60_p_to_He4_Cu57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12603,6 +13034,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn61_n_to_p_Cu61_reaclib
             reaclib_rates::rate_Zn61_n_to_p_Cu61_reaclib(rate_eval, tfactors);
         }
@@ -12626,6 +13059,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Zn61_He4_to_n_Ge64_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12652,6 +13086,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn62_n_to_p_Cu62_reaclib
             reaclib_rates::rate_Zn62_n_to_p_Cu62_reaclib(rate_eval, tfactors);
         }
@@ -12662,6 +13098,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Zn62_p_to_n_Ga62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12675,6 +13112,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn62_p_to_He4_Cu59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12698,6 +13137,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Zn63_p_to_n_Ga63_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12711,6 +13151,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn63_p_to_He4_Cu60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12734,6 +13176,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Zn64_p_to_n_Ga64_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12747,6 +13190,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Zn64_p_to_He4_Cu61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12834,6 +13279,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ga63_p_to_n_Ge63_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12847,6 +13293,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ga63_p_to_He4_Zn60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12870,6 +13318,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // Ga64_p_to_n_Ge64_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12883,6 +13332,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Ga64_p_to_He4_Zn61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12916,6 +13367,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // d_p_to_n_p_p_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12929,6 +13381,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // He3_He3_to_p_p_He4_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13090,6 +13544,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // He4_p_p_to_He3_He3_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13207,6 +13662,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // Na21_to_Ne21_electron_capture_weaktab
             tabular_weak_rates::rate_Na21_to_Ne21_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
         }
@@ -14046,6 +14503,6038 @@ namespace rate_util {
             tabular_weak_rates::rate_p_to_n_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
         }
 
+<<<<<<< HEAD
+=======
+        {
+            // d_to_n_p_derived
+            derived_rates::rate_d_to_n_p_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He3_to_p_d_derived
+            derived_rates::rate_He3_to_p_d_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He4_to_n_He3_derived
+            derived_rates::rate_He4_to_n_He3_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He4_to_d_d_derived
+            derived_rates::rate_He4_to_d_d_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Li6_to_He4_d_derived
+            derived_rates::rate_Li6_to_He4_d_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Li7_to_n_Li6_derived
+            derived_rates::rate_Li7_to_n_Li6_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Be7_to_p_Li6_derived
+            derived_rates::rate_Be7_to_p_Li6_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Be7_to_He4_He3_derived
+            derived_rates::rate_Be7_to_He4_He3_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // B8_to_p_Be7_derived
+            derived_rates::rate_B8_to_p_Be7_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // B10_to_p_Be9_derived
+            derived_rates::rate_B10_to_p_Be9_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // B10_to_He4_Li6_derived
+            derived_rates::rate_B10_to_He4_Li6_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // B11_to_n_B10_derived
+            derived_rates::rate_B11_to_n_B10_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // B11_to_He4_Li7_derived
+            derived_rates::rate_B11_to_He4_Li7_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // C12_to_p_B11_derived
+            derived_rates::rate_C12_to_p_B11_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // C13_to_n_C12_derived
+            derived_rates::rate_C13_to_n_C12_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // C14_to_n_C13_derived
+            derived_rates::rate_C14_to_n_C13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N13_to_p_C12_derived
+            derived_rates::rate_N13_to_p_C12_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N14_to_n_N13_derived
+            derived_rates::rate_N14_to_n_N13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N14_to_p_C13_derived
+            derived_rates::rate_N14_to_p_C13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N15_to_n_N14_derived
+            derived_rates::rate_N15_to_n_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N15_to_p_C14_derived
+            derived_rates::rate_N15_to_p_C14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O14_to_p_N13_derived
+            derived_rates::rate_O14_to_p_N13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O15_to_n_O14_derived
+            derived_rates::rate_O15_to_n_O14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O15_to_p_N14_derived
+            derived_rates::rate_O15_to_p_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O16_to_n_O15_derived
+            derived_rates::rate_O16_to_n_O15_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O16_to_p_N15_derived
+            derived_rates::rate_O16_to_p_N15_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O16_to_He4_C12_derived
+            derived_rates::rate_O16_to_He4_C12_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O17_to_n_O16_derived
+            derived_rates::rate_O17_to_n_O16_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O18_to_n_O17_derived
+            derived_rates::rate_O18_to_n_O17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O18_to_He4_C14_derived
+            derived_rates::rate_O18_to_He4_C14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F17_to_p_O16_derived
+            derived_rates::rate_F17_to_p_O16_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F18_to_n_F17_derived
+            derived_rates::rate_F18_to_n_F17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F18_to_p_O17_derived
+            derived_rates::rate_F18_to_p_O17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F18_to_He4_N14_derived
+            derived_rates::rate_F18_to_He4_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F19_to_n_F18_derived
+            derived_rates::rate_F19_to_n_F18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F19_to_p_O18_derived
+            derived_rates::rate_F19_to_p_O18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F19_to_He4_N15_derived
+            derived_rates::rate_F19_to_He4_N15_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne18_to_p_F17_derived
+            derived_rates::rate_Ne18_to_p_F17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne18_to_He4_O14_derived
+            derived_rates::rate_Ne18_to_He4_O14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne19_to_n_Ne18_derived
+            derived_rates::rate_Ne19_to_n_Ne18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne19_to_p_F18_derived
+            derived_rates::rate_Ne19_to_p_F18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne19_to_He4_O15_derived
+            derived_rates::rate_Ne19_to_He4_O15_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne20_to_n_Ne19_derived
+            derived_rates::rate_Ne20_to_n_Ne19_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne20_to_p_F19_derived
+            derived_rates::rate_Ne20_to_p_F19_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne20_to_He4_O16_derived
+            derived_rates::rate_Ne20_to_He4_O16_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne21_to_n_Ne20_derived
+            derived_rates::rate_Ne21_to_n_Ne20_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne21_to_He4_O17_derived
+            derived_rates::rate_Ne21_to_He4_O17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne22_to_n_Ne21_derived
+            derived_rates::rate_Ne22_to_n_Ne21_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne22_to_He4_O18_derived
+            derived_rates::rate_Ne22_to_He4_O18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na21_to_p_Ne20_derived
+            derived_rates::rate_Na21_to_p_Ne20_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na21_to_He4_F17_derived
+            derived_rates::rate_Na21_to_He4_F17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na22_to_n_Na21_derived
+            derived_rates::rate_Na22_to_n_Na21_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na22_to_p_Ne21_derived
+            derived_rates::rate_Na22_to_p_Ne21_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na22_to_He4_F18_derived
+            derived_rates::rate_Na22_to_He4_F18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na23_to_n_Na22_derived
+            derived_rates::rate_Na23_to_n_Na22_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na23_to_p_Ne22_derived
+            derived_rates::rate_Na23_to_p_Ne22_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Na23_to_He4_F19_derived
+            derived_rates::rate_Na23_to_He4_F19_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg23_to_p_Na22_derived
+            derived_rates::rate_Mg23_to_p_Na22_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg23_to_He4_Ne19_derived
+            derived_rates::rate_Mg23_to_He4_Ne19_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg24_to_n_Mg23_derived
+            derived_rates::rate_Mg24_to_n_Mg23_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg24_to_p_Na23_derived
+            derived_rates::rate_Mg24_to_p_Na23_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg24_to_He4_Ne20_derived
+            derived_rates::rate_Mg24_to_He4_Ne20_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg25_to_n_Mg24_derived
+            derived_rates::rate_Mg25_to_n_Mg24_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg25_to_He4_Ne21_derived
+            derived_rates::rate_Mg25_to_He4_Ne21_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg26_to_n_Mg25_derived
+            derived_rates::rate_Mg26_to_n_Mg25_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg26_to_He4_Ne22_derived
+            derived_rates::rate_Mg26_to_He4_Ne22_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al25_to_p_Mg24_derived
+            derived_rates::rate_Al25_to_p_Mg24_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al25_to_He4_Na21_derived
+            derived_rates::rate_Al25_to_He4_Na21_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al26_to_n_Al25_derived
+            derived_rates::rate_Al26_to_n_Al25_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al26_to_p_Mg25_derived
+            derived_rates::rate_Al26_to_p_Mg25_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al26_to_He4_Na22_derived
+            derived_rates::rate_Al26_to_He4_Na22_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al27_to_n_Al26_derived
+            derived_rates::rate_Al27_to_n_Al26_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al27_to_p_Mg26_derived
+            derived_rates::rate_Al27_to_p_Mg26_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Al27_to_He4_Na23_derived
+            derived_rates::rate_Al27_to_He4_Na23_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si28_to_p_Al27_derived
+            derived_rates::rate_Si28_to_p_Al27_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si28_to_He4_Mg24_derived
+            derived_rates::rate_Si28_to_He4_Mg24_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si29_to_n_Si28_derived
+            derived_rates::rate_Si29_to_n_Si28_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si29_to_He4_Mg25_derived
+            derived_rates::rate_Si29_to_He4_Mg25_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si30_to_n_Si29_derived
+            derived_rates::rate_Si30_to_n_Si29_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si30_to_He4_Mg26_derived
+            derived_rates::rate_Si30_to_He4_Mg26_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si31_to_n_Si30_derived
+            derived_rates::rate_Si31_to_n_Si30_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si32_to_n_Si31_derived
+            derived_rates::rate_Si32_to_n_Si31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P29_to_p_Si28_derived
+            derived_rates::rate_P29_to_p_Si28_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P29_to_He4_Al25_derived
+            derived_rates::rate_P29_to_He4_Al25_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P30_to_n_P29_derived
+            derived_rates::rate_P30_to_n_P29_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P30_to_p_Si29_derived
+            derived_rates::rate_P30_to_p_Si29_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P30_to_He4_Al26_derived
+            derived_rates::rate_P30_to_He4_Al26_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P31_to_n_P30_derived
+            derived_rates::rate_P31_to_n_P30_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P31_to_p_Si30_derived
+            derived_rates::rate_P31_to_p_Si30_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P31_to_He4_Al27_derived
+            derived_rates::rate_P31_to_He4_Al27_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P32_to_n_P31_derived
+            derived_rates::rate_P32_to_n_P31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P32_to_p_Si31_derived
+            derived_rates::rate_P32_to_p_Si31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P33_to_n_P32_derived
+            derived_rates::rate_P33_to_n_P32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P33_to_p_Si32_derived
+            derived_rates::rate_P33_to_p_Si32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S32_to_p_P31_derived
+            derived_rates::rate_S32_to_p_P31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S32_to_He4_Si28_derived
+            derived_rates::rate_S32_to_He4_Si28_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S33_to_n_S32_derived
+            derived_rates::rate_S33_to_n_S32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S33_to_p_P32_derived
+            derived_rates::rate_S33_to_p_P32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S33_to_He4_Si29_derived
+            derived_rates::rate_S33_to_He4_Si29_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S34_to_n_S33_derived
+            derived_rates::rate_S34_to_n_S33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S34_to_p_P33_derived
+            derived_rates::rate_S34_to_p_P33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S34_to_He4_Si30_derived
+            derived_rates::rate_S34_to_He4_Si30_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S35_to_n_S34_derived
+            derived_rates::rate_S35_to_n_S34_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S35_to_He4_Si31_derived
+            derived_rates::rate_S35_to_He4_Si31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S36_to_n_S35_derived
+            derived_rates::rate_S36_to_n_S35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S36_to_He4_Si32_derived
+            derived_rates::rate_S36_to_He4_Si32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl33_to_p_S32_derived
+            derived_rates::rate_Cl33_to_p_S32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl33_to_He4_P29_derived
+            derived_rates::rate_Cl33_to_He4_P29_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl34_to_n_Cl33_derived
+            derived_rates::rate_Cl34_to_n_Cl33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl34_to_p_S33_derived
+            derived_rates::rate_Cl34_to_p_S33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl34_to_He4_P30_derived
+            derived_rates::rate_Cl34_to_He4_P30_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl35_to_n_Cl34_derived
+            derived_rates::rate_Cl35_to_n_Cl34_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl35_to_p_S34_derived
+            derived_rates::rate_Cl35_to_p_S34_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl35_to_He4_P31_derived
+            derived_rates::rate_Cl35_to_He4_P31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl36_to_n_Cl35_derived
+            derived_rates::rate_Cl36_to_n_Cl35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl36_to_p_S35_derived
+            derived_rates::rate_Cl36_to_p_S35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl36_to_He4_P32_derived
+            derived_rates::rate_Cl36_to_He4_P32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl37_to_n_Cl36_derived
+            derived_rates::rate_Cl37_to_n_Cl36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl37_to_p_S36_derived
+            derived_rates::rate_Cl37_to_p_S36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cl37_to_He4_P33_derived
+            derived_rates::rate_Cl37_to_He4_P33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar36_to_p_Cl35_derived
+            derived_rates::rate_Ar36_to_p_Cl35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar36_to_He4_S32_derived
+            derived_rates::rate_Ar36_to_He4_S32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar37_to_n_Ar36_derived
+            derived_rates::rate_Ar37_to_n_Ar36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar37_to_p_Cl36_derived
+            derived_rates::rate_Ar37_to_p_Cl36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar37_to_He4_S33_derived
+            derived_rates::rate_Ar37_to_He4_S33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar38_to_n_Ar37_derived
+            derived_rates::rate_Ar38_to_n_Ar37_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar38_to_p_Cl37_derived
+            derived_rates::rate_Ar38_to_p_Cl37_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar38_to_He4_S34_derived
+            derived_rates::rate_Ar38_to_He4_S34_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar39_to_n_Ar38_derived
+            derived_rates::rate_Ar39_to_n_Ar38_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar39_to_He4_S35_derived
+            derived_rates::rate_Ar39_to_He4_S35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar40_to_n_Ar39_derived
+            derived_rates::rate_Ar40_to_n_Ar39_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar40_to_He4_S36_derived
+            derived_rates::rate_Ar40_to_He4_S36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K37_to_p_Ar36_derived
+            derived_rates::rate_K37_to_p_Ar36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K37_to_He4_Cl33_derived
+            derived_rates::rate_K37_to_He4_Cl33_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K38_to_n_K37_derived
+            derived_rates::rate_K38_to_n_K37_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K38_to_p_Ar37_derived
+            derived_rates::rate_K38_to_p_Ar37_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K38_to_He4_Cl34_derived
+            derived_rates::rate_K38_to_He4_Cl34_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K39_to_n_K38_derived
+            derived_rates::rate_K39_to_n_K38_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K39_to_p_Ar38_derived
+            derived_rates::rate_K39_to_p_Ar38_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K39_to_He4_Cl35_derived
+            derived_rates::rate_K39_to_He4_Cl35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K40_to_n_K39_derived
+            derived_rates::rate_K40_to_n_K39_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K40_to_p_Ar39_derived
+            derived_rates::rate_K40_to_p_Ar39_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K40_to_He4_Cl36_derived
+            derived_rates::rate_K40_to_He4_Cl36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K41_to_n_K40_derived
+            derived_rates::rate_K41_to_n_K40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K41_to_p_Ar40_derived
+            derived_rates::rate_K41_to_p_Ar40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // K41_to_He4_Cl37_derived
+            derived_rates::rate_K41_to_He4_Cl37_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca40_to_p_K39_derived
+            derived_rates::rate_Ca40_to_p_K39_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca40_to_He4_Ar36_derived
+            derived_rates::rate_Ca40_to_He4_Ar36_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca41_to_n_Ca40_derived
+            derived_rates::rate_Ca41_to_n_Ca40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca41_to_p_K40_derived
+            derived_rates::rate_Ca41_to_p_K40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca41_to_He4_Ar37_derived
+            derived_rates::rate_Ca41_to_He4_Ar37_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca42_to_n_Ca41_derived
+            derived_rates::rate_Ca42_to_n_Ca41_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca42_to_p_K41_derived
+            derived_rates::rate_Ca42_to_p_K41_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca42_to_He4_Ar38_derived
+            derived_rates::rate_Ca42_to_He4_Ar38_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca43_to_n_Ca42_derived
+            derived_rates::rate_Ca43_to_n_Ca42_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca43_to_He4_Ar39_derived
+            derived_rates::rate_Ca43_to_He4_Ar39_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca44_to_n_Ca43_derived
+            derived_rates::rate_Ca44_to_n_Ca43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca44_to_He4_Ar40_derived
+            derived_rates::rate_Ca44_to_He4_Ar40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca45_to_n_Ca44_derived
+            derived_rates::rate_Ca45_to_n_Ca44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca46_to_n_Ca45_derived
+            derived_rates::rate_Ca46_to_n_Ca45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca47_to_n_Ca46_derived
+            derived_rates::rate_Ca47_to_n_Ca46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca48_to_n_Ca47_derived
+            derived_rates::rate_Ca48_to_n_Ca47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc43_to_p_Ca42_derived
+            derived_rates::rate_Sc43_to_p_Ca42_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc43_to_He4_K39_derived
+            derived_rates::rate_Sc43_to_He4_K39_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc44_to_n_Sc43_derived
+            derived_rates::rate_Sc44_to_n_Sc43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc44_to_p_Ca43_derived
+            derived_rates::rate_Sc44_to_p_Ca43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc44_to_He4_K40_derived
+            derived_rates::rate_Sc44_to_He4_K40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc45_to_n_Sc44_derived
+            derived_rates::rate_Sc45_to_n_Sc44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc45_to_p_Ca44_derived
+            derived_rates::rate_Sc45_to_p_Ca44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc45_to_He4_K41_derived
+            derived_rates::rate_Sc45_to_He4_K41_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc46_to_n_Sc45_derived
+            derived_rates::rate_Sc46_to_n_Sc45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc46_to_p_Ca45_derived
+            derived_rates::rate_Sc46_to_p_Ca45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc47_to_n_Sc46_derived
+            derived_rates::rate_Sc47_to_n_Sc46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc47_to_p_Ca46_derived
+            derived_rates::rate_Sc47_to_p_Ca46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc48_to_n_Sc47_derived
+            derived_rates::rate_Sc48_to_n_Sc47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc48_to_p_Ca47_derived
+            derived_rates::rate_Sc48_to_p_Ca47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc49_to_n_Sc48_derived
+            derived_rates::rate_Sc49_to_n_Sc48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc49_to_p_Ca48_derived
+            derived_rates::rate_Sc49_to_p_Ca48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti44_to_p_Sc43_derived
+            derived_rates::rate_Ti44_to_p_Sc43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti44_to_He4_Ca40_derived
+            derived_rates::rate_Ti44_to_He4_Ca40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti45_to_n_Ti44_derived
+            derived_rates::rate_Ti45_to_n_Ti44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti45_to_p_Sc44_derived
+            derived_rates::rate_Ti45_to_p_Sc44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti45_to_He4_Ca41_derived
+            derived_rates::rate_Ti45_to_He4_Ca41_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti46_to_n_Ti45_derived
+            derived_rates::rate_Ti46_to_n_Ti45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti46_to_p_Sc45_derived
+            derived_rates::rate_Ti46_to_p_Sc45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti46_to_He4_Ca42_derived
+            derived_rates::rate_Ti46_to_He4_Ca42_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti47_to_n_Ti46_derived
+            derived_rates::rate_Ti47_to_n_Ti46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti47_to_p_Sc46_derived
+            derived_rates::rate_Ti47_to_p_Sc46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti47_to_He4_Ca43_derived
+            derived_rates::rate_Ti47_to_He4_Ca43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti48_to_n_Ti47_derived
+            derived_rates::rate_Ti48_to_n_Ti47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti48_to_p_Sc47_derived
+            derived_rates::rate_Ti48_to_p_Sc47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti48_to_He4_Ca44_derived
+            derived_rates::rate_Ti48_to_He4_Ca44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti49_to_n_Ti48_derived
+            derived_rates::rate_Ti49_to_n_Ti48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti49_to_p_Sc48_derived
+            derived_rates::rate_Ti49_to_p_Sc48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti49_to_He4_Ca45_derived
+            derived_rates::rate_Ti49_to_He4_Ca45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti50_to_n_Ti49_derived
+            derived_rates::rate_Ti50_to_n_Ti49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti50_to_p_Sc49_derived
+            derived_rates::rate_Ti50_to_p_Sc49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti50_to_He4_Ca46_derived
+            derived_rates::rate_Ti50_to_He4_Ca46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti51_to_n_Ti50_derived
+            derived_rates::rate_Ti51_to_n_Ti50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti51_to_He4_Ca47_derived
+            derived_rates::rate_Ti51_to_He4_Ca47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V46_to_p_Ti45_derived
+            derived_rates::rate_V46_to_p_Ti45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V47_to_n_V46_derived
+            derived_rates::rate_V47_to_n_V46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V47_to_p_Ti46_derived
+            derived_rates::rate_V47_to_p_Ti46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V47_to_He4_Sc43_derived
+            derived_rates::rate_V47_to_He4_Sc43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V48_to_n_V47_derived
+            derived_rates::rate_V48_to_n_V47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V48_to_p_Ti47_derived
+            derived_rates::rate_V48_to_p_Ti47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V48_to_He4_Sc44_derived
+            derived_rates::rate_V48_to_He4_Sc44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V49_to_n_V48_derived
+            derived_rates::rate_V49_to_n_V48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V49_to_p_Ti48_derived
+            derived_rates::rate_V49_to_p_Ti48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V49_to_He4_Sc45_derived
+            derived_rates::rate_V49_to_He4_Sc45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V50_to_n_V49_derived
+            derived_rates::rate_V50_to_n_V49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V50_to_p_Ti49_derived
+            derived_rates::rate_V50_to_p_Ti49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V50_to_He4_Sc46_derived
+            derived_rates::rate_V50_to_He4_Sc46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V51_to_n_V50_derived
+            derived_rates::rate_V51_to_n_V50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V51_to_p_Ti50_derived
+            derived_rates::rate_V51_to_p_Ti50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V51_to_He4_Sc47_derived
+            derived_rates::rate_V51_to_He4_Sc47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V52_to_n_V51_derived
+            derived_rates::rate_V52_to_n_V51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V52_to_p_Ti51_derived
+            derived_rates::rate_V52_to_p_Ti51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V52_to_He4_Sc48_derived
+            derived_rates::rate_V52_to_He4_Sc48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr48_to_p_V47_derived
+            derived_rates::rate_Cr48_to_p_V47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr48_to_He4_Ti44_derived
+            derived_rates::rate_Cr48_to_He4_Ti44_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr49_to_n_Cr48_derived
+            derived_rates::rate_Cr49_to_n_Cr48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr49_to_p_V48_derived
+            derived_rates::rate_Cr49_to_p_V48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr49_to_He4_Ti45_derived
+            derived_rates::rate_Cr49_to_He4_Ti45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr50_to_n_Cr49_derived
+            derived_rates::rate_Cr50_to_n_Cr49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr50_to_p_V49_derived
+            derived_rates::rate_Cr50_to_p_V49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr50_to_He4_Ti46_derived
+            derived_rates::rate_Cr50_to_He4_Ti46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr51_to_n_Cr50_derived
+            derived_rates::rate_Cr51_to_n_Cr50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr51_to_p_V50_derived
+            derived_rates::rate_Cr51_to_p_V50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr51_to_He4_Ti47_derived
+            derived_rates::rate_Cr51_to_He4_Ti47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr52_to_n_Cr51_derived
+            derived_rates::rate_Cr52_to_n_Cr51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr52_to_p_V51_derived
+            derived_rates::rate_Cr52_to_p_V51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr52_to_He4_Ti48_derived
+            derived_rates::rate_Cr52_to_He4_Ti48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr53_to_n_Cr52_derived
+            derived_rates::rate_Cr53_to_n_Cr52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr53_to_p_V52_derived
+            derived_rates::rate_Cr53_to_p_V52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr53_to_He4_Ti49_derived
+            derived_rates::rate_Cr53_to_He4_Ti49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr54_to_n_Cr53_derived
+            derived_rates::rate_Cr54_to_n_Cr53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr54_to_He4_Ti50_derived
+            derived_rates::rate_Cr54_to_He4_Ti50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn50_to_p_Cr49_derived
+            derived_rates::rate_Mn50_to_p_Cr49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn50_to_He4_V46_derived
+            derived_rates::rate_Mn50_to_He4_V46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn51_to_n_Mn50_derived
+            derived_rates::rate_Mn51_to_n_Mn50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn51_to_p_Cr50_derived
+            derived_rates::rate_Mn51_to_p_Cr50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn51_to_He4_V47_derived
+            derived_rates::rate_Mn51_to_He4_V47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn52_to_n_Mn51_derived
+            derived_rates::rate_Mn52_to_n_Mn51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn52_to_p_Cr51_derived
+            derived_rates::rate_Mn52_to_p_Cr51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn52_to_He4_V48_derived
+            derived_rates::rate_Mn52_to_He4_V48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn53_to_n_Mn52_derived
+            derived_rates::rate_Mn53_to_n_Mn52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn53_to_p_Cr52_derived
+            derived_rates::rate_Mn53_to_p_Cr52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn53_to_He4_V49_derived
+            derived_rates::rate_Mn53_to_He4_V49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn54_to_n_Mn53_derived
+            derived_rates::rate_Mn54_to_n_Mn53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn54_to_p_Cr53_derived
+            derived_rates::rate_Mn54_to_p_Cr53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn54_to_He4_V50_derived
+            derived_rates::rate_Mn54_to_He4_V50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn55_to_n_Mn54_derived
+            derived_rates::rate_Mn55_to_n_Mn54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn55_to_p_Cr54_derived
+            derived_rates::rate_Mn55_to_p_Cr54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn55_to_He4_V51_derived
+            derived_rates::rate_Mn55_to_He4_V51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe52_to_p_Mn51_derived
+            derived_rates::rate_Fe52_to_p_Mn51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe52_to_He4_Cr48_derived
+            derived_rates::rate_Fe52_to_He4_Cr48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe53_to_n_Fe52_derived
+            derived_rates::rate_Fe53_to_n_Fe52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe53_to_p_Mn52_derived
+            derived_rates::rate_Fe53_to_p_Mn52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe53_to_He4_Cr49_derived
+            derived_rates::rate_Fe53_to_He4_Cr49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe54_to_n_Fe53_derived
+            derived_rates::rate_Fe54_to_n_Fe53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe54_to_p_Mn53_derived
+            derived_rates::rate_Fe54_to_p_Mn53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe54_to_He4_Cr50_derived
+            derived_rates::rate_Fe54_to_He4_Cr50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe55_to_n_Fe54_derived
+            derived_rates::rate_Fe55_to_n_Fe54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe55_to_p_Mn54_derived
+            derived_rates::rate_Fe55_to_p_Mn54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe55_to_He4_Cr51_derived
+            derived_rates::rate_Fe55_to_He4_Cr51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe56_to_n_Fe55_derived
+            derived_rates::rate_Fe56_to_n_Fe55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe56_to_p_Mn55_derived
+            derived_rates::rate_Fe56_to_p_Mn55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe56_to_He4_Cr52_derived
+            derived_rates::rate_Fe56_to_He4_Cr52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe57_to_n_Fe56_derived
+            derived_rates::rate_Fe57_to_n_Fe56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe57_to_He4_Cr53_derived
+            derived_rates::rate_Fe57_to_He4_Cr53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe58_to_n_Fe57_derived
+            derived_rates::rate_Fe58_to_n_Fe57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Fe58_to_He4_Cr54_derived
+            derived_rates::rate_Fe58_to_He4_Cr54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co53_to_p_Fe52_derived
+            derived_rates::rate_Co53_to_p_Fe52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co54_to_n_Co53_derived
+            derived_rates::rate_Co54_to_n_Co53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co54_to_p_Fe53_derived
+            derived_rates::rate_Co54_to_p_Fe53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co54_to_He4_Mn50_derived
+            derived_rates::rate_Co54_to_He4_Mn50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co55_to_n_Co54_derived
+            derived_rates::rate_Co55_to_n_Co54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co55_to_p_Fe54_derived
+            derived_rates::rate_Co55_to_p_Fe54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co55_to_He4_Mn51_derived
+            derived_rates::rate_Co55_to_He4_Mn51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co56_to_n_Co55_derived
+            derived_rates::rate_Co56_to_n_Co55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co56_to_p_Fe55_derived
+            derived_rates::rate_Co56_to_p_Fe55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co56_to_He4_Mn52_derived
+            derived_rates::rate_Co56_to_He4_Mn52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co57_to_n_Co56_derived
+            derived_rates::rate_Co57_to_n_Co56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co57_to_p_Fe56_derived
+            derived_rates::rate_Co57_to_p_Fe56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co57_to_He4_Mn53_derived
+            derived_rates::rate_Co57_to_He4_Mn53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co58_to_n_Co57_derived
+            derived_rates::rate_Co58_to_n_Co57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co58_to_p_Fe57_derived
+            derived_rates::rate_Co58_to_p_Fe57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co58_to_He4_Mn54_derived
+            derived_rates::rate_Co58_to_He4_Mn54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co59_to_n_Co58_derived
+            derived_rates::rate_Co59_to_n_Co58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co59_to_p_Fe58_derived
+            derived_rates::rate_Co59_to_p_Fe58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Co59_to_He4_Mn55_derived
+            derived_rates::rate_Co59_to_He4_Mn55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni56_to_p_Co55_derived
+            derived_rates::rate_Ni56_to_p_Co55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni56_to_He4_Fe52_derived
+            derived_rates::rate_Ni56_to_He4_Fe52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni57_to_n_Ni56_derived
+            derived_rates::rate_Ni57_to_n_Ni56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni57_to_p_Co56_derived
+            derived_rates::rate_Ni57_to_p_Co56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni57_to_He4_Fe53_derived
+            derived_rates::rate_Ni57_to_He4_Fe53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni58_to_n_Ni57_derived
+            derived_rates::rate_Ni58_to_n_Ni57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni58_to_p_Co57_derived
+            derived_rates::rate_Ni58_to_p_Co57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni58_to_He4_Fe54_derived
+            derived_rates::rate_Ni58_to_He4_Fe54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni59_to_n_Ni58_derived
+            derived_rates::rate_Ni59_to_n_Ni58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni59_to_p_Co58_derived
+            derived_rates::rate_Ni59_to_p_Co58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni59_to_He4_Fe55_derived
+            derived_rates::rate_Ni59_to_He4_Fe55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni60_to_n_Ni59_derived
+            derived_rates::rate_Ni60_to_n_Ni59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni60_to_p_Co59_derived
+            derived_rates::rate_Ni60_to_p_Co59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni60_to_He4_Fe56_derived
+            derived_rates::rate_Ni60_to_He4_Fe56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni61_to_n_Ni60_derived
+            derived_rates::rate_Ni61_to_n_Ni60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni61_to_He4_Fe57_derived
+            derived_rates::rate_Ni61_to_He4_Fe57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni62_to_n_Ni61_derived
+            derived_rates::rate_Ni62_to_n_Ni61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni62_to_He4_Fe58_derived
+            derived_rates::rate_Ni62_to_He4_Fe58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni63_to_n_Ni62_derived
+            derived_rates::rate_Ni63_to_n_Ni62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ni64_to_n_Ni63_derived
+            derived_rates::rate_Ni64_to_n_Ni63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu57_to_p_Ni56_derived
+            derived_rates::rate_Cu57_to_p_Ni56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu57_to_He4_Co53_derived
+            derived_rates::rate_Cu57_to_He4_Co53_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu58_to_n_Cu57_derived
+            derived_rates::rate_Cu58_to_n_Cu57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu58_to_p_Ni57_derived
+            derived_rates::rate_Cu58_to_p_Ni57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu58_to_He4_Co54_derived
+            derived_rates::rate_Cu58_to_He4_Co54_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu59_to_n_Cu58_derived
+            derived_rates::rate_Cu59_to_n_Cu58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu59_to_p_Ni58_derived
+            derived_rates::rate_Cu59_to_p_Ni58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu59_to_He4_Co55_derived
+            derived_rates::rate_Cu59_to_He4_Co55_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu60_to_n_Cu59_derived
+            derived_rates::rate_Cu60_to_n_Cu59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu60_to_p_Ni59_derived
+            derived_rates::rate_Cu60_to_p_Ni59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu60_to_He4_Co56_derived
+            derived_rates::rate_Cu60_to_He4_Co56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu61_to_n_Cu60_derived
+            derived_rates::rate_Cu61_to_n_Cu60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu61_to_p_Ni60_derived
+            derived_rates::rate_Cu61_to_p_Ni60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu61_to_He4_Co57_derived
+            derived_rates::rate_Cu61_to_He4_Co57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu62_to_n_Cu61_derived
+            derived_rates::rate_Cu62_to_n_Cu61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu62_to_p_Ni61_derived
+            derived_rates::rate_Cu62_to_p_Ni61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu62_to_He4_Co58_derived
+            derived_rates::rate_Cu62_to_He4_Co58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu63_to_n_Cu62_derived
+            derived_rates::rate_Cu63_to_n_Cu62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu63_to_p_Ni62_derived
+            derived_rates::rate_Cu63_to_p_Ni62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu63_to_He4_Co59_derived
+            derived_rates::rate_Cu63_to_He4_Co59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu64_to_n_Cu63_derived
+            derived_rates::rate_Cu64_to_n_Cu63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu64_to_p_Ni63_derived
+            derived_rates::rate_Cu64_to_p_Ni63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu65_to_n_Cu64_derived
+            derived_rates::rate_Cu65_to_n_Cu64_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cu65_to_p_Ni64_derived
+            derived_rates::rate_Cu65_to_p_Ni64_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn59_to_p_Cu58_derived
+            derived_rates::rate_Zn59_to_p_Cu58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn60_to_n_Zn59_derived
+            derived_rates::rate_Zn60_to_n_Zn59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn60_to_p_Cu59_derived
+            derived_rates::rate_Zn60_to_p_Cu59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn60_to_He4_Ni56_derived
+            derived_rates::rate_Zn60_to_He4_Ni56_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn61_to_n_Zn60_derived
+            derived_rates::rate_Zn61_to_n_Zn60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn61_to_p_Cu60_derived
+            derived_rates::rate_Zn61_to_p_Cu60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn61_to_He4_Ni57_derived
+            derived_rates::rate_Zn61_to_He4_Ni57_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn62_to_n_Zn61_derived
+            derived_rates::rate_Zn62_to_n_Zn61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn62_to_p_Cu61_derived
+            derived_rates::rate_Zn62_to_p_Cu61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn62_to_He4_Ni58_derived
+            derived_rates::rate_Zn62_to_He4_Ni58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn63_to_n_Zn62_derived
+            derived_rates::rate_Zn63_to_n_Zn62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn63_to_p_Cu62_derived
+            derived_rates::rate_Zn63_to_p_Cu62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn63_to_He4_Ni59_derived
+            derived_rates::rate_Zn63_to_He4_Ni59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn64_to_n_Zn63_derived
+            derived_rates::rate_Zn64_to_n_Zn63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn64_to_p_Cu63_derived
+            derived_rates::rate_Zn64_to_p_Cu63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn64_to_He4_Ni60_derived
+            derived_rates::rate_Zn64_to_He4_Ni60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn65_to_n_Zn64_derived
+            derived_rates::rate_Zn65_to_n_Zn64_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn65_to_p_Cu64_derived
+            derived_rates::rate_Zn65_to_p_Cu64_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn65_to_He4_Ni61_derived
+            derived_rates::rate_Zn65_to_He4_Ni61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn66_to_n_Zn65_derived
+            derived_rates::rate_Zn66_to_n_Zn65_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn66_to_p_Cu65_derived
+            derived_rates::rate_Zn66_to_p_Cu65_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Zn66_to_He4_Ni62_derived
+            derived_rates::rate_Zn66_to_He4_Ni62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga62_to_p_Zn61_derived
+            derived_rates::rate_Ga62_to_p_Zn61_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga62_to_He4_Cu58_derived
+            derived_rates::rate_Ga62_to_He4_Cu58_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga63_to_n_Ga62_derived
+            derived_rates::rate_Ga63_to_n_Ga62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga63_to_p_Zn62_derived
+            derived_rates::rate_Ga63_to_p_Zn62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga63_to_He4_Cu59_derived
+            derived_rates::rate_Ga63_to_He4_Cu59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga64_to_n_Ga63_derived
+            derived_rates::rate_Ga64_to_n_Ga63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga64_to_p_Zn63_derived
+            derived_rates::rate_Ga64_to_p_Zn63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ga64_to_He4_Cu60_derived
+            derived_rates::rate_Ga64_to_He4_Cu60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ge63_to_p_Ga62_derived
+            derived_rates::rate_Ge63_to_p_Ga62_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ge63_to_He4_Zn59_derived
+            derived_rates::rate_Ge63_to_He4_Zn59_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ge64_to_n_Ge63_derived
+            derived_rates::rate_Ge64_to_n_Ge63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ge64_to_p_Ga63_derived
+            derived_rates::rate_Ge64_to_p_Ga63_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ge64_to_He4_Zn60_derived
+            derived_rates::rate_Ge64_to_He4_Zn60_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Li6_to_n_p_He4_derived
+            derived_rates::rate_Li6_to_n_p_He4_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Be9_to_n_He4_He4_derived
+            derived_rates::rate_Be9_to_n_He4_He4_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // C12_to_3He4_derived
+            derived_rates::rate_C12_to_3He4_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He3_n_to_d_d_derived
+            derived_rates::rate_He3_n_to_d_d_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // He3_He4_to_p_Li6_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He3_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He3_He4);
+            }
+#endif
+            derived_rates::rate_He3_He4_to_p_Li6_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_p_to_d_He3_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_He4);
+            }
+#endif
+            derived_rates::rate_He4_p_to_d_He3_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_to_n_Be7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4);
+            }
+#endif
+            derived_rates::rate_He4_He4_to_n_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_to_p_Li7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4);
+            }
+#endif
+            derived_rates::rate_He4_He4_to_p_Li7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Li6_He4_to_p_Be9_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Li6);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Li6);
+            }
+#endif
+            derived_rates::rate_Li6_He4_to_p_Be9_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Li7_p_to_n_Be7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Li7);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Li7);
+            }
+#endif
+            derived_rates::rate_Li7_p_to_n_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Li7_p_to_d_Li6_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Li7);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Li7);
+            }
+#endif
+            derived_rates::rate_Li7_p_to_d_Li6_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Li7_He4_to_n_B10_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Li7);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Li7);
+            }
+#endif
+            derived_rates::rate_Li7_He4_to_n_B10_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Be7_n_to_d_Li6_derived
+            derived_rates::rate_Be7_n_to_d_Li6_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Be7_He4_to_p_B10_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Be7);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Be7);
+            }
+#endif
+            derived_rates::rate_Be7_He4_to_p_B10_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C12_n_to_He4_Be9_derived
+            derived_rates::rate_C12_n_to_He4_Be9_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // C12_He4_to_n_O15_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_C12);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C12);
+            }
+#endif
+            derived_rates::rate_C12_He4_to_n_O15_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C12_He4_to_p_N15_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_C12);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C12);
+            }
+#endif
+            derived_rates::rate_C12_He4_to_p_N15_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C12_C12_to_n_Mg23_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_C12_C12);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_C12_C12);
+            }
+#endif
+            derived_rates::rate_C12_C12_to_n_Mg23_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C13_p_to_He4_B10_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_C13);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_C13);
+            }
+#endif
+            derived_rates::rate_C13_p_to_He4_B10_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C14_p_to_n_N14_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_C14);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_C14);
+            }
+#endif
+            derived_rates::rate_C14_p_to_n_N14_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C14_p_to_He4_B11_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_C14);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_C14);
+            }
+#endif
+            derived_rates::rate_C14_p_to_He4_B11_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // C14_He4_to_n_O17_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_C14);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C14);
+            }
+#endif
+            derived_rates::rate_C14_He4_to_n_O17_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // N13_n_to_p_C13_derived
+            derived_rates::rate_N13_n_to_p_C13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N13_n_to_He4_B10_derived
+            derived_rates::rate_N13_n_to_He4_B10_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N14_n_to_d_C13_derived
+            derived_rates::rate_N14_n_to_d_C13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N14_n_to_He4_B11_derived
+            derived_rates::rate_N14_n_to_He4_B11_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N14_He4_to_p_O17_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_N14);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N14);
+            }
+#endif
+            derived_rates::rate_N14_He4_to_p_O17_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // N15_n_to_d_C14_derived
+            derived_rates::rate_N15_n_to_d_C14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // N15_He4_to_n_F18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_N15);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N15);
+            }
+#endif
+            derived_rates::rate_N15_He4_to_n_F18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // N15_He4_to_p_O18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_N15);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N15);
+            }
+#endif
+            derived_rates::rate_N15_He4_to_p_O18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O14_n_to_p_N14_derived
+            derived_rates::rate_O14_n_to_p_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O15_n_to_p_N15_derived
+            derived_rates::rate_O15_n_to_p_N15_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O15_He4_to_n_Ne18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_O15);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O15);
+            }
+#endif
+            derived_rates::rate_O15_He4_to_n_Ne18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O15_He4_to_p_F18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_O15);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O15);
+            }
+#endif
+            derived_rates::rate_O15_He4_to_p_F18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O16_n_to_He4_C13_derived
+            derived_rates::rate_O16_n_to_He4_C13_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // O16_p_to_He4_N13_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_O16);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O16);
+            }
+#endif
+            derived_rates::rate_O16_p_to_He4_N13_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O16_He4_to_n_Ne19_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_O16);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O16);
+            }
+#endif
+            derived_rates::rate_O16_He4_to_n_Ne19_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O16_He4_to_p_F19_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_O16);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O16);
+            }
+#endif
+            derived_rates::rate_O16_He4_to_p_F19_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O17_p_to_n_F17_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_O17);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O17);
+            }
+#endif
+            derived_rates::rate_O17_p_to_n_F17_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // O18_p_to_n_F18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_O18);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O18);
+            }
+#endif
+            derived_rates::rate_O18_p_to_n_F18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // F17_n_to_He4_N14_derived
+            derived_rates::rate_F17_n_to_He4_N14_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F17_p_to_He4_O14_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_F17);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_F17);
+            }
+#endif
+            derived_rates::rate_F17_p_to_He4_O14_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // F17_He4_to_p_Ne20_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_F17);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F17);
+            }
+#endif
+            derived_rates::rate_F17_He4_to_p_Ne20_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // F18_p_to_n_Ne18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_F18);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_F18);
+            }
+#endif
+            derived_rates::rate_F18_p_to_n_Ne18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // F18_He4_to_n_Na21_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_F18);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F18);
+            }
+#endif
+            derived_rates::rate_F18_He4_to_n_Na21_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // F19_He4_to_n_Na22_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_F19);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F19);
+            }
+#endif
+            derived_rates::rate_F19_He4_to_n_Na22_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne19_n_to_p_F19_derived
+            derived_rates::rate_Ne19_n_to_p_F19_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne20_n_to_He4_O17_derived
+            derived_rates::rate_Ne20_n_to_He4_O17_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne20_He4_to_n_Mg23_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ne20);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ne20);
+            }
+#endif
+            derived_rates::rate_Ne20_He4_to_n_Mg23_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne20_He4_to_p_Na23_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ne20);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ne20);
+            }
+#endif
+            derived_rates::rate_Ne20_He4_to_p_Na23_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne20_He4_to_C12_C12_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ne20);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ne20);
+            }
+#endif
+            derived_rates::rate_Ne20_He4_to_C12_C12_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne21_n_to_He4_O18_derived
+            derived_rates::rate_Ne21_n_to_He4_O18_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ne21_p_to_n_Na21_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ne21);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne21);
+            }
+#endif
+            derived_rates::rate_Ne21_p_to_n_Na21_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne21_p_to_He4_F18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ne21);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne21);
+            }
+#endif
+            derived_rates::rate_Ne21_p_to_He4_F18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne22_p_to_n_Na22_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ne22);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne22);
+            }
+#endif
+            derived_rates::rate_Ne22_p_to_n_Na22_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ne22_p_to_He4_F19_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ne22);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne22);
+            }
+#endif
+            derived_rates::rate_Ne22_p_to_He4_F19_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Na21_p_to_He4_Ne18_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Na21);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Na21);
+            }
+#endif
+            derived_rates::rate_Na21_p_to_He4_Ne18_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Na21_He4_to_p_Mg24_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Na21);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Na21);
+            }
+#endif
+            derived_rates::rate_Na21_He4_to_p_Mg24_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Na22_p_to_He4_Ne19_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Na22);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Na22);
+            }
+#endif
+            derived_rates::rate_Na22_p_to_He4_Ne19_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Na22_He4_to_n_Al25_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Na22);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Na22);
+            }
+#endif
+            derived_rates::rate_Na22_He4_to_n_Al25_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Na23_p_to_C12_C12_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Na23);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Na23);
+            }
+#endif
+            derived_rates::rate_Na23_p_to_C12_C12_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Na23_He4_to_n_Al26_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Na23);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Na23);
+            }
+#endif
+            derived_rates::rate_Na23_He4_to_n_Al26_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mg23_n_to_p_Na23_derived
+            derived_rates::rate_Mg23_n_to_p_Na23_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg24_n_to_He4_Ne21_derived
+            derived_rates::rate_Mg24_n_to_He4_Ne21_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg24_He4_to_p_Al27_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mg24);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mg24);
+            }
+#endif
+            derived_rates::rate_Mg24_He4_to_p_Al27_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mg24_He4_to_C12_O16_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mg24);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mg24);
+            }
+#endif
+            derived_rates::rate_Mg24_He4_to_C12_O16_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mg25_n_to_He4_Ne22_derived
+            derived_rates::rate_Mg25_n_to_He4_Ne22_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mg25_p_to_n_Al25_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mg25);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg25);
+            }
+#endif
+            derived_rates::rate_Mg25_p_to_n_Al25_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mg25_p_to_He4_Na22_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mg25);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg25);
+            }
+#endif
+            derived_rates::rate_Mg25_p_to_He4_Na22_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mg26_p_to_n_Al26_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mg26);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg26);
+            }
+#endif
+            derived_rates::rate_Mg26_p_to_n_Al26_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mg26_p_to_He4_Na23_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mg26);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg26);
+            }
+#endif
+            derived_rates::rate_Mg26_p_to_He4_Na23_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Al26_p_to_He4_Mg23_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Al26);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Al26);
+            }
+#endif
+            derived_rates::rate_Al26_p_to_He4_Mg23_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Al26_He4_to_n_P29_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Al26);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Al26);
+            }
+#endif
+            derived_rates::rate_Al26_He4_to_n_P29_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Al27_p_to_C12_O16_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Al27);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Al27);
+            }
+#endif
+            derived_rates::rate_Al27_p_to_C12_O16_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si28_n_to_He4_Mg25_derived
+            derived_rates::rate_Si28_n_to_He4_Mg25_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si28_p_to_He4_Al25_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Si28);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si28);
+            }
+#endif
+            derived_rates::rate_Si28_p_to_He4_Al25_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si28_He4_to_p_P31_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si28);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si28);
+            }
+#endif
+            derived_rates::rate_Si28_He4_to_p_P31_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si28_He4_to_C12_Ne20_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si28);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si28);
+            }
+#endif
+            derived_rates::rate_Si28_He4_to_C12_Ne20_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si28_He4_to_O16_O16_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si28);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si28);
+            }
+#endif
+            derived_rates::rate_Si28_He4_to_O16_O16_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si29_n_to_He4_Mg26_derived
+            derived_rates::rate_Si29_n_to_He4_Mg26_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Si29_p_to_n_P29_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Si29);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si29);
+            }
+#endif
+            derived_rates::rate_Si29_p_to_n_P29_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si29_p_to_He4_Al26_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Si29);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si29);
+            }
+#endif
+            derived_rates::rate_Si29_p_to_He4_Al26_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si29_He4_to_n_S32_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si29);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si29);
+            }
+#endif
+            derived_rates::rate_Si29_He4_to_n_S32_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si29_He4_to_p_P32_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si29);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si29);
+            }
+#endif
+            derived_rates::rate_Si29_He4_to_p_P32_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si30_p_to_n_P30_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Si30);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si30);
+            }
+#endif
+            derived_rates::rate_Si30_p_to_n_P30_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si30_p_to_He4_Al27_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Si30);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si30);
+            }
+#endif
+            derived_rates::rate_Si30_p_to_He4_Al27_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si30_He4_to_n_S33_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si30);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si30);
+            }
+#endif
+            derived_rates::rate_Si30_He4_to_n_S33_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si30_He4_to_p_P33_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si30);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si30);
+            }
+#endif
+            derived_rates::rate_Si30_He4_to_p_P33_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si32_p_to_n_P32_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Si32);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si32);
+            }
+#endif
+            derived_rates::rate_Si32_p_to_n_P32_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Si32_He4_to_n_S35_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Si32);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si32);
+            }
+#endif
+            derived_rates::rate_Si32_He4_to_n_S35_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P30_n_to_He4_Al27_derived
+            derived_rates::rate_P30_n_to_He4_Al27_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P30_He4_to_n_Cl33_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_P30);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P30);
+            }
+#endif
+            derived_rates::rate_P30_He4_to_n_Cl33_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P31_n_to_p_Si31_derived
+            derived_rates::rate_P31_n_to_p_Si31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // P31_p_to_C12_Ne20_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_P31);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_P31);
+            }
+#endif
+            derived_rates::rate_P31_p_to_C12_Ne20_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P31_p_to_O16_O16_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_P31);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_P31);
+            }
+#endif
+            derived_rates::rate_P31_p_to_O16_O16_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P31_He4_to_n_Cl34_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_P31);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P31);
+            }
+#endif
+            derived_rates::rate_P31_He4_to_n_Cl34_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P32_He4_to_n_Cl35_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_P32);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P32);
+            }
+#endif
+            derived_rates::rate_P32_He4_to_n_Cl35_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P32_He4_to_p_S35_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_P32);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P32);
+            }
+#endif
+            derived_rates::rate_P32_He4_to_p_S35_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P33_p_to_n_S33_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_P33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_P33);
+            }
+#endif
+            derived_rates::rate_P33_p_to_n_S33_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P33_He4_to_n_Cl36_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_P33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P33);
+            }
+#endif
+            derived_rates::rate_P33_He4_to_n_Cl36_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // P33_He4_to_p_S36_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_P33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P33);
+            }
+#endif
+            derived_rates::rate_P33_He4_to_p_S36_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S32_n_to_p_P32_derived
+            derived_rates::rate_S32_n_to_p_P32_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S32_p_to_He4_P29_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S32);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S32);
+            }
+#endif
+            derived_rates::rate_S32_p_to_He4_P29_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S32_He4_to_p_Cl35_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_S32);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S32);
+            }
+#endif
+            derived_rates::rate_S32_He4_to_p_Cl35_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S33_p_to_n_Cl33_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S33);
+            }
+#endif
+            derived_rates::rate_S33_p_to_n_Cl33_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S33_p_to_He4_P30_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S33);
+            }
+#endif
+            derived_rates::rate_S33_p_to_He4_P30_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S33_He4_to_n_Ar36_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_S33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S33);
+            }
+#endif
+            derived_rates::rate_S33_He4_to_n_Ar36_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S33_He4_to_p_Cl36_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_S33);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S33);
+            }
+#endif
+            derived_rates::rate_S33_He4_to_p_Cl36_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S34_n_to_He4_Si31_derived
+            derived_rates::rate_S34_n_to_He4_Si31_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // S34_p_to_n_Cl34_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S34);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S34);
+            }
+#endif
+            derived_rates::rate_S34_p_to_n_Cl34_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S34_p_to_He4_P31_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S34);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S34);
+            }
+#endif
+            derived_rates::rate_S34_p_to_He4_P31_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S35_p_to_n_Cl35_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S35);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S35);
+            }
+#endif
+            derived_rates::rate_S35_p_to_n_Cl35_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S36_p_to_n_Cl36_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_S36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S36);
+            }
+#endif
+            derived_rates::rate_S36_p_to_n_Cl36_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // S36_He4_to_n_Ar39_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_S36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S36);
+            }
+#endif
+            derived_rates::rate_S36_He4_to_n_Ar39_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl34_He4_to_n_K37_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cl34);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl34);
+            }
+#endif
+            derived_rates::rate_Cl34_He4_to_n_K37_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl35_He4_to_n_K38_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cl35);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl35);
+            }
+#endif
+            derived_rates::rate_Cl35_He4_to_n_K38_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl36_p_to_n_Ar36_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cl36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cl36);
+            }
+#endif
+            derived_rates::rate_Cl36_p_to_n_Ar36_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl36_He4_to_n_K39_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cl36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl36);
+            }
+#endif
+            derived_rates::rate_Cl36_He4_to_n_K39_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl36_He4_to_p_Ar39_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cl36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl36);
+            }
+#endif
+            derived_rates::rate_Cl36_He4_to_p_Ar39_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl37_p_to_n_Ar37_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cl37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cl37);
+            }
+#endif
+            derived_rates::rate_Cl37_p_to_n_Ar37_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl37_p_to_He4_S34_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cl37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cl37);
+            }
+#endif
+            derived_rates::rate_Cl37_p_to_He4_S34_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl37_He4_to_n_K40_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cl37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl37);
+            }
+#endif
+            derived_rates::rate_Cl37_He4_to_n_K40_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cl37_He4_to_p_Ar40_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cl37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl37);
+            }
+#endif
+            derived_rates::rate_Cl37_He4_to_p_Ar40_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar36_p_to_He4_Cl33_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar36);
+            }
+#endif
+            derived_rates::rate_Ar36_p_to_He4_Cl33_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar36_He4_to_p_K39_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar36);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar36);
+            }
+#endif
+            derived_rates::rate_Ar36_He4_to_p_K39_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar37_n_to_He4_S34_derived
+            derived_rates::rate_Ar37_n_to_He4_S34_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar37_p_to_n_K37_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar37);
+            }
+#endif
+            derived_rates::rate_Ar37_p_to_n_K37_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar37_p_to_He4_Cl34_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar37);
+            }
+#endif
+            derived_rates::rate_Ar37_p_to_He4_Cl34_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar37_He4_to_n_Ca40_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar37);
+            }
+#endif
+            derived_rates::rate_Ar37_He4_to_n_Ca40_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar37_He4_to_p_K40_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar37);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar37);
+            }
+#endif
+            derived_rates::rate_Ar37_He4_to_p_K40_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar38_n_to_He4_S35_derived
+            derived_rates::rate_Ar38_n_to_He4_S35_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ar38_p_to_n_K38_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar38);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar38);
+            }
+#endif
+            derived_rates::rate_Ar38_p_to_n_K38_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar38_p_to_He4_Cl35_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar38);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar38);
+            }
+#endif
+            derived_rates::rate_Ar38_p_to_He4_Cl35_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar38_He4_to_n_Ca41_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar38);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar38);
+            }
+#endif
+            derived_rates::rate_Ar38_He4_to_n_Ca41_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar38_He4_to_p_K41_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar38);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar38);
+            }
+#endif
+            derived_rates::rate_Ar38_He4_to_p_K41_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar39_p_to_n_K39_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar39);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar39);
+            }
+#endif
+            derived_rates::rate_Ar39_p_to_n_K39_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar39_He4_to_n_Ca42_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar39);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar39);
+            }
+#endif
+            derived_rates::rate_Ar39_He4_to_n_Ca42_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar40_p_to_n_K40_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ar40);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar40);
+            }
+#endif
+            derived_rates::rate_Ar40_p_to_n_K40_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ar40_He4_to_n_Ca43_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ar40);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar40);
+            }
+#endif
+            derived_rates::rate_Ar40_He4_to_n_Ca43_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // K39_He4_to_p_Ca42_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_K39);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_K39);
+            }
+#endif
+            derived_rates::rate_K39_He4_to_p_Ca42_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // K40_He4_to_n_Sc43_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_K40);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_K40);
+            }
+#endif
+            derived_rates::rate_K40_He4_to_n_Sc43_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca40_n_to_p_K40_derived
+            derived_rates::rate_Ca40_n_to_p_K40_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca40_p_to_He4_K37_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca40);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca40);
+            }
+#endif
+            derived_rates::rate_Ca40_p_to_He4_K37_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca40_He4_to_p_Sc43_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca40);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca40);
+            }
+#endif
+            derived_rates::rate_Ca40_He4_to_p_Sc43_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca41_n_to_p_K41_derived
+            derived_rates::rate_Ca41_n_to_p_K41_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ca41_p_to_He4_K38_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca41);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca41);
+            }
+#endif
+            derived_rates::rate_Ca41_p_to_He4_K38_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca41_He4_to_n_Ti44_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca41);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca41);
+            }
+#endif
+            derived_rates::rate_Ca41_He4_to_n_Ti44_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca41_He4_to_p_Sc44_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca41);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca41);
+            }
+#endif
+            derived_rates::rate_Ca41_He4_to_p_Sc44_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca42_He4_to_n_Ti45_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca42);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca42);
+            }
+#endif
+            derived_rates::rate_Ca42_He4_to_n_Ti45_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca42_He4_to_p_Sc45_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca42);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca42);
+            }
+#endif
+            derived_rates::rate_Ca42_He4_to_p_Sc45_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca43_p_to_n_Sc43_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca43);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca43);
+            }
+#endif
+            derived_rates::rate_Ca43_p_to_n_Sc43_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca43_p_to_He4_K40_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca43);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca43);
+            }
+#endif
+            derived_rates::rate_Ca43_p_to_He4_K40_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca43_He4_to_p_Sc46_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca43);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca43);
+            }
+#endif
+            derived_rates::rate_Ca43_He4_to_p_Sc46_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca44_p_to_n_Sc44_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca44);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca44);
+            }
+#endif
+            derived_rates::rate_Ca44_p_to_n_Sc44_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca44_p_to_He4_K41_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca44);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca44);
+            }
+#endif
+            derived_rates::rate_Ca44_p_to_He4_K41_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca44_He4_to_n_Ti47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca44);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca44);
+            }
+#endif
+            derived_rates::rate_Ca44_He4_to_n_Ti47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca44_He4_to_p_Sc47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca44);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca44);
+            }
+#endif
+            derived_rates::rate_Ca44_He4_to_p_Sc47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca45_p_to_n_Sc45_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca45);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca45);
+            }
+#endif
+            derived_rates::rate_Ca45_p_to_n_Sc45_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca45_He4_to_p_Sc48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca45);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca45);
+            }
+#endif
+            derived_rates::rate_Ca45_He4_to_p_Sc48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca46_p_to_n_Sc46_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca46);
+            }
+#endif
+            derived_rates::rate_Ca46_p_to_n_Sc46_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca46_He4_to_n_Ti49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca46);
+            }
+#endif
+            derived_rates::rate_Ca46_He4_to_n_Ti49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca46_He4_to_p_Sc49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca46);
+            }
+#endif
+            derived_rates::rate_Ca46_He4_to_p_Sc49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca48_p_to_n_Sc48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ca48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca48);
+            }
+#endif
+            derived_rates::rate_Ca48_p_to_n_Sc48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ca48_He4_to_n_Ti51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ca48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca48);
+            }
+#endif
+            derived_rates::rate_Ca48_He4_to_n_Ti51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc43_He4_to_n_V46_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Sc43);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc43);
+            }
+#endif
+            derived_rates::rate_Sc43_He4_to_n_V46_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc44_n_to_He4_K41_derived
+            derived_rates::rate_Sc44_n_to_He4_K41_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc44_p_to_n_Ti44_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Sc44);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Sc44);
+            }
+#endif
+            derived_rates::rate_Sc44_p_to_n_Ti44_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc44_He4_to_n_V47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Sc44);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc44);
+            }
+#endif
+            derived_rates::rate_Sc44_He4_to_n_V47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc45_p_to_n_Ti45_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Sc45);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Sc45);
+            }
+#endif
+            derived_rates::rate_Sc45_p_to_n_Ti45_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc45_He4_to_n_V48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Sc45);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc45);
+            }
+#endif
+            derived_rates::rate_Sc45_He4_to_n_V48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc47_n_to_p_Ca47_derived
+            derived_rates::rate_Sc47_n_to_p_Ca47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Sc47_p_to_n_Ti47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Sc47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Sc47);
+            }
+#endif
+            derived_rates::rate_Sc47_p_to_n_Ti47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc47_He4_to_n_V50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Sc47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc47);
+            }
+#endif
+            derived_rates::rate_Sc47_He4_to_n_V50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Sc49_He4_to_n_V52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Sc49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc49);
+            }
+#endif
+            derived_rates::rate_Sc49_He4_to_n_V52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti45_He4_to_n_Cr48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti45);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti45);
+            }
+#endif
+            derived_rates::rate_Ti45_He4_to_n_Cr48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti46_n_to_p_Sc46_derived
+            derived_rates::rate_Ti46_n_to_p_Sc46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti46_n_to_He4_Ca43_derived
+            derived_rates::rate_Ti46_n_to_He4_Ca43_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti46_p_to_n_V46_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti46);
+            }
+#endif
+            derived_rates::rate_Ti46_p_to_n_V46_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti46_p_to_He4_Sc43_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti46);
+            }
+#endif
+            derived_rates::rate_Ti46_p_to_He4_Sc43_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti46_He4_to_n_Cr49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti46);
+            }
+#endif
+            derived_rates::rate_Ti46_He4_to_n_Cr49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti46_He4_to_p_V49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti46);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti46);
+            }
+#endif
+            derived_rates::rate_Ti46_He4_to_p_V49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti47_p_to_n_V47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti47);
+            }
+#endif
+            derived_rates::rate_Ti47_p_to_n_V47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti47_p_to_He4_Sc44_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti47);
+            }
+#endif
+            derived_rates::rate_Ti47_p_to_He4_Sc44_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti47_He4_to_n_Cr50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti47);
+            }
+#endif
+            derived_rates::rate_Ti47_He4_to_n_Cr50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti47_He4_to_p_V50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti47);
+            }
+#endif
+            derived_rates::rate_Ti47_He4_to_p_V50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti48_n_to_p_Sc48_derived
+            derived_rates::rate_Ti48_n_to_p_Sc48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti48_n_to_He4_Ca45_derived
+            derived_rates::rate_Ti48_n_to_He4_Ca45_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti48_p_to_n_V48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti48);
+            }
+#endif
+            derived_rates::rate_Ti48_p_to_n_V48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti48_p_to_He4_Sc45_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti48);
+            }
+#endif
+            derived_rates::rate_Ti48_p_to_He4_Sc45_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti48_He4_to_n_Cr51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti48);
+            }
+#endif
+            derived_rates::rate_Ti48_He4_to_n_Cr51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti48_He4_to_p_V51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti48);
+            }
+#endif
+            derived_rates::rate_Ti48_He4_to_p_V51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti49_n_to_p_Sc49_derived
+            derived_rates::rate_Ti49_n_to_p_Sc49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti49_p_to_n_V49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti49);
+            }
+#endif
+            derived_rates::rate_Ti49_p_to_n_V49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti49_p_to_He4_Sc46_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti49);
+            }
+#endif
+            derived_rates::rate_Ti49_p_to_He4_Sc46_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti49_He4_to_p_V52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti49);
+            }
+#endif
+            derived_rates::rate_Ti49_He4_to_p_V52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti50_n_to_He4_Ca47_derived
+            derived_rates::rate_Ti50_n_to_He4_Ca47_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Ti50_p_to_n_V50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti50);
+            }
+#endif
+            derived_rates::rate_Ti50_p_to_n_V50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti50_p_to_He4_Sc47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti50);
+            }
+#endif
+            derived_rates::rate_Ti50_p_to_He4_Sc47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti50_He4_to_n_Cr53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ti50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti50);
+            }
+#endif
+            derived_rates::rate_Ti50_He4_to_n_Cr53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ti51_p_to_He4_Sc48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ti51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti51);
+            }
+#endif
+            derived_rates::rate_Ti51_p_to_He4_Sc48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V47_p_to_He4_Ti44_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_V47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V47);
+            }
+#endif
+            derived_rates::rate_V47_p_to_He4_Ti44_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V47_He4_to_n_Mn50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_V47);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V47);
+            }
+#endif
+            derived_rates::rate_V47_He4_to_n_Mn50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V48_p_to_n_Cr48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_V48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V48);
+            }
+#endif
+            derived_rates::rate_V48_p_to_n_Cr48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V48_p_to_He4_Ti45_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_V48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V48);
+            }
+#endif
+            derived_rates::rate_V48_p_to_He4_Ti45_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V48_He4_to_n_Mn51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_V48);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V48);
+            }
+#endif
+            derived_rates::rate_V48_He4_to_n_Mn51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V49_n_to_He4_Sc46_derived
+            derived_rates::rate_V49_n_to_He4_Sc46_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V49_p_to_n_Cr49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_V49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V49);
+            }
+#endif
+            derived_rates::rate_V49_p_to_n_Cr49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V49_He4_to_n_Mn52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_V49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V49);
+            }
+#endif
+            derived_rates::rate_V49_He4_to_n_Mn52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V50_He4_to_n_Mn53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_V50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V50);
+            }
+#endif
+            derived_rates::rate_V50_He4_to_n_Mn53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V51_n_to_p_Ti51_derived
+            derived_rates::rate_V51_n_to_p_Ti51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V51_n_to_He4_Sc48_derived
+            derived_rates::rate_V51_n_to_He4_Sc48_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // V51_p_to_n_Cr51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_V51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V51);
+            }
+#endif
+            derived_rates::rate_V51_p_to_n_Cr51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V51_He4_to_n_Mn54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_V51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V51);
+            }
+#endif
+            derived_rates::rate_V51_He4_to_n_Mn54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // V51_He4_to_p_Cr54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_V51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V51);
+            }
+#endif
+            derived_rates::rate_V51_He4_to_p_Cr54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr49_p_to_He4_V46_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr49);
+            }
+#endif
+            derived_rates::rate_Cr49_p_to_He4_V46_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr49_He4_to_n_Fe52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr49);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr49);
+            }
+#endif
+            derived_rates::rate_Cr49_He4_to_n_Fe52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr50_n_to_p_V50_derived
+            derived_rates::rate_Cr50_n_to_p_V50_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr50_p_to_n_Mn50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr50);
+            }
+#endif
+            derived_rates::rate_Cr50_p_to_n_Mn50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr50_p_to_He4_V47_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr50);
+            }
+#endif
+            derived_rates::rate_Cr50_p_to_He4_V47_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr50_He4_to_n_Fe53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr50);
+            }
+#endif
+            derived_rates::rate_Cr50_He4_to_n_Fe53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr50_He4_to_p_Mn53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr50);
+            }
+#endif
+            derived_rates::rate_Cr50_He4_to_p_Mn53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr51_p_to_n_Mn51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr51);
+            }
+#endif
+            derived_rates::rate_Cr51_p_to_n_Mn51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr51_p_to_He4_V48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr51);
+            }
+#endif
+            derived_rates::rate_Cr51_p_to_He4_V48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr51_He4_to_n_Fe54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr51);
+            }
+#endif
+            derived_rates::rate_Cr51_He4_to_n_Fe54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr51_He4_to_p_Mn54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr51);
+            }
+#endif
+            derived_rates::rate_Cr51_He4_to_p_Mn54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr52_n_to_p_V52_derived
+            derived_rates::rate_Cr52_n_to_p_V52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr52_n_to_He4_Ti49_derived
+            derived_rates::rate_Cr52_n_to_He4_Ti49_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr52_p_to_n_Mn52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr52);
+            }
+#endif
+            derived_rates::rate_Cr52_p_to_n_Mn52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr52_p_to_He4_V49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr52);
+            }
+#endif
+            derived_rates::rate_Cr52_p_to_He4_V49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr52_He4_to_n_Fe55_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr52);
+            }
+#endif
+            derived_rates::rate_Cr52_He4_to_n_Fe55_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr52_He4_to_p_Mn55_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr52);
+            }
+#endif
+            derived_rates::rate_Cr52_He4_to_p_Mn55_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr53_p_to_n_Mn53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr53);
+            }
+#endif
+            derived_rates::rate_Cr53_p_to_n_Mn53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr53_p_to_He4_V50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr53);
+            }
+#endif
+            derived_rates::rate_Cr53_p_to_He4_V50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr53_He4_to_n_Fe56_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr53);
+            }
+#endif
+            derived_rates::rate_Cr53_He4_to_n_Fe56_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr54_n_to_He4_Ti51_derived
+            derived_rates::rate_Cr54_n_to_He4_Ti51_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Cr54_p_to_n_Mn54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cr54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr54);
+            }
+#endif
+            derived_rates::rate_Cr54_p_to_n_Mn54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cr54_He4_to_n_Fe57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cr54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr54);
+            }
+#endif
+            derived_rates::rate_Cr54_He4_to_n_Fe57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn50_He4_to_n_Co53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn50);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn50);
+            }
+#endif
+            derived_rates::rate_Mn50_He4_to_n_Co53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn51_p_to_He4_Cr48_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mn51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn51);
+            }
+#endif
+            derived_rates::rate_Mn51_p_to_He4_Cr48_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn51_He4_to_n_Co54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn51);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn51);
+            }
+#endif
+            derived_rates::rate_Mn51_He4_to_n_Co54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn52_p_to_n_Fe52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mn52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn52);
+            }
+#endif
+            derived_rates::rate_Mn52_p_to_n_Fe52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn52_p_to_He4_Cr49_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mn52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn52);
+            }
+#endif
+            derived_rates::rate_Mn52_p_to_He4_Cr49_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn52_He4_to_n_Co55_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn52);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn52);
+            }
+#endif
+            derived_rates::rate_Mn52_He4_to_n_Co55_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn53_p_to_n_Fe53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mn53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn53);
+            }
+#endif
+            derived_rates::rate_Mn53_p_to_n_Fe53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn53_He4_to_n_Co56_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn53);
+            }
+#endif
+            derived_rates::rate_Mn53_He4_to_n_Co56_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn54_p_to_n_Fe54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mn54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn54);
+            }
+#endif
+            derived_rates::rate_Mn54_p_to_n_Fe54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn54_He4_to_n_Co57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn54);
+            }
+#endif
+            derived_rates::rate_Mn54_He4_to_n_Co57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn54_He4_to_p_Fe57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn54);
+            }
+#endif
+            derived_rates::rate_Mn54_He4_to_p_Fe57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn55_n_to_He4_V52_derived
+            derived_rates::rate_Mn55_n_to_He4_V52_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // Mn55_p_to_n_Fe55_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Mn55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn55);
+            }
+#endif
+            derived_rates::rate_Mn55_p_to_n_Fe55_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn55_He4_to_n_Co58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn55);
+            }
+#endif
+            derived_rates::rate_Mn55_He4_to_n_Co58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Mn55_He4_to_p_Fe58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Mn55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn55);
+            }
+#endif
+            derived_rates::rate_Mn55_He4_to_p_Fe58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe53_p_to_n_Co53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe53);
+            }
+#endif
+            derived_rates::rate_Fe53_p_to_n_Co53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe53_p_to_He4_Mn50_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe53);
+            }
+#endif
+            derived_rates::rate_Fe53_p_to_He4_Mn50_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe53_He4_to_n_Ni56_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe53);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe53);
+            }
+#endif
+            derived_rates::rate_Fe53_He4_to_n_Ni56_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe54_p_to_n_Co54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe54);
+            }
+#endif
+            derived_rates::rate_Fe54_p_to_n_Co54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe54_p_to_He4_Mn51_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe54);
+            }
+#endif
+            derived_rates::rate_Fe54_p_to_He4_Mn51_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe54_He4_to_n_Ni57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe54);
+            }
+#endif
+            derived_rates::rate_Fe54_He4_to_n_Ni57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe54_He4_to_p_Co57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe54);
+            }
+#endif
+            derived_rates::rate_Fe54_He4_to_p_Co57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe55_p_to_n_Co55_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe55);
+            }
+#endif
+            derived_rates::rate_Fe55_p_to_n_Co55_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe55_p_to_He4_Mn52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe55);
+            }
+#endif
+            derived_rates::rate_Fe55_p_to_He4_Mn52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe55_He4_to_n_Ni58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe55);
+            }
+#endif
+            derived_rates::rate_Fe55_He4_to_n_Ni58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe55_He4_to_p_Co58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe55);
+            }
+#endif
+            derived_rates::rate_Fe55_He4_to_p_Co58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe56_p_to_n_Co56_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe56);
+            }
+#endif
+            derived_rates::rate_Fe56_p_to_n_Co56_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe56_p_to_He4_Mn53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe56);
+            }
+#endif
+            derived_rates::rate_Fe56_p_to_He4_Mn53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe56_He4_to_n_Ni59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe56);
+            }
+#endif
+            derived_rates::rate_Fe56_He4_to_n_Ni59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe56_He4_to_p_Co59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe56);
+            }
+#endif
+            derived_rates::rate_Fe56_He4_to_p_Co59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe57_p_to_n_Co57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe57);
+            }
+#endif
+            derived_rates::rate_Fe57_p_to_n_Co57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe57_He4_to_n_Ni60_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe57);
+            }
+#endif
+            derived_rates::rate_Fe57_He4_to_n_Ni60_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe58_p_to_n_Co58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Fe58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe58);
+            }
+#endif
+            derived_rates::rate_Fe58_p_to_n_Co58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Fe58_He4_to_n_Ni61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Fe58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe58);
+            }
+#endif
+            derived_rates::rate_Fe58_He4_to_n_Ni61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co54_He4_to_n_Cu57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co54);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co54);
+            }
+#endif
+            derived_rates::rate_Co54_He4_to_n_Cu57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co55_p_to_He4_Fe52_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Co55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co55);
+            }
+#endif
+            derived_rates::rate_Co55_p_to_He4_Fe52_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co55_He4_to_n_Cu58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co55);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co55);
+            }
+#endif
+            derived_rates::rate_Co55_He4_to_n_Cu58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co56_p_to_n_Ni56_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Co56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co56);
+            }
+#endif
+            derived_rates::rate_Co56_p_to_n_Ni56_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co56_p_to_He4_Fe53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Co56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co56);
+            }
+#endif
+            derived_rates::rate_Co56_p_to_He4_Fe53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co56_He4_to_n_Cu59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co56);
+            }
+#endif
+            derived_rates::rate_Co56_He4_to_n_Cu59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co57_p_to_n_Ni57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Co57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co57);
+            }
+#endif
+            derived_rates::rate_Co57_p_to_n_Ni57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co57_He4_to_n_Cu60_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co57);
+            }
+#endif
+            derived_rates::rate_Co57_He4_to_n_Cu60_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co58_p_to_n_Ni58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Co58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co58);
+            }
+#endif
+            derived_rates::rate_Co58_p_to_n_Ni58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co58_He4_to_n_Cu61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co58);
+            }
+#endif
+            derived_rates::rate_Co58_He4_to_n_Cu61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co58_He4_to_p_Ni61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co58);
+            }
+#endif
+            derived_rates::rate_Co58_He4_to_p_Ni61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co59_p_to_n_Ni59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Co59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co59);
+            }
+#endif
+            derived_rates::rate_Co59_p_to_n_Ni59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co59_He4_to_n_Cu62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co59);
+            }
+#endif
+            derived_rates::rate_Co59_He4_to_n_Cu62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Co59_He4_to_p_Ni62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Co59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co59);
+            }
+#endif
+            derived_rates::rate_Co59_He4_to_p_Ni62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni56_p_to_He4_Co53_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni56);
+            }
+#endif
+            derived_rates::rate_Ni56_p_to_He4_Co53_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni56_He4_to_n_Zn59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni56);
+            }
+#endif
+            derived_rates::rate_Ni56_He4_to_n_Zn59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni56_He4_to_p_Cu59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni56);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni56);
+            }
+#endif
+            derived_rates::rate_Ni56_He4_to_p_Cu59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni57_p_to_n_Cu57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni57);
+            }
+#endif
+            derived_rates::rate_Ni57_p_to_n_Cu57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni57_p_to_He4_Co54_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni57);
+            }
+#endif
+            derived_rates::rate_Ni57_p_to_He4_Co54_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni57_He4_to_n_Zn60_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni57);
+            }
+#endif
+            derived_rates::rate_Ni57_He4_to_n_Zn60_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni57_He4_to_p_Cu60_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni57);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni57);
+            }
+#endif
+            derived_rates::rate_Ni57_He4_to_p_Cu60_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni58_p_to_n_Cu58_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni58);
+            }
+#endif
+            derived_rates::rate_Ni58_p_to_n_Cu58_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni58_p_to_He4_Co55_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni58);
+            }
+#endif
+            derived_rates::rate_Ni58_p_to_He4_Co55_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni58_He4_to_n_Zn61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni58);
+            }
+#endif
+            derived_rates::rate_Ni58_He4_to_n_Zn61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni58_He4_to_p_Cu61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni58);
+            }
+#endif
+            derived_rates::rate_Ni58_He4_to_p_Cu61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni59_p_to_n_Cu59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni59);
+            }
+#endif
+            derived_rates::rate_Ni59_p_to_n_Cu59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni59_p_to_He4_Co56_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni59);
+            }
+#endif
+            derived_rates::rate_Ni59_p_to_He4_Co56_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni59_He4_to_n_Zn62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni59);
+            }
+#endif
+            derived_rates::rate_Ni59_He4_to_n_Zn62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni59_He4_to_p_Cu62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni59);
+            }
+#endif
+            derived_rates::rate_Ni59_He4_to_p_Cu62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni60_p_to_n_Cu60_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni60);
+            }
+#endif
+            derived_rates::rate_Ni60_p_to_n_Cu60_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni60_p_to_He4_Co57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni60);
+            }
+#endif
+            derived_rates::rate_Ni60_p_to_He4_Co57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni60_He4_to_n_Zn63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni60);
+            }
+#endif
+            derived_rates::rate_Ni60_He4_to_n_Zn63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni60_He4_to_p_Cu63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni60);
+            }
+#endif
+            derived_rates::rate_Ni60_He4_to_p_Cu63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni61_p_to_n_Cu61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni61);
+            }
+#endif
+            derived_rates::rate_Ni61_p_to_n_Cu61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni61_He4_to_n_Zn64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni61);
+            }
+#endif
+            derived_rates::rate_Ni61_He4_to_n_Zn64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni61_He4_to_p_Cu64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni61);
+            }
+#endif
+            derived_rates::rate_Ni61_He4_to_p_Cu64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni62_p_to_n_Cu62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni62);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni62);
+            }
+#endif
+            derived_rates::rate_Ni62_p_to_n_Cu62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni62_He4_to_n_Zn65_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni62);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni62);
+            }
+#endif
+            derived_rates::rate_Ni62_He4_to_n_Zn65_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni62_He4_to_p_Cu65_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni62);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni62);
+            }
+#endif
+            derived_rates::rate_Ni62_He4_to_p_Cu65_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni63_p_to_n_Cu63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni63);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni63);
+            }
+#endif
+            derived_rates::rate_Ni63_p_to_n_Cu63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni63_He4_to_n_Zn66_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Ni63);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni63);
+            }
+#endif
+            derived_rates::rate_Ni63_He4_to_n_Zn66_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ni64_p_to_n_Cu64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ni64);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni64);
+            }
+#endif
+            derived_rates::rate_Ni64_p_to_n_Cu64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu58_He4_to_p_Zn61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu58);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu58);
+            }
+#endif
+            derived_rates::rate_Cu58_He4_to_p_Zn61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu59_p_to_n_Zn59_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu59);
+            }
+#endif
+            derived_rates::rate_Cu59_p_to_n_Zn59_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu59_He4_to_n_Ga62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu59);
+            }
+#endif
+            derived_rates::rate_Cu59_He4_to_n_Ga62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu59_He4_to_p_Zn62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu59);
+            }
+#endif
+            derived_rates::rate_Cu59_He4_to_p_Zn62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu60_p_to_n_Zn60_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu60);
+            }
+#endif
+            derived_rates::rate_Cu60_p_to_n_Zn60_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu60_He4_to_n_Ga63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu60);
+            }
+#endif
+            derived_rates::rate_Cu60_He4_to_n_Ga63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu60_He4_to_p_Zn63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu60);
+            }
+#endif
+            derived_rates::rate_Cu60_He4_to_p_Zn63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu61_p_to_n_Zn61_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu61);
+            }
+#endif
+            derived_rates::rate_Cu61_p_to_n_Zn61_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu61_He4_to_n_Ga64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu61);
+            }
+#endif
+            derived_rates::rate_Cu61_He4_to_n_Ga64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu61_He4_to_p_Zn64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu61);
+            }
+#endif
+            derived_rates::rate_Cu61_He4_to_p_Zn64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu62_p_to_n_Zn62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu62);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu62);
+            }
+#endif
+            derived_rates::rate_Cu62_p_to_n_Zn62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu62_He4_to_p_Zn65_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu62);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu62);
+            }
+#endif
+            derived_rates::rate_Cu62_He4_to_p_Zn65_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu63_p_to_n_Zn63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu63);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu63);
+            }
+#endif
+            derived_rates::rate_Cu63_p_to_n_Zn63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu63_He4_to_p_Zn66_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Cu63);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu63);
+            }
+#endif
+            derived_rates::rate_Cu63_He4_to_p_Zn66_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu64_p_to_n_Zn64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu64);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu64);
+            }
+#endif
+            derived_rates::rate_Cu64_p_to_n_Zn64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Cu65_p_to_n_Zn65_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Cu65);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu65);
+            }
+#endif
+            derived_rates::rate_Cu65_p_to_n_Zn65_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn59_He4_to_p_Ga62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Zn59);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn59);
+            }
+#endif
+            derived_rates::rate_Zn59_He4_to_p_Ga62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn60_p_to_He4_Cu57_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Zn60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn60);
+            }
+#endif
+            derived_rates::rate_Zn60_p_to_He4_Cu57_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn60_He4_to_n_Ge63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Zn60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn60);
+            }
+#endif
+            derived_rates::rate_Zn60_He4_to_n_Ge63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn60_He4_to_p_Ga63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Zn60);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn60);
+            }
+#endif
+            derived_rates::rate_Zn60_He4_to_p_Ga63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn61_He4_to_n_Ge64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Zn61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn61);
+            }
+#endif
+            derived_rates::rate_Zn61_He4_to_n_Ge64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn61_He4_to_p_Ga64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_Zn61);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn61);
+            }
+#endif
+            derived_rates::rate_Zn61_He4_to_p_Ga64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn62_p_to_n_Ga62_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Zn62);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn62);
+            }
+#endif
+            derived_rates::rate_Zn62_p_to_n_Ga62_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn63_p_to_n_Ga63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Zn63);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn63);
+            }
+#endif
+            derived_rates::rate_Zn63_p_to_n_Ga63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Zn64_p_to_n_Ga64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Zn64);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn64);
+            }
+#endif
+            derived_rates::rate_Zn64_p_to_n_Ga64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ga63_p_to_n_Ge63_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ga63);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ga63);
+            }
+#endif
+            derived_rates::rate_Ga63_p_to_n_Ge63_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // Ga64_p_to_n_Ge64_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_Ga64);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ga64);
+            }
+#endif
+            derived_rates::rate_Ga64_p_to_n_Ge64_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // d_p_to_n_p_p_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_d);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_d);
+            }
+#endif
+            derived_rates::rate_d_p_to_n_p_p_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_p_p_to_He3_He3_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_p_p) + rate_eval.log_screen(k_He2_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_p) + rate_eval.dlog_screen_dT(k_He2_He4);
+            }
+#endif
+            derived_rates::rate_He4_p_p_to_He3_He3_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_n_to_d_Li7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4);
+            }
+#endif
+            derived_rates::rate_He4_He4_n_to_d_Li7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_to_n_B8_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_to_n_B8_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_to_d_Be7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_to_d_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // d_He4_He4_to_p_Be9_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_d_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_d_Be8);
+            }
+#endif
+            derived_rates::rate_d_He4_He4_to_p_Be9_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_He4_to_p_B11_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_He4_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_He4_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_He4_to_p_B11_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_n_to_He3_Li7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_n_to_He3_Li7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_n_to_p_Be9_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_n_to_p_Be9_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+        {
+            // He4_He4_p_p_to_He3_Be7_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_p) + rate_eval.log_screen(k_He2_Be8);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_p) + rate_eval.dlog_screen_dT(k_He2_Be8);
+            }
+#endif
+            derived_rates::rate_He4_He4_p_p_to_He3_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+>>>>>>> development
 
     }
 

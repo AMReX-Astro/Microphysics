@@ -44,6 +44,13 @@ namespace rate_util {
 
         // rates are filled in a topologically-sorted order
 
+<<<<<<< HEAD
+=======
+        part_fun::pf_cache_t pf_cache{};
+
+        pf_cache.index_temp_array_1 = interp_net::find_index(tfactors.T9, part_fun::temp_array_1);
+
+>>>>>>> development
         {
             // Be7_to_Li7_electron_capture_reaclib
             reaclib_rates::rate_Be7_to_Li7_electron_capture_reaclib(rate_eval, tfactors);
@@ -65,21 +72,27 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // B8_to_p_Be7_reaclib
             reaclib_rates::rate_B8_to_p_Be7_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
+<<<<<<< HEAD
             // F17_to_p_O16_reaclib
             reaclib_rates::rate_F17_to_p_O16_reaclib(rate_eval, tfactors);
         }
 
         {
+=======
+>>>>>>> development
             // p_p_to_d_beta_pos_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -522,6 +535,7 @@ namespace rate_util {
         }
 
         {
+<<<<<<< HEAD
             // F17_He4_to_p_Ne20_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -535,6 +549,8 @@ namespace rate_util {
         }
 
         {
+=======
+>>>>>>> development
             // F18_p_to_He4_O15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -658,6 +674,32 @@ namespace rate_util {
             tabular_weak_rates::rate_Ne19_to_F19_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
         }
 
+<<<<<<< HEAD
+=======
+        {
+            // B8_to_p_Be7_derived
+            derived_rates::rate_B8_to_p_Be7_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F17_to_p_O16_derived
+            derived_rates::rate_F17_to_p_O16_derived(rate_eval, tfactors, pf_cache);
+        }
+
+        {
+            // F17_He4_to_p_Ne20_derived
+            amrex::Real log_scor {0.0_rt};
+            amrex::Real dlog_scor_dT {0.0_rt};
+#ifdef SCREENING
+            log_scor = rate_eval.log_screen(k_He4_F17);
+            if constexpr (std::is_same_v<T, rate_derivs_t>) {
+                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F17);
+            }
+#endif
+            derived_rates::rate_F17_He4_to_p_Ne20_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
+        }
+
+>>>>>>> development
 
     }
 

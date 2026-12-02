@@ -124,42 +124,6 @@ namespace reaclib_rates {
 
     template <typename T>
     AMREX_GPU_DEVICE AMREX_INLINE
-    void rate_F17_to_O17_beta_pos_reaclib(T& rate_eval, const tf_t& tfactors) {
-
-        // F17 --> O17
-
-        amrex::Real rate{}, drate_dT{};
-        amrex::Real ln_set_rate{0.0};
-        amrex::Real dln_set_rate_dT9{0.0};
-        amrex::Real set_rate{0.0};
-
-        // wc12w
-        ln_set_rate =  -4.53318;
-        amrex::ignore_unused(tfactors);
-
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            dln_set_rate_dT9 = 0.0;
-
-        }
-
-        // avoid underflows by zeroing rates in [0.0, 1.e-100]
-        ln_set_rate = std::max(ln_set_rate, -230.0_rt);
-        set_rate = std::exp(ln_set_rate);
-        rate += set_rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            if (ln_set_rate > -230.0_rt) {
-                drate_dT += set_rate * dln_set_rate_dT9 * 1.0e-9;
-            }
-        }
-
-        rate_eval.screened_rates(k_F17_to_O17_beta_pos_reaclib) = rate;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            rate_eval.dscreened_rates_dT(k_F17_to_O17_beta_pos_reaclib) = drate_dT;
-        }
-    }
-
-    template <typename T>
-    AMREX_GPU_DEVICE AMREX_INLINE
     void rate_B8_to_He4_He4_beta_pos_reaclib(T& rate_eval, const tf_t& tfactors) {
 
         // B8 --> He4 + He4
