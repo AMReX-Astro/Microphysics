@@ -513,6 +513,10 @@ nse_T_from_e(const amrex::Real rho, const amrex::Real e_in,
 
     }
 
+    if (! converged) {
+        amrex::Abort("convergence failure in nse_T_from_e");
+    }
+
 }
 
 

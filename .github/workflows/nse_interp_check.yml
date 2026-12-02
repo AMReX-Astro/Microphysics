@@ -25,13 +25,13 @@ jobs:
       - name: Compile, nse_interp_check (NSE, aprox19)
         run: |
           cd unit_test/nse_interp_check
-          make realclean
-          make -j 4
+          make clean
+          make TEST=TRUE -j 4
 
       - name: Run nse_interp_check (NSE, aprox19)
         run: |
           cd unit_test/nse_interp_check
-          ./main3d.gnu.ex amrex.fpe_trap_{invalid,zero,overflow}=1 > test.out
+          ./main3d.gnu.TEST.ex amrex.fpe_trap_{invalid,zero,overflow}=1 > test.out
 
       - name: Print backtrace
         if: ${{ failure() && hashFiles('unit_test/nse_interp_check/Backtrace.0') != '' }}
