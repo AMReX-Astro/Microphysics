@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+  * Rosenbrock SDC can floor neutron abundances for rate evaluation on burn
+    retries with `integrator.retry_clip_neutrons`.
+
 ## 26.12
 
   * networks

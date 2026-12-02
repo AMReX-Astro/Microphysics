@@ -38,7 +38,11 @@ void rhs(const amrex::Real time, BurnT& state, T& int_state, RArray1D& ydot,
     // convert to the burn_t -- this does an EOS call to get T
     // and populates the (burn_t) state
 
-    int_to_burn(time, int_state, state);
+    if constexpr (requires { int_state.neutron_clip_index; }) {
+        int_to_burn(time, int_state, state, int_state.neutron_clip_index);
+    } else {
+        int_to_burn(time, int_state, state);
+    }
 
     // make sure that the temperature is valid
 

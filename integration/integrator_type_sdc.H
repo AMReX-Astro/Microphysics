@@ -80,7 +80,8 @@ void burn_to_int(BurnT& state, T& int_state)
 
 template <typename T, typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-void int_to_burn(const amrex::Real time, const T& int_state, BurnT& state)
+void int_to_burn(const amrex::Real time, const T& int_state, BurnT& state,
+                 const int neutron_clip_index = -1)
 {
     // this makes burn_t represent the current integration state.  The
     // main thing this really does is compute the current temperature
@@ -90,6 +91,12 @@ void int_to_burn(const amrex::Real time, const T& int_state, BurnT& state)
     for (int n = 0; n < SVAR_EVOLVE; n++) {
         // note int_state uses 1-based indexing
         state.y[n] = int_state.y(n+1);
+    }
+
+    // Floor only the copy used for the EOS and reaction rates.
+    if (neutron_clip_index >= 0) {
+        const int n = SFS + neutron_clip_index;
+        state.y[n] = amrex::max(state.y[n], 0.0_rt);
     }
 
     // correct energy for scaling

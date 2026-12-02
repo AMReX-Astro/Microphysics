@@ -262,7 +262,15 @@ void evaluate_jacobian (BurnT& state, rosenbrock_t<int_neqs>& rstate, const amre
 
     for (int j = 1; j <= int_neqs; ++j) {
         const amrex::Real yj = ybase(j);
-        const amrex::Real R = amrex::max(sqrt_roundoff * std::abs(yj), R0 / ewt(j));
+        amrex::Real R = amrex::max(sqrt_roundoff * std::abs(yj), R0 / ewt(j));
+#ifdef SDC
+        // At a negative neutron abundance, keep the probe on the floored
+        // side of the RHS so the difference does not cross the kink at zero.
+        if (rstate.neutron_clip_index >= 0 && j == SFS + rstate.neutron_clip_index + 1 &&
+            yj < 0.0_rt) {
+            R = -R;
+        }
+#endif
         for (int n = 1; n <= int_neqs; ++n) {
             rstate.y(n) = ybase(n);
         }

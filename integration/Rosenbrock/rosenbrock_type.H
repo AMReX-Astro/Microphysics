@@ -53,6 +53,11 @@ struct rosenbrock_t {
     IArray1D pivot;
 
     short jacobian_type;
+
+#ifdef SDC
+    // Zero-based species index for the retry RHS, or -1 when clipping is disabled.
+    int neutron_clip_index{-1};
+#endif
 };
 
 #endif

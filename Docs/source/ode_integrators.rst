@@ -382,6 +382,13 @@ The runtime parameters that come into play when doing the retry are:
 
 * ``retry_atol_enuc`` : absolute tolerance for the energy on retry
 
+* ``retry_clip_neutrons`` floors the neutron abundance at zero when evaluating
+  the EOS and reaction rates on a Rosenbrock SDC burn retry. It defaults to
+  false. The retry uses a numerical Jacobian and fails if its final conserved
+  neutron density is negative. The floor does not change the conserved
+  abundances evolved by the integrator. This option has no effect in a network
+  without neutrons.
+
 .. note::
 
    If you set any of the retry tolerances to be less than $0$, then
