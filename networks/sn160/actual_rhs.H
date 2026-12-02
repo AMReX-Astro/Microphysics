@@ -1254,10 +1254,16 @@ void evaluate_screening(const burn_t& state,
     {
         constexpr auto scn_fac = scrn::calculate_screen_factor(2.0_rt, 4.0_rt, 30.0_rt, 61.0_rt);
         static_assert(scn_fac.z1 == 2.0_rt);
-        actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);
+        if constexpr (std::is_same_v<T, rate_derivs_t>) {
+            actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT, dlog_scor_dYe, dlog_scor_dS2);
+        } else {
+            actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);
+        }
         rate_eval.log_screen(k_He4_Zn61) = log_scor;
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             rate_eval.dlog_screen_dT(k_He4_Zn61) = dlog_scor_dT;
+            rate_eval.dlog_screen_dYe(k_He4_Zn61) = dlog_scor_dYe;
+            rate_eval.dlog_screen_dS2(k_He4_Zn61) = dlog_scor_dS2;
         }
     }
 
@@ -3918,27 +3924,18 @@ void evaluate_screening(const burn_t& state,
     }
 
     {
-<<<<<<< HEAD
-        constexpr auto scn_fac = scrn::calculate_screen_factor(2.0_rt, 4.0_rt, 30.0_rt, 61.0_rt);
-        static_assert(scn_fac.z1 == 2.0_rt);
+        constexpr auto scn_fac = scrn::calculate_screen_factor(1.0_rt, 2.0_rt, 3.0_rt, 7.0_rt);
+        static_assert(scn_fac.z1 == 1.0_rt);
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT, dlog_scor_dYe, dlog_scor_dS2);
         } else {
             actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);
         }
-        rate_eval.log_screen(k_He4_Zn61) = log_scor;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            rate_eval.dlog_screen_dT(k_He4_Zn61) = dlog_scor_dT;
-            rate_eval.dlog_screen_dYe(k_He4_Zn61) = dlog_scor_dYe;
-            rate_eval.dlog_screen_dS2(k_He4_Zn61) = dlog_scor_dS2;
-=======
-        constexpr auto scn_fac = scrn::calculate_screen_factor(1.0_rt, 2.0_rt, 3.0_rt, 7.0_rt);
-        static_assert(scn_fac.z1 == 1.0_rt);
-        actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);
         rate_eval.log_screen(k_d_Li7) = log_scor;
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             rate_eval.dlog_screen_dT(k_d_Li7) = dlog_scor_dT;
->>>>>>> development
+            rate_eval.dlog_screen_dYe(k_d_Li7) = dlog_scor_dYe;
+            rate_eval.dlog_screen_dS2(k_d_Li7) = dlog_scor_dS2;
         }
     }
 
@@ -3991,25 +3988,6 @@ void evaluate_screening(const burn_t& state,
     }
 
     {
-<<<<<<< HEAD
-        constexpr auto scn_fac = scrn::calculate_screen_factor(1.0_rt, 2.0_rt, 3.0_rt, 7.0_rt);
-        static_assert(scn_fac.z1 == 1.0_rt);
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT, dlog_scor_dYe, dlog_scor_dS2);
-        } else {
-            actual_log_screen(pstate, scn_fac, log_scor, dlog_scor_dT);
-        }
-        rate_eval.log_screen(k_d_Li7) = log_scor;
-        if constexpr (std::is_same_v<T, rate_derivs_t>) {
-            rate_eval.dlog_screen_dT(k_d_Li7) = dlog_scor_dT;
-            rate_eval.dlog_screen_dYe(k_d_Li7) = dlog_scor_dYe;
-            rate_eval.dlog_screen_dS2(k_d_Li7) = dlog_scor_dS2;
-        }
-    }
-
-    {
-=======
->>>>>>> development
         constexpr auto scn_fac = scrn::calculate_screen_factor(1.0_rt, 1.0_rt, 24.0_rt, 53.0_rt);
         static_assert(scn_fac.z1 == 1.0_rt);
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
@@ -4949,14 +4927,6 @@ void get_ydot_weak(const burn_t& state,
     [[maybe_unused]] const amrex::Real rhoy = state.rho * state.y_e;
 
     const tf_t tfactors = evaluate_tfactors(state.T);
-<<<<<<< HEAD
-=======
-
-    // fill only the weak rates
-    rate_util::fill_weak_rates(tfactors, state.T, state.rho, rhoy, Y, rate_eval);
-
-    // assemble Ydot for just the weak rate evolution
->>>>>>> development
 
     // get screening terms for weak rates only
 #ifdef SCREENING
@@ -4981,15 +4951,12 @@ void get_ydot_weak(const burn_t& state,
     }
 #endif
 
-<<<<<<< HEAD
 
     // fill only the weak rates
     rate_util::fill_weak_rates(tfactors, state.T, state.rho, rhoy, Y, rate_eval);
 
     // assemble Ydot for just the weak rate evolution
 
-=======
->>>>>>> development
     const auto& screened_rates = rate_eval.screened_rates;
 
     ydot_nuc(N) =
@@ -10191,24 +10158,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_d));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_n_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Li6_d_to_n_Be7_reaclib)*Y(Li6)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Li7_p_to_n_Be7_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Li7_He4_to_n_B10_reaclib)*Y(He4)*Y(Li7)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
         }
         {
             const amrex::Real flux = screened_rates(k_Be9_He4_to_n_C12_reaclib)*Y(Be9)*Y(He4)*state.rho;
@@ -10226,16 +10178,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_B11));
         }
         {
-            const amrex::Real flux = screened_rates(k_C12_He4_to_n_O15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
-            const amrex::Real flux = 0.5*screened_rates(k_C12_C12_to_n_Mg23_reaclib)*amrex::Math::powi<2>(Y(C12))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
-        }
-        {
             const amrex::Real flux = screened_rates(k_C13_p_to_n_N13_reaclib)*Y(C13)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
@@ -10251,19 +10193,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C13));
         }
         {
-            const amrex::Real flux = screened_rates(k_C14_p_to_n_N14_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
             const amrex::Real flux = screened_rates(k_C14_d_to_n_N15_reaclib)*Y(C14)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_C14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C14));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_C14_He4_to_n_O17_reaclib)*Y(C14)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
         }
         {
             const amrex::Real flux = screened_rates(k_N14_p_to_n_O14_reaclib)*Y(N14)*Y(H1)*state.rho;
@@ -10281,34 +10213,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N15));
         }
         {
-            const amrex::Real flux = screened_rates(k_N15_He4_to_n_F18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O15_He4_to_n_Ne18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O16_He4_to_n_Ne19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O17_p_to_n_F17_reaclib)*Y(O17)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
-        }
-        {
             const amrex::Real flux = screened_rates(k_O17_He4_to_n_Ne20_reaclib)*Y(He4)*Y(O17)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O17));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O18_p_to_n_F18_reaclib)*Y(O18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
         }
         {
             const amrex::Real flux = screened_rates(k_O18_He4_to_n_Ne21_reaclib)*Y(He4)*Y(O18)*state.rho;
@@ -10316,34 +10223,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O18));
         }
         {
-            const amrex::Real flux = screened_rates(k_F18_p_to_n_Ne18_reaclib)*Y(F18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_F18_He4_to_n_Na21_reaclib)*Y(F18)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
-        }
-        {
             const amrex::Real flux = screened_rates(k_F19_p_to_n_Ne19_reaclib)*Y(F19)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F19));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_F19_He4_to_n_Na22_reaclib)*Y(F19)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ne20_He4_to_n_Mg23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ne21_p_to_n_Na21_reaclib)*Y(Ne21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
         }
         {
             const amrex::Real flux = screened_rates(k_Ne21_He4_to_n_Mg24_reaclib)*Y(He4)*Y(Ne21)*state.rho;
@@ -10351,19 +10233,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne21));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne22_p_to_n_Na22_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ne22_He4_to_n_Mg25_reaclib)*Y(He4)*Y(Ne22)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne22));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne22));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Na22_He4_to_n_Al25_reaclib)*Y(He4)*Y(Na22)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
         }
         {
             const amrex::Real flux = screened_rates(k_Na23_p_to_n_Mg23_reaclib)*Y(Na23)*Y(H1)*state.rho;
@@ -10371,24 +10243,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
         }
         {
-            const amrex::Real flux = screened_rates(k_Na23_He4_to_n_Al26_reaclib)*Y(He4)*Y(Na23)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg25_p_to_n_Al25_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mg25_He4_to_n_Si28_reaclib)*Y(He4)*Y(Mg25)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg25));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg26_p_to_n_Al26_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
         }
         {
             const amrex::Real flux = screened_rates(k_Mg26_He4_to_n_Si29_reaclib)*Y(He4)*Y(Mg26)*state.rho;
@@ -10396,34 +10253,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg26));
         }
         {
-            const amrex::Real flux = screened_rates(k_Al26_He4_to_n_P29_reaclib)*Y(Al26)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Al27_He4_to_n_P30_reaclib)*Y(Al27)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al27));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al27));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si29_p_to_n_P29_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si29_He4_to_n_S32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si30_p_to_n_P30_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si30_He4_to_n_S33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
         }
         {
             const amrex::Real flux = screened_rates(k_Si31_p_to_n_P31_reaclib)*Y(Si31)*Y(H1)*state.rho;
@@ -10436,59 +10268,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si31));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si32_p_to_n_P32_reaclib)*Y(Si32)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si32_He4_to_n_S35_reaclib)*Y(He4)*Y(Si32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P30_He4_to_n_Cl33_reaclib)*Y(He4)*Y(P30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P31_He4_to_n_Cl34_reaclib)*Y(He4)*Y(P31)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
-        }
-        {
             const amrex::Real flux = screened_rates(k_P32_p_to_n_S32_reaclib)*Y(P32)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P32_He4_to_n_Cl35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P33_p_to_n_S33_reaclib)*Y(P33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P33_He4_to_n_Cl36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S33_p_to_n_Cl33_reaclib)*Y(S33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S33_He4_to_n_Ar36_reaclib)*Y(He4)*Y(S33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S34_p_to_n_Cl34_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
         }
         {
             const amrex::Real flux = screened_rates(k_S34_He4_to_n_Ar37_reaclib)*Y(He4)*Y(S34)*state.rho;
@@ -10496,104 +10278,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S34));
         }
         {
-            const amrex::Real flux = screened_rates(k_S35_p_to_n_Cl35_reaclib)*Y(S35)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
-        }
-        {
             const amrex::Real flux = screened_rates(k_S35_He4_to_n_Ar38_reaclib)*Y(He4)*Y(S35)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S35));
         }
         {
-            const amrex::Real flux = screened_rates(k_S36_p_to_n_Cl36_reaclib)*Y(S36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S36_He4_to_n_Ar39_reaclib)*Y(He4)*Y(S36)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl34_He4_to_n_K37_reaclib)*Y(Cl34)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl35_He4_to_n_K38_reaclib)*Y(Cl35)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl36_p_to_n_Ar36_reaclib)*Y(Cl36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl36_He4_to_n_K39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl37_p_to_n_Ar37_reaclib)*Y(Cl37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl37_He4_to_n_K40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar37_p_to_n_K37_reaclib)*Y(Ar37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar37_He4_to_n_Ca40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar38_p_to_n_K38_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar38_He4_to_n_Ca41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar39_p_to_n_K39_reaclib)*Y(Ar39)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar39_He4_to_n_Ca42_reaclib)*Y(Ar39)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar40_p_to_n_K40_reaclib)*Y(Ar40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar40_He4_to_n_Ca43_reaclib)*Y(Ar40)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
-        }
-        {
             const amrex::Real flux = screened_rates(k_K40_p_to_n_Ca40_reaclib)*Y(K40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_K40_He4_to_n_Sc43_reaclib)*Y(He4)*Y(K40)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
         }
         {
             const amrex::Real flux = screened_rates(k_K41_p_to_n_Ca41_reaclib)*Y(K41)*Y(H1)*state.rho;
@@ -10606,54 +10298,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca41_He4_to_n_Ti44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca42_He4_to_n_Ti45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca43_p_to_n_Sc43_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ca43_He4_to_n_Ti46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca44_p_to_n_Sc44_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca44_He4_to_n_Ti47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca45_p_to_n_Sc45_reaclib)*Y(Ca45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ca45_He4_to_n_Ti48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca46_p_to_n_Sc46_reaclib)*Y(Ca46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca46_He4_to_n_Ti49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
         }
         {
             const amrex::Real flux = screened_rates(k_Ca47_p_to_n_Sc47_reaclib)*Y(Ca47)*Y(H1)*state.rho;
@@ -10666,41 +10318,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca47));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca48_p_to_n_Sc48_reaclib)*Y(Ca48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca48_He4_to_n_Ti51_reaclib)*Y(Ca48)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc43_He4_to_n_V46_reaclib)*Y(He4)*Y(Sc43)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc44_p_to_n_Ti44_reaclib)*Y(Sc44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc44_He4_to_n_V47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc45_p_to_n_Ti45_reaclib)*Y(Sc45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc45_He4_to_n_V48_reaclib)*Y(He4)*Y(Sc45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc46_p_to_n_Ti46_reaclib)*Y(Sc46)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc46));
@@ -10709,16 +10326,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_Sc46_He4_to_n_V49_reaclib)*Y(He4)*Y(Sc46)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc47_p_to_n_Ti47_reaclib)*Y(Sc47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc47_He4_to_n_V50_reaclib)*Y(He4)*Y(Sc47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
         }
         {
             const amrex::Real flux = screened_rates(k_Sc48_p_to_n_Ti48_reaclib)*Y(Sc48)*Y(H1)*state.rho;
@@ -10736,64 +10343,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc49_He4_to_n_V52_reaclib)*Y(He4)*Y(Sc49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti45_He4_to_n_Cr48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti46_p_to_n_V46_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti46_He4_to_n_Cr49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti47_p_to_n_V47_reaclib)*Y(Ti47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti47_He4_to_n_Cr50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti48_p_to_n_V48_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti48_He4_to_n_Cr51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti49_p_to_n_V49_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ti49_He4_to_n_Cr52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti50_p_to_n_V50_reaclib)*Y(Ti50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti50_He4_to_n_Cr53_reaclib)*Y(He4)*Y(Ti50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
         }
         {
             const amrex::Real flux = screened_rates(k_Ti51_p_to_n_V51_reaclib)*Y(Ti51)*Y(H1)*state.rho;
@@ -10806,49 +10358,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti51));
         }
         {
-            const amrex::Real flux = screened_rates(k_V47_He4_to_n_Mn50_reaclib)*Y(He4)*Y(V47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V48_p_to_n_Cr48_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V48_He4_to_n_Mn51_reaclib)*Y(He4)*Y(V48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V49_p_to_n_Cr49_reaclib)*Y(V49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V49_He4_to_n_Mn52_reaclib)*Y(He4)*Y(V49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V50_p_to_n_Cr50_reaclib)*Y(V50)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V50_He4_to_n_Mn53_reaclib)*Y(He4)*Y(V50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V51_p_to_n_Cr51_reaclib)*Y(V51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V51_He4_to_n_Mn54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
         }
         {
             const amrex::Real flux = screened_rates(k_V52_p_to_n_Cr52_reaclib)*Y(V52)*Y(H1)*state.rho;
@@ -10859,391 +10371,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_V52_He4_to_n_Mn55_reaclib)*Y(He4)*Y(V52)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr49_He4_to_n_Fe52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr50_p_to_n_Mn50_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr50_He4_to_n_Fe53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr51_p_to_n_Mn51_reaclib)*Y(Cr51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr51_He4_to_n_Fe54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr52_p_to_n_Mn52_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr52_He4_to_n_Fe55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr53_p_to_n_Mn53_reaclib)*Y(Cr53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr53_He4_to_n_Fe56_reaclib)*Y(Cr53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr54_p_to_n_Mn54_reaclib)*Y(Cr54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr54_He4_to_n_Fe57_reaclib)*Y(Cr54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn50_He4_to_n_Co53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn51_He4_to_n_Co54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn52_p_to_n_Fe52_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn52_He4_to_n_Co55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn53_p_to_n_Fe53_reaclib)*Y(Mn53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn53_He4_to_n_Co56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn54_p_to_n_Fe54_reaclib)*Y(Mn54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn54_He4_to_n_Co57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn55_p_to_n_Fe55_reaclib)*Y(Mn55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn55_He4_to_n_Co58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe53_p_to_n_Co53_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe53_He4_to_n_Ni56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe54_p_to_n_Co54_reaclib)*Y(Fe54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe54_He4_to_n_Ni57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe55_p_to_n_Co55_reaclib)*Y(Fe55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe55_He4_to_n_Ni58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe56_p_to_n_Co56_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe56_He4_to_n_Ni59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe57_p_to_n_Co57_reaclib)*Y(Fe57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe57_He4_to_n_Ni60_reaclib)*Y(Fe57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe58_p_to_n_Co58_reaclib)*Y(Fe58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe58_He4_to_n_Ni61_reaclib)*Y(Fe58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co54_He4_to_n_Cu57_reaclib)*Y(Co54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co55_He4_to_n_Cu58_reaclib)*Y(Co55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co56_p_to_n_Ni56_reaclib)*Y(Co56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co56_He4_to_n_Cu59_reaclib)*Y(Co56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co57_p_to_n_Ni57_reaclib)*Y(Co57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co57_He4_to_n_Cu60_reaclib)*Y(Co57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co58_p_to_n_Ni58_reaclib)*Y(Co58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co58_He4_to_n_Cu61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co59_p_to_n_Ni59_reaclib)*Y(Co59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co59_He4_to_n_Cu62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni56_He4_to_n_Zn59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni57_p_to_n_Cu57_reaclib)*Y(Ni57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni57_He4_to_n_Zn60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni58_p_to_n_Cu58_reaclib)*Y(Ni58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni58_He4_to_n_Zn61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni59_p_to_n_Cu59_reaclib)*Y(Ni59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni59_He4_to_n_Zn62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni60_p_to_n_Cu60_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni60_He4_to_n_Zn63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni61_p_to_n_Cu61_reaclib)*Y(Ni61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni61_He4_to_n_Zn64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni62_p_to_n_Cu62_reaclib)*Y(Ni62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni62_He4_to_n_Zn65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni63_p_to_n_Cu63_reaclib)*Y(Ni63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni63_He4_to_n_Zn66_reaclib)*Y(He4)*Y(Ni63)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni63));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni64_p_to_n_Cu64_reaclib)*Y(Ni64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu59_p_to_n_Zn59_reaclib)*Y(Cu59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu59_He4_to_n_Ga62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu60_p_to_n_Zn60_reaclib)*Y(Cu60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu60_He4_to_n_Ga63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu61_p_to_n_Zn61_reaclib)*Y(Cu61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu61_He4_to_n_Ga64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu62_p_to_n_Zn62_reaclib)*Y(Cu62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu63_p_to_n_Zn63_reaclib)*Y(Cu63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu64_p_to_n_Zn64_reaclib)*Y(Cu64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu65_p_to_n_Zn65_reaclib)*Y(Cu65)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn60_He4_to_n_Ge63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn61_He4_to_n_Ge64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn62_p_to_n_Ga62_reaclib)*Y(Zn62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn63_p_to_n_Ga63_reaclib)*Y(Zn63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn64_p_to_n_Ga64_reaclib)*Y(Zn64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ga63_p_to_n_Ge63_reaclib)*Y(Ga63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ga64_p_to_n_Ge64_reaclib)*Y(Ga64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_d_p_to_n_p_p_reaclib)*Y(H2)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_d));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_d));
         }
         {
             const amrex::Real flux = screened_rates(k_Li7_d_to_n_He4_He4_reaclib)*Y(Li7)*Y(H2)*state.rho;
@@ -11276,22 +10403,862 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_n_to_d_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_n_Be7_derived)*amrex::Math::powi<2>(Y(He4))*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_n_B8_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = screened_rates(k_Li7_p_to_n_Be7_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Li7_He4_to_n_B10_derived)*Y(He4)*Y(Li7)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C12_He4_to_n_O15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_C12_C12_to_n_Mg23_derived)*amrex::Math::powi<2>(Y(C12))*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C14_p_to_n_N14_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C14_He4_to_n_O17_derived)*Y(C14)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_N15_He4_to_n_F18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O15_He4_to_n_Ne18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O16_He4_to_n_Ne19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O17_p_to_n_F17_derived)*Y(O17)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O18_p_to_n_F18_derived)*Y(O18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F18_p_to_n_Ne18_derived)*Y(F18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F18_He4_to_n_Na21_derived)*Y(F18)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F19_He4_to_n_Na22_derived)*Y(F19)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne20_He4_to_n_Mg23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne21_p_to_n_Na21_derived)*Y(Ne21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne22_p_to_n_Na22_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na22_He4_to_n_Al25_derived)*Y(He4)*Y(Na22)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na23_He4_to_n_Al26_derived)*Y(He4)*Y(Na23)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg25_p_to_n_Al25_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg26_p_to_n_Al26_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Al26_He4_to_n_P29_derived)*Y(Al26)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_p_to_n_P29_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_He4_to_n_S32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_p_to_n_P30_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_He4_to_n_S33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si32_p_to_n_P32_derived)*Y(Si32)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si32_He4_to_n_S35_derived)*Y(He4)*Y(Si32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P30_He4_to_n_Cl33_derived)*Y(He4)*Y(P30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P31_He4_to_n_Cl34_derived)*Y(He4)*Y(P31)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P32_He4_to_n_Cl35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P33_p_to_n_S33_derived)*Y(P33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P33_He4_to_n_Cl36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_p_to_n_Cl33_derived)*Y(S33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_He4_to_n_Ar36_derived)*Y(He4)*Y(S33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S34_p_to_n_Cl34_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S35_p_to_n_Cl35_derived)*Y(S35)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S36_p_to_n_Cl36_derived)*Y(S36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S36_He4_to_n_Ar39_derived)*Y(He4)*Y(S36)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl34_He4_to_n_K37_derived)*Y(Cl34)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl35_He4_to_n_K38_derived)*Y(Cl35)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl36_p_to_n_Ar36_derived)*Y(Cl36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl36_He4_to_n_K39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl37_p_to_n_Ar37_derived)*Y(Cl37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl37_He4_to_n_K40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_p_to_n_K37_derived)*Y(Ar37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_He4_to_n_Ca40_derived)*Y(Ar37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_p_to_n_K38_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_He4_to_n_Ca41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar39_p_to_n_K39_derived)*Y(Ar39)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar39_He4_to_n_Ca42_derived)*Y(Ar39)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar40_p_to_n_K40_derived)*Y(Ar40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar40_He4_to_n_Ca43_derived)*Y(Ar40)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_K40_He4_to_n_Sc43_derived)*Y(He4)*Y(K40)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca41_He4_to_n_Ti44_derived)*Y(Ca41)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca42_He4_to_n_Ti45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca43_p_to_n_Sc43_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_p_to_n_Sc44_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_He4_to_n_Ti47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca45_p_to_n_Sc45_derived)*Y(Ca45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca46_p_to_n_Sc46_derived)*Y(Ca46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca46_He4_to_n_Ti49_derived)*Y(Ca46)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca48_p_to_n_Sc48_derived)*Y(Ca48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca48_He4_to_n_Ti51_derived)*Y(Ca48)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc43_He4_to_n_V46_derived)*Y(He4)*Y(Sc43)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc44_p_to_n_Ti44_derived)*Y(Sc44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc44_He4_to_n_V47_derived)*Y(He4)*Y(Sc44)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc45_p_to_n_Ti45_derived)*Y(Sc45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc45_He4_to_n_V48_derived)*Y(He4)*Y(Sc45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc47_p_to_n_Ti47_derived)*Y(Sc47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc47_He4_to_n_V50_derived)*Y(He4)*Y(Sc47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc49_He4_to_n_V52_derived)*Y(He4)*Y(Sc49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti45_He4_to_n_Cr48_derived)*Y(He4)*Y(Ti45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti46_p_to_n_V46_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti46_He4_to_n_Cr49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_p_to_n_V47_derived)*Y(Ti47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_He4_to_n_Cr50_derived)*Y(He4)*Y(Ti47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_p_to_n_V48_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_He4_to_n_Cr51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti49_p_to_n_V49_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti50_p_to_n_V50_derived)*Y(Ti50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti50_He4_to_n_Cr53_derived)*Y(He4)*Y(Ti50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V47_He4_to_n_Mn50_derived)*Y(He4)*Y(V47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V48_p_to_n_Cr48_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V48_He4_to_n_Mn51_derived)*Y(He4)*Y(V48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V49_p_to_n_Cr49_derived)*Y(V49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V49_He4_to_n_Mn52_derived)*Y(He4)*Y(V49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V50_He4_to_n_Mn53_derived)*Y(He4)*Y(V50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V51_p_to_n_Cr51_derived)*Y(V51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V51_He4_to_n_Mn54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr49_He4_to_n_Fe52_derived)*Y(Cr49)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_p_to_n_Mn50_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_He4_to_n_Fe53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_p_to_n_Mn51_derived)*Y(Cr51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_He4_to_n_Fe54_derived)*Y(Cr51)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_p_to_n_Mn52_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_He4_to_n_Fe55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr53_p_to_n_Mn53_derived)*Y(Cr53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr53_He4_to_n_Fe56_derived)*Y(Cr53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr54_p_to_n_Mn54_derived)*Y(Cr54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr54_He4_to_n_Fe57_derived)*Y(Cr54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn50_He4_to_n_Co53_derived)*Y(He4)*Y(Mn50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn51_He4_to_n_Co54_derived)*Y(He4)*Y(Mn51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn52_p_to_n_Fe52_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn52_He4_to_n_Co55_derived)*Y(He4)*Y(Mn52)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn53_p_to_n_Fe53_derived)*Y(Mn53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn53_He4_to_n_Co56_derived)*Y(He4)*Y(Mn53)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn54_p_to_n_Fe54_derived)*Y(Mn54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn54_He4_to_n_Co57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn55_p_to_n_Fe55_derived)*Y(Mn55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn55_He4_to_n_Co58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe53_p_to_n_Co53_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe53_He4_to_n_Ni56_derived)*Y(Fe53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_p_to_n_Co54_derived)*Y(Fe54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_He4_to_n_Ni57_derived)*Y(Fe54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_p_to_n_Co55_derived)*Y(Fe55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_He4_to_n_Ni58_derived)*Y(Fe55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_p_to_n_Co56_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_He4_to_n_Ni59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe57_p_to_n_Co57_derived)*Y(Fe57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe57_He4_to_n_Ni60_derived)*Y(Fe57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe58_p_to_n_Co58_derived)*Y(Fe58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe58_He4_to_n_Ni61_derived)*Y(Fe58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co54_He4_to_n_Cu57_derived)*Y(Co54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co55_He4_to_n_Cu58_derived)*Y(Co55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co56_p_to_n_Ni56_derived)*Y(Co56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co56_He4_to_n_Cu59_derived)*Y(Co56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co57_p_to_n_Ni57_derived)*Y(Co57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co57_He4_to_n_Cu60_derived)*Y(Co57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co58_p_to_n_Ni58_derived)*Y(Co58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co58_He4_to_n_Cu61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co59_p_to_n_Ni59_derived)*Y(Co59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co59_He4_to_n_Cu62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni56_He4_to_n_Zn59_derived)*Y(He4)*Y(Ni56)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_p_to_n_Cu57_derived)*Y(Ni57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_He4_to_n_Zn60_derived)*Y(He4)*Y(Ni57)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_p_to_n_Cu58_derived)*Y(Ni58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_He4_to_n_Zn61_derived)*Y(He4)*Y(Ni58)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_p_to_n_Cu59_derived)*Y(Ni59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_He4_to_n_Zn62_derived)*Y(He4)*Y(Ni59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_p_to_n_Cu60_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_He4_to_n_Zn63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni61_p_to_n_Cu61_derived)*Y(Ni61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni61_He4_to_n_Zn64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni62_p_to_n_Cu62_derived)*Y(Ni62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni62_He4_to_n_Zn65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni63_p_to_n_Cu63_derived)*Y(Ni63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni63_He4_to_n_Zn66_derived)*Y(He4)*Y(Ni63)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni64_p_to_n_Cu64_derived)*Y(Ni64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu59_p_to_n_Zn59_derived)*Y(Cu59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu59_He4_to_n_Ga62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu60_p_to_n_Zn60_derived)*Y(Cu60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu60_He4_to_n_Ga63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu61_p_to_n_Zn61_derived)*Y(Cu61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu61_He4_to_n_Ga64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu62_p_to_n_Zn62_derived)*Y(Cu62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu63_p_to_n_Zn63_derived)*Y(Cu63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu64_p_to_n_Zn64_derived)*Y(Cu64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu65_p_to_n_Zn65_derived)*Y(Cu65)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn60_He4_to_n_Ge63_derived)*Y(He4)*Y(Zn60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn61_He4_to_n_Ge64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn62_p_to_n_Ga62_derived)*Y(Zn62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn63_p_to_n_Ga63_derived)*Y(Zn63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn64_p_to_n_Ga64_derived)*Y(Zn64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ga63_p_to_n_Ge63_derived)*Y(Ga63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ga64_p_to_n_Ge64_derived)*Y(Ga64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_d_p_to_n_p_p_derived)*Y(H2)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_d));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_d));
+        }
+        {
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_n_to_d_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_n_B8_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_n_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_n_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
@@ -13532,21 +13499,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_He3));
         }
         {
-            const amrex::Real flux = screened_rates(k_He3_He4_to_p_Li6_reaclib)*Y(He3)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_He4_p_to_d_He3_reaclib)*Y(He4)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
-        }
-        {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_p_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Li6_p_to_He4_He3_reaclib)*Y(Li6)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li6));
@@ -13557,29 +13509,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
         }
         {
-            const amrex::Real flux = screened_rates(k_Li6_He4_to_p_Be9_reaclib)*Y(He4)*Y(Li6)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Li7_p_to_n_Be7_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Li7_p_to_d_Li6_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Li7_p_to_He4_He4_reaclib)*Y(Li7)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Be7_He4_to_p_B10_reaclib)*Y(Be7)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
         }
         {
             const amrex::Real flux = -screened_rates(k_Be9_p_to_He4_Li6_reaclib)*Y(Be9)*Y(H1)*state.rho;
@@ -13602,11 +13534,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_B11));
         }
         {
-            const amrex::Real flux = screened_rates(k_C12_He4_to_p_N15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
             const amrex::Real flux = 0.5*screened_rates(k_C12_C12_to_p_Na23_reaclib)*amrex::Math::powi<2>(Y(C12))*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
@@ -13615,21 +13542,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_C13_p_to_n_N13_reaclib)*Y(C13)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C13_p_to_He4_B10_reaclib)*Y(C13)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C14_p_to_n_N14_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C14_p_to_He4_B11_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
         }
         {
             const amrex::Real flux = screened_rates(k_N13_He4_to_p_O16_reaclib)*Y(He4)*Y(N13)*state.rho;
@@ -13642,11 +13554,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N14));
         }
         {
-            const amrex::Real flux = screened_rates(k_N14_He4_to_p_O17_reaclib)*Y(He4)*Y(N14)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_N15_p_to_n_O15_reaclib)*Y(N15)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_N15));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N15));
@@ -13657,29 +13564,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N15));
         }
         {
-            const amrex::Real flux = screened_rates(k_N15_He4_to_p_O18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
             const amrex::Real flux = screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(He4)*Y(O14)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O14));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O15_He4_to_p_F18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O16_p_to_He4_N13_reaclib)*Y(O16)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O16_He4_to_p_F19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
         }
         {
             const amrex::Real flux = screened_rates(k_O16_C12_to_p_Al27_reaclib)*Y(C12)*Y(O16)*state.rho;
@@ -13692,39 +13579,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_O16_O16));
         }
         {
-            const amrex::Real flux = -screened_rates(k_O17_p_to_n_F17_reaclib)*Y(O17)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_O17_p_to_He4_N14_reaclib)*Y(O17)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
         }
         {
-            const amrex::Real flux = -screened_rates(k_O18_p_to_n_F18_reaclib)*Y(O18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(O18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F17_p_to_He4_O14_reaclib)*Y(F17)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F18_p_to_n_Ne18_reaclib)*Y(F18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
         }
         {
             const amrex::Real flux = -screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho;
@@ -13767,49 +13629,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne20));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne20_He4_to_p_Na23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ne20_C12_to_p_P31_reaclib)*Y(C12)*Y(Ne20)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_Ne20));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_Ne20));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne21_p_to_n_Na21_reaclib)*Y(Ne21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne21_p_to_He4_F18_reaclib)*Y(Ne21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne22_p_to_n_Na22_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne22_p_to_He4_F19_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na21_p_to_He4_Ne18_reaclib)*Y(Na21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na21));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Na21_He4_to_p_Mg24_reaclib)*Y(He4)*Y(Na21)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na22_p_to_He4_Ne19_reaclib)*Y(Na22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
         }
         {
             const amrex::Real flux = screened_rates(k_Na22_He4_to_p_Mg25_reaclib)*Y(He4)*Y(Na22)*state.rho;
@@ -13823,11 +13645,6 @@ void jac_nuc(const burn_t& state,
         }
         {
             const amrex::Real flux = -screened_rates(k_Na23_p_to_He4_Ne20_reaclib)*Y(Na23)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na23_p_to_C12_C12_reaclib)*Y(Na23)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
         }
@@ -13847,39 +13664,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg24));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mg24_He4_to_p_Al27_reaclib)*Y(He4)*Y(Mg24)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg25_p_to_n_Al25_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg25_p_to_He4_Na22_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg26_p_to_n_Al26_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg26_p_to_He4_Na23_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Al25_He4_to_p_Si28_reaclib)*Y(Al25)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al25));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Al26_p_to_He4_Mg23_reaclib)*Y(Al26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
         }
         {
             const amrex::Real flux = screened_rates(k_Al26_He4_to_p_Si29_reaclib)*Y(Al26)*Y(He4)*state.rho;
@@ -13892,64 +13679,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Al27_p_to_C12_O16_reaclib)*Y(Al27)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Al27_He4_to_p_Si30_reaclib)*Y(Al27)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al27));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al27));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si28_p_to_He4_Al25_reaclib)*Y(Si28)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si28));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si28_He4_to_p_P31_reaclib)*Y(He4)*Y(Si28)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_p_to_n_P29_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_p_to_He4_Al26_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si29_He4_to_p_P32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_p_to_n_P30_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_p_to_He4_Al27_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si30_He4_to_p_P33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Si31_p_to_n_P31_reaclib)*Y(Si31)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si31));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si32_p_to_n_P32_reaclib)*Y(Si32)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
         }
         {
             const amrex::Real flux = screened_rates(k_P29_He4_to_p_S32_reaclib)*Y(He4)*Y(P29)*state.rho;
@@ -13963,16 +13700,6 @@ void jac_nuc(const burn_t& state,
         }
         {
             const amrex::Real flux = -screened_rates(k_P31_p_to_He4_Si28_reaclib)*Y(P31)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P31_p_to_C12_Ne20_reaclib)*Y(P31)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P31_p_to_O16_O16_reaclib)*Y(P31)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
         }
@@ -13992,59 +13719,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
         }
         {
-            const amrex::Real flux = screened_rates(k_P32_He4_to_p_S35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P33_p_to_n_S33_reaclib)*Y(P33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P33_p_to_He4_Si30_reaclib)*Y(P33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P33_He4_to_p_S36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S32_p_to_He4_P29_reaclib)*Y(S32)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S32_He4_to_p_Cl35_reaclib)*Y(He4)*Y(S32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S33_p_to_n_Cl33_reaclib)*Y(S33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S33_p_to_He4_P30_reaclib)*Y(S33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S33_He4_to_p_Cl36_reaclib)*Y(He4)*Y(S33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S34_p_to_n_Cl34_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S34_p_to_He4_P31_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
         }
         {
             const amrex::Real flux = screened_rates(k_S34_He4_to_p_Cl37_reaclib)*Y(He4)*Y(S34)*state.rho;
@@ -14052,19 +13729,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S34));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S35_p_to_n_Cl35_reaclib)*Y(S35)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_S35_p_to_He4_P32_reaclib)*Y(S35)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S36_p_to_n_Cl36_reaclib)*Y(S36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
         }
         {
             const amrex::Real flux = -screened_rates(k_S36_p_to_He4_P33_reaclib)*Y(S36)*Y(H1)*state.rho;
@@ -14092,89 +13759,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cl36_p_to_n_Ar36_reaclib)*Y(Cl36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl36_p_to_He4_S33_reaclib)*Y(Cl36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl36_He4_to_p_Ar39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_p_to_n_Ar37_reaclib)*Y(Cl37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_p_to_He4_S34_reaclib)*Y(Cl37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl37_He4_to_p_Ar40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar36_p_to_He4_Cl33_reaclib)*Y(Ar36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar36_He4_to_p_K39_reaclib)*Y(Ar36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar37_p_to_n_K37_reaclib)*Y(Ar37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar37_p_to_He4_Cl34_reaclib)*Y(Ar37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar37_He4_to_p_K40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_p_to_n_K38_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_p_to_He4_Cl35_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar38_He4_to_p_K41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar39_p_to_n_K39_reaclib)*Y(Ar39)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ar39_p_to_He4_Cl36_reaclib)*Y(Ar39)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar40_p_to_n_K40_reaclib)*Y(Ar40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ar40_p_to_He4_Cl37_reaclib)*Y(Ar40)*Y(H1)*state.rho;
@@ -14195,11 +13787,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_K39_p_to_He4_Ar36_reaclib)*Y(K39)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K39));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_K39_He4_to_p_Ca42_reaclib)*Y(He4)*Y(K39)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
         }
         {
             const amrex::Real flux = -screened_rates(k_K40_p_to_n_Ca40_reaclib)*Y(K40)*Y(H1)*state.rho;
@@ -14232,94 +13819,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca40_p_to_He4_K37_reaclib)*Y(Ca40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca40_He4_to_p_Sc43_reaclib)*Y(Ca40)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca41_p_to_He4_K38_reaclib)*Y(Ca41)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca41));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca41_He4_to_p_Sc44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ca42_p_to_He4_K39_reaclib)*Y(Ca42)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca42));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca42));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca42_He4_to_p_Sc45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca43_p_to_n_Sc43_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca43_p_to_He4_K40_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca43_He4_to_p_Sc46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_p_to_n_Sc44_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_p_to_He4_K41_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca44_He4_to_p_Sc47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca45_p_to_n_Sc45_reaclib)*Y(Ca45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca45_He4_to_p_Sc48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca46_p_to_n_Sc46_reaclib)*Y(Ca46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca46_He4_to_p_Sc49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ca47_p_to_n_Sc47_reaclib)*Y(Ca47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca48_p_to_n_Sc48_reaclib)*Y(Ca48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc43_p_to_He4_Ca40_reaclib)*Y(Sc43)*Y(H1)*state.rho;
@@ -14332,11 +13839,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Sc44_p_to_n_Ti44_reaclib)*Y(Sc44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc44_p_to_He4_Ca41_reaclib)*Y(Sc44)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
@@ -14345,11 +13847,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_Sc44_He4_to_p_Ti47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc45_p_to_n_Ti45_reaclib)*Y(Sc45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc45_p_to_He4_Ca42_reaclib)*Y(Sc45)*Y(H1)*state.rho;
@@ -14375,11 +13872,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_Sc46_He4_to_p_Ti49_reaclib)*Y(He4)*Y(Sc46)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc47_p_to_n_Ti47_reaclib)*Y(Sc47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc47_p_to_He4_Ca44_reaclib)*Y(Sc47)*Y(H1)*state.rho;
@@ -14427,82 +13919,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti46_p_to_n_V46_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti46_p_to_He4_Sc43_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti46_He4_to_p_V49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti47_p_to_n_V47_reaclib)*Y(Ti47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti47_p_to_He4_Sc44_reaclib)*Y(Ti47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti47_He4_to_p_V50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_p_to_n_V48_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_p_to_He4_Sc45_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti48_He4_to_p_V51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti49_p_to_n_V49_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti49_p_to_He4_Sc46_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti49_He4_to_p_V52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti50_p_to_n_V50_reaclib)*Y(Ti50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti50_p_to_He4_Sc47_reaclib)*Y(Ti50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti51_p_to_n_V51_reaclib)*Y(Ti51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti51_p_to_He4_Sc48_reaclib)*Y(Ti51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
         }
@@ -14512,34 +13929,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V46));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V47_p_to_He4_Ti44_reaclib)*Y(V47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V47_He4_to_p_Cr50_reaclib)*Y(He4)*Y(V47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V48_p_to_n_Cr48_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V48_p_to_He4_Ti45_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V48_He4_to_p_Cr51_reaclib)*Y(He4)*Y(V48)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V49_p_to_n_Cr49_reaclib)*Y(V49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
         }
         {
             const amrex::Real flux = -screened_rates(k_V49_p_to_He4_Ti46_reaclib)*Y(V49)*Y(H1)*state.rho;
@@ -14567,19 +13964,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V51_p_to_n_Cr51_reaclib)*Y(V51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V51_p_to_He4_Ti48_reaclib)*Y(V51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V51_He4_to_p_Cr54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
         }
         {
             const amrex::Real flux = -screened_rates(k_V52_p_to_n_Cr52_reaclib)*Y(V52)*Y(H1)*state.rho;
@@ -14597,74 +13984,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr48));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr49_p_to_He4_V46_reaclib)*Y(Cr49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cr49_He4_to_p_Mn52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_p_to_n_Mn50_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_p_to_He4_V47_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr50_He4_to_p_Mn53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr51_p_to_n_Mn51_reaclib)*Y(Cr51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr51_p_to_He4_V48_reaclib)*Y(Cr51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr51_He4_to_p_Mn54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_p_to_n_Mn52_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_p_to_He4_V49_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr52_He4_to_p_Mn55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr53_p_to_n_Mn53_reaclib)*Y(Cr53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr53_p_to_He4_V50_reaclib)*Y(Cr53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr54_p_to_n_Mn54_reaclib)*Y(Cr54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cr54_p_to_He4_V51_reaclib)*Y(Cr54)*Y(H1)*state.rho;
@@ -14677,34 +13999,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn51_p_to_He4_Cr48_reaclib)*Y(Mn51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn51_He4_to_p_Fe54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn52_p_to_n_Fe52_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn52_p_to_He4_Cr49_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn52_He4_to_p_Fe55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn53_p_to_n_Fe53_reaclib)*Y(Mn53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mn53_p_to_He4_Cr50_reaclib)*Y(Mn53)*Y(H1)*state.rho;
@@ -14717,24 +14019,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn54_p_to_n_Fe54_reaclib)*Y(Mn54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn54_p_to_He4_Cr51_reaclib)*Y(Mn54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn54_He4_to_p_Fe57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn55_p_to_n_Fe55_reaclib)*Y(Mn55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mn55_p_to_He4_Cr52_reaclib)*Y(Mn55)*Y(H1)*state.rho;
@@ -14742,24 +14029,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn55_He4_to_p_Fe58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Fe52_He4_to_p_Co55_reaclib)*Y(Fe52)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe53_p_to_n_Co53_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe53_p_to_He4_Mn50_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
         }
         {
             const amrex::Real flux = screened_rates(k_Fe53_He4_to_p_Co56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
@@ -14767,64 +14039,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe54_p_to_n_Co54_reaclib)*Y(Fe54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe54_p_to_He4_Mn51_reaclib)*Y(Fe54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe54_He4_to_p_Co57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe55_p_to_n_Co55_reaclib)*Y(Fe55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe55_p_to_He4_Mn52_reaclib)*Y(Fe55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe55_He4_to_p_Co58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_p_to_n_Co56_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_p_to_He4_Mn53_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe56_He4_to_p_Co59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe57_p_to_n_Co57_reaclib)*Y(Fe57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Fe57_p_to_He4_Mn54_reaclib)*Y(Fe57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe58_p_to_n_Co58_reaclib)*Y(Fe58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
         }
         {
             const amrex::Real flux = -screened_rates(k_Fe58_p_to_He4_Mn55_reaclib)*Y(Fe58)*Y(H1)*state.rho;
@@ -14842,34 +14059,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co55_p_to_He4_Fe52_reaclib)*Y(Co55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co55_He4_to_p_Ni58_reaclib)*Y(Co55)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co56_p_to_n_Ni56_reaclib)*Y(Co56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co56_p_to_He4_Fe53_reaclib)*Y(Co56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co56_He4_to_p_Ni59_reaclib)*Y(Co56)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co57_p_to_n_Ni57_reaclib)*Y(Co57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co57_p_to_He4_Fe54_reaclib)*Y(Co57)*Y(H1)*state.rho;
@@ -14882,24 +14079,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co58_p_to_n_Ni58_reaclib)*Y(Co58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co58_p_to_He4_Fe55_reaclib)*Y(Co58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co58_He4_to_p_Ni61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co59_p_to_n_Ni59_reaclib)*Y(Co59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co59_p_to_He4_Fe56_reaclib)*Y(Co59)*Y(H1)*state.rho;
@@ -14907,99 +14089,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co59_He4_to_p_Ni62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni56_p_to_He4_Co53_reaclib)*Y(Ni56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni56_He4_to_p_Cu59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni57_p_to_n_Cu57_reaclib)*Y(Ni57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni57_p_to_He4_Co54_reaclib)*Y(Ni57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni57_He4_to_p_Cu60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni58_p_to_n_Cu58_reaclib)*Y(Ni58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni58_p_to_He4_Co55_reaclib)*Y(Ni58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni58_He4_to_p_Cu61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni59_p_to_n_Cu59_reaclib)*Y(Ni59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni59_p_to_He4_Co56_reaclib)*Y(Ni59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni59_He4_to_p_Cu62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_p_to_n_Cu60_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_p_to_He4_Co57_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni60_He4_to_p_Cu63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni61_p_to_n_Cu61_reaclib)*Y(Ni61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ni61_p_to_He4_Co58_reaclib)*Y(Ni61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni61_He4_to_p_Cu64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni62_p_to_n_Cu62_reaclib)*Y(Ni62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ni62_p_to_He4_Co59_reaclib)*Y(Ni62)*Y(H1)*state.rho;
@@ -15007,34 +14099,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni62_He4_to_p_Cu65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni63_p_to_n_Cu63_reaclib)*Y(Ni63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni64_p_to_n_Cu64_reaclib)*Y(Ni64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu57_He4_to_p_Zn60_reaclib)*Y(Cu57)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu58_He4_to_p_Zn61_reaclib)*Y(Cu58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu59_p_to_n_Zn59_reaclib)*Y(Cu59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cu59_p_to_He4_Ni56_reaclib)*Y(Cu59)*Y(H1)*state.rho;
@@ -15042,29 +14109,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu59_He4_to_p_Zn62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu60_p_to_n_Zn60_reaclib)*Y(Cu60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu60_p_to_He4_Ni57_reaclib)*Y(Cu60)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu60_He4_to_p_Zn63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu61_p_to_n_Zn61_reaclib)*Y(Cu61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cu61_p_to_He4_Ni58_reaclib)*Y(Cu61)*Y(H1)*state.rho;
@@ -15072,29 +14119,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu61_He4_to_p_Zn64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu62_p_to_n_Zn62_reaclib)*Y(Cu62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu62_p_to_He4_Ni59_reaclib)*Y(Cu62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu62_He4_to_p_Zn65_reaclib)*Y(Cu62)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu63_p_to_n_Zn63_reaclib)*Y(Cu63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cu63_p_to_He4_Ni60_reaclib)*Y(Cu63)*Y(H1)*state.rho;
@@ -15102,24 +14129,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu63_He4_to_p_Zn66_reaclib)*Y(Cu63)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu64_p_to_n_Zn64_reaclib)*Y(Cu64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu64_p_to_He4_Ni61_reaclib)*Y(Cu64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu65_p_to_n_Zn65_reaclib)*Y(Cu65)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cu65_p_to_He4_Ni62_reaclib)*Y(Cu65)*Y(H1)*state.rho;
@@ -15127,34 +14139,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
         {
-            const amrex::Real flux = screened_rates(k_Zn59_He4_to_p_Ga62_reaclib)*Y(He4)*Y(Zn59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn60_p_to_He4_Cu57_reaclib)*Y(Zn60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn60_He4_to_p_Ga63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Zn61_p_to_He4_Cu58_reaclib)*Y(Zn61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn61_He4_to_p_Ga64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn62_p_to_n_Ga62_reaclib)*Y(Zn62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
         }
         {
             const amrex::Real flux = -screened_rates(k_Zn62_p_to_He4_Cu59_reaclib)*Y(Zn62)*Y(H1)*state.rho;
@@ -15162,19 +14149,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn63_p_to_n_Ga63_reaclib)*Y(Zn63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Zn63_p_to_He4_Cu60_reaclib)*Y(Zn63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn64_p_to_n_Ga64_reaclib)*Y(Zn64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
         }
         {
             const amrex::Real flux = -screened_rates(k_Zn64_p_to_He4_Cu61_reaclib)*Y(Zn64)*Y(H1)*state.rho;
@@ -15197,29 +14174,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ga63_p_to_n_Ge63_reaclib)*Y(Ga63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ga63_p_to_He4_Zn60_reaclib)*Y(Ga63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ga64_p_to_n_Ge64_reaclib)*Y(Ga64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ga64_p_to_He4_Zn61_reaclib)*Y(Ga64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_d_p_to_n_p_p_reaclib)*Y(H2)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_d));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_d));
         }
         {
             const amrex::Real flux = screened_rates(k_He3_He3_to_p_p_He4_reaclib)*amrex::Math::powi<2>(Y(He3))*state.rho;
@@ -15262,37 +14224,1042 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He4_p_p_to_He3_He3_reaclib)*Y(He4)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = screened_rates(k_He3_He4_to_p_Li6_derived)*Y(He3)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_He4_p_to_d_He3_derived)*Y(He4)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_p_Li7_derived)*amrex::Math::powi<2>(Y(He4))*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Li6_He4_to_p_Be9_derived)*Y(He4)*Y(Li6)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li7_p_to_n_Be7_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li7_p_to_d_Li6_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Be7_He4_to_p_B10_derived)*Y(Be7)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C12_He4_to_p_N15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C13_p_to_He4_B10_derived)*Y(C13)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C14_p_to_n_N14_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C14_p_to_He4_B11_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_N14_He4_to_p_O17_derived)*Y(He4)*Y(N14)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_N15_He4_to_p_O18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O15_He4_to_p_F18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O16_p_to_He4_N13_derived)*Y(O16)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O16_He4_to_p_F19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O17_p_to_n_F17_derived)*Y(O17)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O18_p_to_n_F18_derived)*Y(O18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F17_p_to_He4_O14_derived)*Y(F17)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F18_p_to_n_Ne18_derived)*Y(F18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne20_He4_to_p_Na23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne21_p_to_n_Na21_derived)*Y(Ne21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne21_p_to_He4_F18_derived)*Y(Ne21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne22_p_to_n_Na22_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne22_p_to_He4_F19_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na21_p_to_He4_Ne18_derived)*Y(Na21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na21));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na21_He4_to_p_Mg24_derived)*Y(He4)*Y(Na21)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na22_p_to_He4_Ne19_derived)*Y(Na22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na23_p_to_C12_C12_derived)*Y(Na23)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg24_He4_to_p_Al27_derived)*Y(He4)*Y(Mg24)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg25_p_to_n_Al25_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg25_p_to_He4_Na22_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg26_p_to_n_Al26_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg26_p_to_He4_Na23_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Al26_p_to_He4_Mg23_derived)*Y(Al26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Al27_p_to_C12_O16_derived)*Y(Al27)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si28_p_to_He4_Al25_derived)*Y(Si28)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si28));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si28_He4_to_p_P31_derived)*Y(He4)*Y(Si28)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_p_to_n_P29_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_p_to_He4_Al26_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_He4_to_p_P32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_p_to_n_P30_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_p_to_He4_Al27_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_He4_to_p_P33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si32_p_to_n_P32_derived)*Y(Si32)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P31_p_to_C12_Ne20_derived)*Y(P31)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P31_p_to_O16_O16_derived)*Y(P31)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P32_He4_to_p_S35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P33_p_to_n_S33_derived)*Y(P33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P33_He4_to_p_S36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S32_p_to_He4_P29_derived)*Y(S32)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S32_He4_to_p_Cl35_derived)*Y(He4)*Y(S32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S33_p_to_n_Cl33_derived)*Y(S33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S33_p_to_He4_P30_derived)*Y(S33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_He4_to_p_Cl36_derived)*Y(He4)*Y(S33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S34_p_to_n_Cl34_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S34_p_to_He4_P31_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S35_p_to_n_Cl35_derived)*Y(S35)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S36_p_to_n_Cl36_derived)*Y(S36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl36_p_to_n_Ar36_derived)*Y(Cl36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl36_He4_to_p_Ar39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_p_to_n_Ar37_derived)*Y(Cl37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_p_to_He4_S34_derived)*Y(Cl37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl37_He4_to_p_Ar40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar36_p_to_He4_Cl33_derived)*Y(Ar36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar36_He4_to_p_K39_derived)*Y(Ar36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar37_p_to_n_K37_derived)*Y(Ar37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar37_p_to_He4_Cl34_derived)*Y(Ar37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_He4_to_p_K40_derived)*Y(Ar37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_p_to_n_K38_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_p_to_He4_Cl35_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_He4_to_p_K41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar39_p_to_n_K39_derived)*Y(Ar39)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar40_p_to_n_K40_derived)*Y(Ar40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_K39_He4_to_p_Ca42_derived)*Y(He4)*Y(K39)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca40_p_to_He4_K37_derived)*Y(Ca40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca40_He4_to_p_Sc43_derived)*Y(Ca40)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca41_p_to_He4_K38_derived)*Y(Ca41)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca41));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca41_He4_to_p_Sc44_derived)*Y(Ca41)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca42_He4_to_p_Sc45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca43_p_to_n_Sc43_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca43_p_to_He4_K40_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca43_He4_to_p_Sc46_derived)*Y(Ca43)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_p_to_n_Sc44_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_p_to_He4_K41_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_He4_to_p_Sc47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca45_p_to_n_Sc45_derived)*Y(Ca45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca45_He4_to_p_Sc48_derived)*Y(Ca45)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca46_p_to_n_Sc46_derived)*Y(Ca46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca46_He4_to_p_Sc49_derived)*Y(Ca46)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca48_p_to_n_Sc48_derived)*Y(Ca48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc44_p_to_n_Ti44_derived)*Y(Sc44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc45_p_to_n_Ti45_derived)*Y(Sc45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc47_p_to_n_Ti47_derived)*Y(Sc47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_p_to_n_V46_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_p_to_He4_Sc43_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti46_He4_to_p_V49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti47_p_to_n_V47_derived)*Y(Ti47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti47_p_to_He4_Sc44_derived)*Y(Ti47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_He4_to_p_V50_derived)*Y(He4)*Y(Ti47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_p_to_n_V48_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_p_to_He4_Sc45_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_He4_to_p_V51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti49_p_to_n_V49_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti49_p_to_He4_Sc46_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti49_He4_to_p_V52_derived)*Y(He4)*Y(Ti49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti50_p_to_n_V50_derived)*Y(Ti50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti50_p_to_He4_Sc47_derived)*Y(Ti50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti51_p_to_He4_Sc48_derived)*Y(Ti51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V47_p_to_He4_Ti44_derived)*Y(V47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V48_p_to_n_Cr48_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V48_p_to_He4_Ti45_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V49_p_to_n_Cr49_derived)*Y(V49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V51_p_to_n_Cr51_derived)*Y(V51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V51_He4_to_p_Cr54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr49_p_to_He4_V46_derived)*Y(Cr49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_p_to_n_Mn50_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_p_to_He4_V47_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_He4_to_p_Mn53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr51_p_to_n_Mn51_derived)*Y(Cr51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr51_p_to_He4_V48_derived)*Y(Cr51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_He4_to_p_Mn54_derived)*Y(Cr51)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_p_to_n_Mn52_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_p_to_He4_V49_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_He4_to_p_Mn55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr53_p_to_n_Mn53_derived)*Y(Cr53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr53_p_to_He4_V50_derived)*Y(Cr53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr54_p_to_n_Mn54_derived)*Y(Cr54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn51_p_to_He4_Cr48_derived)*Y(Mn51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn52_p_to_n_Fe52_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn52_p_to_He4_Cr49_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn53_p_to_n_Fe53_derived)*Y(Mn53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn54_p_to_n_Fe54_derived)*Y(Mn54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn54_He4_to_p_Fe57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn55_p_to_n_Fe55_derived)*Y(Mn55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn55_He4_to_p_Fe58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe53_p_to_n_Co53_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe53_p_to_He4_Mn50_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe54_p_to_n_Co54_derived)*Y(Fe54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe54_p_to_He4_Mn51_derived)*Y(Fe54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_He4_to_p_Co57_derived)*Y(Fe54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe55_p_to_n_Co55_derived)*Y(Fe55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe55_p_to_He4_Mn52_derived)*Y(Fe55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_He4_to_p_Co58_derived)*Y(Fe55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_p_to_n_Co56_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_p_to_He4_Mn53_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_He4_to_p_Co59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe57_p_to_n_Co57_derived)*Y(Fe57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe58_p_to_n_Co58_derived)*Y(Fe58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co55_p_to_He4_Fe52_derived)*Y(Co55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co56_p_to_n_Ni56_derived)*Y(Co56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co56_p_to_He4_Fe53_derived)*Y(Co56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co57_p_to_n_Ni57_derived)*Y(Co57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co58_p_to_n_Ni58_derived)*Y(Co58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co58_He4_to_p_Ni61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co59_p_to_n_Ni59_derived)*Y(Co59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co59_He4_to_p_Ni62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni56_p_to_He4_Co53_derived)*Y(Ni56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni56_He4_to_p_Cu59_derived)*Y(He4)*Y(Ni56)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni57_p_to_n_Cu57_derived)*Y(Ni57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni57_p_to_He4_Co54_derived)*Y(Ni57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_He4_to_p_Cu60_derived)*Y(He4)*Y(Ni57)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni58_p_to_n_Cu58_derived)*Y(Ni58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni58_p_to_He4_Co55_derived)*Y(Ni58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_He4_to_p_Cu61_derived)*Y(He4)*Y(Ni58)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni59_p_to_n_Cu59_derived)*Y(Ni59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni59_p_to_He4_Co56_derived)*Y(Ni59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_He4_to_p_Cu62_derived)*Y(He4)*Y(Ni59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_p_to_n_Cu60_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_p_to_He4_Co57_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_He4_to_p_Cu63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni61_p_to_n_Cu61_derived)*Y(Ni61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni61_He4_to_p_Cu64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni62_p_to_n_Cu62_derived)*Y(Ni62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni62_He4_to_p_Cu65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni63_p_to_n_Cu63_derived)*Y(Ni63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni64_p_to_n_Cu64_derived)*Y(Ni64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu58_He4_to_p_Zn61_derived)*Y(Cu58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu59_p_to_n_Zn59_derived)*Y(Cu59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu59_He4_to_p_Zn62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu60_p_to_n_Zn60_derived)*Y(Cu60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu60_He4_to_p_Zn63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu61_p_to_n_Zn61_derived)*Y(Cu61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu61_He4_to_p_Zn64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu62_p_to_n_Zn62_derived)*Y(Cu62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu62_He4_to_p_Zn65_derived)*Y(Cu62)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu63_p_to_n_Zn63_derived)*Y(Cu63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu63_He4_to_p_Zn66_derived)*Y(Cu63)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu64_p_to_n_Zn64_derived)*Y(Cu64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu65_p_to_n_Zn65_derived)*Y(Cu65)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn59_He4_to_p_Ga62_derived)*Y(He4)*Y(Zn59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn60_p_to_He4_Cu57_derived)*Y(Zn60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn60_He4_to_p_Ga63_derived)*Y(He4)*Y(Zn60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn61_He4_to_p_Ga64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn62_p_to_n_Ga62_derived)*Y(Zn62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn63_p_to_n_Ga63_derived)*Y(Zn63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn64_p_to_n_Ga64_derived)*Y(Zn64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ga63_p_to_n_Ge63_derived)*Y(Ga63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ga64_p_to_n_Ge64_derived)*Y(Ga64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_d_p_to_n_p_p_derived)*Y(H2)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_d));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_d));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_He4_p_p_to_He3_He3_derived)*Y(He4)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_He4));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_to_n_B8_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_to_n_B8_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_to_d_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_to_d_Be7_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_d_He4_He4_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_d_He4_He4_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_d_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_d_Be8));
         }
         {
-            const amrex::Real flux = 0.16666666666666667*screened_rates(k_He4_He4_He4_to_p_B11_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.16666666666666667*screened_rates(k_He4_He4_He4_to_p_B11_derived)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_He4_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_p_to_He3_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_p_to_He3_Be7_derived)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_Be8));
         }
@@ -15718,11 +15685,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_He3));
         }
         {
-            const amrex::Real flux = screened_rates(k_He4_p_to_d_He3_reaclib)*Y(He4)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Li6_d_to_n_Be7_reaclib)*Y(Li6)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
@@ -15733,11 +15695,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
         }
         {
-            const amrex::Real flux = screened_rates(k_Li7_p_to_d_Li6_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_C13_d_to_n_N14_reaclib)*Y(C13)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C13));
@@ -15746,11 +15703,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_C14_d_to_n_N15_reaclib)*Y(C14)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_C14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C14));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_d_p_to_n_p_p_reaclib)*Y(H2)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_d));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_d));
         }
         {
             const amrex::Real flux = -screened_rates(k_Li7_d_to_n_He4_He4_reaclib)*Y(Li7)*Y(H2)*state.rho;
@@ -15773,17 +15725,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_n_to_d_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = screened_rates(k_He4_p_to_d_He3_derived)*Y(He4)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Li7_p_to_d_Li6_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_d_p_to_n_p_p_derived)*Y(H2)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_d));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_d));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_n_to_d_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_d_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_d_Be7_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_d_He4_He4_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_d_He4_He4_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_d_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_d_Be8));
         }
@@ -16181,16 +16148,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_He3));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He3_He4_to_p_Li6_reaclib)*Y(He3)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_He4_p_to_d_He3_reaclib)*Y(He4)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Li6_p_to_He4_He3_reaclib)*Y(Li6)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li6));
@@ -16211,17 +16168,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_Be7));
         }
         {
-            const amrex::Real flux = screened_rates(k_He4_p_p_to_He3_He3_reaclib)*Y(He4)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -screened_rates(k_He3_He4_to_p_Li6_derived)*Y(He3)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_He4_p_to_d_He3_derived)*Y(He4)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_He4_p_p_to_He3_He3_derived)*Y(He4)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_He4));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = 0.25*screened_rates(k_He4_He4_p_p_to_He3_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = 0.25*screened_rates(k_He4_He4_p_p_to_He3_Be7_derived)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_Be8));
         }
@@ -18540,49 +18507,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_He3));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He3_He4_to_p_Li6_reaclib)*Y(He3)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_He4_p_to_d_He3_reaclib)*Y(He4)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_He4_He4_to_n_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_He4_He4_to_p_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Li6_p_to_He4_He3_reaclib)*Y(Li6)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li6));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Li6_He4_to_p_Be9_reaclib)*Y(He4)*Y(Li6)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
-        }
-        {
             const amrex::Real flux = 2.0*screened_rates(k_Li7_p_to_He4_He4_reaclib)*Y(Li7)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Li7_He4_to_n_B10_reaclib)*Y(He4)*Y(Li7)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Be7_He4_to_p_B10_reaclib)*Y(Be7)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
         }
         {
             const amrex::Real flux = screened_rates(k_Be9_p_to_He4_Li6_reaclib)*Y(Be9)*Y(H1)*state.rho;
@@ -18620,39 +18552,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_B11));
         }
         {
-            const amrex::Real flux = -screened_rates(k_C12_He4_to_n_O15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C12_He4_to_p_N15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
             const amrex::Real flux = 0.5*screened_rates(k_C12_C12_to_He4_Ne20_reaclib)*amrex::Math::powi<2>(Y(C12))*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
         }
         {
-            const amrex::Real flux = screened_rates(k_C13_p_to_He4_B10_reaclib)*Y(C13)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_C13_He4_to_n_O16_reaclib)*Y(C13)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C13));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_C14_p_to_He4_B11_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C14_He4_to_n_O17_reaclib)*Y(C14)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
         }
         {
             const amrex::Real flux = -screened_rates(k_N13_He4_to_p_O16_reaclib)*Y(He4)*Y(N13)*state.rho;
@@ -18665,54 +18572,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
         }
         {
-            const amrex::Real flux = -screened_rates(k_N14_He4_to_p_O17_reaclib)*Y(He4)*Y(N14)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
-        }
-        {
             const amrex::Real flux = screened_rates(k_N15_p_to_He4_C12_reaclib)*Y(N15)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_N15));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N15));
         }
         {
-            const amrex::Real flux = -screened_rates(k_N15_He4_to_n_F18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_N15_He4_to_p_O18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_O14_He4_to_p_F17_reaclib)*Y(He4)*Y(O14)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O14));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O15_He4_to_n_Ne18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O15_He4_to_p_F18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O16_p_to_He4_N13_reaclib)*Y(O16)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O16_He4_to_n_Ne19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O16_He4_to_p_F19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
         }
         {
             const amrex::Real flux = screened_rates(k_O16_C12_to_He4_Mg24_reaclib)*Y(C12)*Y(O16)*state.rho;
@@ -18745,24 +18612,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O18));
         }
         {
-            const amrex::Real flux = screened_rates(k_F17_p_to_He4_O14_reaclib)*Y(F17)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
-        }
-        {
             const amrex::Real flux = screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F18_He4_to_n_Na21_reaclib)*Y(F18)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
         }
         {
             const amrex::Real flux = -screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(F18)*Y(He4)*state.rho;
@@ -18773,11 +18625,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_F19_p_to_He4_O16_reaclib)*Y(F19)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F19));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F19_He4_to_n_Na22_reaclib)*Y(F19)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
         }
         {
             const amrex::Real flux = -screened_rates(k_F19_He4_to_p_Ne22_reaclib)*Y(F19)*Y(He4)*state.rho;
@@ -18800,29 +18647,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne20));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_n_Mg23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_p_Na23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_C12_C12_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ne20_C12_to_He4_Si28_reaclib)*Y(C12)*Y(Ne20)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_Ne20));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_Ne20));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ne21_p_to_He4_F18_reaclib)*Y(Ne21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ne21_He4_to_n_Mg24_reaclib)*Y(He4)*Y(Ne21)*state.rho;
@@ -18830,34 +18657,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne21));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne22_p_to_He4_F19_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ne22_He4_to_n_Mg25_reaclib)*Y(He4)*Y(Ne22)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne22));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne22));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Na21_p_to_He4_Ne18_reaclib)*Y(Na21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na21));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na21_He4_to_p_Mg24_reaclib)*Y(He4)*Y(Na21)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Na22_p_to_He4_Ne19_reaclib)*Y(Na22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na22_He4_to_n_Al25_reaclib)*Y(He4)*Y(Na22)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
         }
         {
             const amrex::Real flux = -screened_rates(k_Na22_He4_to_p_Mg25_reaclib)*Y(He4)*Y(Na22)*state.rho;
@@ -18868,11 +18670,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_Na23_p_to_He4_Ne20_reaclib)*Y(Na23)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na23_He4_to_n_Al26_reaclib)*Y(He4)*Y(Na23)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
         }
         {
             const amrex::Real flux = -screened_rates(k_Na23_He4_to_p_Mg26_reaclib)*Y(He4)*Y(Na23)*state.rho;
@@ -18890,29 +18687,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg24));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_p_Al27_reaclib)*Y(He4)*Y(Mg24)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_C12_O16_reaclib)*Y(He4)*Y(Mg24)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg25_p_to_He4_Na22_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mg25_He4_to_n_Si28_reaclib)*Y(He4)*Y(Mg25)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg25));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg26_p_to_He4_Na23_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mg26_He4_to_n_Si29_reaclib)*Y(He4)*Y(Mg26)*state.rho;
@@ -18923,16 +18700,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_Al25_He4_to_p_Si28_reaclib)*Y(Al25)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al25));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Al26_p_to_He4_Mg23_reaclib)*Y(Al26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Al26_He4_to_n_P29_reaclib)*Y(Al26)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
         }
         {
             const amrex::Real flux = -screened_rates(k_Al26_He4_to_p_Si29_reaclib)*Y(Al26)*Y(He4)*state.rho;
@@ -18955,74 +18722,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al27));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si28_p_to_He4_Al25_reaclib)*Y(Si28)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si28));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si28_He4_to_p_P31_reaclib)*Y(He4)*Y(Si28)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si28_He4_to_C12_Ne20_reaclib)*Y(He4)*Y(Si28)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si28_He4_to_O16_O16_reaclib)*Y(He4)*Y(Si28)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si29_p_to_He4_Al26_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_He4_to_n_S32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_He4_to_p_P32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si30_p_to_He4_Al27_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_He4_to_n_S33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_He4_to_p_P33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Si31_He4_to_n_S34_reaclib)*Y(He4)*Y(Si31)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si31));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si32_He4_to_n_S35_reaclib)*Y(He4)*Y(Si32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P29_He4_to_p_S32_reaclib)*Y(He4)*Y(P29)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P29));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P30_He4_to_n_Cl33_reaclib)*Y(He4)*Y(P30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
         }
         {
             const amrex::Real flux = -screened_rates(k_P30_He4_to_p_S33_reaclib)*Y(He4)*Y(P30)*state.rho;
@@ -19035,11 +18742,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
         }
         {
-            const amrex::Real flux = -screened_rates(k_P31_He4_to_n_Cl34_reaclib)*Y(He4)*Y(P31)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P31_He4_to_p_S34_reaclib)*Y(He4)*Y(P31)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
@@ -19050,59 +18752,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
         }
         {
-            const amrex::Real flux = -screened_rates(k_P32_He4_to_n_Cl35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P32_He4_to_p_S35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
             const amrex::Real flux = screened_rates(k_P33_p_to_He4_Si30_reaclib)*Y(P33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P33_He4_to_n_Cl36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P33_He4_to_p_S36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S32_p_to_He4_P29_reaclib)*Y(S32)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S32));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S32_He4_to_p_Cl35_reaclib)*Y(He4)*Y(S32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S33_p_to_He4_P30_reaclib)*Y(S33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S33_He4_to_n_Ar36_reaclib)*Y(He4)*Y(S33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S33_He4_to_p_Cl36_reaclib)*Y(He4)*Y(S33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S34_p_to_He4_P31_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
         }
         {
             const amrex::Real flux = -screened_rates(k_S34_He4_to_n_Ar37_reaclib)*Y(He4)*Y(S34)*state.rho;
@@ -19130,19 +18782,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S36_He4_to_n_Ar39_reaclib)*Y(He4)*Y(S36)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl33_He4_to_p_Ar36_reaclib)*Y(Cl33)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl34_He4_to_n_K37_reaclib)*Y(Cl34)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cl34_He4_to_p_Ar37_reaclib)*Y(Cl34)*Y(He4)*state.rho;
@@ -19155,11 +18797,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl35));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cl35_He4_to_n_K38_reaclib)*Y(Cl35)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl35_He4_to_p_Ar38_reaclib)*Y(Cl35)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
@@ -19170,89 +18807,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_n_K39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_p_Ar39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl37_p_to_He4_S34_reaclib)*Y(Cl37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_n_K40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_p_Ar40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar36_p_to_He4_Cl33_reaclib)*Y(Ar36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar36_He4_to_p_K39_reaclib)*Y(Ar36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar37_p_to_He4_Cl34_reaclib)*Y(Ar37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_n_Ca40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_p_K40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar38_p_to_He4_Cl35_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_n_Ca41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_p_K41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ar39_p_to_He4_Cl36_reaclib)*Y(Ar39)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar39_He4_to_n_Ca42_reaclib)*Y(Ar39)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ar40_p_to_He4_Cl37_reaclib)*Y(Ar40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar40_He4_to_n_Ca43_reaclib)*Y(Ar40)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
         }
         {
             const amrex::Real flux = -screened_rates(k_K37_He4_to_p_Ca40_reaclib)*Y(He4)*Y(K37)*state.rho;
@@ -19270,19 +18832,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K39));
         }
         {
-            const amrex::Real flux = -screened_rates(k_K39_He4_to_p_Ca42_reaclib)*Y(He4)*Y(K39)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
-        }
-        {
             const amrex::Real flux = screened_rates(k_K40_p_to_He4_Ar37_reaclib)*Y(K40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_K40_He4_to_n_Sc43_reaclib)*Y(He4)*Y(K40)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
         }
         {
             const amrex::Real flux = -screened_rates(k_K40_He4_to_p_Ca43_reaclib)*Y(He4)*Y(K40)*state.rho;
@@ -19305,49 +18857,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca40_p_to_He4_K37_reaclib)*Y(Ca40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca40));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca40_He4_to_p_Sc43_reaclib)*Y(Ca40)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca41_p_to_He4_K38_reaclib)*Y(Ca41)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca41));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_n_Ti44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_p_Sc44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ca42_p_to_He4_K39_reaclib)*Y(Ca42)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca42));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca42));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_n_Ti45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_p_Sc45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca43_p_to_He4_K40_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ca43_He4_to_n_Ti46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
@@ -19355,44 +18867,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca43_He4_to_p_Sc46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca44_p_to_He4_K41_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_n_Ti47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_p_Sc47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ca45_He4_to_n_Ti48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca45_He4_to_p_Sc48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_n_Ti49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_p_Sc49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ca47_He4_to_n_Ti50_reaclib)*Y(Ca47)*Y(He4)*state.rho;
@@ -19400,19 +18877,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca48_He4_to_n_Ti51_reaclib)*Y(Ca48)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc43_p_to_He4_Ca40_reaclib)*Y(Sc43)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc43));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc43));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc43_He4_to_n_V46_reaclib)*Y(He4)*Y(Sc43)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc43_He4_to_p_Ti46_reaclib)*Y(He4)*Y(Sc43)*state.rho;
@@ -19425,11 +18892,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Sc44_He4_to_n_V47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc44_He4_to_p_Ti47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
@@ -19438,11 +18900,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_Sc45_p_to_He4_Ca42_reaclib)*Y(Sc45)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc45_He4_to_n_V48_reaclib)*Y(He4)*Y(Sc45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc45_He4_to_p_Ti48_reaclib)*Y(He4)*Y(Sc45)*state.rho;
@@ -19470,11 +18927,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Sc47_He4_to_n_V50_reaclib)*Y(He4)*Y(Sc47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc47_He4_to_p_Ti50_reaclib)*Y(He4)*Y(Sc47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
@@ -19500,19 +18952,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Sc49_He4_to_n_V52_reaclib)*Y(He4)*Y(Sc49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti44_He4_to_p_V47_reaclib)*Y(He4)*Y(Ti44)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti45_He4_to_n_Cr48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ti45_He4_to_p_V48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
@@ -19520,79 +18962,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti46_p_to_He4_Sc43_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_n_Cr49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_p_V49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti47_p_to_He4_Sc44_reaclib)*Y(Ti47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_n_Cr50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_p_V50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti48_p_to_He4_Sc45_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_n_Cr51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_p_V51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti49_p_to_He4_Sc46_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti49_He4_to_n_Cr52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti49_He4_to_p_V52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti50_p_to_He4_Sc47_reaclib)*Y(Ti50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti50_He4_to_n_Cr53_reaclib)*Y(He4)*Y(Ti50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti51_p_to_He4_Sc48_reaclib)*Y(Ti51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ti51_He4_to_n_Cr54_reaclib)*Y(He4)*Y(Ti51)*state.rho;
@@ -19605,29 +18977,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V46));
         }
         {
-            const amrex::Real flux = screened_rates(k_V47_p_to_He4_Ti44_reaclib)*Y(V47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V47_He4_to_n_Mn50_reaclib)*Y(He4)*Y(V47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V47_He4_to_p_Cr50_reaclib)*Y(He4)*Y(V47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V48_p_to_He4_Ti45_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V48_He4_to_n_Mn51_reaclib)*Y(He4)*Y(V48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
         }
         {
             const amrex::Real flux = -screened_rates(k_V48_He4_to_p_Cr51_reaclib)*Y(He4)*Y(V48)*state.rho;
@@ -19640,11 +18992,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V49_He4_to_n_Mn52_reaclib)*Y(He4)*Y(V49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V49_He4_to_p_Cr52_reaclib)*Y(He4)*Y(V49)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
@@ -19655,11 +19002,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V50_He4_to_n_Mn53_reaclib)*Y(He4)*Y(V50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V50_He4_to_p_Cr53_reaclib)*Y(He4)*Y(V50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
@@ -19668,16 +19010,6 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_V51_p_to_He4_Ti48_reaclib)*Y(V51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V51_He4_to_n_Mn54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V51_He4_to_p_Cr54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
         }
         {
             const amrex::Real flux = screened_rates(k_V52_p_to_He4_Ti49_reaclib)*Y(V52)*Y(H1)*state.rho;
@@ -19695,74 +19027,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr49_p_to_He4_V46_reaclib)*Y(Cr49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr49_He4_to_n_Fe52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cr49_He4_to_p_Mn52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr50_p_to_He4_V47_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_n_Fe53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_p_Mn53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr51_p_to_He4_V48_reaclib)*Y(Cr51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_n_Fe54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_p_Mn54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr52_p_to_He4_V49_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_n_Fe55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_p_Mn55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr53_p_to_He4_V50_reaclib)*Y(Cr53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr53_He4_to_n_Fe56_reaclib)*Y(Cr53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
         }
         {
             const amrex::Real flux = screened_rates(k_Cr54_p_to_He4_V51_reaclib)*Y(Cr54)*Y(H1)*state.rho;
@@ -19770,44 +19037,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr54_He4_to_n_Fe57_reaclib)*Y(Cr54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn50_He4_to_n_Co53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn50_He4_to_p_Fe53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn51_p_to_He4_Cr48_reaclib)*Y(Mn51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn51_He4_to_n_Co54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn51_He4_to_p_Fe54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn52_p_to_He4_Cr49_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn52_He4_to_n_Co55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mn52_He4_to_p_Fe55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
@@ -19820,11 +19057,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn53_He4_to_n_Co56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn53_He4_to_p_Fe56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
@@ -19835,29 +19067,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_n_Co57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_p_Fe57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn55_p_to_He4_Cr52_reaclib)*Y(Mn55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_n_Co58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_p_Fe58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
         }
         {
             const amrex::Real flux = -screened_rates(k_Fe52_He4_to_p_Co55_reaclib)*Y(Fe52)*Y(He4)*state.rho;
@@ -19865,64 +19077,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe53_p_to_He4_Mn50_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe53_He4_to_n_Ni56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Fe53_He4_to_p_Co56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe54_p_to_He4_Mn51_reaclib)*Y(Fe54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_n_Ni57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_p_Co57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe55_p_to_He4_Mn52_reaclib)*Y(Fe55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_n_Ni58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_p_Co58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe56_p_to_He4_Mn53_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_n_Ni59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_p_Co59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
         }
         {
             const amrex::Real flux = screened_rates(k_Fe57_p_to_He4_Mn54_reaclib)*Y(Fe57)*Y(H1)*state.rho;
@@ -19930,19 +19087,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe57_He4_to_n_Ni60_reaclib)*Y(Fe57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Fe58_p_to_He4_Mn55_reaclib)*Y(Fe58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe58_He4_to_n_Ni61_reaclib)*Y(Fe58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co53_He4_to_p_Ni56_reaclib)*Y(Co53)*Y(He4)*state.rho;
@@ -19950,39 +19097,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co54_He4_to_n_Cu57_reaclib)*Y(Co54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co54_He4_to_p_Ni57_reaclib)*Y(Co54)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co55_p_to_He4_Fe52_reaclib)*Y(Co55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co55_He4_to_n_Cu58_reaclib)*Y(Co55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co55_He4_to_p_Ni58_reaclib)*Y(Co55)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co56_p_to_He4_Fe53_reaclib)*Y(Co56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co56_He4_to_n_Cu59_reaclib)*Y(Co56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co56_He4_to_p_Ni59_reaclib)*Y(Co56)*Y(He4)*state.rho;
@@ -19995,11 +19117,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co57_He4_to_n_Cu60_reaclib)*Y(Co57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co57_He4_to_p_Ni60_reaclib)*Y(Co57)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
@@ -20010,104 +19127,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co58_He4_to_n_Cu61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co58_He4_to_p_Ni61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co59_p_to_He4_Fe56_reaclib)*Y(Co59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co59_He4_to_n_Cu62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co59_He4_to_p_Ni62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni56_p_to_He4_Co53_reaclib)*Y(Ni56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_n_Zn59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_p_Cu59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni57_p_to_He4_Co54_reaclib)*Y(Ni57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_n_Zn60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_p_Cu60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni58_p_to_He4_Co55_reaclib)*Y(Ni58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_n_Zn61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_p_Cu61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni59_p_to_He4_Co56_reaclib)*Y(Ni59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_n_Zn62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_p_Cu62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni60_p_to_He4_Co57_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_n_Zn63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_p_Cu63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
         }
         {
             const amrex::Real flux = screened_rates(k_Ni61_p_to_He4_Co58_reaclib)*Y(Ni61)*Y(H1)*state.rho;
@@ -20115,34 +19137,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_n_Zn64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_p_Cu64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ni62_p_to_He4_Co59_reaclib)*Y(Ni62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_n_Zn65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_p_Cu65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni63_He4_to_n_Zn66_reaclib)*Y(He4)*Y(Ni63)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni63));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cu57_He4_to_p_Zn60_reaclib)*Y(Cu57)*Y(He4)*state.rho;
@@ -20150,24 +19147,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu58_He4_to_p_Zn61_reaclib)*Y(Cu58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu59_p_to_He4_Ni56_reaclib)*Y(Cu59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_n_Ga62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_p_Zn62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
         }
         {
             const amrex::Real flux = screened_rates(k_Cu60_p_to_He4_Ni57_reaclib)*Y(Cu60)*Y(H1)*state.rho;
@@ -20175,29 +19157,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_n_Ga63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_p_Zn63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu61_p_to_He4_Ni58_reaclib)*Y(Cu61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_n_Ga64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_p_Zn64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
         }
         {
             const amrex::Real flux = screened_rates(k_Cu62_p_to_He4_Ni59_reaclib)*Y(Cu62)*Y(H1)*state.rho;
@@ -20205,19 +19167,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu62_He4_to_p_Zn65_reaclib)*Y(Cu62)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu63_p_to_He4_Ni60_reaclib)*Y(Cu63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu63_He4_to_p_Zn66_reaclib)*Y(Cu63)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
         }
         {
             const amrex::Real flux = screened_rates(k_Cu64_p_to_He4_Ni61_reaclib)*Y(Cu64)*Y(H1)*state.rho;
@@ -20230,39 +19182,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn59_He4_to_p_Ga62_reaclib)*Y(He4)*Y(Zn59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn60_p_to_He4_Cu57_reaclib)*Y(Zn60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_n_Ge63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_p_Ga63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Zn61_p_to_He4_Cu58_reaclib)*Y(Zn61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_n_Ge64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_p_Ga64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
         }
         {
             const amrex::Real flux = screened_rates(k_Zn62_p_to_He4_Cu59_reaclib)*Y(Zn62)*Y(H1)*state.rho;
@@ -20360,47 +19282,1092 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_p_p_to_He3_He3_reaclib)*Y(He4)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho);
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_He4));
+            const amrex::Real flux = -screened_rates(k_He3_He4_to_p_Li6_derived)*Y(He3)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He4_He4_n_to_d_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -screened_rates(k_He4_p_to_d_He3_derived)*Y(He4)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_He4_He4_to_n_Be7_derived)*amrex::Math::powi<2>(Y(He4))*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He4_He4_p_to_n_B8_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -screened_rates(k_He4_He4_to_p_Li7_derived)*amrex::Math::powi<2>(Y(He4))*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li6_He4_to_p_Be9_derived)*Y(He4)*Y(Li6)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li7_He4_to_n_B10_derived)*Y(He4)*Y(Li7)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Be7_He4_to_p_B10_derived)*Y(Be7)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C12_He4_to_n_O15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C12_He4_to_p_N15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C13_p_to_He4_B10_derived)*Y(C13)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C14_p_to_He4_B11_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C14_He4_to_n_O17_derived)*Y(C14)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_N14_He4_to_p_O17_derived)*Y(He4)*Y(N14)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_N15_He4_to_n_F18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_N15_He4_to_p_O18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O15_He4_to_n_Ne18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O15_He4_to_p_F18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O16_p_to_He4_N13_derived)*Y(O16)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O16_He4_to_n_Ne19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O16_He4_to_p_F19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F17_p_to_He4_O14_derived)*Y(F17)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F18_He4_to_n_Na21_derived)*Y(F18)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F19_He4_to_n_Na22_derived)*Y(F19)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_n_Mg23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_p_Na23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_C12_C12_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne21_p_to_He4_F18_derived)*Y(Ne21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne22_p_to_He4_F19_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na21_p_to_He4_Ne18_derived)*Y(Na21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na21_He4_to_p_Mg24_derived)*Y(He4)*Y(Na21)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na22_p_to_He4_Ne19_derived)*Y(Na22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na22_He4_to_n_Al25_derived)*Y(He4)*Y(Na22)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na23_He4_to_n_Al26_derived)*Y(He4)*Y(Na23)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_p_Al27_derived)*Y(He4)*Y(Mg24)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_C12_O16_derived)*Y(He4)*Y(Mg24)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg25_p_to_He4_Na22_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg26_p_to_He4_Na23_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Al26_p_to_He4_Mg23_derived)*Y(Al26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Al26_He4_to_n_P29_derived)*Y(Al26)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si28_p_to_He4_Al25_derived)*Y(Si28)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si28));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si28_He4_to_p_P31_derived)*Y(He4)*Y(Si28)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si28_He4_to_C12_Ne20_derived)*Y(He4)*Y(Si28)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si28_He4_to_O16_O16_derived)*Y(He4)*Y(Si28)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_p_to_He4_Al26_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_He4_to_n_S32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_He4_to_p_P32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_p_to_He4_Al27_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_He4_to_n_S33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_He4_to_p_P33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si32_He4_to_n_S35_derived)*Y(He4)*Y(Si32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P30_He4_to_n_Cl33_derived)*Y(He4)*Y(P30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P31_He4_to_n_Cl34_derived)*Y(He4)*Y(P31)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P32_He4_to_n_Cl35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P32_He4_to_p_S35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P33_He4_to_n_Cl36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P33_He4_to_p_S36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S32_p_to_He4_P29_derived)*Y(S32)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S32_He4_to_p_Cl35_derived)*Y(He4)*Y(S32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_p_to_He4_P30_derived)*Y(S33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S33_He4_to_n_Ar36_derived)*Y(He4)*Y(S33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S33_He4_to_p_Cl36_derived)*Y(He4)*Y(S33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S34_p_to_He4_P31_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S36_He4_to_n_Ar39_derived)*Y(He4)*Y(S36)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl34_He4_to_n_K37_derived)*Y(Cl34)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl35_He4_to_n_K38_derived)*Y(Cl35)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_n_K39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_p_Ar39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl37_p_to_He4_S34_derived)*Y(Cl37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_n_K40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_p_Ar40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar36_p_to_He4_Cl33_derived)*Y(Ar36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar36_He4_to_p_K39_derived)*Y(Ar36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_p_to_He4_Cl34_derived)*Y(Ar37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_n_Ca40_derived)*Y(Ar37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_p_K40_derived)*Y(Ar37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_p_to_He4_Cl35_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_n_Ca41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_p_K41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar39_He4_to_n_Ca42_derived)*Y(Ar39)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar40_He4_to_n_Ca43_derived)*Y(Ar40)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_K39_He4_to_p_Ca42_derived)*Y(He4)*Y(K39)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_K40_He4_to_n_Sc43_derived)*Y(He4)*Y(K40)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca40_p_to_He4_K37_derived)*Y(Ca40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca40_He4_to_p_Sc43_derived)*Y(Ca40)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca41_p_to_He4_K38_derived)*Y(Ca41)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca41));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_n_Ti44_derived)*Y(Ca41)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_p_Sc44_derived)*Y(Ca41)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_n_Ti45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_p_Sc45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca43_p_to_He4_K40_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca43_He4_to_p_Sc46_derived)*Y(Ca43)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_p_to_He4_K41_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_n_Ti47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_p_Sc47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca45_He4_to_p_Sc48_derived)*Y(Ca45)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_n_Ti49_derived)*Y(Ca46)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_p_Sc49_derived)*Y(Ca46)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca48_He4_to_n_Ti51_derived)*Y(Ca48)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc43_He4_to_n_V46_derived)*Y(He4)*Y(Sc43)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc44_He4_to_n_V47_derived)*Y(He4)*Y(Sc44)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc45_He4_to_n_V48_derived)*Y(He4)*Y(Sc45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc47_He4_to_n_V50_derived)*Y(He4)*Y(Sc47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc49_He4_to_n_V52_derived)*Y(He4)*Y(Sc49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti45_He4_to_n_Cr48_derived)*Y(He4)*Y(Ti45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti46_p_to_He4_Sc43_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_n_Cr49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_p_V49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_p_to_He4_Sc44_derived)*Y(Ti47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_n_Cr50_derived)*Y(He4)*Y(Ti47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_p_V50_derived)*Y(He4)*Y(Ti47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_p_to_He4_Sc45_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_n_Cr51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_p_V51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti49_p_to_He4_Sc46_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti49_He4_to_p_V52_derived)*Y(He4)*Y(Ti49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti50_p_to_He4_Sc47_derived)*Y(Ti50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti50_He4_to_n_Cr53_derived)*Y(He4)*Y(Ti50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti51_p_to_He4_Sc48_derived)*Y(Ti51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V47_p_to_He4_Ti44_derived)*Y(V47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V47_He4_to_n_Mn50_derived)*Y(He4)*Y(V47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V48_p_to_He4_Ti45_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V48_He4_to_n_Mn51_derived)*Y(He4)*Y(V48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V49_He4_to_n_Mn52_derived)*Y(He4)*Y(V49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V50_He4_to_n_Mn53_derived)*Y(He4)*Y(V50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V51_He4_to_n_Mn54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V51_He4_to_p_Cr54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr49_p_to_He4_V46_derived)*Y(Cr49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr49_He4_to_n_Fe52_derived)*Y(Cr49)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_p_to_He4_V47_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_n_Fe53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_p_Mn53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_p_to_He4_V48_derived)*Y(Cr51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_n_Fe54_derived)*Y(Cr51)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_p_Mn54_derived)*Y(Cr51)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_p_to_He4_V49_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_n_Fe55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_p_Mn55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr53_p_to_He4_V50_derived)*Y(Cr53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr53_He4_to_n_Fe56_derived)*Y(Cr53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr54_He4_to_n_Fe57_derived)*Y(Cr54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn50_He4_to_n_Co53_derived)*Y(He4)*Y(Mn50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn51_p_to_He4_Cr48_derived)*Y(Mn51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn51_He4_to_n_Co54_derived)*Y(He4)*Y(Mn51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn52_p_to_He4_Cr49_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn52_He4_to_n_Co55_derived)*Y(He4)*Y(Mn52)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn53_He4_to_n_Co56_derived)*Y(He4)*Y(Mn53)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_n_Co57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_p_Fe57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_n_Co58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_p_Fe58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe53_p_to_He4_Mn50_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe53_He4_to_n_Ni56_derived)*Y(Fe53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_p_to_He4_Mn51_derived)*Y(Fe54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_n_Ni57_derived)*Y(Fe54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_p_Co57_derived)*Y(Fe54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_p_to_He4_Mn52_derived)*Y(Fe55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_n_Ni58_derived)*Y(Fe55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_p_Co58_derived)*Y(Fe55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_p_to_He4_Mn53_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_n_Ni59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_p_Co59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe57_He4_to_n_Ni60_derived)*Y(Fe57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe58_He4_to_n_Ni61_derived)*Y(Fe58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co54_He4_to_n_Cu57_derived)*Y(Co54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co55_p_to_He4_Fe52_derived)*Y(Co55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co55_He4_to_n_Cu58_derived)*Y(Co55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co56_p_to_He4_Fe53_derived)*Y(Co56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co56_He4_to_n_Cu59_derived)*Y(Co56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co57_He4_to_n_Cu60_derived)*Y(Co57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co58_He4_to_n_Cu61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co58_He4_to_p_Ni61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co59_He4_to_n_Cu62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co59_He4_to_p_Ni62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni56_p_to_He4_Co53_derived)*Y(Ni56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_n_Zn59_derived)*Y(He4)*Y(Ni56)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_p_Cu59_derived)*Y(He4)*Y(Ni56)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_p_to_He4_Co54_derived)*Y(Ni57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_n_Zn60_derived)*Y(He4)*Y(Ni57)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_p_Cu60_derived)*Y(He4)*Y(Ni57)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_p_to_He4_Co55_derived)*Y(Ni58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_n_Zn61_derived)*Y(He4)*Y(Ni58)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_p_Cu61_derived)*Y(He4)*Y(Ni58)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_p_to_He4_Co56_derived)*Y(Ni59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_n_Zn62_derived)*Y(He4)*Y(Ni59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_p_Cu62_derived)*Y(He4)*Y(Ni59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_p_to_He4_Co57_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_n_Zn63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_p_Cu63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_n_Zn64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_p_Cu64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_n_Zn65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_p_Cu65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni63_He4_to_n_Zn66_derived)*Y(He4)*Y(Ni63)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu58_He4_to_p_Zn61_derived)*Y(Cu58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_n_Ga62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_p_Zn62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_n_Ga63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_p_Zn63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_n_Ga64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_p_Zn64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu62_He4_to_p_Zn65_derived)*Y(Cu62)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu63_He4_to_p_Zn66_derived)*Y(Cu63)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn59_He4_to_p_Ga62_derived)*Y(He4)*Y(Zn59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn60_p_to_He4_Cu57_derived)*Y(Zn60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_n_Ge63_derived)*Y(He4)*Y(Zn60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_p_Ga63_derived)*Y(He4)*Y(Zn60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_n_Ge64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_p_Ga64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
+        }
+        {
+            const amrex::Real flux = -0.5*screened_rates(k_He4_p_p_to_He3_He3_derived)*Y(He4)*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<2>(state.rho);
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_He4));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_He4_He4_n_to_d_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_He4_He4_p_to_n_B8_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He4_He4_p_to_d_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -screened_rates(k_He4_He4_p_to_d_Be7_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -screened_rates(k_d_He4_He4_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -screened_rates(k_d_He4_He4_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_d_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_d_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_He4_to_p_B11_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_He4_to_p_B11_derived)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_He4_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He4_He4_p_n_to_He3_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -screened_rates(k_He4_He4_p_n_to_He3_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -screened_rates(k_He4_He4_p_n_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -screened_rates(k_He4_He4_p_n_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_p_to_He3_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -0.5*screened_rates(k_He4_He4_p_p_to_He3_Be7_derived)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_Be8));
         }
@@ -20786,11 +20753,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
         }
         {
-            const amrex::Real flux = screened_rates(k_He3_He4_to_p_Li6_reaclib)*Y(He3)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Li6_p_to_He4_He3_reaclib)*Y(Li6)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li6));
@@ -20806,16 +20768,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Li6_He4_to_p_Be9_reaclib)*Y(He4)*Y(Li6)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Li7_p_to_d_Li6_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Be9_p_to_He4_Li6_reaclib)*Y(Be9)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Be9));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Be9));
@@ -20824,6 +20776,21 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_He4_p_n_to_Li6_reaclib)*Y(He4)*Y(N)*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_He4));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_He3_He4_to_p_Li6_derived)*Y(He3)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_He4));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li6_He4_to_p_Be9_derived)*Y(He4)*Y(Li6)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Li7_p_to_d_Li6_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -21196,34 +21163,14 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_p_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Li6_d_to_p_Li7_reaclib)*Y(Li6)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Li7_p_to_n_Be7_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Li7_p_to_d_Li6_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Li7_p_to_He4_He4_reaclib)*Y(Li7)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Li7_He4_to_n_B10_reaclib)*Y(He4)*Y(Li7)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
         }
         {
             const amrex::Real flux = -screened_rates(k_Li7_d_to_n_He4_He4_reaclib)*Y(Li7)*Y(H2)*state.rho;
@@ -21236,12 +21183,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_Li7));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_n_to_d_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_p_Li7_derived)*amrex::Math::powi<2>(Y(He4))*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = -screened_rates(k_Li7_p_to_n_Be7_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li7_p_to_d_Li6_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Li7_He4_to_n_B10_derived)*Y(He4)*Y(Li7)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_n_to_d_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*amrex::Math::powi<2>(state.rho);
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_n_to_He3_Li7_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
@@ -21628,24 +21595,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Be7));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_n_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Li6_d_to_n_Be7_reaclib)*Y(Li6)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_Li6));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_Li6));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Li7_p_to_n_Be7_reaclib)*Y(Li7)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Be7_He4_to_p_B10_reaclib)*Y(Be7)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
         }
         {
             const amrex::Real flux = screened_rates(k_B10_p_to_He4_Be7_reaclib)*Y(B10)*Y(H1)*state.rho;
@@ -21663,12 +21615,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_Be7));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_d_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_to_n_Be7_derived)*amrex::Math::powi<2>(Y(He4))*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Li7_p_to_n_Be7_derived)*Y(Li7)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Li7));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Be7_He4_to_p_B10_derived)*Y(Be7)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_d_Be7_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
         {
-            const amrex::Real flux = 0.25*screened_rates(k_He4_He4_p_p_to_He3_Be7_reaclib)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = 0.25*screened_rates(k_He4_He4_p_p_to_He3_Be7_derived)*amrex::Math::powi<2>(Y(He4))*amrex::Math::powi<2>(Y(H1))*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_p) + rate_eval.dlog_screen_dYe(k_He2_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_p) + rate_eval.dlog_screen_dS2(k_He2_Be8));
         }
@@ -22035,11 +22002,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Be9));
         }
         {
-            const amrex::Real flux = screened_rates(k_Li6_He4_to_p_Be9_reaclib)*Y(He4)*Y(Li6)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Be9_p_to_He4_Li6_reaclib)*Y(Be9)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Be9));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Be9));
@@ -22065,12 +22027,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_d_He4_He4_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = screened_rates(k_Li6_He4_to_p_Be9_derived)*Y(He4)*Y(Li6)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li6));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li6));
+        }
+        {
+            const amrex::Real flux = 0.5*screened_rates(k_d_He4_He4_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(H2)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_d_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_d_Be8));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_n_to_p_Be9_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_n_to_p_Be9_derived)*amrex::Math::powi<2>(Y(He4))*Y(N)*Y(H1)*amrex::Math::powi<3>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
@@ -22422,7 +22389,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Be7));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_n_B8_reaclib)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = 0.5*screened_rates(k_He4_He4_p_to_n_B8_derived)*amrex::Math::powi<2>(Y(He4))*Y(H1)*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_p_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_p_Be8));
         }
@@ -22796,16 +22763,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Be9));
         }
         {
-            const amrex::Real flux = screened_rates(k_Li7_He4_to_n_B10_reaclib)*Y(He4)*Y(Li7)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Be7_He4_to_p_B10_reaclib)*Y(Be7)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_B10_p_to_He4_Be7_reaclib)*Y(B10)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_B10));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_B10));
@@ -22821,7 +22778,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_B10));
         }
         {
-            const amrex::Real flux = screened_rates(k_C13_p_to_He4_B10_reaclib)*Y(C13)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Li7_He4_to_n_B10_derived)*Y(He4)*Y(Li7)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Li7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Li7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Be7_He4_to_p_B10_derived)*Y(Be7)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Be7));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C13_p_to_He4_B10_derived)*Y(C13)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
         }
@@ -23200,17 +23167,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_B11));
         }
         {
-            const amrex::Real flux = screened_rates(k_C14_p_to_He4_B11_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_B11_p_to_3He4_reaclib)*Y(B11)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_B11));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_B11));
         }
         {
-            const amrex::Real flux = 0.16666666666666667*screened_rates(k_He4_He4_He4_to_p_B11_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
+            const amrex::Real flux = screened_rates(k_C14_p_to_He4_B11_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = 0.16666666666666667*screened_rates(k_He4_He4_He4_to_p_B11_derived)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_He4_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
         }
@@ -23620,21 +23587,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Be9));
         }
         {
-            const amrex::Real flux = -screened_rates(k_C12_He4_to_n_O15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C12_He4_to_p_N15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C12_C12_to_n_Mg23_reaclib)*amrex::Math::powi<2>(Y(C12))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_C12_C12_to_p_Na23_reaclib)*amrex::Math::powi<2>(Y(C12))*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
@@ -23660,11 +23612,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_O16));
         }
         {
-            const amrex::Real flux = 2.0*screened_rates(k_Ne20_He4_to_C12_C12_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ne20_C12_to_p_P31_reaclib)*Y(C12)*Y(Ne20)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_Ne20));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_Ne20));
@@ -23675,34 +23622,54 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_Ne20));
         }
         {
-            const amrex::Real flux = 2.0*screened_rates(k_Na23_p_to_C12_C12_reaclib)*Y(Na23)*Y(H1)*state.rho;
+            const amrex::Real flux = 0.16666666666666667*screened_rates(k_He4_He4_He4_to_C12_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_He4_Be8));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C12_He4_to_n_O15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C12_He4_to_p_N15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C12_C12_to_n_Mg23_derived)*amrex::Math::powi<2>(Y(C12))*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
+        }
+        {
+            const amrex::Real flux = 2.0*screened_rates(k_Ne20_He4_to_C12_C12_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = 2.0*screened_rates(k_Na23_p_to_C12_C12_derived)*Y(Na23)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mg24_He4_to_C12_O16_reaclib)*Y(He4)*Y(Mg24)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mg24_He4_to_C12_O16_derived)*Y(He4)*Y(Mg24)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
         }
         {
-            const amrex::Real flux = screened_rates(k_Al27_p_to_C12_O16_reaclib)*Y(Al27)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Al27_p_to_C12_O16_derived)*Y(Al27)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si28_He4_to_C12_Ne20_reaclib)*Y(He4)*Y(Si28)*state.rho;
+            const amrex::Real flux = screened_rates(k_Si28_He4_to_C12_Ne20_derived)*Y(He4)*Y(Si28)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
         }
         {
-            const amrex::Real flux = screened_rates(k_P31_p_to_C12_Ne20_reaclib)*Y(P31)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_P31_p_to_C12_Ne20_derived)*Y(P31)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
-        }
-        {
-            const amrex::Real flux = 0.16666666666666667*screened_rates(k_He4_He4_He4_to_C12_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_He4_Be8));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -24080,11 +24047,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
         }
         {
-            const amrex::Real flux = -screened_rates(k_C13_p_to_He4_B10_reaclib)*Y(C13)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_C13_d_to_n_N14_reaclib)*Y(C13)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C13));
@@ -24093,6 +24055,11 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_C13_He4_to_n_O16_reaclib)*Y(C13)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C13));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C13));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C13_p_to_He4_B10_derived)*Y(C13)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C13));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C13));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -24470,22 +24437,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_B11));
         }
         {
-            const amrex::Real flux = -screened_rates(k_C14_p_to_n_N14_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_C14_p_to_He4_B11_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_C14_d_to_n_N15_reaclib)*Y(C14)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_C14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C14));
         }
         {
-            const amrex::Real flux = -screened_rates(k_C14_He4_to_n_O17_reaclib)*Y(C14)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_C14_p_to_n_N14_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C14_p_to_He4_B11_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_C14_He4_to_n_O17_derived)*Y(C14)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
         }
@@ -24871,7 +24838,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N13));
         }
         {
-            const amrex::Real flux = screened_rates(k_O16_p_to_He4_N13_reaclib)*Y(O16)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_O16_p_to_He4_N13_derived)*Y(O16)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
         }
@@ -25276,11 +25243,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C13));
         }
         {
-            const amrex::Real flux = screened_rates(k_C14_p_to_n_N14_reaclib)*Y(C14)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_N14_p_to_n_O14_reaclib)*Y(N14)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_N14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N14));
@@ -25291,14 +25253,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
         }
         {
-            const amrex::Real flux = -screened_rates(k_N14_He4_to_p_O17_reaclib)*Y(He4)*Y(N14)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
-        }
-        {
             const amrex::Real flux = screened_rates(k_O17_p_to_He4_N14_reaclib)*Y(O17)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C14_p_to_n_N14_derived)*Y(C14)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_C14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_N14_He4_to_p_O17_derived)*Y(He4)*Y(N14)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -25683,11 +25650,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
         }
         {
-            const amrex::Real flux = screened_rates(k_C12_He4_to_p_N15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
             const amrex::Real flux = screened_rates(k_C14_d_to_n_N15_reaclib)*Y(C14)*Y(H2)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_d_C14));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_d_C14));
@@ -25703,19 +25665,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N15));
         }
         {
-            const amrex::Real flux = -screened_rates(k_N15_He4_to_n_F18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_N15_He4_to_p_O18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
             const amrex::Real flux = screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(O18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C12_He4_to_p_N15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_N15_He4_to_n_F18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_N15_He4_to_p_O18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -26090,7 +26057,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O14));
         }
         {
-            const amrex::Real flux = screened_rates(k_F17_p_to_He4_O14_reaclib)*Y(F17)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_F17_p_to_He4_O14_derived)*Y(F17)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
         }
@@ -26468,29 +26435,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
         }
         {
-            const amrex::Real flux = screened_rates(k_C12_He4_to_n_O15_reaclib)*Y(C12)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
-        }
-        {
             const amrex::Real flux = screened_rates(k_N15_p_to_n_O15_reaclib)*Y(N15)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_N15));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_N15));
         }
         {
-            const amrex::Real flux = -screened_rates(k_O15_He4_to_n_Ne18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O15_He4_to_p_F18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
             const amrex::Real flux = screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C12_He4_to_n_O15_derived)*Y(C12)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C12));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O15_He4_to_n_Ne18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O15_He4_to_p_F18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -26905,21 +26872,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N13));
         }
         {
-            const amrex::Real flux = -screened_rates(k_O16_p_to_He4_N13_reaclib)*Y(O16)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O16_He4_to_n_Ne19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O16_He4_to_p_F19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_O16_C12_to_p_Al27_reaclib)*Y(C12)*Y(O16)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_O16));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_O16));
@@ -26945,22 +26897,37 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mg24_He4_to_C12_O16_reaclib)*Y(He4)*Y(Mg24)*state.rho;
+            const amrex::Real flux = -screened_rates(k_O16_p_to_He4_N13_derived)*Y(O16)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O16));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O16_He4_to_n_Ne19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O16_He4_to_p_F19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg24_He4_to_C12_O16_derived)*Y(He4)*Y(Mg24)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
         }
         {
-            const amrex::Real flux = screened_rates(k_Al27_p_to_C12_O16_reaclib)*Y(Al27)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Al27_p_to_C12_O16_derived)*Y(Al27)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
         }
         {
-            const amrex::Real flux = 2.0*screened_rates(k_Si28_He4_to_O16_O16_reaclib)*Y(He4)*Y(Si28)*state.rho;
+            const amrex::Real flux = 2.0*screened_rates(k_Si28_He4_to_O16_O16_derived)*Y(He4)*Y(Si28)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
         }
         {
-            const amrex::Real flux = 2.0*screened_rates(k_P31_p_to_O16_O16_reaclib)*Y(P31)*Y(H1)*state.rho;
+            const amrex::Real flux = 2.0*screened_rates(k_P31_p_to_O16_O16_derived)*Y(P31)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
         }
@@ -27338,21 +27305,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O17));
         }
         {
-            const amrex::Real flux = screened_rates(k_C14_He4_to_n_O17_reaclib)*Y(C14)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_N14_He4_to_p_O17_reaclib)*Y(He4)*Y(N14)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O17_p_to_n_F17_reaclib)*Y(O17)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_O17_p_to_He4_N14_reaclib)*Y(O17)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
@@ -27361,6 +27313,21 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_O17_He4_to_n_Ne20_reaclib)*Y(He4)*Y(O17)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O17));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_C14_He4_to_n_O17_derived)*Y(C14)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_C14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_C14));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_N14_He4_to_p_O17_derived)*Y(He4)*Y(N14)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N14));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N14));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O17_p_to_n_F17_derived)*Y(O17)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -27737,16 +27704,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O18));
         }
         {
-            const amrex::Real flux = screened_rates(k_N15_He4_to_p_O18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_O18_p_to_n_F18_reaclib)*Y(O18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_O18_p_to_He4_N15_reaclib)*Y(O18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
@@ -27755,6 +27712,16 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_O18_He4_to_n_Ne21_reaclib)*Y(He4)*Y(O18)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_N15_He4_to_p_O18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_O18_p_to_n_F18_derived)*Y(O18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -28145,24 +28112,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O14));
         }
         {
-            const amrex::Real flux = screened_rates(k_O17_p_to_n_F17_reaclib)*Y(O17)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ne20_p_to_He4_F17_reaclib)*Y(Ne20)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne20));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O17_p_to_n_F17_derived)*Y(O17)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O17));
         }
         {
-            const amrex::Real flux = -screened_rates(k_F17_p_to_He4_O14_reaclib)*Y(F17)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_F17_p_to_He4_O14_derived)*Y(F17)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
         }
         {
-            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ne20_p_to_He4_F17_reaclib)*Y(Ne20)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne20));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -28563,34 +28530,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
         }
         {
-            const amrex::Real flux = screened_rates(k_N15_He4_to_n_F18_reaclib)*Y(He4)*Y(N15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O15_He4_to_p_F18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_O18_p_to_n_F18_reaclib)*Y(O18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F18_p_to_n_Ne18_reaclib)*Y(F18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_F18_He4_to_n_Na21_reaclib)*Y(F18)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
         }
         {
             const amrex::Real flux = -screened_rates(k_F18_He4_to_p_Ne21_reaclib)*Y(F18)*Y(He4)*state.rho;
@@ -28598,7 +28540,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne21_p_to_He4_F18_reaclib)*Y(Ne21)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_N15_He4_to_n_F18_derived)*Y(He4)*Y(N15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_N15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_N15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O15_He4_to_p_F18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_O18_p_to_n_F18_derived)*Y(O18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_O18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F18_p_to_n_Ne18_derived)*Y(F18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F18_He4_to_n_Na21_derived)*Y(F18)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne21_p_to_He4_F18_derived)*Y(Ne21)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
         }
@@ -28989,11 +28956,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
         }
         {
-            const amrex::Real flux = screened_rates(k_O16_He4_to_p_F19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_F19_p_to_n_Ne19_reaclib)*Y(F19)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F19));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
@@ -29004,17 +28966,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
         }
         {
-            const amrex::Real flux = -screened_rates(k_F19_He4_to_n_Na22_reaclib)*Y(F19)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_F19_He4_to_p_Ne22_reaclib)*Y(F19)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne22_p_to_He4_F19_reaclib)*Y(Ne22)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_O16_He4_to_p_F19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F19_He4_to_n_Na22_derived)*Y(F19)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne22_p_to_He4_F19_derived)*Y(Ne22)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
         }
@@ -29385,22 +29352,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F17));
         }
         {
-            const amrex::Real flux = screened_rates(k_O15_He4_to_n_Ne18_reaclib)*Y(He4)*Y(O15)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_F18_p_to_n_Ne18_reaclib)*Y(F18)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ne18_He4_to_p_Na21_reaclib)*Y(He4)*Y(Ne18)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne18));
         }
         {
-            const amrex::Real flux = screened_rates(k_Na21_p_to_He4_Ne18_reaclib)*Y(Na21)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_O15_He4_to_n_Ne18_derived)*Y(He4)*Y(O15)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O15));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O15));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F18_p_to_n_Ne18_derived)*Y(F18)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na21_p_to_He4_Ne18_derived)*Y(Na21)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na21));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na21));
         }
@@ -29782,11 +29749,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne19));
         }
         {
-            const amrex::Real flux = screened_rates(k_O16_He4_to_n_Ne19_reaclib)*Y(He4)*Y(O16)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
-        }
-        {
             const amrex::Real flux = screened_rates(k_F19_p_to_n_Ne19_reaclib)*Y(F19)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F19));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
@@ -29797,7 +29759,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne19));
         }
         {
-            const amrex::Real flux = screened_rates(k_Na22_p_to_He4_Ne19_reaclib)*Y(Na22)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_O16_He4_to_n_Ne19_derived)*Y(He4)*Y(O16)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_O16));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O16));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na22_p_to_He4_Ne19_derived)*Y(Na22)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
         }
@@ -30211,29 +30178,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O17));
         }
         {
-            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ne20_p_to_He4_F17_reaclib)*Y(Ne20)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne20));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne20));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_n_Mg23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_p_Na23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_C12_C12_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ne20_C12_to_p_P31_reaclib)*Y(C12)*Y(Ne20)*state.rho;
@@ -30251,12 +30198,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si28_He4_to_C12_Ne20_reaclib)*Y(He4)*Y(Si28)*state.rho;
+            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_n_Mg23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_p_Na23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne20_He4_to_C12_C12_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si28_He4_to_C12_Ne20_derived)*Y(He4)*Y(Si28)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
         }
         {
-            const amrex::Real flux = screened_rates(k_P31_p_to_C12_Ne20_reaclib)*Y(P31)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_P31_p_to_C12_Ne20_derived)*Y(P31)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
         }
@@ -30653,19 +30620,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ne21_p_to_n_Na21_reaclib)*Y(Ne21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne21_p_to_He4_F18_reaclib)*Y(Ne21)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ne21_He4_to_n_Mg24_reaclib)*Y(He4)*Y(Ne21)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne21));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne21_p_to_n_Na21_derived)*Y(Ne21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne21_p_to_He4_F18_derived)*Y(Ne21)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -31048,19 +31015,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ne22_p_to_n_Na22_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ne22_p_to_He4_F19_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ne22_He4_to_n_Mg25_reaclib)*Y(He4)*Y(Ne22)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne22));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne22_p_to_n_Na22_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ne22_p_to_He4_F19_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -31442,34 +31409,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
         }
         {
-            const amrex::Real flux = screened_rates(k_F18_He4_to_n_Na21_reaclib)*Y(F18)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ne18_He4_to_p_Na21_reaclib)*Y(He4)*Y(Ne18)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne18));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne21_p_to_n_Na21_reaclib)*Y(Ne21)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mg24_p_to_He4_Na21_reaclib)*Y(Mg24)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg24));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F18_He4_to_n_Na21_derived)*Y(F18)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F18));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F18));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne21_p_to_n_Na21_derived)*Y(Ne21)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne21));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne21));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Na21_p_to_He4_Ne18_reaclib)*Y(Na21)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Na21_p_to_He4_Ne18_derived)*Y(Na21)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na21));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na21));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Na21_He4_to_p_Mg24_reaclib)*Y(He4)*Y(Na21)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Na21_He4_to_p_Mg24_derived)*Y(He4)*Y(Na21)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg24_p_to_He4_Na21_reaclib)*Y(Mg24)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg24));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -31866,29 +31833,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
         }
         {
-            const amrex::Real flux = screened_rates(k_F19_He4_to_n_Na22_reaclib)*Y(F19)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ne19_He4_to_p_Na22_reaclib)*Y(He4)*Y(Ne19)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne19));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne19));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ne22_p_to_n_Na22_reaclib)*Y(Ne22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na22_p_to_He4_Ne19_reaclib)*Y(Na22)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na22_He4_to_n_Al25_reaclib)*Y(He4)*Y(Na22)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
         }
         {
             const amrex::Real flux = -screened_rates(k_Na22_He4_to_p_Mg25_reaclib)*Y(He4)*Y(Na22)*state.rho;
@@ -31896,7 +31843,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mg25_p_to_He4_Na22_reaclib)*Y(Mg25)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_F19_He4_to_n_Na22_derived)*Y(F19)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F19));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F19));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne22_p_to_n_Na22_derived)*Y(Ne22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ne22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ne22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na22_p_to_He4_Ne19_derived)*Y(Na22)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na22_He4_to_n_Al25_derived)*Y(He4)*Y(Na22)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg25_p_to_He4_Na22_derived)*Y(Mg25)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
         }
@@ -32296,11 +32263,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ne20_He4_to_p_Na23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Na23_p_to_n_Mg23_reaclib)*Y(Na23)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
@@ -32311,22 +32273,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Na23_p_to_C12_C12_reaclib)*Y(Na23)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Na23_He4_to_n_Al26_reaclib)*Y(He4)*Y(Na23)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Na23_He4_to_p_Mg26_reaclib)*Y(He4)*Y(Na23)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mg26_p_to_He4_Na23_reaclib)*Y(Mg26)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ne20_He4_to_p_Na23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na23_p_to_C12_C12_derived)*Y(Na23)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Na23_He4_to_n_Al26_derived)*Y(He4)*Y(Na23)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg26_p_to_He4_Na23_derived)*Y(Mg26)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
         }
@@ -32701,16 +32668,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na22));
         }
         {
-            const amrex::Real flux = 0.5*screened_rates(k_C12_C12_to_n_Mg23_reaclib)*amrex::Math::powi<2>(Y(C12))*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ne20_He4_to_n_Mg23_reaclib)*Y(He4)*Y(Ne20)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Na23_p_to_n_Mg23_reaclib)*Y(Na23)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Na23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Na23));
@@ -32721,7 +32678,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg23));
         }
         {
-            const amrex::Real flux = screened_rates(k_Al26_p_to_He4_Mg23_reaclib)*Y(Al26)*Y(H1)*state.rho;
+            const amrex::Real flux = 0.5*screened_rates(k_C12_C12_to_n_Mg23_derived)*amrex::Math::powi<2>(Y(C12))*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_C12_C12));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_C12));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ne20_He4_to_n_Mg23_derived)*Y(He4)*Y(Ne20)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ne20));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne20));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Al26_p_to_He4_Mg23_derived)*Y(Al26)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
         }
@@ -33124,29 +33091,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ne21));
         }
         {
-            const amrex::Real flux = screened_rates(k_Na21_He4_to_p_Mg24_reaclib)*Y(He4)*Y(Na21)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mg24_p_to_He4_Na21_reaclib)*Y(Mg24)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg24));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg24));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_p_Al27_reaclib)*Y(He4)*Y(Mg24)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_C12_O16_reaclib)*Y(He4)*Y(Mg24)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Al27_p_to_He4_Mg24_reaclib)*Y(Al27)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Na21_He4_to_p_Mg24_derived)*Y(He4)*Y(Na21)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na21));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na21));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_p_Al27_derived)*Y(He4)*Y(Mg24)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg24_He4_to_C12_O16_derived)*Y(He4)*Y(Mg24)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -33541,19 +33508,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mg25_p_to_n_Al25_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg25_p_to_He4_Na22_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mg25_He4_to_n_Si28_reaclib)*Y(He4)*Y(Mg25)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg25));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg25_p_to_n_Al25_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg25_p_to_He4_Na22_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -33936,19 +33903,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mg26_p_to_n_Al26_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mg26_p_to_He4_Na23_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mg26_He4_to_n_Si29_reaclib)*Y(He4)*Y(Mg26)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg26));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg26_p_to_n_Al26_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mg26_p_to_He4_Na23_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -34326,22 +34293,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al25));
         }
         {
-            const amrex::Real flux = screened_rates(k_Na22_He4_to_n_Al25_reaclib)*Y(He4)*Y(Na22)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg25_p_to_n_Al25_reaclib)*Y(Mg25)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Al25_He4_to_p_Si28_reaclib)*Y(Al25)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al25));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al25));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si28_p_to_He4_Al25_reaclib)*Y(Si28)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Na22_He4_to_n_Al25_derived)*Y(He4)*Y(Na22)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na22));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na22));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg25_p_to_n_Al25_derived)*Y(Mg25)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg25));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg25));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si28_p_to_He4_Al25_derived)*Y(Si28)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si28));
         }
@@ -34732,29 +34699,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
         }
         {
-            const amrex::Real flux = screened_rates(k_Na23_He4_to_n_Al26_reaclib)*Y(He4)*Y(Na23)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mg23_He4_to_p_Al26_reaclib)*Y(He4)*Y(Mg23)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg23));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg23));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mg26_p_to_n_Al26_reaclib)*Y(Mg26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Al26_p_to_He4_Mg23_reaclib)*Y(Al26)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Al26_He4_to_n_P29_reaclib)*Y(Al26)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
         }
         {
             const amrex::Real flux = -screened_rates(k_Al26_He4_to_p_Si29_reaclib)*Y(Al26)*Y(He4)*state.rho;
@@ -34762,7 +34709,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si29_p_to_He4_Al26_reaclib)*Y(Si29)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Na23_He4_to_n_Al26_derived)*Y(He4)*Y(Na23)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Na23));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Na23));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mg26_p_to_n_Al26_derived)*Y(Mg26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mg26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mg26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Al26_p_to_He4_Mg23_derived)*Y(Al26)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al26));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Al26_He4_to_n_P29_derived)*Y(Al26)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_p_to_He4_Al26_derived)*Y(Si29)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
         }
@@ -35157,17 +35124,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_O16));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mg24_He4_to_p_Al27_reaclib)*Y(He4)*Y(Mg24)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Al27_p_to_He4_Mg24_reaclib)*Y(Al27)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Al27_p_to_C12_O16_reaclib)*Y(Al27)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
         }
@@ -35182,7 +35139,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al27));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si30_p_to_He4_Al27_reaclib)*Y(Si30)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mg24_He4_to_p_Al27_derived)*Y(He4)*Y(Mg24)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mg24));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mg24));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Al27_p_to_C12_O16_derived)*Y(Al27)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Al27));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Al27));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_p_to_He4_Al27_derived)*Y(Si30)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
         }
@@ -35595,29 +35562,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al25));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si28_p_to_He4_Al25_reaclib)*Y(Si28)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_P31_p_to_He4_Si28_reaclib)*Y(P31)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si28_p_to_He4_Al25_derived)*Y(Si28)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si28));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si28_He4_to_p_P31_reaclib)*Y(He4)*Y(Si28)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Si28_He4_to_p_P31_derived)*Y(He4)*Y(Si28)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si28_He4_to_C12_Ne20_reaclib)*Y(He4)*Y(Si28)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Si28_He4_to_C12_Ne20_derived)*Y(He4)*Y(Si28)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si28_He4_to_O16_O16_reaclib)*Y(He4)*Y(Si28)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Si28_He4_to_O16_O16_derived)*Y(He4)*Y(Si28)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P31_p_to_He4_Si28_reaclib)*Y(P31)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -36016,29 +35983,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si29_p_to_n_P29_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_p_to_He4_Al26_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_He4_to_n_S32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si29_He4_to_p_P32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
             const amrex::Real flux = screened_rates(k_P32_p_to_He4_Si29_reaclib)*Y(P32)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_p_to_n_P29_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_p_to_He4_Al26_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_He4_to_n_S32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si29_He4_to_p_P32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -36428,29 +36395,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al27));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si30_p_to_n_P30_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_p_to_He4_Al27_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_He4_to_n_S33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Si30_He4_to_p_P33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
             const amrex::Real flux = screened_rates(k_P33_p_to_He4_Si30_reaclib)*Y(P33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_p_to_n_P30_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_p_to_He4_Al27_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_He4_to_n_S33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Si30_He4_to_p_P33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -37192,12 +37159,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si32_p_to_n_P32_reaclib)*Y(Si32)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Si32_p_to_n_P32_derived)*Y(Si32)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Si32_He4_to_n_S35_reaclib)*Y(He4)*Y(Si32)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Si32_He4_to_n_S35_derived)*Y(He4)*Y(Si32)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
         }
@@ -37577,22 +37544,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P29));
         }
         {
-            const amrex::Real flux = screened_rates(k_Al26_He4_to_n_P29_reaclib)*Y(Al26)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si29_p_to_n_P29_reaclib)*Y(Si29)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P29_He4_to_p_S32_reaclib)*Y(He4)*Y(P29)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P29));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P29));
         }
         {
-            const amrex::Real flux = screened_rates(k_S32_p_to_He4_P29_reaclib)*Y(S32)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Al26_He4_to_n_P29_derived)*Y(Al26)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Al26));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al26));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_p_to_n_P29_derived)*Y(Si29)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si29));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S32_p_to_He4_P29_derived)*Y(S32)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S32));
         }
@@ -37984,22 +37951,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Al27));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si30_p_to_n_P30_reaclib)*Y(Si30)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P30_He4_to_n_Cl33_reaclib)*Y(He4)*Y(P30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P30_He4_to_p_S33_reaclib)*Y(He4)*Y(P30)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
         }
         {
-            const amrex::Real flux = screened_rates(k_S33_p_to_He4_P30_reaclib)*Y(S33)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Si30_p_to_n_P30_derived)*Y(Si30)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P30_He4_to_n_Cl33_derived)*Y(He4)*Y(P30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_p_to_He4_P30_derived)*Y(S33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
         }
@@ -38411,11 +38378,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_C12_Ne20));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si28_He4_to_p_P31_reaclib)*Y(He4)*Y(Si28)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Si31_p_to_n_P31_reaclib)*Y(Si31)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si31));
@@ -38426,27 +38388,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
         }
         {
-            const amrex::Real flux = -screened_rates(k_P31_p_to_C12_Ne20_reaclib)*Y(P31)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P31_p_to_O16_O16_reaclib)*Y(P31)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P31_He4_to_n_Cl34_reaclib)*Y(He4)*Y(P31)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P31_He4_to_p_S34_reaclib)*Y(He4)*Y(P31)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
         }
         {
-            const amrex::Real flux = screened_rates(k_S34_p_to_He4_P31_reaclib)*Y(S34)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Si28_He4_to_p_P31_derived)*Y(He4)*Y(Si28)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si28));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si28));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P31_p_to_C12_Ne20_derived)*Y(P31)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P31_p_to_O16_O16_derived)*Y(P31)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P31));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P31_He4_to_n_Cl34_derived)*Y(He4)*Y(P31)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S34_p_to_He4_P31_derived)*Y(S34)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
         }
@@ -38839,16 +38806,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si29_He4_to_p_P32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Si32_p_to_n_P32_reaclib)*Y(Si32)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P32_p_to_n_S32_reaclib)*Y(P32)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
@@ -38859,19 +38816,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
         }
         {
-            const amrex::Real flux = -screened_rates(k_P32_He4_to_n_Cl35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P32_He4_to_p_S35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
             const amrex::Real flux = screened_rates(k_S35_p_to_He4_P32_reaclib)*Y(S35)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_He4_to_p_P32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si32_p_to_n_P32_derived)*Y(Si32)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Si32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Si32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P32_He4_to_n_Cl35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P32_He4_to_p_S35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -39253,34 +39220,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si30_He4_to_p_P33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P33_p_to_n_S33_reaclib)*Y(P33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_P33_p_to_He4_Si30_reaclib)*Y(P33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
         }
         {
-            const amrex::Real flux = -screened_rates(k_P33_He4_to_n_Cl36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_P33_He4_to_p_S36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
             const amrex::Real flux = screened_rates(k_S36_p_to_He4_P33_reaclib)*Y(S36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_He4_to_p_P33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P33_p_to_n_S33_derived)*Y(P33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P33_He4_to_n_Cl36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_P33_He4_to_p_S36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -39670,11 +39637,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si29_He4_to_n_S32_reaclib)*Y(He4)*Y(Si29)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
-        }
-        {
             const amrex::Real flux = screened_rates(k_P29_He4_to_p_S32_reaclib)*Y(He4)*Y(P29)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P29));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P29));
@@ -39685,19 +39647,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P32));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S32_p_to_He4_P29_reaclib)*Y(S32)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cl35_p_to_He4_S32_reaclib)*Y(Cl35)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si29_He4_to_n_S32_derived)*Y(He4)*Y(Si29)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si29));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si29));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S32_p_to_He4_P29_derived)*Y(S32)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S32));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S32_He4_to_p_Cl35_reaclib)*Y(He4)*Y(S32)*state.rho;
+            const amrex::Real flux = -screened_rates(k_S32_He4_to_p_Cl35_derived)*Y(He4)*Y(S32)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl35_p_to_He4_S32_reaclib)*Y(Cl35)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl35));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -40100,44 +40067,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si30_He4_to_n_S33_reaclib)*Y(He4)*Y(Si30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
-        }
-        {
             const amrex::Real flux = screened_rates(k_P30_He4_to_p_S33_reaclib)*Y(He4)*Y(P30)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
         }
         {
-            const amrex::Real flux = screened_rates(k_P33_p_to_n_S33_reaclib)*Y(P33)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cl36_p_to_He4_S33_reaclib)*Y(Cl36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si30_He4_to_n_S33_derived)*Y(He4)*Y(Si30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P33_p_to_n_S33_derived)*Y(P33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_P33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_P33));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S33_p_to_n_Cl33_reaclib)*Y(S33)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_S33_p_to_n_Cl33_derived)*Y(S33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S33_p_to_He4_P30_reaclib)*Y(S33)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_S33_p_to_He4_P30_derived)*Y(S33)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S33_He4_to_n_Ar36_reaclib)*Y(He4)*Y(S33)*state.rho;
+            const amrex::Real flux = -screened_rates(k_S33_He4_to_n_Ar36_derived)*Y(He4)*Y(S33)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S33_He4_to_p_Cl36_reaclib)*Y(He4)*Y(S33)*state.rho;
+            const amrex::Real flux = -screened_rates(k_S33_He4_to_p_Cl36_derived)*Y(He4)*Y(S33)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl36_p_to_He4_S33_reaclib)*Y(Cl36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -40544,16 +40511,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S34_p_to_n_Cl34_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S34_p_to_He4_P31_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_S34_He4_to_n_Ar37_reaclib)*Y(He4)*Y(S34)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S34));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S34));
@@ -40564,7 +40521,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S34));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl37_p_to_He4_S34_reaclib)*Y(Cl37)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_S34_p_to_n_Cl34_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S34_p_to_He4_P31_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl37_p_to_He4_S34_derived)*Y(Cl37)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
         }
@@ -40951,21 +40918,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S35));
         }
         {
-            const amrex::Real flux = screened_rates(k_Si32_He4_to_n_S35_reaclib)*Y(He4)*Y(Si32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_P32_He4_to_p_S35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S35_p_to_n_Cl35_reaclib)*Y(S35)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_S35_p_to_He4_P32_reaclib)*Y(S35)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
@@ -40974,6 +40926,21 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_S35_He4_to_n_Ar38_reaclib)*Y(He4)*Y(S35)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Si32_He4_to_n_S35_derived)*Y(He4)*Y(Si32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Si32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Si32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P32_He4_to_p_S35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S35_p_to_n_Cl35_derived)*Y(S35)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -41351,22 +41318,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
         }
         {
-            const amrex::Real flux = screened_rates(k_P33_He4_to_p_S36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_S36_p_to_n_Cl36_reaclib)*Y(S36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_S36_p_to_He4_P33_reaclib)*Y(S36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
         }
         {
-            const amrex::Real flux = -screened_rates(k_S36_He4_to_n_Ar39_reaclib)*Y(He4)*Y(S36)*state.rho;
+            const amrex::Real flux = screened_rates(k_P33_He4_to_p_S36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S36_p_to_n_Cl36_derived)*Y(S36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_S36_He4_to_n_Ar39_derived)*Y(He4)*Y(S36)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
         }
@@ -41746,22 +41713,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl33));
         }
         {
-            const amrex::Real flux = screened_rates(k_P30_He4_to_n_Cl33_reaclib)*Y(He4)*Y(P30)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S33_p_to_n_Cl33_reaclib)*Y(S33)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl33_He4_to_p_Ar36_reaclib)*Y(Cl33)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl33));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar36_p_to_He4_Cl33_reaclib)*Y(Ar36)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_P30_He4_to_n_Cl33_derived)*Y(He4)*Y(P30)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P30));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P30));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_p_to_n_Cl33_derived)*Y(S33)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar36_p_to_He4_Cl33_derived)*Y(Ar36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
         }
@@ -42148,27 +42115,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
         }
         {
-            const amrex::Real flux = screened_rates(k_P31_He4_to_n_Cl34_reaclib)*Y(He4)*Y(P31)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S34_p_to_n_Cl34_reaclib)*Y(S34)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl34_He4_to_n_K37_reaclib)*Y(Cl34)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl34_He4_to_p_Ar37_reaclib)*Y(Cl34)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar37_p_to_He4_Cl34_reaclib)*Y(Ar37)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_P31_He4_to_n_Cl34_derived)*Y(He4)*Y(P31)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P31));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P31));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S34_p_to_n_Cl34_derived)*Y(S34)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S34));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl34_He4_to_n_K37_derived)*Y(Cl34)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_p_to_He4_Cl34_derived)*Y(Ar37)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
         }
@@ -42567,29 +42534,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
         }
         {
-            const amrex::Real flux = screened_rates(k_P32_He4_to_n_Cl35_reaclib)*Y(He4)*Y(P32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S32_He4_to_p_Cl35_reaclib)*Y(He4)*Y(S32)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S35_p_to_n_Cl35_reaclib)*Y(S35)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl35_p_to_He4_S32_reaclib)*Y(Cl35)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl35));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl35));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl35_He4_to_n_K38_reaclib)*Y(Cl35)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cl35_He4_to_p_Ar38_reaclib)*Y(Cl35)*Y(He4)*state.rho;
@@ -42597,7 +42544,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar38_p_to_He4_Cl35_reaclib)*Y(Ar38)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_P32_He4_to_n_Cl35_derived)*Y(He4)*Y(P32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S32_He4_to_p_Cl35_derived)*Y(He4)*Y(S32)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S32));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S32));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S35_p_to_n_Cl35_derived)*Y(S35)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S35));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl35_He4_to_n_K38_derived)*Y(Cl35)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_p_to_He4_Cl35_derived)*Y(Ar38)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
         }
@@ -43002,44 +42969,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
         }
         {
-            const amrex::Real flux = screened_rates(k_P33_He4_to_n_Cl36_reaclib)*Y(He4)*Y(P33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S33_He4_to_p_Cl36_reaclib)*Y(He4)*Y(S33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_S36_p_to_n_Cl36_reaclib)*Y(S36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl36_p_to_n_Ar36_reaclib)*Y(Cl36)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cl36_p_to_He4_S33_reaclib)*Y(Cl36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_n_K39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_p_Ar39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ar39_p_to_He4_Cl36_reaclib)*Y(Ar39)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_P33_He4_to_n_Cl36_derived)*Y(He4)*Y(P33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_P33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_P33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_He4_to_p_Cl36_derived)*Y(He4)*Y(S33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S36_p_to_n_Cl36_derived)*Y(S36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_S36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl36_p_to_n_Ar36_derived)*Y(Cl36)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_n_K39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl36_He4_to_p_Ar39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -43434,29 +43401,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S34));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cl37_p_to_n_Ar37_reaclib)*Y(Cl37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_p_to_He4_S34_reaclib)*Y(Cl37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_n_K40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_p_Ar40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ar40_p_to_He4_Cl37_reaclib)*Y(Ar40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_p_to_n_Ar37_derived)*Y(Cl37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_p_to_He4_S34_derived)*Y(Cl37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_n_K40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cl37_He4_to_p_Ar40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -43846,34 +43813,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
         }
         {
-            const amrex::Real flux = screened_rates(k_S33_He4_to_n_Ar36_reaclib)*Y(He4)*Y(S33)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cl33_He4_to_p_Ar36_reaclib)*Y(Cl33)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl33));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl33));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl36_p_to_n_Ar36_reaclib)*Y(Cl36)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_K39_p_to_He4_Ar36_reaclib)*Y(K39)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K39));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_S33_He4_to_n_Ar36_derived)*Y(He4)*Y(S33)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S33));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S33));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl36_p_to_n_Ar36_derived)*Y(Cl36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl36));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar36_p_to_He4_Cl33_reaclib)*Y(Ar36)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ar36_p_to_He4_Cl33_derived)*Y(Ar36)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar36_He4_to_p_K39_reaclib)*Y(Ar36)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ar36_He4_to_p_K39_derived)*Y(Ar36)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_K39_p_to_He4_Ar36_reaclib)*Y(K39)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K39));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -44286,34 +44253,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl37_p_to_n_Ar37_reaclib)*Y(Cl37)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_K40_p_to_He4_Ar37_reaclib)*Y(K40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl37_p_to_n_Ar37_derived)*Y(Cl37)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cl37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cl37));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar37_p_to_n_K37_reaclib)*Y(Ar37)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ar37_p_to_n_K37_derived)*Y(Ar37)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar37_p_to_He4_Cl34_reaclib)*Y(Ar37)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ar37_p_to_He4_Cl34_derived)*Y(Ar37)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_n_Ca40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_n_Ca40_derived)*Y(Ar37)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_p_K40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ar37_He4_to_p_K40_derived)*Y(Ar37)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_K40_p_to_He4_Ar37_reaclib)*Y(K40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -44720,29 +44687,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar38_p_to_n_K38_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_p_to_He4_Cl35_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_n_Ca41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_p_K41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
             const amrex::Real flux = screened_rates(k_K41_p_to_He4_Ar38_reaclib)*Y(K41)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K41));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K41));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_p_to_n_K38_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_p_to_He4_Cl35_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_n_Ca41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar38_He4_to_p_K41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -45127,27 +45094,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
         }
         {
-            const amrex::Real flux = screened_rates(k_S36_He4_to_n_Ar39_reaclib)*Y(He4)*Y(S36)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cl36_He4_to_p_Ar39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar39_p_to_n_K39_reaclib)*Y(Ar39)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ar39_p_to_He4_Cl36_reaclib)*Y(Ar39)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar39_He4_to_n_Ca42_reaclib)*Y(Ar39)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_S36_He4_to_n_Ar39_derived)*Y(He4)*Y(S36)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_S36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_S36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl36_He4_to_p_Ar39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar39_p_to_n_K39_derived)*Y(Ar39)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar39_He4_to_n_Ca42_derived)*Y(Ar39)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
         }
@@ -45527,22 +45494,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl37_He4_to_p_Ar40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ar40_p_to_n_K40_reaclib)*Y(Ar40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ar40_p_to_He4_Cl37_reaclib)*Y(Ar40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ar40_He4_to_n_Ca43_reaclib)*Y(Ar40)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cl37_He4_to_p_Ar40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar40_p_to_n_K40_derived)*Y(Ar40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ar40_He4_to_n_Ca43_derived)*Y(Ar40)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
         }
@@ -45914,22 +45881,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar36));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl34_He4_to_n_K37_reaclib)*Y(Cl34)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar37_p_to_n_K37_reaclib)*Y(Ar37)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_K37_He4_to_p_Ca40_reaclib)*Y(He4)*Y(K37)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K37));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca40_p_to_He4_K37_reaclib)*Y(Ca40)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cl34_He4_to_n_K37_derived)*Y(Cl34)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl34));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl34));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_p_to_n_K37_derived)*Y(Ar37)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca40_p_to_He4_K37_derived)*Y(Ca40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca40));
         }
@@ -46304,22 +46271,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar37));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl35_He4_to_n_K38_reaclib)*Y(Cl35)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar38_p_to_n_K38_reaclib)*Y(Ar38)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_K38_He4_to_p_Ca41_reaclib)*Y(He4)*Y(K38)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K38));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K38));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca41_p_to_He4_K38_reaclib)*Y(Ca41)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cl35_He4_to_n_K38_derived)*Y(Cl35)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl35));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl35));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_p_to_n_K38_derived)*Y(Ar38)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar38));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca41_p_to_He4_K38_derived)*Y(Ca41)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca41));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca41));
         }
@@ -46714,34 +46681,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl36_He4_to_n_K39_reaclib)*Y(Cl36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar36_He4_to_p_K39_reaclib)*Y(Ar36)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar39_p_to_n_K39_reaclib)*Y(Ar39)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_K39_p_to_He4_Ar36_reaclib)*Y(K39)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K39));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K39));
         }
         {
-            const amrex::Real flux = -screened_rates(k_K39_He4_to_p_Ca42_reaclib)*Y(He4)*Y(K39)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ca42_p_to_He4_K39_reaclib)*Y(Ca42)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca42));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca42));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cl36_He4_to_n_K39_derived)*Y(Cl36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar36_He4_to_p_K39_derived)*Y(Ar36)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar36));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar36));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar39_p_to_n_K39_derived)*Y(Ar39)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_K39_He4_to_p_Ca42_derived)*Y(He4)*Y(K39)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -47144,21 +47111,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cl37_He4_to_n_K40_reaclib)*Y(Cl37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar37_He4_to_p_K40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ar40_p_to_n_K40_reaclib)*Y(Ar40)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_K40_p_to_n_Ca40_reaclib)*Y(K40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
@@ -47169,17 +47121,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
         }
         {
-            const amrex::Real flux = -screened_rates(k_K40_He4_to_n_Sc43_reaclib)*Y(He4)*Y(K40)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_K40_He4_to_p_Ca43_reaclib)*Y(He4)*Y(K40)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca43_p_to_He4_K40_reaclib)*Y(Ca43)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cl37_He4_to_n_K40_derived)*Y(Cl37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cl37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cl37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_He4_to_p_K40_derived)*Y(Ar37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar40_p_to_n_K40_derived)*Y(Ar40)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ar40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_K40_He4_to_n_Sc43_derived)*Y(He4)*Y(K40)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca43_p_to_He4_K40_derived)*Y(Ca43)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
         }
@@ -47571,11 +47538,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar38_He4_to_p_K41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_K41_p_to_n_Ca41_reaclib)*Y(K41)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_K41));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K41));
@@ -47596,7 +47558,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca44_p_to_He4_K41_reaclib)*Y(Ca44)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ar38_He4_to_p_K41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_p_to_He4_K41_derived)*Y(Ca44)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
         }
@@ -47980,11 +47947,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar37_He4_to_n_Ca40_reaclib)*Y(Ar37)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
-        }
-        {
             const amrex::Real flux = screened_rates(k_K37_He4_to_p_Ca40_reaclib)*Y(He4)*Y(K37)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K37));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K37));
@@ -47995,19 +47957,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K40));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca40_p_to_He4_K37_reaclib)*Y(Ca40)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc43_p_to_He4_Ca40_reaclib)*Y(Sc43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar37_He4_to_n_Ca40_derived)*Y(Ar37)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar37));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar37));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca40_p_to_He4_K37_derived)*Y(Ca40)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca40));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca40_He4_to_p_Sc43_reaclib)*Y(Ca40)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca40_He4_to_p_Sc43_derived)*Y(Ca40)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc43_p_to_He4_Ca40_reaclib)*Y(Sc43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc43));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -48396,11 +48363,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar38_He4_to_n_Ca41_reaclib)*Y(Ar38)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
-        }
-        {
             const amrex::Real flux = screened_rates(k_K38_He4_to_p_Ca41_reaclib)*Y(He4)*Y(K38)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K38));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K38));
@@ -48411,24 +48373,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_K41));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca41_p_to_He4_K38_reaclib)*Y(Ca41)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc44_p_to_He4_Ca41_reaclib)*Y(Sc44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar38_He4_to_n_Ca41_derived)*Y(Ar38)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar38));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar38));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca41_p_to_He4_K38_derived)*Y(Ca41)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca41));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca41));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_n_Ti44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_n_Ti44_derived)*Y(Ca41)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_p_Sc44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca41_He4_to_p_Sc44_derived)*Y(Ca41)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc44_p_to_He4_Ca41_reaclib)*Y(Sc44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -48819,34 +48786,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar39_He4_to_n_Ca42_reaclib)*Y(Ar39)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_K39_He4_to_p_Ca42_reaclib)*Y(He4)*Y(K39)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ca42_p_to_He4_K39_reaclib)*Y(Ca42)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca42));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca42));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_n_Ti45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_p_Sc45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc45_p_to_He4_Ca42_reaclib)*Y(Sc45)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar39_He4_to_n_Ca42_derived)*Y(Ar39)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar39));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_K39_He4_to_p_Ca42_derived)*Y(He4)*Y(K39)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K39));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K39));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_n_Ti45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca42_He4_to_p_Sc45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -49235,24 +49202,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ar40_He4_to_n_Ca43_reaclib)*Y(Ar40)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
-        }
-        {
             const amrex::Real flux = screened_rates(k_K40_He4_to_p_Ca43_reaclib)*Y(He4)*Y(K40)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca43_p_to_n_Sc43_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca43_p_to_He4_K40_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
         }
         {
             const amrex::Real flux = -screened_rates(k_Ca43_He4_to_n_Ti46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
@@ -49260,14 +49212,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca43_He4_to_p_Sc46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc46_p_to_He4_Ca43_reaclib)*Y(Sc46)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ar40_He4_to_n_Ca43_derived)*Y(Ar40)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ar40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ar40));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca43_p_to_n_Sc43_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca43_p_to_He4_K40_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca43_He4_to_p_Sc46_derived)*Y(Ca43)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -49657,29 +49624,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca44_p_to_n_Sc44_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_p_to_He4_K41_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_n_Ti47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_p_Sc47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc47_p_to_He4_Ca44_reaclib)*Y(Sc47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_p_to_n_Sc44_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_p_to_He4_K41_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_n_Ti47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca44_He4_to_p_Sc47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -50052,17 +50019,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca45_p_to_n_Sc45_reaclib)*Y(Ca45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ca45_He4_to_n_Ti48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ca45_He4_to_p_Sc48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
         }
@@ -50070,6 +50027,16 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_Sc48_p_to_He4_Ca45_reaclib)*Y(Sc48)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca45_p_to_n_Sc45_derived)*Y(Ca45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca45_He4_to_p_Sc48_derived)*Y(Ca45)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -50442,24 +50409,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca46_p_to_n_Sc46_reaclib)*Y(Ca46)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc49_p_to_He4_Ca46_reaclib)*Y(Sc49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ca46_p_to_n_Sc46_derived)*Y(Ca46)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_n_Ti49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_n_Ti49_derived)*Y(Ca46)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_p_Sc49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca46_He4_to_p_Sc49_derived)*Y(Ca46)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc49_p_to_He4_Ca46_reaclib)*Y(Sc49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -51193,12 +51160,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca48_p_to_n_Sc48_reaclib)*Y(Ca48)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca48_p_to_n_Sc48_derived)*Y(Ca48)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ca48_He4_to_n_Ti51_reaclib)*Y(Ca48)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ca48_He4_to_n_Ti51_derived)*Y(Ca48)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
         }
@@ -51594,29 +51561,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
         }
         {
-            const amrex::Real flux = screened_rates(k_K40_He4_to_n_Sc43_reaclib)*Y(He4)*Y(K40)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca40_He4_to_p_Sc43_reaclib)*Y(Ca40)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca43_p_to_n_Sc43_reaclib)*Y(Ca43)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc43_p_to_He4_Ca40_reaclib)*Y(Sc43)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc43));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc43));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc43_He4_to_n_V46_reaclib)*Y(He4)*Y(Sc43)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc43_He4_to_p_Ti46_reaclib)*Y(He4)*Y(Sc43)*state.rho;
@@ -51624,7 +51571,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti46_p_to_He4_Sc43_reaclib)*Y(Ti46)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_K40_He4_to_n_Sc43_derived)*Y(He4)*Y(K40)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_K40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca40_He4_to_p_Sc43_derived)*Y(Ca40)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca40));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca40));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca43_p_to_n_Sc43_derived)*Y(Ca43)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca43));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc43_He4_to_n_V46_derived)*Y(He4)*Y(Sc43)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti46_p_to_He4_Sc43_derived)*Y(Ti46)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
         }
@@ -52034,29 +52001,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_K41));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca41_He4_to_p_Sc44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca44_p_to_n_Sc44_reaclib)*Y(Ca44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc44_p_to_n_Ti44_reaclib)*Y(Sc44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc44_p_to_He4_Ca41_reaclib)*Y(Sc44)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc44_He4_to_n_V47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc44_He4_to_p_Ti47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
@@ -52064,7 +52011,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti47_p_to_He4_Sc44_reaclib)*Y(Ti47)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca41_He4_to_p_Sc44_derived)*Y(Ca41)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_p_to_n_Sc44_derived)*Y(Ca44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc44_p_to_n_Ti44_derived)*Y(Sc44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc44_He4_to_n_V47_derived)*Y(He4)*Y(Sc44)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_p_to_He4_Sc44_derived)*Y(Ti47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
         }
@@ -52465,29 +52432,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca42_He4_to_p_Sc45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca45_p_to_n_Sc45_reaclib)*Y(Ca45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc45_p_to_n_Ti45_reaclib)*Y(Sc45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc45_p_to_He4_Ca42_reaclib)*Y(Sc45)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc45_He4_to_n_V48_reaclib)*Y(He4)*Y(Sc45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc45_He4_to_p_Ti48_reaclib)*Y(He4)*Y(Sc45)*state.rho;
@@ -52495,7 +52442,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti48_p_to_He4_Sc45_reaclib)*Y(Ti48)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca42_He4_to_p_Sc45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca45_p_to_n_Sc45_derived)*Y(Ca45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc45_p_to_n_Ti45_derived)*Y(Sc45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc45_He4_to_n_V48_derived)*Y(He4)*Y(Sc45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_p_to_He4_Sc45_derived)*Y(Ti48)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
         }
@@ -52888,16 +52855,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc46));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca43_He4_to_p_Sc46_reaclib)*Y(Ca43)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca46_p_to_n_Sc46_reaclib)*Y(Ca46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc46_p_to_n_Ti46_reaclib)*Y(Sc46)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc46));
@@ -52918,7 +52875,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc46));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti49_p_to_He4_Sc46_reaclib)*Y(Ti49)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca43_He4_to_p_Sc46_derived)*Y(Ca43)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca46_p_to_n_Sc46_derived)*Y(Ca46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti49_p_to_He4_Sc46_derived)*Y(Ti49)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
         }
@@ -53311,19 +53278,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca44_He4_to_p_Sc47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ca47_p_to_n_Sc47_reaclib)*Y(Ca47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Sc47_p_to_n_Ti47_reaclib)*Y(Sc47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
         }
         {
             const amrex::Real flux = -screened_rates(k_Sc47_p_to_He4_Ca44_reaclib)*Y(Sc47)*Y(H1)*state.rho;
@@ -53331,17 +53288,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Sc47_He4_to_n_V50_reaclib)*Y(He4)*Y(Sc47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc47_He4_to_p_Ti50_reaclib)*Y(He4)*Y(Sc47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti50_p_to_He4_Sc47_reaclib)*Y(Ti50)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca44_He4_to_p_Sc47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc47_p_to_n_Ti47_derived)*Y(Sc47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc47_He4_to_n_V50_derived)*Y(He4)*Y(Sc47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti50_p_to_He4_Sc47_derived)*Y(Ti50)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
         }
@@ -53734,16 +53701,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca45_He4_to_p_Sc48_reaclib)*Y(Ca45)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ca48_p_to_n_Sc48_reaclib)*Y(Ca48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc48_p_to_n_Ti48_reaclib)*Y(Sc48)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc48));
@@ -53764,7 +53721,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti51_p_to_He4_Sc48_reaclib)*Y(Ti51)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca45_He4_to_p_Sc48_derived)*Y(Ca45)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca48_p_to_n_Sc48_derived)*Y(Ca48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ca48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ca48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti51_p_to_He4_Sc48_derived)*Y(Ti51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
         }
@@ -54136,11 +54103,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca46_He4_to_p_Sc49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Sc49_p_to_n_Ti49_reaclib)*Y(Sc49)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
@@ -54151,7 +54113,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Sc49_He4_to_n_V52_reaclib)*Y(He4)*Y(Sc49)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca46_He4_to_p_Sc49_derived)*Y(Ca46)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Sc49_He4_to_n_V52_derived)*Y(He4)*Y(Sc49)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
         }
@@ -54531,22 +54498,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti44));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca41_He4_to_n_Ti44_reaclib)*Y(Ca41)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc44_p_to_n_Ti44_reaclib)*Y(Sc44)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti44_He4_to_p_V47_reaclib)*Y(He4)*Y(Ti44)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti44));
         }
         {
-            const amrex::Real flux = screened_rates(k_V47_p_to_He4_Ti44_reaclib)*Y(V47)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca41_He4_to_n_Ti44_derived)*Y(Ca41)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca41));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca41));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc44_p_to_n_Ti44_derived)*Y(Sc44)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V47_p_to_He4_Ti44_derived)*Y(V47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
         }
@@ -54941,27 +54908,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca42_He4_to_n_Ti45_reaclib)*Y(Ca42)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Sc45_p_to_n_Ti45_reaclib)*Y(Sc45)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti45_He4_to_n_Cr48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti45_He4_to_p_V48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
         }
         {
-            const amrex::Real flux = screened_rates(k_V48_p_to_He4_Ti45_reaclib)*Y(V48)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ca42_He4_to_n_Ti45_derived)*Y(Ca42)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca42));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca42));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc45_p_to_n_Ti45_derived)*Y(Sc45)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc45));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti45_He4_to_n_Cr48_derived)*Y(He4)*Y(Ti45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V48_p_to_He4_Ti45_derived)*Y(V48)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
         }
@@ -55381,29 +55348,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc46));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti46_p_to_n_V46_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti46_p_to_He4_Sc43_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_n_Cr49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_p_V49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V49_p_to_He4_Ti46_reaclib)*Y(V49)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_p_to_n_V46_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_p_to_He4_Sc43_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_n_Cr49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti46_He4_to_p_V49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -55806,44 +55773,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca44_He4_to_n_Ti47_reaclib)*Y(Ca44)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc44_He4_to_p_Ti47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc47_p_to_n_Ti47_reaclib)*Y(Sc47)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_V50_p_to_He4_Ti47_reaclib)*Y(V50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca44_He4_to_n_Ti47_derived)*Y(Ca44)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc47_p_to_n_Ti47_derived)*Y(Sc47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Sc47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti47_p_to_n_V47_reaclib)*Y(Ti47)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti47_p_to_n_V47_derived)*Y(Ti47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti47_p_to_He4_Sc44_reaclib)*Y(Ti47)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti47_p_to_He4_Sc44_derived)*Y(Ti47)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_n_Cr50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_n_Cr50_derived)*Y(He4)*Y(Ti47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_p_V50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti47_He4_to_p_V50_derived)*Y(He4)*Y(Ti47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V50_p_to_He4_Ti47_reaclib)*Y(V50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -56261,29 +56228,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc48));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti48_p_to_n_V48_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_p_to_He4_Sc45_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_n_Cr51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_p_V51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V51_p_to_He4_Ti48_reaclib)*Y(V51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_p_to_n_V48_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_p_to_He4_Sc45_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_n_Cr51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti48_He4_to_p_V51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -56686,11 +56653,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca46_He4_to_n_Ti49_reaclib)*Y(Ca46)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc46_He4_to_p_Ti49_reaclib)*Y(He4)*Y(Sc46)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc46));
@@ -56701,22 +56663,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Sc49));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti49_p_to_n_V49_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti49_p_to_He4_Sc46_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti49_He4_to_n_Cr52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ti49_He4_to_p_V52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
         }
@@ -56724,6 +56671,26 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = screened_rates(k_V52_p_to_He4_Ti49_reaclib)*Y(V52)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca46_He4_to_n_Ti49_derived)*Y(Ca46)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca46));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti49_p_to_n_V49_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti49_p_to_He4_Sc46_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti49_He4_to_p_V52_derived)*Y(He4)*Y(Ti49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -57126,17 +57093,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti50_p_to_n_V50_reaclib)*Y(Ti50)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti50_p_to_n_V50_derived)*Y(Ti50)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti50_p_to_He4_Sc47_reaclib)*Y(Ti50)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti50_p_to_He4_Sc47_derived)*Y(Ti50)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti50_He4_to_n_Cr53_reaclib)*Y(He4)*Y(Ti50)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ti50_He4_to_n_Cr53_derived)*Y(He4)*Y(Ti50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
         }
@@ -57512,11 +57479,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ca48_He4_to_n_Ti51_reaclib)*Y(Ca48)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Sc48_He4_to_p_Ti51_reaclib)*Y(He4)*Y(Sc48)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc48));
@@ -57527,14 +57489,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ti51_p_to_He4_Sc48_reaclib)*Y(Ti51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ti51_He4_to_n_Cr54_reaclib)*Y(He4)*Y(Ti51)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ca48_He4_to_n_Ti51_derived)*Y(Ca48)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ca48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ca48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ti51_p_to_He4_Sc48_derived)*Y(Ti51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -57904,22 +57871,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V46));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc43_He4_to_n_V46_reaclib)*Y(He4)*Y(Sc43)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti46_p_to_n_V46_reaclib)*Y(Ti46)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V46_He4_to_p_Cr49_reaclib)*Y(He4)*Y(V46)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V46));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr49_p_to_He4_V46_reaclib)*Y(Cr49)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc43_He4_to_n_V46_derived)*Y(He4)*Y(Sc43)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc43));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc43));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti46_p_to_n_V46_derived)*Y(Ti46)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr49_p_to_He4_V46_derived)*Y(Cr49)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
         }
@@ -58318,29 +58285,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc44_He4_to_n_V47_reaclib)*Y(He4)*Y(Sc44)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ti44_He4_to_p_V47_reaclib)*Y(He4)*Y(Ti44)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti44));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti44));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti47_p_to_n_V47_reaclib)*Y(Ti47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V47_p_to_He4_Ti44_reaclib)*Y(V47)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V47_He4_to_n_Mn50_reaclib)*Y(He4)*Y(V47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
         }
         {
             const amrex::Real flux = -screened_rates(k_V47_He4_to_p_Cr50_reaclib)*Y(He4)*Y(V47)*state.rho;
@@ -58348,7 +58295,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr50_p_to_He4_V47_reaclib)*Y(Cr50)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc44_He4_to_n_V47_derived)*Y(He4)*Y(Sc44)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc44));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc44));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_p_to_n_V47_derived)*Y(Ti47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V47_p_to_He4_Ti44_derived)*Y(V47)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V47_He4_to_n_Mn50_derived)*Y(He4)*Y(V47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_p_to_He4_V47_derived)*Y(Cr50)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
         }
@@ -58753,34 +58720,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc45_He4_to_n_V48_reaclib)*Y(He4)*Y(Sc45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ti45_He4_to_p_V48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti48_p_to_n_V48_reaclib)*Y(Ti48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V48_p_to_n_Cr48_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V48_p_to_He4_Ti45_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V48_He4_to_n_Mn51_reaclib)*Y(He4)*Y(V48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
         }
         {
             const amrex::Real flux = -screened_rates(k_V48_He4_to_p_Cr51_reaclib)*Y(He4)*Y(V48)*state.rho;
@@ -58788,7 +58730,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr51_p_to_He4_V48_reaclib)*Y(Cr51)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc45_He4_to_n_V48_derived)*Y(He4)*Y(Sc45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_p_to_n_V48_derived)*Y(Ti48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V48_p_to_n_Cr48_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V48_p_to_He4_Ti45_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V48_He4_to_n_Mn51_derived)*Y(He4)*Y(V48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_p_to_He4_V48_derived)*Y(Cr51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
         }
@@ -59198,29 +59165,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc46));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti46_He4_to_p_V49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti49_p_to_n_V49_reaclib)*Y(Ti49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V49_p_to_n_Cr49_reaclib)*Y(V49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V49_p_to_He4_Ti46_reaclib)*Y(V49)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V49_He4_to_n_Mn52_reaclib)*Y(He4)*Y(V49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
         }
         {
             const amrex::Real flux = -screened_rates(k_V49_He4_to_p_Cr52_reaclib)*Y(He4)*Y(V49)*state.rho;
@@ -59228,7 +59175,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr52_p_to_He4_V49_reaclib)*Y(Cr52)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ti46_He4_to_p_V49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti49_p_to_n_V49_derived)*Y(Ti49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V49_p_to_n_Cr49_derived)*Y(V49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V49_He4_to_n_Mn52_derived)*Y(He4)*Y(V49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_p_to_He4_V49_derived)*Y(Cr52)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
         }
@@ -59633,21 +59600,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc47_He4_to_n_V50_reaclib)*Y(He4)*Y(Sc47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti47_He4_to_p_V50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti50_p_to_n_V50_reaclib)*Y(Ti50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V50_p_to_n_Cr50_reaclib)*Y(V50)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
@@ -59658,17 +59610,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V50_He4_to_n_Mn53_reaclib)*Y(He4)*Y(V50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V50_He4_to_p_Cr53_reaclib)*Y(He4)*Y(V50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr53_p_to_He4_V50_reaclib)*Y(Cr53)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Sc47_He4_to_n_V50_derived)*Y(He4)*Y(Sc47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_He4_to_p_V50_derived)*Y(He4)*Y(Ti47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti50_p_to_n_V50_derived)*Y(Ti50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V50_He4_to_n_Mn53_derived)*Y(He4)*Y(V50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr53_p_to_He4_V50_derived)*Y(Cr53)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
         }
@@ -60078,19 +60045,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti48_He4_to_p_V51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ti51_p_to_n_V51_reaclib)*Y(Ti51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ti51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ti51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V51_p_to_n_Cr51_reaclib)*Y(V51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
         }
         {
             const amrex::Real flux = -screened_rates(k_V51_p_to_He4_Ti48_reaclib)*Y(V51)*Y(H1)*state.rho;
@@ -60098,19 +60055,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_V51_He4_to_n_Mn54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_V51_He4_to_p_Cr54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cr54_p_to_He4_V51_reaclib)*Y(Cr54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_He4_to_p_V51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V51_p_to_n_Cr51_derived)*Y(V51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V51_He4_to_n_Mn54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_V51_He4_to_p_Cr54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -60492,16 +60459,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Sc49_He4_to_n_V52_reaclib)*Y(He4)*Y(Sc49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ti49_He4_to_p_V52_reaclib)*Y(He4)*Y(Ti49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_V52_p_to_n_Cr52_reaclib)*Y(V52)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V52));
@@ -60515,6 +60472,16 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -screened_rates(k_V52_He4_to_n_Mn55_reaclib)*Y(He4)*Y(V52)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Sc49_He4_to_n_V52_derived)*Y(He4)*Y(Sc49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Sc49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Sc49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti49_He4_to_p_V52_derived)*Y(He4)*Y(Ti49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti49));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -60892,22 +60859,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti45_He4_to_n_Cr48_reaclib)*Y(He4)*Y(Ti45)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V48_p_to_n_Cr48_reaclib)*Y(V48)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cr48_He4_to_p_Mn51_reaclib)*Y(Cr48)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr48));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn51_p_to_He4_Cr48_reaclib)*Y(Mn51)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ti45_He4_to_n_Cr48_derived)*Y(He4)*Y(Ti45)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti45));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti45));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V48_p_to_n_Cr48_derived)*Y(V48)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn51_p_to_He4_Cr48_derived)*Y(Mn51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
         }
@@ -61306,29 +61273,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti46_He4_to_n_Cr49_reaclib)*Y(He4)*Y(Ti46)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V46_He4_to_p_Cr49_reaclib)*Y(He4)*Y(V46)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V46));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V46));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_V49_p_to_n_Cr49_reaclib)*Y(V49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr49_p_to_He4_V46_reaclib)*Y(Cr49)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr49_He4_to_n_Fe52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
         }
         {
             const amrex::Real flux = -screened_rates(k_Cr49_He4_to_p_Mn52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
@@ -61336,7 +61283,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn52_p_to_He4_Cr49_reaclib)*Y(Mn52)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ti46_He4_to_n_Cr49_derived)*Y(He4)*Y(Ti46)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti46));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti46));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V49_p_to_n_Cr49_derived)*Y(V49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr49_p_to_He4_V46_derived)*Y(Cr49)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr49));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr49_He4_to_n_Fe52_derived)*Y(Cr49)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn52_p_to_He4_Cr49_derived)*Y(Mn52)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
         }
@@ -61741,11 +61708,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti47_He4_to_n_Cr50_reaclib)*Y(He4)*Y(Ti47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V47_He4_to_p_Cr50_reaclib)*Y(He4)*Y(V47)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
@@ -61756,29 +61718,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr50_p_to_n_Mn50_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_p_to_He4_V47_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_n_Fe53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_p_Mn53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn53_p_to_He4_Cr50_reaclib)*Y(Mn53)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti47_He4_to_n_Cr50_derived)*Y(He4)*Y(Ti47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti47));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_p_to_n_Mn50_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_p_to_He4_V47_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_n_Fe53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr50_He4_to_p_Mn53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -62181,44 +62148,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti48_He4_to_n_Cr51_reaclib)*Y(He4)*Y(Ti48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V48_He4_to_p_Cr51_reaclib)*Y(He4)*Y(V48)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
         }
         {
-            const amrex::Real flux = screened_rates(k_V51_p_to_n_Cr51_reaclib)*Y(V51)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn54_p_to_He4_Cr51_reaclib)*Y(Mn54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ti48_He4_to_n_Cr51_derived)*Y(He4)*Y(Ti48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V51_p_to_n_Cr51_derived)*Y(V51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_V51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr51_p_to_n_Mn51_reaclib)*Y(Cr51)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cr51_p_to_n_Mn51_derived)*Y(Cr51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr51_p_to_He4_V48_reaclib)*Y(Cr51)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cr51_p_to_He4_V48_derived)*Y(Cr51)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_n_Fe54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_n_Fe54_derived)*Y(Cr51)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_p_Mn54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cr51_He4_to_p_Mn54_derived)*Y(Cr51)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn54_p_to_He4_Cr51_reaclib)*Y(Mn54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -62636,29 +62603,29 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_V52));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr52_p_to_n_Mn52_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_p_to_He4_V49_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_n_Fe55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_p_Mn55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn55_p_to_He4_Cr52_reaclib)*Y(Mn55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_p_to_n_Mn52_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_p_to_He4_V49_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_n_Fe55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr52_He4_to_p_Mn55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -63051,27 +63018,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ti50_He4_to_n_Cr53_reaclib)*Y(He4)*Y(Ti50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
-        }
-        {
             const amrex::Real flux = screened_rates(k_V50_He4_to_p_Cr53_reaclib)*Y(He4)*Y(V50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr53_p_to_n_Mn53_reaclib)*Y(Cr53)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ti50_He4_to_n_Cr53_derived)*Y(He4)*Y(Ti50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ti50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr53_p_to_n_Mn53_derived)*Y(Cr53)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr53_p_to_He4_V50_reaclib)*Y(Cr53)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cr53_p_to_He4_V50_derived)*Y(Cr53)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr53_He4_to_n_Fe56_reaclib)*Y(Cr53)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cr53_He4_to_n_Fe56_derived)*Y(Cr53)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
         }
@@ -63460,22 +63427,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ti51));
         }
         {
-            const amrex::Real flux = screened_rates(k_V51_He4_to_p_Cr54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cr54_p_to_n_Mn54_reaclib)*Y(Cr54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cr54_p_to_He4_V51_reaclib)*Y(Cr54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cr54_He4_to_n_Fe57_reaclib)*Y(Cr54)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_V51_He4_to_p_Cr54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr54_p_to_n_Mn54_derived)*Y(Cr54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cr54_He4_to_n_Fe57_derived)*Y(Cr54)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
         }
@@ -63859,27 +63826,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
         }
         {
-            const amrex::Real flux = screened_rates(k_V47_He4_to_n_Mn50_reaclib)*Y(He4)*Y(V47)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr50_p_to_n_Mn50_reaclib)*Y(Cr50)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn50_He4_to_n_Co53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn50_He4_to_p_Fe53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe53_p_to_He4_Mn50_reaclib)*Y(Fe53)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_V47_He4_to_n_Mn50_derived)*Y(He4)*Y(V47)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V47));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V47));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_p_to_n_Mn50_derived)*Y(Cr50)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr50));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn50_He4_to_n_Co53_derived)*Y(He4)*Y(Mn50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe53_p_to_He4_Mn50_derived)*Y(Fe53)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
         }
@@ -64278,29 +64245,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
         }
         {
-            const amrex::Real flux = screened_rates(k_V48_He4_to_n_Mn51_reaclib)*Y(He4)*Y(V48)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cr48_He4_to_p_Mn51_reaclib)*Y(Cr48)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr48));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr48));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr51_p_to_n_Mn51_reaclib)*Y(Cr51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn51_p_to_He4_Cr48_reaclib)*Y(Mn51)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn51_He4_to_n_Co54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mn51_He4_to_p_Fe54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
@@ -64308,7 +64255,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe54_p_to_He4_Mn51_reaclib)*Y(Fe54)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_V48_He4_to_n_Mn51_derived)*Y(He4)*Y(V48)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V48));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V48));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_p_to_n_Mn51_derived)*Y(Cr51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn51_p_to_He4_Cr48_derived)*Y(Mn51)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn51));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn51_He4_to_n_Co54_derived)*Y(He4)*Y(Mn51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_p_to_He4_Mn51_derived)*Y(Fe54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
         }
@@ -64713,34 +64680,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
         }
         {
-            const amrex::Real flux = screened_rates(k_V49_He4_to_n_Mn52_reaclib)*Y(He4)*Y(V49)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cr49_He4_to_p_Mn52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr52_p_to_n_Mn52_reaclib)*Y(Cr52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn52_p_to_n_Fe52_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn52_p_to_He4_Cr49_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn52_He4_to_n_Co55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mn52_He4_to_p_Fe55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
@@ -64748,7 +64690,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe55_p_to_He4_Mn52_reaclib)*Y(Fe55)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_V49_He4_to_n_Mn52_derived)*Y(He4)*Y(V49)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_p_to_n_Mn52_derived)*Y(Cr52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn52_p_to_n_Fe52_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn52_p_to_He4_Cr49_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn52_He4_to_n_Co55_derived)*Y(He4)*Y(Mn52)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_p_to_He4_Mn52_derived)*Y(Fe55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
         }
@@ -65153,34 +65120,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
         }
         {
-            const amrex::Real flux = screened_rates(k_V50_He4_to_n_Mn53_reaclib)*Y(He4)*Y(V50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr50_He4_to_p_Mn53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr53_p_to_n_Mn53_reaclib)*Y(Cr53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn53_p_to_n_Fe53_reaclib)*Y(Mn53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn53_p_to_He4_Cr50_reaclib)*Y(Mn53)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn53_He4_to_n_Co56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
         }
         {
             const amrex::Real flux = -screened_rates(k_Mn53_He4_to_p_Fe56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
@@ -65188,7 +65130,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe56_p_to_He4_Mn53_reaclib)*Y(Fe56)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_V50_He4_to_n_Mn53_derived)*Y(He4)*Y(V50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr50_He4_to_p_Mn53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr53_p_to_n_Mn53_derived)*Y(Cr53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn53_p_to_n_Fe53_derived)*Y(Mn53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn53_He4_to_n_Co56_derived)*Y(He4)*Y(Mn53)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_p_to_He4_Mn53_derived)*Y(Fe56)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
         }
@@ -65593,44 +65560,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
         }
         {
-            const amrex::Real flux = screened_rates(k_V51_He4_to_n_Mn54_reaclib)*Y(He4)*Y(V51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr51_He4_to_p_Mn54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cr54_p_to_n_Mn54_reaclib)*Y(Cr54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn54_p_to_n_Fe54_reaclib)*Y(Mn54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn54_p_to_He4_Cr51_reaclib)*Y(Mn54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_n_Co57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_p_Fe57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Fe57_p_to_He4_Mn54_reaclib)*Y(Fe57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_V51_He4_to_n_Mn54_derived)*Y(He4)*Y(V51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_V51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_He4_to_p_Mn54_derived)*Y(Cr51)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr54_p_to_n_Mn54_derived)*Y(Cr54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cr54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn54_p_to_n_Fe54_derived)*Y(Mn54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_n_Co57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn54_He4_to_p_Fe57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -66029,34 +65996,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_V52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr52_He4_to_p_Mn55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn55_p_to_n_Fe55_reaclib)*Y(Mn55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Mn55_p_to_He4_Cr52_reaclib)*Y(Mn55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_n_Co58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_p_Fe58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Fe58_p_to_He4_Mn55_reaclib)*Y(Fe58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_He4_to_p_Mn55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn55_p_to_n_Fe55_derived)*Y(Mn55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_n_Co58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Mn55_He4_to_p_Fe58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -66442,22 +66409,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr49_He4_to_n_Fe52_reaclib)*Y(Cr49)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn52_p_to_n_Fe52_reaclib)*Y(Mn52)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Fe52_He4_to_p_Co55_reaclib)*Y(Fe52)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co55_p_to_He4_Fe52_reaclib)*Y(Co55)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cr49_He4_to_n_Fe52_derived)*Y(Cr49)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr49));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr49));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn52_p_to_n_Fe52_derived)*Y(Mn52)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co55_p_to_He4_Fe52_derived)*Y(Co55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
         }
@@ -66862,34 +66829,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr50_He4_to_n_Fe53_reaclib)*Y(Cr50)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn50_He4_to_p_Fe53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn53_p_to_n_Fe53_reaclib)*Y(Mn53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe53_p_to_n_Co53_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe53_p_to_He4_Mn50_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe53_He4_to_n_Ni56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
         }
         {
             const amrex::Real flux = -screened_rates(k_Fe53_He4_to_p_Co56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
@@ -66897,7 +66839,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co56_p_to_He4_Fe53_reaclib)*Y(Co56)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cr50_He4_to_n_Fe53_derived)*Y(Cr50)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn53_p_to_n_Fe53_derived)*Y(Mn53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe53_p_to_n_Co53_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe53_p_to_He4_Mn50_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe53_He4_to_n_Ni56_derived)*Y(Fe53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co56_p_to_He4_Fe53_derived)*Y(Co56)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
         }
@@ -67302,44 +67269,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr51_He4_to_n_Fe54_reaclib)*Y(Cr51)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn51_He4_to_p_Fe54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn54_p_to_n_Fe54_reaclib)*Y(Mn54)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Co57_p_to_He4_Fe54_reaclib)*Y(Co57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr51_He4_to_n_Fe54_derived)*Y(Cr51)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn54_p_to_n_Fe54_derived)*Y(Mn54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe54_p_to_n_Co54_reaclib)*Y(Fe54)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe54_p_to_n_Co54_derived)*Y(Fe54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe54_p_to_He4_Mn51_reaclib)*Y(Fe54)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe54_p_to_He4_Mn51_derived)*Y(Fe54)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_n_Ni57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_n_Ni57_derived)*Y(Fe54)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_p_Co57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe54_He4_to_p_Co57_derived)*Y(Fe54)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co57_p_to_He4_Fe54_reaclib)*Y(Co57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -67742,44 +67709,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr52_He4_to_n_Fe55_reaclib)*Y(Cr52)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn52_He4_to_p_Fe55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn55_p_to_n_Fe55_reaclib)*Y(Mn55)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Co58_p_to_He4_Fe55_reaclib)*Y(Co58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr52_He4_to_n_Fe55_derived)*Y(Cr52)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn55_p_to_n_Fe55_derived)*Y(Mn55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Mn55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Mn55));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe55_p_to_n_Co55_reaclib)*Y(Fe55)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe55_p_to_n_Co55_derived)*Y(Fe55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe55_p_to_He4_Mn52_reaclib)*Y(Fe55)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe55_p_to_He4_Mn52_derived)*Y(Fe55)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_n_Ni58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_n_Ni58_derived)*Y(Fe55)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_p_Co58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Fe55_He4_to_p_Co58_derived)*Y(Fe55)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co58_p_to_He4_Fe55_reaclib)*Y(Co58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -68176,39 +68143,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr53_He4_to_n_Fe56_reaclib)*Y(Cr53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Mn53_He4_to_p_Fe56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe56_p_to_n_Co56_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_p_to_He4_Mn53_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_n_Ni59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_p_Co59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co59_p_to_He4_Fe56_reaclib)*Y(Co59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cr53_He4_to_n_Fe56_derived)*Y(Cr53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr53));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_p_to_n_Co56_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_p_to_He4_Mn53_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_n_Ni59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe56_He4_to_p_Co59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -68593,27 +68560,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cr54_He4_to_n_Fe57_reaclib)*Y(Cr54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Mn54_He4_to_p_Fe57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe57_p_to_n_Co57_reaclib)*Y(Fe57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Fe57_p_to_He4_Mn54_reaclib)*Y(Fe57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe57_He4_to_n_Ni60_reaclib)*Y(Fe57)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cr54_He4_to_n_Fe57_derived)*Y(Cr54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cr54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cr54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn54_He4_to_p_Fe57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe57_p_to_n_Co57_derived)*Y(Fe57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe57_He4_to_n_Ni60_derived)*Y(Fe57)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
         }
@@ -68993,22 +68960,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn55_He4_to_p_Fe58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Fe58_p_to_n_Co58_reaclib)*Y(Fe58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Fe58_p_to_He4_Mn55_reaclib)*Y(Fe58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Fe58_He4_to_n_Ni61_reaclib)*Y(Fe58)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn55_He4_to_p_Fe58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe58_p_to_n_Co58_derived)*Y(Fe58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Fe58_He4_to_n_Ni61_derived)*Y(Fe58)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
         }
@@ -69380,22 +69347,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn50_He4_to_n_Co53_reaclib)*Y(He4)*Y(Mn50)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe53_p_to_n_Co53_reaclib)*Y(Fe53)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co53_He4_to_p_Ni56_reaclib)*Y(Co53)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni56_p_to_He4_Co53_reaclib)*Y(Ni56)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn50_He4_to_n_Co53_derived)*Y(He4)*Y(Mn50)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn50));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn50));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe53_p_to_n_Co53_derived)*Y(Fe53)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni56_p_to_He4_Co53_derived)*Y(Ni56)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
         }
@@ -69782,27 +69749,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn51_He4_to_n_Co54_reaclib)*Y(He4)*Y(Mn51)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe54_p_to_n_Co54_reaclib)*Y(Fe54)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co54_He4_to_n_Cu57_reaclib)*Y(Co54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co54_He4_to_p_Ni57_reaclib)*Y(Co54)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni57_p_to_He4_Co54_reaclib)*Y(Ni57)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn51_He4_to_n_Co54_derived)*Y(He4)*Y(Mn51)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn51));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn51));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_p_to_n_Co54_derived)*Y(Fe54)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe54));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co54_He4_to_n_Cu57_derived)*Y(Co54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_p_to_He4_Co54_derived)*Y(Ni57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
         }
@@ -70201,29 +70168,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn52_He4_to_n_Co55_reaclib)*Y(He4)*Y(Mn52)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Fe52_He4_to_p_Co55_reaclib)*Y(Fe52)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe52));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe52));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe55_p_to_n_Co55_reaclib)*Y(Fe55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co55_p_to_He4_Fe52_reaclib)*Y(Co55)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co55_He4_to_n_Cu58_reaclib)*Y(Co55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co55_He4_to_p_Ni58_reaclib)*Y(Co55)*Y(He4)*state.rho;
@@ -70231,7 +70178,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni58_p_to_He4_Co55_reaclib)*Y(Ni58)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn52_He4_to_n_Co55_derived)*Y(He4)*Y(Mn52)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn52));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn52));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_p_to_n_Co55_derived)*Y(Fe55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co55_p_to_He4_Fe52_derived)*Y(Co55)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co55));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co55_He4_to_n_Cu58_derived)*Y(Co55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_p_to_He4_Co55_derived)*Y(Ni58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
         }
@@ -70636,34 +70603,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn53_He4_to_n_Co56_reaclib)*Y(He4)*Y(Mn53)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Fe53_He4_to_p_Co56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe56_p_to_n_Co56_reaclib)*Y(Fe56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co56_p_to_n_Ni56_reaclib)*Y(Co56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co56_p_to_He4_Fe53_reaclib)*Y(Co56)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co56_He4_to_n_Cu59_reaclib)*Y(Co56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co56_He4_to_p_Ni59_reaclib)*Y(Co56)*Y(He4)*state.rho;
@@ -70671,7 +70613,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni59_p_to_He4_Co56_reaclib)*Y(Ni59)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn53_He4_to_n_Co56_derived)*Y(He4)*Y(Mn53)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_p_to_n_Co56_derived)*Y(Fe56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co56_p_to_n_Ni56_derived)*Y(Co56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co56_p_to_He4_Fe53_derived)*Y(Co56)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co56_He4_to_n_Cu59_derived)*Y(Co56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_p_to_He4_Co56_derived)*Y(Ni59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
         }
@@ -71076,34 +71043,9 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn54_He4_to_n_Co57_reaclib)*Y(He4)*Y(Mn54)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe54_He4_to_p_Co57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe57_p_to_n_Co57_reaclib)*Y(Fe57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co57_p_to_n_Ni57_reaclib)*Y(Co57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co57_p_to_He4_Fe54_reaclib)*Y(Co57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co57_He4_to_n_Cu60_reaclib)*Y(Co57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
         }
         {
             const amrex::Real flux = -screened_rates(k_Co57_He4_to_p_Ni60_reaclib)*Y(Co57)*Y(He4)*state.rho;
@@ -71111,7 +71053,32 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni60_p_to_He4_Co57_reaclib)*Y(Ni60)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Mn54_He4_to_n_Co57_derived)*Y(He4)*Y(Mn54)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_He4_to_p_Co57_derived)*Y(Fe54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe57_p_to_n_Co57_derived)*Y(Fe57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co57_p_to_n_Ni57_derived)*Y(Co57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co57_He4_to_n_Cu60_derived)*Y(Co57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_p_to_He4_Co57_derived)*Y(Ni60)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
         }
@@ -71516,44 +71483,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
         }
         {
-            const amrex::Real flux = screened_rates(k_Mn55_He4_to_n_Co58_reaclib)*Y(He4)*Y(Mn55)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe55_He4_to_p_Co58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Fe58_p_to_n_Co58_reaclib)*Y(Fe58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co58_p_to_n_Ni58_reaclib)*Y(Co58)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co58_p_to_He4_Fe55_reaclib)*Y(Co58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co58_He4_to_n_Cu61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co58_He4_to_p_Ni61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ni61_p_to_He4_Co58_reaclib)*Y(Ni61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Mn55_He4_to_n_Co58_derived)*Y(He4)*Y(Mn55)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Mn55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Mn55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_He4_to_p_Co58_derived)*Y(Fe55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe58_p_to_n_Co58_derived)*Y(Fe58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Fe58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co58_p_to_n_Ni58_derived)*Y(Co58)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co58_He4_to_n_Cu61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co58_He4_to_p_Ni61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -71943,34 +71910,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe56_He4_to_p_Co59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co59_p_to_n_Ni59_reaclib)*Y(Co59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Co59_p_to_He4_Fe56_reaclib)*Y(Co59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Co59_He4_to_n_Cu62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Co59_He4_to_p_Ni62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ni62_p_to_He4_Co59_reaclib)*Y(Ni62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_He4_to_p_Co59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co59_p_to_n_Ni59_derived)*Y(Co59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co59_He4_to_n_Cu62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Co59_He4_to_p_Ni62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -72364,39 +72331,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe53_He4_to_n_Ni56_reaclib)*Y(Fe53)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co53_He4_to_p_Ni56_reaclib)*Y(Co53)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co53));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co53));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co56_p_to_n_Ni56_reaclib)*Y(Co56)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu59_p_to_He4_Ni56_reaclib)*Y(Cu59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe53_He4_to_n_Ni56_derived)*Y(Fe53)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe53));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe53));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co56_p_to_n_Ni56_derived)*Y(Co56)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co56));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni56_p_to_He4_Co53_reaclib)*Y(Ni56)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni56_p_to_He4_Co53_derived)*Y(Ni56)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_n_Zn59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_n_Zn59_derived)*Y(He4)*Y(Ni56)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_p_Cu59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni56_He4_to_p_Cu59_derived)*Y(He4)*Y(Ni56)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu59_p_to_He4_Ni56_reaclib)*Y(Cu59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -72799,44 +72766,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe54_He4_to_n_Ni57_reaclib)*Y(Fe54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co54_He4_to_p_Ni57_reaclib)*Y(Co54)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co57_p_to_n_Ni57_reaclib)*Y(Co57)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu60_p_to_He4_Ni57_reaclib)*Y(Cu60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe54_He4_to_n_Ni57_derived)*Y(Fe54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co57_p_to_n_Ni57_derived)*Y(Co57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni57_p_to_n_Cu57_reaclib)*Y(Ni57)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni57_p_to_n_Cu57_derived)*Y(Ni57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni57_p_to_He4_Co54_reaclib)*Y(Ni57)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni57_p_to_He4_Co54_derived)*Y(Ni57)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_n_Zn60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_n_Zn60_derived)*Y(He4)*Y(Ni57)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_p_Cu60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni57_He4_to_p_Cu60_derived)*Y(He4)*Y(Ni57)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu60_p_to_He4_Ni57_reaclib)*Y(Cu60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -73240,44 +73207,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe55_He4_to_n_Ni58_reaclib)*Y(Fe55)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co55_He4_to_p_Ni58_reaclib)*Y(Co55)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co58_p_to_n_Ni58_reaclib)*Y(Co58)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu61_p_to_He4_Ni58_reaclib)*Y(Cu61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe55_He4_to_n_Ni58_derived)*Y(Fe55)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe55));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe55));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co58_p_to_n_Ni58_derived)*Y(Co58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni58_p_to_n_Cu58_reaclib)*Y(Ni58)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni58_p_to_n_Cu58_derived)*Y(Ni58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni58_p_to_He4_Co55_reaclib)*Y(Ni58)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni58_p_to_He4_Co55_derived)*Y(Ni58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_n_Zn61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_n_Zn61_derived)*Y(He4)*Y(Ni58)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_p_Cu61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni58_He4_to_p_Cu61_derived)*Y(He4)*Y(Ni58)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu61_p_to_He4_Ni58_reaclib)*Y(Cu61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -73680,44 +73647,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe56_He4_to_n_Ni59_reaclib)*Y(Fe56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co56_He4_to_p_Ni59_reaclib)*Y(Co56)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co59_p_to_n_Ni59_reaclib)*Y(Co59)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu62_p_to_He4_Ni59_reaclib)*Y(Cu62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe56_He4_to_n_Ni59_derived)*Y(Fe56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co59_p_to_n_Ni59_derived)*Y(Co59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Co59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Co59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni59_p_to_n_Cu59_reaclib)*Y(Ni59)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni59_p_to_n_Cu59_derived)*Y(Ni59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni59_p_to_He4_Co56_reaclib)*Y(Ni59)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni59_p_to_He4_Co56_derived)*Y(Ni59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_n_Zn62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_n_Zn62_derived)*Y(He4)*Y(Ni59)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_p_Cu62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni59_He4_to_p_Cu62_derived)*Y(He4)*Y(Ni59)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu62_p_to_He4_Ni59_reaclib)*Y(Cu62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -74114,39 +74081,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe57_He4_to_n_Ni60_reaclib)*Y(Fe57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Co57_He4_to_p_Ni60_reaclib)*Y(Co57)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni60_p_to_n_Cu60_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_p_to_He4_Co57_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_n_Zn63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_p_Cu63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu63_p_to_He4_Ni60_reaclib)*Y(Cu63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe57_He4_to_n_Ni60_derived)*Y(Fe57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe57));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_p_to_n_Cu60_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_p_to_He4_Co57_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_n_Zn63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni60_He4_to_p_Cu63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -74535,39 +74502,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
         }
         {
-            const amrex::Real flux = screened_rates(k_Fe58_He4_to_n_Ni61_reaclib)*Y(Fe58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Co58_He4_to_p_Ni61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni61_p_to_n_Cu61_reaclib)*Y(Ni61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ni61_p_to_He4_Co58_reaclib)*Y(Ni61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_n_Zn64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_p_Cu64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu64_p_to_He4_Ni61_reaclib)*Y(Cu64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Fe58_He4_to_n_Ni61_derived)*Y(Fe58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Fe58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Fe58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co58_He4_to_p_Ni61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni61_p_to_n_Cu61_derived)*Y(Ni61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_n_Zn64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni61_He4_to_p_Cu64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -74952,34 +74919,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co59_He4_to_p_Ni62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni62_p_to_n_Cu62_reaclib)*Y(Ni62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Ni62_p_to_He4_Co59_reaclib)*Y(Ni62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_n_Zn65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_p_Cu65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu65_p_to_He4_Ni62_reaclib)*Y(Cu65)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co59_He4_to_p_Ni62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni62_p_to_n_Cu62_derived)*Y(Ni62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_n_Zn65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ni62_He4_to_p_Cu65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -75340,12 +75307,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni63_p_to_n_Cu63_reaclib)*Y(Ni63)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni63_p_to_n_Cu63_derived)*Y(Ni63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni63_He4_to_n_Zn66_reaclib)*Y(He4)*Y(Ni63)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni63_He4_to_n_Zn66_derived)*Y(He4)*Y(Ni63)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni63));
         }
@@ -75701,7 +75668,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ni64_p_to_n_Cu64_reaclib)*Y(Ni64)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ni64_p_to_n_Cu64_derived)*Y(Ni64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
         }
@@ -76073,22 +76040,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co54_He4_to_n_Cu57_reaclib)*Y(Co54)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni57_p_to_n_Cu57_reaclib)*Y(Ni57)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu57_He4_to_p_Zn60_reaclib)*Y(Cu57)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu57));
         }
         {
-            const amrex::Real flux = screened_rates(k_Zn60_p_to_He4_Cu57_reaclib)*Y(Zn60)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Co54_He4_to_n_Cu57_derived)*Y(Co54)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co54));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co54));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_p_to_n_Cu57_derived)*Y(Ni57)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn60_p_to_He4_Cu57_derived)*Y(Zn60)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn60));
         }
@@ -76479,24 +76446,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co55_He4_to_n_Cu58_reaclib)*Y(Co55)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_Zn61_p_to_He4_Cu58_reaclib)*Y(Zn61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co55_He4_to_n_Cu58_derived)*Y(Co55)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co55));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co55));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni58_p_to_n_Cu58_reaclib)*Y(Ni58)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ni58_p_to_n_Cu58_derived)*Y(Ni58)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni58));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu58_He4_to_p_Zn61_reaclib)*Y(Cu58)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cu58_He4_to_p_Zn61_derived)*Y(Cu58)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn61_p_to_He4_Cu58_reaclib)*Y(Zn61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn61));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -76898,44 +76865,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co56_He4_to_n_Cu59_reaclib)*Y(Co56)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni56_He4_to_p_Cu59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni59_p_to_n_Cu59_reaclib)*Y(Ni59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu59_p_to_n_Zn59_reaclib)*Y(Cu59)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu59_p_to_He4_Ni56_reaclib)*Y(Cu59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_n_Ga62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_p_Zn62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Zn62_p_to_He4_Cu59_reaclib)*Y(Zn62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co56_He4_to_n_Cu59_derived)*Y(Co56)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni56_He4_to_p_Cu59_derived)*Y(He4)*Y(Ni56)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_p_to_n_Cu59_derived)*Y(Ni59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu59_p_to_n_Zn59_derived)*Y(Cu59)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_n_Ga62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu59_He4_to_p_Zn62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -77338,44 +77305,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co57_He4_to_n_Cu60_reaclib)*Y(Co57)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni57_He4_to_p_Cu60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni60_p_to_n_Cu60_reaclib)*Y(Ni60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu60_p_to_n_Zn60_reaclib)*Y(Cu60)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu60_p_to_He4_Ni57_reaclib)*Y(Cu60)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_n_Ga63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_p_Zn63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Zn63_p_to_He4_Cu60_reaclib)*Y(Zn63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co57_He4_to_n_Cu60_derived)*Y(Co57)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_He4_to_p_Cu60_derived)*Y(He4)*Y(Ni57)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_p_to_n_Cu60_derived)*Y(Ni60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu60_p_to_n_Zn60_derived)*Y(Cu60)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_n_Ga63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu60_He4_to_p_Zn63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -77770,44 +77737,44 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co58_He4_to_n_Cu61_reaclib)*Y(Co58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni58_He4_to_p_Cu61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni61_p_to_n_Cu61_reaclib)*Y(Ni61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu61_p_to_n_Zn61_reaclib)*Y(Cu61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu61_p_to_He4_Ni58_reaclib)*Y(Cu61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_n_Ga64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_p_Zn64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Zn64_p_to_He4_Cu61_reaclib)*Y(Zn64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co58_He4_to_n_Cu61_derived)*Y(Co58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_He4_to_p_Cu61_derived)*Y(He4)*Y(Ni58)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni61_p_to_n_Cu61_derived)*Y(Ni61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu61_p_to_n_Zn61_derived)*Y(Cu61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_n_Ga64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu61_He4_to_p_Zn64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -78198,39 +78165,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Co59_He4_to_n_Cu62_reaclib)*Y(Co59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni59_He4_to_p_Cu62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni62_p_to_n_Cu62_reaclib)*Y(Ni62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu62_p_to_n_Zn62_reaclib)*Y(Cu62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu62_p_to_He4_Ni59_reaclib)*Y(Cu62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu62_He4_to_p_Zn65_reaclib)*Y(Cu62)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Zn65_p_to_He4_Cu62_reaclib)*Y(Zn65)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn65));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn65));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Co59_He4_to_n_Cu62_derived)*Y(Co59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Co59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Co59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni59_He4_to_p_Cu62_derived)*Y(He4)*Y(Ni59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni62_p_to_n_Cu62_derived)*Y(Ni62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu62_p_to_n_Zn62_derived)*Y(Cu62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu62_He4_to_p_Zn65_derived)*Y(Cu62)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -78617,34 +78584,34 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni60_He4_to_p_Cu63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni63_p_to_n_Cu63_reaclib)*Y(Ni63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu63_p_to_n_Zn63_reaclib)*Y(Cu63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Cu63_p_to_He4_Ni60_reaclib)*Y(Cu63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu63_He4_to_p_Zn66_reaclib)*Y(Cu63)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Zn66_p_to_He4_Cu63_reaclib)*Y(Zn66)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn66));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn66));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni60_He4_to_p_Cu63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni63_p_to_n_Cu63_derived)*Y(Ni63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu63_p_to_n_Zn63_derived)*Y(Cu63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu63_He4_to_p_Zn66_derived)*Y(Cu63)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -79019,22 +78986,22 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni61_He4_to_p_Cu64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ni64_p_to_n_Cu64_reaclib)*Y(Ni64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu64_p_to_n_Zn64_reaclib)*Y(Cu64)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cu64_p_to_He4_Ni61_reaclib)*Y(Cu64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu64_p_to_He4_Ni61_reaclib)*Y(Cu64)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ni61_He4_to_p_Cu64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni64_p_to_n_Cu64_derived)*Y(Ni64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ni64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ni64));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu64_p_to_n_Zn64_derived)*Y(Cu64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
         }
@@ -79402,17 +79369,17 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni62_He4_to_p_Cu65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Cu65_p_to_n_Zn65_reaclib)*Y(Cu65)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Cu65_p_to_He4_Ni62_reaclib)*Y(Cu65)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Cu65_p_to_He4_Ni62_reaclib)*Y(Cu65)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ni62_He4_to_p_Cu65_derived)*Y(He4)*Y(Ni62)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Cu65_p_to_n_Zn65_derived)*Y(Cu65)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
@@ -79784,24 +79751,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni56_He4_to_n_Zn59_reaclib)*Y(He4)*Y(Ni56)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ga62_p_to_He4_Zn59_reaclib)*Y(Ga62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni56_He4_to_n_Zn59_derived)*Y(He4)*Y(Ni56)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni56));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni56));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu59_p_to_n_Zn59_reaclib)*Y(Cu59)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu59_p_to_n_Zn59_derived)*Y(Cu59)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu59));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn59_He4_to_p_Ga62_reaclib)*Y(He4)*Y(Zn59)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn59_He4_to_p_Ga62_derived)*Y(He4)*Y(Zn59)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ga62_p_to_He4_Zn59_reaclib)*Y(Ga62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -80190,39 +80157,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni57_He4_to_n_Zn60_reaclib)*Y(He4)*Y(Ni57)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Cu57_He4_to_p_Zn60_reaclib)*Y(Cu57)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu57));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu57));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu60_p_to_n_Zn60_reaclib)*Y(Cu60)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ga63_p_to_He4_Zn60_reaclib)*Y(Ga63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni57_He4_to_n_Zn60_derived)*Y(He4)*Y(Ni57)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni57));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni57));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu60_p_to_n_Zn60_derived)*Y(Cu60)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu60));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn60_p_to_He4_Cu57_reaclib)*Y(Zn60)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn60_p_to_He4_Cu57_derived)*Y(Zn60)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn60));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_n_Ge63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_n_Ge63_derived)*Y(He4)*Y(Zn60)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_p_Ga63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn60_He4_to_p_Ga63_derived)*Y(He4)*Y(Zn60)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Ga63_p_to_He4_Zn60_reaclib)*Y(Ga63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -80611,39 +80578,39 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn61));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni58_He4_to_n_Zn61_reaclib)*Y(He4)*Y(Ni58)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu58_He4_to_p_Zn61_reaclib)*Y(Cu58)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu61_p_to_n_Zn61_reaclib)*Y(Cu61)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_Zn61_p_to_He4_Cu58_reaclib)*Y(Zn61)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn61));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_n_Ge64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_p_Ga64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
-        }
-        {
             const amrex::Real flux = screened_rates(k_Ga64_p_to_He4_Zn61_reaclib)*Y(Ga64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni58_He4_to_n_Zn61_derived)*Y(He4)*Y(Ni58)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu58_He4_to_p_Zn61_derived)*Y(Cu58)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu58));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu58));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu61_p_to_n_Zn61_derived)*Y(Cu61)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_n_Ge64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn61_He4_to_p_Ga64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -81030,27 +80997,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni59_He4_to_n_Zn62_reaclib)*Y(He4)*Y(Ni59)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu59_He4_to_p_Zn62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu62_p_to_n_Zn62_reaclib)*Y(Cu62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn62_p_to_n_Ga62_reaclib)*Y(Zn62)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn62_p_to_He4_Cu59_reaclib)*Y(Zn62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn62_p_to_He4_Cu59_reaclib)*Y(Zn62)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ni59_He4_to_n_Zn62_derived)*Y(He4)*Y(Ni59)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu59_He4_to_p_Zn62_derived)*Y(Cu59)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu62_p_to_n_Zn62_derived)*Y(Cu62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu62));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn62_p_to_n_Ga62_derived)*Y(Zn62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
         }
@@ -81439,27 +81406,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni60_He4_to_n_Zn63_reaclib)*Y(He4)*Y(Ni60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu60_He4_to_p_Zn63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu63_p_to_n_Zn63_reaclib)*Y(Cu63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn63_p_to_n_Ga63_reaclib)*Y(Zn63)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn63_p_to_He4_Cu60_reaclib)*Y(Zn63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn63_p_to_He4_Cu60_reaclib)*Y(Zn63)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ni60_He4_to_n_Zn63_derived)*Y(He4)*Y(Ni60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu60_He4_to_p_Zn63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu63_p_to_n_Zn63_derived)*Y(Cu63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn63_p_to_n_Ga63_derived)*Y(Zn63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
         }
@@ -81840,27 +81807,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni61_He4_to_n_Zn64_reaclib)*Y(He4)*Y(Ni61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu61_He4_to_p_Zn64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Cu64_p_to_n_Zn64_reaclib)*Y(Cu64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn64_p_to_n_Ga64_reaclib)*Y(Zn64)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn64_p_to_He4_Cu61_reaclib)*Y(Zn64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Zn64_p_to_He4_Cu61_reaclib)*Y(Zn64)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ni61_He4_to_n_Zn64_derived)*Y(He4)*Y(Ni61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu61_He4_to_p_Zn64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu64_p_to_n_Zn64_derived)*Y(Cu64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Zn64_p_to_n_Ga64_derived)*Y(Zn64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
         }
@@ -82235,24 +82202,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu64));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni62_He4_to_n_Zn65_reaclib)*Y(He4)*Y(Ni62)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn65_p_to_He4_Cu62_reaclib)*Y(Zn65)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn65));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn65));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni62_He4_to_n_Zn65_derived)*Y(He4)*Y(Ni62)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu62_He4_to_p_Zn65_reaclib)*Y(Cu62)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu62_He4_to_p_Zn65_derived)*Y(Cu62)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu65_p_to_n_Zn65_reaclib)*Y(Cu65)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu65_p_to_n_Zn65_derived)*Y(Cu65)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Cu65));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn65_p_to_He4_Cu62_reaclib)*Y(Zn65)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn65));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn65));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -82616,19 +82583,19 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Cu65));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ni63_He4_to_n_Zn66_reaclib)*Y(He4)*Y(Ni63)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Zn66_p_to_He4_Cu63_reaclib)*Y(Zn66)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn66));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn66));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Ni63_He4_to_n_Zn66_derived)*Y(He4)*Y(Ni63)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Ni63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Ni63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu63_He4_to_p_Zn66_reaclib)*Y(Cu63)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu63_He4_to_p_Zn66_derived)*Y(Cu63)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Zn66_p_to_He4_Cu63_reaclib)*Y(Zn66)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn66));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn66));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -83006,24 +82973,24 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu59_He4_to_n_Ga62_reaclib)*Y(Cu59)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ga62_p_to_He4_Zn59_reaclib)*Y(Ga62)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga62));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Cu59_He4_to_n_Ga62_derived)*Y(Cu59)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Zn59_He4_to_p_Ga62_reaclib)*Y(He4)*Y(Zn59)*state.rho;
+            const amrex::Real flux = screened_rates(k_Zn59_He4_to_p_Ga62_derived)*Y(He4)*Y(Zn59)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn59));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn59));
         }
         {
-            const amrex::Real flux = screened_rates(k_Zn62_p_to_n_Ga62_reaclib)*Y(Zn62)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Zn62_p_to_n_Ga62_derived)*Y(Zn62)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn62));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn62));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ga62_p_to_He4_Zn59_reaclib)*Y(Ga62)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga62));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -83409,27 +83376,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu60_He4_to_n_Ga63_reaclib)*Y(Cu60)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn60_He4_to_p_Ga63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn63_p_to_n_Ga63_reaclib)*Y(Zn63)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ga63_p_to_n_Ge63_reaclib)*Y(Ga63)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ga63_p_to_He4_Zn60_reaclib)*Y(Ga63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ga63_p_to_He4_Zn60_reaclib)*Y(Ga63)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu60_He4_to_n_Ga63_derived)*Y(Cu60)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn60_He4_to_p_Ga63_derived)*Y(He4)*Y(Zn60)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn63_p_to_n_Ga63_derived)*Y(Zn63)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn63));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ga63_p_to_n_Ge63_derived)*Y(Ga63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
@@ -83807,27 +83774,27 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Cu61_He4_to_n_Ga64_reaclib)*Y(Cu61)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn61_He4_to_p_Ga64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
-        }
-        {
-            const amrex::Real flux = screened_rates(k_Zn64_p_to_n_Ga64_reaclib)*Y(Zn64)*Y(H1)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
-        }
-        {
-            const amrex::Real flux = -screened_rates(k_Ga64_p_to_n_Ge64_reaclib)*Y(Ga64)*Y(H1)*state.rho;
+            const amrex::Real flux = -screened_rates(k_Ga64_p_to_He4_Zn61_reaclib)*Y(Ga64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
         }
         {
-            const amrex::Real flux = -screened_rates(k_Ga64_p_to_He4_Zn61_reaclib)*Y(Ga64)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Cu61_He4_to_n_Ga64_derived)*Y(Cu61)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Cu61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Cu61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn61_He4_to_p_Ga64_derived)*Y(He4)*Y(Zn61)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_Zn64_p_to_n_Ga64_derived)*Y(Zn64)*Y(H1)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Zn64));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Zn64));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_Ga64_p_to_n_Ge64_derived)*Y(Ga64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
         }
@@ -84194,12 +84161,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga62));
         }
         {
-            const amrex::Real flux = screened_rates(k_Zn60_He4_to_n_Ge63_reaclib)*Y(He4)*Y(Zn60)*state.rho;
+            const amrex::Real flux = screened_rates(k_Zn60_He4_to_n_Ge63_derived)*Y(He4)*Y(Zn60)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn60));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn60));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ga63_p_to_n_Ge63_reaclib)*Y(Ga63)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ga63_p_to_n_Ge63_derived)*Y(Ga63)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga63));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
@@ -84567,12 +84534,12 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga63));
         }
         {
-            const amrex::Real flux = screened_rates(k_Zn61_He4_to_n_Ge64_reaclib)*Y(He4)*Y(Zn61)*state.rho;
+            const amrex::Real flux = screened_rates(k_Zn61_He4_to_n_Ge64_derived)*Y(He4)*Y(Zn61)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_Zn61));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_Zn61));
         }
         {
-            const amrex::Real flux = screened_rates(k_Ga64_p_to_n_Ge64_reaclib)*Y(Ga64)*Y(H1)*state.rho;
+            const amrex::Real flux = screened_rates(k_Ga64_p_to_n_Ge64_derived)*Y(Ga64)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_Ga64));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_Ga64));
         }

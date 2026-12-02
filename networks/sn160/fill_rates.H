@@ -44,13 +44,10 @@ namespace rate_util {
 
         // rates are filled in a topologically-sorted order
 
-<<<<<<< HEAD
-=======
         part_fun::pf_cache_t pf_cache{};
 
         pf_cache.index_temp_array_1 = interp_net::find_index(tfactors.T9, part_fun::temp_array_1);
 
->>>>>>> development
         {
             // Be7_to_Li7_electron_capture_reaclib
             reaclib_rates::rate_Be7_to_Li7_electron_capture_reaclib(rate_eval, tfactors);
@@ -107,1895 +104,16 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // d_to_n_p_reaclib
-            reaclib_rates::rate_d_to_n_p_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // He3_to_p_d_reaclib
-            reaclib_rates::rate_He3_to_p_d_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // He4_to_n_He3_reaclib
-            reaclib_rates::rate_He4_to_n_He3_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // He4_to_d_d_reaclib
-            reaclib_rates::rate_He4_to_d_d_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Li6_to_He4_d_reaclib
-            reaclib_rates::rate_Li6_to_He4_d_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Li7_to_n_Li6_reaclib
-            reaclib_rates::rate_Li7_to_n_Li6_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Be7_to_p_Li6_reaclib
-            reaclib_rates::rate_Be7_to_p_Li6_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Be7_to_He4_He3_reaclib
-            reaclib_rates::rate_Be7_to_He4_He3_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // B8_to_p_Be7_reaclib
-            reaclib_rates::rate_B8_to_p_Be7_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // B10_to_p_Be9_reaclib
-            reaclib_rates::rate_B10_to_p_Be9_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // B10_to_He4_Li6_reaclib
-            reaclib_rates::rate_B10_to_He4_Li6_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // B11_to_n_B10_reaclib
-            reaclib_rates::rate_B11_to_n_B10_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // B11_to_He4_Li7_reaclib
-            reaclib_rates::rate_B11_to_He4_Li7_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // C12_to_p_B11_reaclib
-            reaclib_rates::rate_C12_to_p_B11_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // C13_to_n_C12_reaclib
-            reaclib_rates::rate_C13_to_n_C12_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // C14_to_n_C13_reaclib
-            reaclib_rates::rate_C14_to_n_C13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N13_to_p_C12_reaclib
-            reaclib_rates::rate_N13_to_p_C12_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N14_to_n_N13_reaclib
-            reaclib_rates::rate_N14_to_n_N13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N14_to_p_C13_reaclib
-            reaclib_rates::rate_N14_to_p_C13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N15_to_n_N14_reaclib
-            reaclib_rates::rate_N15_to_n_N14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N15_to_p_C14_reaclib
-            reaclib_rates::rate_N15_to_p_C14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O14_to_p_N13_reaclib
-            reaclib_rates::rate_O14_to_p_N13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O15_to_n_O14_reaclib
-            reaclib_rates::rate_O15_to_n_O14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O15_to_p_N14_reaclib
-            reaclib_rates::rate_O15_to_p_N14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O16_to_n_O15_reaclib
-            reaclib_rates::rate_O16_to_n_O15_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O16_to_p_N15_reaclib
-            reaclib_rates::rate_O16_to_p_N15_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O16_to_He4_C12_reaclib
-            reaclib_rates::rate_O16_to_He4_C12_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O17_to_n_O16_reaclib
-            reaclib_rates::rate_O17_to_n_O16_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O18_to_n_O17_reaclib
-            reaclib_rates::rate_O18_to_n_O17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O18_to_He4_C14_reaclib
-            reaclib_rates::rate_O18_to_He4_C14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F17_to_p_O16_reaclib
-            reaclib_rates::rate_F17_to_p_O16_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F18_to_n_F17_reaclib
-            reaclib_rates::rate_F18_to_n_F17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F18_to_p_O17_reaclib
-            reaclib_rates::rate_F18_to_p_O17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F18_to_He4_N14_reaclib
-            reaclib_rates::rate_F18_to_He4_N14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F19_to_n_F18_reaclib
-            reaclib_rates::rate_F19_to_n_F18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F19_to_p_O18_reaclib
-            reaclib_rates::rate_F19_to_p_O18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F19_to_He4_N15_reaclib
-            reaclib_rates::rate_F19_to_He4_N15_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne18_to_p_F17_reaclib
-            reaclib_rates::rate_Ne18_to_p_F17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne18_to_He4_O14_reaclib
-            reaclib_rates::rate_Ne18_to_He4_O14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne19_to_n_Ne18_reaclib
-            reaclib_rates::rate_Ne19_to_n_Ne18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne19_to_p_F18_reaclib
-            reaclib_rates::rate_Ne19_to_p_F18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne19_to_He4_O15_reaclib
-            reaclib_rates::rate_Ne19_to_He4_O15_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne20_to_n_Ne19_reaclib
-            reaclib_rates::rate_Ne20_to_n_Ne19_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne20_to_p_F19_reaclib
-            reaclib_rates::rate_Ne20_to_p_F19_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne20_to_He4_O16_reaclib
-            reaclib_rates::rate_Ne20_to_He4_O16_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne21_to_n_Ne20_reaclib
-            reaclib_rates::rate_Ne21_to_n_Ne20_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne21_to_He4_O17_reaclib
-            reaclib_rates::rate_Ne21_to_He4_O17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne22_to_n_Ne21_reaclib
-            reaclib_rates::rate_Ne22_to_n_Ne21_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne22_to_He4_O18_reaclib
-            reaclib_rates::rate_Ne22_to_He4_O18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na21_to_p_Ne20_reaclib
-            reaclib_rates::rate_Na21_to_p_Ne20_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na21_to_He4_F17_reaclib
-            reaclib_rates::rate_Na21_to_He4_F17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na22_to_n_Na21_reaclib
-            reaclib_rates::rate_Na22_to_n_Na21_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na22_to_p_Ne21_reaclib
-            reaclib_rates::rate_Na22_to_p_Ne21_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na22_to_He4_F18_reaclib
-            reaclib_rates::rate_Na22_to_He4_F18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na23_to_n_Na22_reaclib
-            reaclib_rates::rate_Na23_to_n_Na22_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na23_to_p_Ne22_reaclib
-            reaclib_rates::rate_Na23_to_p_Ne22_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Na23_to_He4_F19_reaclib
-            reaclib_rates::rate_Na23_to_He4_F19_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg23_to_p_Na22_reaclib
-            reaclib_rates::rate_Mg23_to_p_Na22_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg23_to_He4_Ne19_reaclib
-            reaclib_rates::rate_Mg23_to_He4_Ne19_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg24_to_n_Mg23_reaclib
-            reaclib_rates::rate_Mg24_to_n_Mg23_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg24_to_p_Na23_reaclib
-            reaclib_rates::rate_Mg24_to_p_Na23_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg24_to_He4_Ne20_reaclib
-            reaclib_rates::rate_Mg24_to_He4_Ne20_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg25_to_n_Mg24_reaclib
-            reaclib_rates::rate_Mg25_to_n_Mg24_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg25_to_He4_Ne21_reaclib
-            reaclib_rates::rate_Mg25_to_He4_Ne21_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg26_to_n_Mg25_reaclib
-            reaclib_rates::rate_Mg26_to_n_Mg25_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg26_to_He4_Ne22_reaclib
-            reaclib_rates::rate_Mg26_to_He4_Ne22_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al25_to_p_Mg24_reaclib
-            reaclib_rates::rate_Al25_to_p_Mg24_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al25_to_He4_Na21_reaclib
-            reaclib_rates::rate_Al25_to_He4_Na21_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al26_to_n_Al25_reaclib
-            reaclib_rates::rate_Al26_to_n_Al25_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al26_to_p_Mg25_reaclib
-            reaclib_rates::rate_Al26_to_p_Mg25_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al26_to_He4_Na22_reaclib
-            reaclib_rates::rate_Al26_to_He4_Na22_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al27_to_n_Al26_reaclib
-            reaclib_rates::rate_Al27_to_n_Al26_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al27_to_p_Mg26_reaclib
-            reaclib_rates::rate_Al27_to_p_Mg26_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Al27_to_He4_Na23_reaclib
-            reaclib_rates::rate_Al27_to_He4_Na23_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si28_to_p_Al27_reaclib
-            reaclib_rates::rate_Si28_to_p_Al27_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si28_to_He4_Mg24_reaclib
-            reaclib_rates::rate_Si28_to_He4_Mg24_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si29_to_n_Si28_reaclib
-            reaclib_rates::rate_Si29_to_n_Si28_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si29_to_He4_Mg25_reaclib
-            reaclib_rates::rate_Si29_to_He4_Mg25_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si30_to_n_Si29_reaclib
-            reaclib_rates::rate_Si30_to_n_Si29_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si30_to_He4_Mg26_reaclib
-            reaclib_rates::rate_Si30_to_He4_Mg26_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si31_to_n_Si30_reaclib
-            reaclib_rates::rate_Si31_to_n_Si30_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si32_to_n_Si31_reaclib
-            reaclib_rates::rate_Si32_to_n_Si31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P29_to_p_Si28_reaclib
-            reaclib_rates::rate_P29_to_p_Si28_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P29_to_He4_Al25_reaclib
-            reaclib_rates::rate_P29_to_He4_Al25_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P30_to_n_P29_reaclib
-            reaclib_rates::rate_P30_to_n_P29_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P30_to_p_Si29_reaclib
-            reaclib_rates::rate_P30_to_p_Si29_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P30_to_He4_Al26_reaclib
-            reaclib_rates::rate_P30_to_He4_Al26_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P31_to_n_P30_reaclib
-            reaclib_rates::rate_P31_to_n_P30_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P31_to_p_Si30_reaclib
-            reaclib_rates::rate_P31_to_p_Si30_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P31_to_He4_Al27_reaclib
-            reaclib_rates::rate_P31_to_He4_Al27_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P32_to_n_P31_reaclib
-            reaclib_rates::rate_P32_to_n_P31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P32_to_p_Si31_reaclib
-            reaclib_rates::rate_P32_to_p_Si31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P33_to_n_P32_reaclib
-            reaclib_rates::rate_P33_to_n_P32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P33_to_p_Si32_reaclib
-            reaclib_rates::rate_P33_to_p_Si32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S32_to_p_P31_reaclib
-            reaclib_rates::rate_S32_to_p_P31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S32_to_He4_Si28_reaclib
-            reaclib_rates::rate_S32_to_He4_Si28_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S33_to_n_S32_reaclib
-            reaclib_rates::rate_S33_to_n_S32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S33_to_p_P32_reaclib
-            reaclib_rates::rate_S33_to_p_P32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S33_to_He4_Si29_reaclib
-            reaclib_rates::rate_S33_to_He4_Si29_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S34_to_n_S33_reaclib
-            reaclib_rates::rate_S34_to_n_S33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S34_to_p_P33_reaclib
-            reaclib_rates::rate_S34_to_p_P33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S34_to_He4_Si30_reaclib
-            reaclib_rates::rate_S34_to_He4_Si30_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S35_to_n_S34_reaclib
-            reaclib_rates::rate_S35_to_n_S34_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S35_to_He4_Si31_reaclib
-            reaclib_rates::rate_S35_to_He4_Si31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S36_to_n_S35_reaclib
-            reaclib_rates::rate_S36_to_n_S35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S36_to_He4_Si32_reaclib
-            reaclib_rates::rate_S36_to_He4_Si32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl33_to_p_S32_reaclib
-            reaclib_rates::rate_Cl33_to_p_S32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl33_to_He4_P29_reaclib
-            reaclib_rates::rate_Cl33_to_He4_P29_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl34_to_n_Cl33_reaclib
-            reaclib_rates::rate_Cl34_to_n_Cl33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl34_to_p_S33_reaclib
-            reaclib_rates::rate_Cl34_to_p_S33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl34_to_He4_P30_reaclib
-            reaclib_rates::rate_Cl34_to_He4_P30_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl35_to_n_Cl34_reaclib
-            reaclib_rates::rate_Cl35_to_n_Cl34_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl35_to_p_S34_reaclib
-            reaclib_rates::rate_Cl35_to_p_S34_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl35_to_He4_P31_reaclib
-            reaclib_rates::rate_Cl35_to_He4_P31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl36_to_n_Cl35_reaclib
-            reaclib_rates::rate_Cl36_to_n_Cl35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl36_to_p_S35_reaclib
-            reaclib_rates::rate_Cl36_to_p_S35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl36_to_He4_P32_reaclib
-            reaclib_rates::rate_Cl36_to_He4_P32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl37_to_n_Cl36_reaclib
-            reaclib_rates::rate_Cl37_to_n_Cl36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl37_to_p_S36_reaclib
-            reaclib_rates::rate_Cl37_to_p_S36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cl37_to_He4_P33_reaclib
-            reaclib_rates::rate_Cl37_to_He4_P33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar36_to_p_Cl35_reaclib
-            reaclib_rates::rate_Ar36_to_p_Cl35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar36_to_He4_S32_reaclib
-            reaclib_rates::rate_Ar36_to_He4_S32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar37_to_n_Ar36_reaclib
-            reaclib_rates::rate_Ar37_to_n_Ar36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar37_to_p_Cl36_reaclib
-            reaclib_rates::rate_Ar37_to_p_Cl36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar37_to_He4_S33_reaclib
-            reaclib_rates::rate_Ar37_to_He4_S33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar38_to_n_Ar37_reaclib
-            reaclib_rates::rate_Ar38_to_n_Ar37_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar38_to_p_Cl37_reaclib
-            reaclib_rates::rate_Ar38_to_p_Cl37_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar38_to_He4_S34_reaclib
-            reaclib_rates::rate_Ar38_to_He4_S34_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar39_to_n_Ar38_reaclib
-            reaclib_rates::rate_Ar39_to_n_Ar38_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar39_to_He4_S35_reaclib
-            reaclib_rates::rate_Ar39_to_He4_S35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar40_to_n_Ar39_reaclib
-            reaclib_rates::rate_Ar40_to_n_Ar39_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar40_to_He4_S36_reaclib
-            reaclib_rates::rate_Ar40_to_He4_S36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K37_to_p_Ar36_reaclib
-            reaclib_rates::rate_K37_to_p_Ar36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K37_to_He4_Cl33_reaclib
-            reaclib_rates::rate_K37_to_He4_Cl33_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K38_to_n_K37_reaclib
-            reaclib_rates::rate_K38_to_n_K37_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K38_to_p_Ar37_reaclib
-            reaclib_rates::rate_K38_to_p_Ar37_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K38_to_He4_Cl34_reaclib
-            reaclib_rates::rate_K38_to_He4_Cl34_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K39_to_n_K38_reaclib
-            reaclib_rates::rate_K39_to_n_K38_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K39_to_p_Ar38_reaclib
-            reaclib_rates::rate_K39_to_p_Ar38_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K39_to_He4_Cl35_reaclib
-            reaclib_rates::rate_K39_to_He4_Cl35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K40_to_n_K39_reaclib
-            reaclib_rates::rate_K40_to_n_K39_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K40_to_p_Ar39_reaclib
-            reaclib_rates::rate_K40_to_p_Ar39_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K40_to_He4_Cl36_reaclib
-            reaclib_rates::rate_K40_to_He4_Cl36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K41_to_n_K40_reaclib
-            reaclib_rates::rate_K41_to_n_K40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K41_to_p_Ar40_reaclib
-            reaclib_rates::rate_K41_to_p_Ar40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // K41_to_He4_Cl37_reaclib
-            reaclib_rates::rate_K41_to_He4_Cl37_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca40_to_p_K39_reaclib
-            reaclib_rates::rate_Ca40_to_p_K39_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca40_to_He4_Ar36_reaclib
-            reaclib_rates::rate_Ca40_to_He4_Ar36_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca41_to_n_Ca40_reaclib
-            reaclib_rates::rate_Ca41_to_n_Ca40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca41_to_p_K40_reaclib
-            reaclib_rates::rate_Ca41_to_p_K40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca41_to_He4_Ar37_reaclib
-            reaclib_rates::rate_Ca41_to_He4_Ar37_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca42_to_n_Ca41_reaclib
-            reaclib_rates::rate_Ca42_to_n_Ca41_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca42_to_p_K41_reaclib
-            reaclib_rates::rate_Ca42_to_p_K41_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca42_to_He4_Ar38_reaclib
-            reaclib_rates::rate_Ca42_to_He4_Ar38_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca43_to_n_Ca42_reaclib
-            reaclib_rates::rate_Ca43_to_n_Ca42_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca43_to_He4_Ar39_reaclib
-            reaclib_rates::rate_Ca43_to_He4_Ar39_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca44_to_n_Ca43_reaclib
-            reaclib_rates::rate_Ca44_to_n_Ca43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca44_to_He4_Ar40_reaclib
-            reaclib_rates::rate_Ca44_to_He4_Ar40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca45_to_n_Ca44_reaclib
-            reaclib_rates::rate_Ca45_to_n_Ca44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca46_to_n_Ca45_reaclib
-            reaclib_rates::rate_Ca46_to_n_Ca45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca47_to_n_Ca46_reaclib
-            reaclib_rates::rate_Ca47_to_n_Ca46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ca48_to_n_Ca47_reaclib
-            reaclib_rates::rate_Ca48_to_n_Ca47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc43_to_p_Ca42_reaclib
-            reaclib_rates::rate_Sc43_to_p_Ca42_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc43_to_He4_K39_reaclib
-            reaclib_rates::rate_Sc43_to_He4_K39_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc44_to_n_Sc43_reaclib
-            reaclib_rates::rate_Sc44_to_n_Sc43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc44_to_p_Ca43_reaclib
-            reaclib_rates::rate_Sc44_to_p_Ca43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc44_to_He4_K40_reaclib
-            reaclib_rates::rate_Sc44_to_He4_K40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc45_to_n_Sc44_reaclib
-            reaclib_rates::rate_Sc45_to_n_Sc44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc45_to_p_Ca44_reaclib
-            reaclib_rates::rate_Sc45_to_p_Ca44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc45_to_He4_K41_reaclib
-            reaclib_rates::rate_Sc45_to_He4_K41_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc46_to_n_Sc45_reaclib
-            reaclib_rates::rate_Sc46_to_n_Sc45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc46_to_p_Ca45_reaclib
-            reaclib_rates::rate_Sc46_to_p_Ca45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc47_to_n_Sc46_reaclib
-            reaclib_rates::rate_Sc47_to_n_Sc46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc47_to_p_Ca46_reaclib
-            reaclib_rates::rate_Sc47_to_p_Ca46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc48_to_n_Sc47_reaclib
-            reaclib_rates::rate_Sc48_to_n_Sc47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc48_to_p_Ca47_reaclib
-            reaclib_rates::rate_Sc48_to_p_Ca47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc49_to_n_Sc48_reaclib
-            reaclib_rates::rate_Sc49_to_n_Sc48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc49_to_p_Ca48_reaclib
-            reaclib_rates::rate_Sc49_to_p_Ca48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti44_to_p_Sc43_reaclib
-            reaclib_rates::rate_Ti44_to_p_Sc43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti44_to_He4_Ca40_reaclib
-            reaclib_rates::rate_Ti44_to_He4_Ca40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti45_to_n_Ti44_reaclib
-            reaclib_rates::rate_Ti45_to_n_Ti44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti45_to_p_Sc44_reaclib
-            reaclib_rates::rate_Ti45_to_p_Sc44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti45_to_He4_Ca41_reaclib
-            reaclib_rates::rate_Ti45_to_He4_Ca41_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti46_to_n_Ti45_reaclib
-            reaclib_rates::rate_Ti46_to_n_Ti45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti46_to_p_Sc45_reaclib
-            reaclib_rates::rate_Ti46_to_p_Sc45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti46_to_He4_Ca42_reaclib
-            reaclib_rates::rate_Ti46_to_He4_Ca42_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti47_to_n_Ti46_reaclib
-            reaclib_rates::rate_Ti47_to_n_Ti46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti47_to_p_Sc46_reaclib
-            reaclib_rates::rate_Ti47_to_p_Sc46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti47_to_He4_Ca43_reaclib
-            reaclib_rates::rate_Ti47_to_He4_Ca43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti48_to_n_Ti47_reaclib
-            reaclib_rates::rate_Ti48_to_n_Ti47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti48_to_p_Sc47_reaclib
-            reaclib_rates::rate_Ti48_to_p_Sc47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti48_to_He4_Ca44_reaclib
-            reaclib_rates::rate_Ti48_to_He4_Ca44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti49_to_n_Ti48_reaclib
-            reaclib_rates::rate_Ti49_to_n_Ti48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti49_to_p_Sc48_reaclib
-            reaclib_rates::rate_Ti49_to_p_Sc48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti49_to_He4_Ca45_reaclib
-            reaclib_rates::rate_Ti49_to_He4_Ca45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti50_to_n_Ti49_reaclib
-            reaclib_rates::rate_Ti50_to_n_Ti49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti50_to_p_Sc49_reaclib
-            reaclib_rates::rate_Ti50_to_p_Sc49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti50_to_He4_Ca46_reaclib
-            reaclib_rates::rate_Ti50_to_He4_Ca46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti51_to_n_Ti50_reaclib
-            reaclib_rates::rate_Ti51_to_n_Ti50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti51_to_He4_Ca47_reaclib
-            reaclib_rates::rate_Ti51_to_He4_Ca47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V46_to_p_Ti45_reaclib
-            reaclib_rates::rate_V46_to_p_Ti45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V47_to_n_V46_reaclib
-            reaclib_rates::rate_V47_to_n_V46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V47_to_p_Ti46_reaclib
-            reaclib_rates::rate_V47_to_p_Ti46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V47_to_He4_Sc43_reaclib
-            reaclib_rates::rate_V47_to_He4_Sc43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V48_to_n_V47_reaclib
-            reaclib_rates::rate_V48_to_n_V47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V48_to_p_Ti47_reaclib
-            reaclib_rates::rate_V48_to_p_Ti47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V48_to_He4_Sc44_reaclib
-            reaclib_rates::rate_V48_to_He4_Sc44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V49_to_n_V48_reaclib
-            reaclib_rates::rate_V49_to_n_V48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V49_to_p_Ti48_reaclib
-            reaclib_rates::rate_V49_to_p_Ti48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V49_to_He4_Sc45_reaclib
-            reaclib_rates::rate_V49_to_He4_Sc45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V50_to_n_V49_reaclib
-            reaclib_rates::rate_V50_to_n_V49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V50_to_p_Ti49_reaclib
-            reaclib_rates::rate_V50_to_p_Ti49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V50_to_He4_Sc46_reaclib
-            reaclib_rates::rate_V50_to_He4_Sc46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V51_to_n_V50_reaclib
-            reaclib_rates::rate_V51_to_n_V50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V51_to_p_Ti50_reaclib
-            reaclib_rates::rate_V51_to_p_Ti50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V51_to_He4_Sc47_reaclib
-            reaclib_rates::rate_V51_to_He4_Sc47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V52_to_n_V51_reaclib
-            reaclib_rates::rate_V52_to_n_V51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V52_to_p_Ti51_reaclib
-            reaclib_rates::rate_V52_to_p_Ti51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V52_to_He4_Sc48_reaclib
-            reaclib_rates::rate_V52_to_He4_Sc48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr48_to_p_V47_reaclib
-            reaclib_rates::rate_Cr48_to_p_V47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr48_to_He4_Ti44_reaclib
-            reaclib_rates::rate_Cr48_to_He4_Ti44_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr49_to_n_Cr48_reaclib
-            reaclib_rates::rate_Cr49_to_n_Cr48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr49_to_p_V48_reaclib
-            reaclib_rates::rate_Cr49_to_p_V48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr49_to_He4_Ti45_reaclib
-            reaclib_rates::rate_Cr49_to_He4_Ti45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr50_to_n_Cr49_reaclib
-            reaclib_rates::rate_Cr50_to_n_Cr49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr50_to_p_V49_reaclib
-            reaclib_rates::rate_Cr50_to_p_V49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr50_to_He4_Ti46_reaclib
-            reaclib_rates::rate_Cr50_to_He4_Ti46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr51_to_n_Cr50_reaclib
-            reaclib_rates::rate_Cr51_to_n_Cr50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr51_to_p_V50_reaclib
-            reaclib_rates::rate_Cr51_to_p_V50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr51_to_He4_Ti47_reaclib
-            reaclib_rates::rate_Cr51_to_He4_Ti47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr52_to_n_Cr51_reaclib
-            reaclib_rates::rate_Cr52_to_n_Cr51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr52_to_p_V51_reaclib
-            reaclib_rates::rate_Cr52_to_p_V51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr52_to_He4_Ti48_reaclib
-            reaclib_rates::rate_Cr52_to_He4_Ti48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr53_to_n_Cr52_reaclib
-            reaclib_rates::rate_Cr53_to_n_Cr52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr53_to_p_V52_reaclib
-            reaclib_rates::rate_Cr53_to_p_V52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr53_to_He4_Ti49_reaclib
-            reaclib_rates::rate_Cr53_to_He4_Ti49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr54_to_n_Cr53_reaclib
-            reaclib_rates::rate_Cr54_to_n_Cr53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr54_to_He4_Ti50_reaclib
-            reaclib_rates::rate_Cr54_to_He4_Ti50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn50_to_p_Cr49_reaclib
-            reaclib_rates::rate_Mn50_to_p_Cr49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn50_to_He4_V46_reaclib
-            reaclib_rates::rate_Mn50_to_He4_V46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn51_to_n_Mn50_reaclib
-            reaclib_rates::rate_Mn51_to_n_Mn50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn51_to_p_Cr50_reaclib
-            reaclib_rates::rate_Mn51_to_p_Cr50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn51_to_He4_V47_reaclib
-            reaclib_rates::rate_Mn51_to_He4_V47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn52_to_n_Mn51_reaclib
-            reaclib_rates::rate_Mn52_to_n_Mn51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn52_to_p_Cr51_reaclib
-            reaclib_rates::rate_Mn52_to_p_Cr51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn52_to_He4_V48_reaclib
-            reaclib_rates::rate_Mn52_to_He4_V48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn53_to_n_Mn52_reaclib
-            reaclib_rates::rate_Mn53_to_n_Mn52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn53_to_p_Cr52_reaclib
-            reaclib_rates::rate_Mn53_to_p_Cr52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn53_to_He4_V49_reaclib
-            reaclib_rates::rate_Mn53_to_He4_V49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn54_to_n_Mn53_reaclib
-            reaclib_rates::rate_Mn54_to_n_Mn53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn54_to_p_Cr53_reaclib
-            reaclib_rates::rate_Mn54_to_p_Cr53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn54_to_He4_V50_reaclib
-            reaclib_rates::rate_Mn54_to_He4_V50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn55_to_n_Mn54_reaclib
-            reaclib_rates::rate_Mn55_to_n_Mn54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn55_to_p_Cr54_reaclib
-            reaclib_rates::rate_Mn55_to_p_Cr54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn55_to_He4_V51_reaclib
-            reaclib_rates::rate_Mn55_to_He4_V51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe52_to_p_Mn51_reaclib
-            reaclib_rates::rate_Fe52_to_p_Mn51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe52_to_He4_Cr48_reaclib
-            reaclib_rates::rate_Fe52_to_He4_Cr48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe53_to_n_Fe52_reaclib
-            reaclib_rates::rate_Fe53_to_n_Fe52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe53_to_p_Mn52_reaclib
-            reaclib_rates::rate_Fe53_to_p_Mn52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe53_to_He4_Cr49_reaclib
-            reaclib_rates::rate_Fe53_to_He4_Cr49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe54_to_n_Fe53_reaclib
-            reaclib_rates::rate_Fe54_to_n_Fe53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe54_to_p_Mn53_reaclib
-            reaclib_rates::rate_Fe54_to_p_Mn53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe54_to_He4_Cr50_reaclib
-            reaclib_rates::rate_Fe54_to_He4_Cr50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe55_to_n_Fe54_reaclib
-            reaclib_rates::rate_Fe55_to_n_Fe54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe55_to_p_Mn54_reaclib
-            reaclib_rates::rate_Fe55_to_p_Mn54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe55_to_He4_Cr51_reaclib
-            reaclib_rates::rate_Fe55_to_He4_Cr51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe56_to_n_Fe55_reaclib
-            reaclib_rates::rate_Fe56_to_n_Fe55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe56_to_p_Mn55_reaclib
-            reaclib_rates::rate_Fe56_to_p_Mn55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe56_to_He4_Cr52_reaclib
-            reaclib_rates::rate_Fe56_to_He4_Cr52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe57_to_n_Fe56_reaclib
-            reaclib_rates::rate_Fe57_to_n_Fe56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe57_to_He4_Cr53_reaclib
-            reaclib_rates::rate_Fe57_to_He4_Cr53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe58_to_n_Fe57_reaclib
-            reaclib_rates::rate_Fe58_to_n_Fe57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Fe58_to_He4_Cr54_reaclib
-            reaclib_rates::rate_Fe58_to_He4_Cr54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co53_to_p_Fe52_reaclib
-            reaclib_rates::rate_Co53_to_p_Fe52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co54_to_n_Co53_reaclib
-            reaclib_rates::rate_Co54_to_n_Co53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co54_to_p_Fe53_reaclib
-            reaclib_rates::rate_Co54_to_p_Fe53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co54_to_He4_Mn50_reaclib
-            reaclib_rates::rate_Co54_to_He4_Mn50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co55_to_n_Co54_reaclib
-            reaclib_rates::rate_Co55_to_n_Co54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co55_to_p_Fe54_reaclib
-            reaclib_rates::rate_Co55_to_p_Fe54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co55_to_He4_Mn51_reaclib
-            reaclib_rates::rate_Co55_to_He4_Mn51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co56_to_n_Co55_reaclib
-            reaclib_rates::rate_Co56_to_n_Co55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co56_to_p_Fe55_reaclib
-            reaclib_rates::rate_Co56_to_p_Fe55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co56_to_He4_Mn52_reaclib
-            reaclib_rates::rate_Co56_to_He4_Mn52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co57_to_n_Co56_reaclib
-            reaclib_rates::rate_Co57_to_n_Co56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co57_to_p_Fe56_reaclib
-            reaclib_rates::rate_Co57_to_p_Fe56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co57_to_He4_Mn53_reaclib
-            reaclib_rates::rate_Co57_to_He4_Mn53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co58_to_n_Co57_reaclib
-            reaclib_rates::rate_Co58_to_n_Co57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co58_to_p_Fe57_reaclib
-            reaclib_rates::rate_Co58_to_p_Fe57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co58_to_He4_Mn54_reaclib
-            reaclib_rates::rate_Co58_to_He4_Mn54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co59_to_n_Co58_reaclib
-            reaclib_rates::rate_Co59_to_n_Co58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co59_to_p_Fe58_reaclib
-            reaclib_rates::rate_Co59_to_p_Fe58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Co59_to_He4_Mn55_reaclib
-            reaclib_rates::rate_Co59_to_He4_Mn55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni56_to_p_Co55_reaclib
-            reaclib_rates::rate_Ni56_to_p_Co55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni56_to_He4_Fe52_reaclib
-            reaclib_rates::rate_Ni56_to_He4_Fe52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni57_to_n_Ni56_reaclib
-            reaclib_rates::rate_Ni57_to_n_Ni56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni57_to_p_Co56_reaclib
-            reaclib_rates::rate_Ni57_to_p_Co56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni57_to_He4_Fe53_reaclib
-            reaclib_rates::rate_Ni57_to_He4_Fe53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni58_to_n_Ni57_reaclib
-            reaclib_rates::rate_Ni58_to_n_Ni57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni58_to_p_Co57_reaclib
-            reaclib_rates::rate_Ni58_to_p_Co57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni58_to_He4_Fe54_reaclib
-            reaclib_rates::rate_Ni58_to_He4_Fe54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni59_to_n_Ni58_reaclib
-            reaclib_rates::rate_Ni59_to_n_Ni58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni59_to_p_Co58_reaclib
-            reaclib_rates::rate_Ni59_to_p_Co58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni59_to_He4_Fe55_reaclib
-            reaclib_rates::rate_Ni59_to_He4_Fe55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni60_to_n_Ni59_reaclib
-            reaclib_rates::rate_Ni60_to_n_Ni59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni60_to_p_Co59_reaclib
-            reaclib_rates::rate_Ni60_to_p_Co59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni60_to_He4_Fe56_reaclib
-            reaclib_rates::rate_Ni60_to_He4_Fe56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni61_to_n_Ni60_reaclib
-            reaclib_rates::rate_Ni61_to_n_Ni60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni61_to_He4_Fe57_reaclib
-            reaclib_rates::rate_Ni61_to_He4_Fe57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni62_to_n_Ni61_reaclib
-            reaclib_rates::rate_Ni62_to_n_Ni61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni62_to_He4_Fe58_reaclib
-            reaclib_rates::rate_Ni62_to_He4_Fe58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni63_to_n_Ni62_reaclib
-            reaclib_rates::rate_Ni63_to_n_Ni62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ni64_to_n_Ni63_reaclib
-            reaclib_rates::rate_Ni64_to_n_Ni63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu57_to_p_Ni56_reaclib
-            reaclib_rates::rate_Cu57_to_p_Ni56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu57_to_He4_Co53_reaclib
-            reaclib_rates::rate_Cu57_to_He4_Co53_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu58_to_n_Cu57_reaclib
-            reaclib_rates::rate_Cu58_to_n_Cu57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu58_to_p_Ni57_reaclib
-            reaclib_rates::rate_Cu58_to_p_Ni57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu58_to_He4_Co54_reaclib
-            reaclib_rates::rate_Cu58_to_He4_Co54_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu59_to_n_Cu58_reaclib
-            reaclib_rates::rate_Cu59_to_n_Cu58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu59_to_p_Ni58_reaclib
-            reaclib_rates::rate_Cu59_to_p_Ni58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu59_to_He4_Co55_reaclib
-            reaclib_rates::rate_Cu59_to_He4_Co55_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu60_to_n_Cu59_reaclib
-            reaclib_rates::rate_Cu60_to_n_Cu59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu60_to_p_Ni59_reaclib
-            reaclib_rates::rate_Cu60_to_p_Ni59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu60_to_He4_Co56_reaclib
-            reaclib_rates::rate_Cu60_to_He4_Co56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu61_to_n_Cu60_reaclib
-            reaclib_rates::rate_Cu61_to_n_Cu60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu61_to_p_Ni60_reaclib
-            reaclib_rates::rate_Cu61_to_p_Ni60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu61_to_He4_Co57_reaclib
-            reaclib_rates::rate_Cu61_to_He4_Co57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu62_to_n_Cu61_reaclib
-            reaclib_rates::rate_Cu62_to_n_Cu61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu62_to_p_Ni61_reaclib
-            reaclib_rates::rate_Cu62_to_p_Ni61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu62_to_He4_Co58_reaclib
-            reaclib_rates::rate_Cu62_to_He4_Co58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu63_to_n_Cu62_reaclib
-            reaclib_rates::rate_Cu63_to_n_Cu62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu63_to_p_Ni62_reaclib
-            reaclib_rates::rate_Cu63_to_p_Ni62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu63_to_He4_Co59_reaclib
-            reaclib_rates::rate_Cu63_to_He4_Co59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu64_to_n_Cu63_reaclib
-            reaclib_rates::rate_Cu64_to_n_Cu63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu64_to_p_Ni63_reaclib
-            reaclib_rates::rate_Cu64_to_p_Ni63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu65_to_n_Cu64_reaclib
-            reaclib_rates::rate_Cu65_to_n_Cu64_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cu65_to_p_Ni64_reaclib
-            reaclib_rates::rate_Cu65_to_p_Ni64_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn59_to_p_Cu58_reaclib
-            reaclib_rates::rate_Zn59_to_p_Cu58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn59_to_p_Ni58_beta_pos_reaclib
             reaclib_rates::rate_Zn59_to_p_Ni58_beta_pos_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Zn60_to_n_Zn59_reaclib
-            reaclib_rates::rate_Zn60_to_n_Zn59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn60_to_p_Cu59_reaclib
-            reaclib_rates::rate_Zn60_to_p_Cu59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn60_to_He4_Ni56_reaclib
-            reaclib_rates::rate_Zn60_to_He4_Ni56_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn61_to_n_Zn60_reaclib
-            reaclib_rates::rate_Zn61_to_n_Zn60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn61_to_p_Cu60_reaclib
-            reaclib_rates::rate_Zn61_to_p_Cu60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn61_to_He4_Ni57_reaclib
-            reaclib_rates::rate_Zn61_to_He4_Ni57_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn62_to_n_Zn61_reaclib
-            reaclib_rates::rate_Zn62_to_n_Zn61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn62_to_p_Cu61_reaclib
-            reaclib_rates::rate_Zn62_to_p_Cu61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn62_to_He4_Ni58_reaclib
-            reaclib_rates::rate_Zn62_to_He4_Ni58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn63_to_n_Zn62_reaclib
-            reaclib_rates::rate_Zn63_to_n_Zn62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn63_to_p_Cu62_reaclib
-            reaclib_rates::rate_Zn63_to_p_Cu62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn63_to_He4_Ni59_reaclib
-            reaclib_rates::rate_Zn63_to_He4_Ni59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn64_to_n_Zn63_reaclib
-            reaclib_rates::rate_Zn64_to_n_Zn63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn64_to_p_Cu63_reaclib
-            reaclib_rates::rate_Zn64_to_p_Cu63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn64_to_He4_Ni60_reaclib
-            reaclib_rates::rate_Zn64_to_He4_Ni60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn65_to_n_Zn64_reaclib
-            reaclib_rates::rate_Zn65_to_n_Zn64_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn65_to_p_Cu64_reaclib
-            reaclib_rates::rate_Zn65_to_p_Cu64_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn65_to_He4_Ni61_reaclib
-            reaclib_rates::rate_Zn65_to_He4_Ni61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn66_to_n_Zn65_reaclib
-            reaclib_rates::rate_Zn66_to_n_Zn65_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn66_to_p_Cu65_reaclib
-            reaclib_rates::rate_Zn66_to_p_Cu65_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Zn66_to_He4_Ni62_reaclib
-            reaclib_rates::rate_Zn66_to_He4_Ni62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga62_to_p_Zn61_reaclib
-            reaclib_rates::rate_Ga62_to_p_Zn61_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga62_to_He4_Cu58_reaclib
-            reaclib_rates::rate_Ga62_to_He4_Cu58_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga63_to_n_Ga62_reaclib
-            reaclib_rates::rate_Ga63_to_n_Ga62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga63_to_p_Zn62_reaclib
-            reaclib_rates::rate_Ga63_to_p_Zn62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga63_to_He4_Cu59_reaclib
-            reaclib_rates::rate_Ga63_to_He4_Cu59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga64_to_n_Ga63_reaclib
-            reaclib_rates::rate_Ga64_to_n_Ga63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga64_to_p_Zn63_reaclib
-            reaclib_rates::rate_Ga64_to_p_Zn63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ga64_to_He4_Cu60_reaclib
-            reaclib_rates::rate_Ga64_to_He4_Cu60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ge63_to_p_Ga62_reaclib
-            reaclib_rates::rate_Ge63_to_p_Ga62_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ge63_to_He4_Zn59_reaclib
-            reaclib_rates::rate_Ge63_to_He4_Zn59_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ge64_to_n_Ge63_reaclib
-            reaclib_rates::rate_Ge64_to_n_Ge63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ge64_to_p_Ga63_reaclib
-            reaclib_rates::rate_Ge64_to_p_Ga63_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ge64_to_He4_Zn60_reaclib
-            reaclib_rates::rate_Ge64_to_He4_Zn60_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Li6_to_n_p_He4_reaclib
-            reaclib_rates::rate_Li6_to_n_p_He4_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Be9_to_n_He4_He4_reaclib
-            reaclib_rates::rate_Be9_to_n_He4_He4_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // C12_to_3He4_reaclib
-            reaclib_rates::rate_C12_to_3He4_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // p_n_to_d_reaclib
             reaclib_rates::rate_p_n_to_d_reaclib(rate_eval, tfactors);
         }
@@ -5871,14 +3989,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // He3_n_to_d_d_reaclib
-            reaclib_rates::rate_He3_n_to_d_d_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // He3_d_to_p_He4_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -5892,61 +4002,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // He3_He4_to_p_Li6_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He3_He4);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He3_He4);
-            }
-#endif
-            reaclib_rates::rate_He3_He4_to_p_Li6_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_p_to_d_He3_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_He4);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_He4);
-            }
-#endif
-            reaclib_rates::rate_He4_p_to_d_He3_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_to_n_Be7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_to_n_Be7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_to_p_Li7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_to_p_Li7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Li6_p_to_He4_He3_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -5986,48 +4041,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Li6_He4_to_p_Be9_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Li6);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Li6);
-            }
-#endif
-            reaclib_rates::rate_Li6_He4_to_p_Be9_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Li7_p_to_n_Be7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Li7);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Li7);
-            }
-#endif
-            reaclib_rates::rate_Li7_p_to_n_Be7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Li7_p_to_d_Li6_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Li7);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Li7);
-            }
-#endif
-            reaclib_rates::rate_Li7_p_to_d_Li6_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Li7_p_to_He4_He4_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6041,56 +4054,16 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Li7_He4_to_n_B10_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Li7);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Li7);
-            }
-#endif
-            reaclib_rates::rate_Li7_He4_to_n_B10_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Be7_n_to_p_Li7_reaclib
             reaclib_rates::rate_Be7_n_to_p_Li7_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Be7_n_to_d_Li6_reaclib
-            reaclib_rates::rate_Be7_n_to_d_Li6_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Be7_n_to_He4_He4_reaclib
             reaclib_rates::rate_Be7_n_to_He4_He4_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Be7_He4_to_p_B10_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Be7);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Be7);
-            }
-#endif
-            reaclib_rates::rate_Be7_He4_to_p_B10_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Be9_p_to_He4_Li6_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6187,53 +4160,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // C12_n_to_He4_Be9_reaclib
-            reaclib_rates::rate_C12_n_to_He4_Be9_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // C12_He4_to_n_O15_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_C12);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C12);
-            }
-#endif
-            reaclib_rates::rate_C12_He4_to_n_O15_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // C12_He4_to_p_N15_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_C12);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C12);
-            }
-#endif
-            reaclib_rates::rate_C12_He4_to_p_N15_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // C12_C12_to_n_Mg23_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_C12_C12);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_C12_C12);
-            }
-#endif
-            reaclib_rates::rate_C12_C12_to_n_Mg23_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // C12_C12_to_p_Na23_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6273,22 +4199,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // C13_p_to_He4_B10_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_C13);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_C13);
-            }
-#endif
-            reaclib_rates::rate_C13_p_to_He4_B10_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // C13_d_to_n_N14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6315,35 +4225,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // C14_p_to_n_N14_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_C14);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_C14);
-            }
-#endif
-            reaclib_rates::rate_C14_p_to_n_N14_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // C14_p_to_He4_B11_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_C14);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_C14);
-            }
-#endif
-            reaclib_rates::rate_C14_p_to_He4_B11_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // C14_d_to_n_N15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6357,32 +4238,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // C14_He4_to_n_O17_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_C14);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_C14);
-            }
-#endif
-            reaclib_rates::rate_C14_He4_to_n_O17_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // N13_n_to_p_C13_reaclib
-            reaclib_rates::rate_N13_n_to_p_C13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N13_n_to_He4_B10_reaclib
-            reaclib_rates::rate_N13_n_to_He4_B10_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // N13_He4_to_p_O16_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6401,19 +4256,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // N14_n_to_d_C13_reaclib
-            reaclib_rates::rate_N14_n_to_d_C13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // N14_n_to_He4_B11_reaclib
-            reaclib_rates::rate_N14_n_to_He4_B11_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // N14_p_to_n_O14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6440,27 +4282,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // N14_He4_to_p_O17_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_N14);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N14);
-            }
-#endif
-            reaclib_rates::rate_N14_He4_to_p_O17_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // N15_n_to_d_C14_reaclib
-            reaclib_rates::rate_N15_n_to_d_C14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // N15_p_to_n_O15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6487,40 +4308,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // N15_He4_to_n_F18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_N15);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N15);
-            }
-#endif
-            reaclib_rates::rate_N15_He4_to_n_F18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // N15_He4_to_p_O18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_N15);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_N15);
-            }
-#endif
-            reaclib_rates::rate_N15_He4_to_p_O18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // O14_n_to_p_N14_reaclib
-            reaclib_rates::rate_O14_n_to_p_N14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // O14_He4_to_p_F17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6534,92 +4321,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // O15_n_to_p_N15_reaclib
-            reaclib_rates::rate_O15_n_to_p_N15_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // O15_n_to_He4_C12_reaclib
             reaclib_rates::rate_O15_n_to_He4_C12_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // O15_He4_to_n_Ne18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_O15);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O15);
-            }
-#endif
-            reaclib_rates::rate_O15_He4_to_n_Ne18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // O15_He4_to_p_F18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_O15);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O15);
-            }
-#endif
-            reaclib_rates::rate_O15_He4_to_p_F18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // O16_n_to_He4_C13_reaclib
-            reaclib_rates::rate_O16_n_to_He4_C13_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // O16_p_to_He4_N13_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_O16);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O16);
-            }
-#endif
-            reaclib_rates::rate_O16_p_to_He4_N13_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // O16_He4_to_n_Ne19_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_O16);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O16);
-            }
-#endif
-            reaclib_rates::rate_O16_He4_to_n_Ne19_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // O16_He4_to_p_F19_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_O16);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_O16);
-            }
-#endif
-            reaclib_rates::rate_O16_He4_to_p_F19_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // O16_C12_to_p_Al27_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6677,22 +4383,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // O17_p_to_n_F17_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_O17);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O17);
-            }
-#endif
-            reaclib_rates::rate_O17_p_to_n_F17_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // O17_p_to_He4_N14_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6719,22 +4409,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // O18_p_to_n_F18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_O18);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_O18);
-            }
-#endif
-            reaclib_rates::rate_O18_p_to_n_F18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // O18_p_to_He4_N15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6766,40 +4440,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // F17_n_to_He4_N14_reaclib
-            reaclib_rates::rate_F17_n_to_He4_N14_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // F17_p_to_He4_O14_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_F17);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_F17);
-            }
-#endif
-            reaclib_rates::rate_F17_p_to_He4_O14_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // F17_He4_to_p_Ne20_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_F17);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F17);
-            }
-#endif
-            reaclib_rates::rate_F17_He4_to_p_Ne20_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // F18_n_to_p_O18_reaclib
             reaclib_rates::rate_F18_n_to_p_O18_reaclib(rate_eval, tfactors);
         }
@@ -6810,22 +4450,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // F18_p_to_n_Ne18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_F18);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_F18);
-            }
-#endif
-            reaclib_rates::rate_F18_p_to_n_Ne18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // F18_p_to_He4_O15_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6839,22 +4463,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // F18_He4_to_n_Na21_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_F18);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F18);
-            }
-#endif
-            reaclib_rates::rate_F18_He4_to_n_Na21_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // F18_He4_to_p_Ne21_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6894,22 +4502,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // F19_He4_to_n_Na22_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_F19);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_F19);
-            }
-#endif
-            reaclib_rates::rate_F19_He4_to_n_Na22_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // F19_He4_to_p_Ne22_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6946,14 +4538,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ne19_n_to_p_F19_reaclib
-            reaclib_rates::rate_Ne19_n_to_p_F19_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Ne19_n_to_He4_O16_reaclib
             reaclib_rates::rate_Ne19_n_to_He4_O16_reaclib(rate_eval, tfactors);
         }
@@ -6972,14 +4556,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ne20_n_to_He4_O17_reaclib
-            reaclib_rates::rate_Ne20_n_to_He4_O17_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Ne20_p_to_He4_F17_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -6993,48 +4569,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ne20_He4_to_n_Mg23_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ne20);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ne20);
-            }
-#endif
-            reaclib_rates::rate_Ne20_He4_to_n_Mg23_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ne20_He4_to_p_Na23_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ne20);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ne20);
-            }
-#endif
-            reaclib_rates::rate_Ne20_He4_to_p_Na23_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ne20_He4_to_C12_C12_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ne20);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ne20);
-            }
-#endif
-            reaclib_rates::rate_Ne20_He4_to_C12_C12_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ne20_C12_to_p_P31_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7061,40 +4595,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ne21_n_to_He4_O18_reaclib
-            reaclib_rates::rate_Ne21_n_to_He4_O18_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ne21_p_to_n_Na21_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ne21);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne21);
-            }
-#endif
-            reaclib_rates::rate_Ne21_p_to_n_Na21_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ne21_p_to_He4_F18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ne21);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne21);
-            }
-#endif
-            reaclib_rates::rate_Ne21_p_to_He4_F18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ne21_He4_to_n_Mg24_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7108,35 +4608,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ne22_p_to_n_Na22_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ne22);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne22);
-            }
-#endif
-            reaclib_rates::rate_Ne22_p_to_n_Na22_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ne22_p_to_He4_F19_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ne22);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ne22);
-            }
-#endif
-            reaclib_rates::rate_Ne22_p_to_He4_F19_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ne22_He4_to_n_Mg25_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7160,35 +4631,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Na21_p_to_He4_Ne18_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Na21);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Na21);
-            }
-#endif
-            reaclib_rates::rate_Na21_p_to_He4_Ne18_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Na21_He4_to_p_Mg24_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Na21);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Na21);
-            }
-#endif
-            reaclib_rates::rate_Na21_He4_to_p_Mg24_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Na22_n_to_p_Ne22_reaclib
             reaclib_rates::rate_Na22_n_to_p_Ne22_reaclib(rate_eval, tfactors);
         }
@@ -7199,35 +4641,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Na22_p_to_He4_Ne19_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Na22);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Na22);
-            }
-#endif
-            reaclib_rates::rate_Na22_p_to_He4_Ne19_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Na22_He4_to_n_Al25_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Na22);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Na22);
-            }
-#endif
-            reaclib_rates::rate_Na22_He4_to_n_Al25_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Na22_He4_to_p_Mg25_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7267,35 +4680,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Na23_p_to_C12_C12_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Na23);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Na23);
-            }
-#endif
-            reaclib_rates::rate_Na23_p_to_C12_C12_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Na23_He4_to_n_Al26_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Na23);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Na23);
-            }
-#endif
-            reaclib_rates::rate_Na23_He4_to_n_Al26_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Na23_He4_to_p_Mg26_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7309,14 +4693,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mg23_n_to_p_Na23_reaclib
-            reaclib_rates::rate_Mg23_n_to_p_Na23_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Mg23_n_to_He4_Ne20_reaclib
             reaclib_rates::rate_Mg23_n_to_He4_Ne20_reaclib(rate_eval, tfactors);
         }
@@ -7340,14 +4716,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mg24_n_to_He4_Ne21_reaclib
-            reaclib_rates::rate_Mg24_n_to_He4_Ne21_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Mg24_p_to_He4_Na21_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7361,66 +4729,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mg24_He4_to_p_Al27_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mg24);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mg24);
-            }
-#endif
-            reaclib_rates::rate_Mg24_He4_to_p_Al27_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mg24_He4_to_C12_O16_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mg24);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mg24);
-            }
-#endif
-            reaclib_rates::rate_Mg24_He4_to_C12_O16_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mg25_n_to_He4_Ne22_reaclib
-            reaclib_rates::rate_Mg25_n_to_He4_Ne22_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mg25_p_to_n_Al25_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mg25);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg25);
-            }
-#endif
-            reaclib_rates::rate_Mg25_p_to_n_Al25_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mg25_p_to_He4_Na22_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mg25);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg25);
-            }
-#endif
-            reaclib_rates::rate_Mg25_p_to_He4_Na22_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mg25_He4_to_n_Si28_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7434,35 +4742,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mg26_p_to_n_Al26_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mg26);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg26);
-            }
-#endif
-            reaclib_rates::rate_Mg26_p_to_n_Al26_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mg26_p_to_He4_Na23_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mg26);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mg26);
-            }
-#endif
-            reaclib_rates::rate_Mg26_p_to_He4_Na23_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mg26_He4_to_n_Si29_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7509,35 +4788,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Al26_p_to_He4_Mg23_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Al26);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Al26);
-            }
-#endif
-            reaclib_rates::rate_Al26_p_to_He4_Mg23_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Al26_He4_to_n_P29_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Al26);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Al26);
-            }
-#endif
-            reaclib_rates::rate_Al26_He4_to_n_P29_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Al26_He4_to_p_Si29_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7564,22 +4814,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Al27_p_to_C12_O16_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Al27);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Al27);
-            }
-#endif
-            reaclib_rates::rate_Al27_p_to_C12_O16_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Al27_He4_to_n_P30_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7606,175 +4840,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Si28_n_to_He4_Mg25_reaclib
-            reaclib_rates::rate_Si28_n_to_He4_Mg25_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si28_p_to_He4_Al25_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Si28);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si28);
-            }
-#endif
-            reaclib_rates::rate_Si28_p_to_He4_Al25_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si28_He4_to_p_P31_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si28);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si28);
-            }
-#endif
-            reaclib_rates::rate_Si28_He4_to_p_P31_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si28_He4_to_C12_Ne20_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si28);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si28);
-            }
-#endif
-            reaclib_rates::rate_Si28_He4_to_C12_Ne20_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si28_He4_to_O16_O16_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si28);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si28);
-            }
-#endif
-            reaclib_rates::rate_Si28_He4_to_O16_O16_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si29_n_to_He4_Mg26_reaclib
-            reaclib_rates::rate_Si29_n_to_He4_Mg26_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Si29_p_to_n_P29_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Si29);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si29);
-            }
-#endif
-            reaclib_rates::rate_Si29_p_to_n_P29_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si29_p_to_He4_Al26_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Si29);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si29);
-            }
-#endif
-            reaclib_rates::rate_Si29_p_to_He4_Al26_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si29_He4_to_n_S32_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si29);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si29);
-            }
-#endif
-            reaclib_rates::rate_Si29_He4_to_n_S32_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si29_He4_to_p_P32_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si29);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si29);
-            }
-#endif
-            reaclib_rates::rate_Si29_He4_to_p_P32_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si30_p_to_n_P30_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Si30);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si30);
-            }
-#endif
-            reaclib_rates::rate_Si30_p_to_n_P30_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si30_p_to_He4_Al27_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Si30);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si30);
-            }
-#endif
-            reaclib_rates::rate_Si30_p_to_He4_Al27_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si30_He4_to_n_S33_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si30);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si30);
-            }
-#endif
-            reaclib_rates::rate_Si30_He4_to_n_S33_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si30_He4_to_p_P33_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si30);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si30);
-            }
-#endif
-            reaclib_rates::rate_Si30_He4_to_p_P33_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Si31_p_to_n_P31_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7801,35 +4866,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Si32_p_to_n_P32_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Si32);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Si32);
-            }
-#endif
-            reaclib_rates::rate_Si32_p_to_n_P32_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Si32_He4_to_n_S35_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Si32);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Si32);
-            }
-#endif
-            reaclib_rates::rate_Si32_He4_to_n_S35_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // P29_n_to_p_Si29_reaclib
             reaclib_rates::rate_P29_n_to_p_Si29_reaclib(rate_eval, tfactors);
         }
@@ -7858,27 +4894,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // P30_n_to_He4_Al27_reaclib
-            reaclib_rates::rate_P30_n_to_He4_Al27_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // P30_He4_to_n_Cl33_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_P30);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P30);
-            }
-#endif
-            reaclib_rates::rate_P30_He4_to_n_Cl33_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // P30_He4_to_p_S33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7892,14 +4907,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // P31_n_to_p_Si31_reaclib
-            reaclib_rates::rate_P31_n_to_p_Si31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // P31_p_to_He4_Si28_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7913,48 +4920,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // P31_p_to_C12_Ne20_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_P31);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_P31);
-            }
-#endif
-            reaclib_rates::rate_P31_p_to_C12_Ne20_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // P31_p_to_O16_O16_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_P31);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_P31);
-            }
-#endif
-            reaclib_rates::rate_P31_p_to_O16_O16_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // P31_He4_to_n_Cl34_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_P31);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P31);
-            }
-#endif
-            reaclib_rates::rate_P31_He4_to_n_Cl34_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // P31_He4_to_p_S34_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -7999,48 +4964,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // P32_He4_to_n_Cl35_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_P32);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P32);
-            }
-#endif
-            reaclib_rates::rate_P32_He4_to_n_Cl35_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // P32_He4_to_p_S35_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_P32);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P32);
-            }
-#endif
-            reaclib_rates::rate_P32_He4_to_p_S35_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // P33_p_to_n_S33_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_P33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_P33);
-            }
-#endif
-            reaclib_rates::rate_P33_p_to_n_S33_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // P33_p_to_He4_Si30_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8054,74 +4977,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // P33_He4_to_n_Cl36_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_P33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P33);
-            }
-#endif
-            reaclib_rates::rate_P33_He4_to_n_Cl36_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // P33_He4_to_p_S36_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_P33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_P33);
-            }
-#endif
-            reaclib_rates::rate_P33_He4_to_p_S36_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S32_n_to_p_P32_reaclib
-            reaclib_rates::rate_S32_n_to_p_P32_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // S32_n_to_He4_Si29_reaclib
             reaclib_rates::rate_S32_n_to_He4_Si29_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // S32_p_to_He4_P29_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S32);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S32);
-            }
-#endif
-            reaclib_rates::rate_S32_p_to_He4_P29_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S32_He4_to_p_Cl35_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_S32);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S32);
-            }
-#endif
-            reaclib_rates::rate_S32_He4_to_p_Cl35_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // S33_n_to_p_P33_reaclib
             reaclib_rates::rate_S33_n_to_p_P33_reaclib(rate_eval, tfactors);
         }
@@ -8132,92 +4992,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // S33_p_to_n_Cl33_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S33);
-            }
-#endif
-            reaclib_rates::rate_S33_p_to_n_Cl33_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S33_p_to_He4_P30_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S33);
-            }
-#endif
-            reaclib_rates::rate_S33_p_to_He4_P30_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S33_He4_to_n_Ar36_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_S33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S33);
-            }
-#endif
-            reaclib_rates::rate_S33_He4_to_n_Ar36_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S33_He4_to_p_Cl36_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_S33);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S33);
-            }
-#endif
-            reaclib_rates::rate_S33_He4_to_p_Cl36_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S34_n_to_He4_Si31_reaclib
-            reaclib_rates::rate_S34_n_to_He4_Si31_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // S34_p_to_n_Cl34_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S34);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S34);
-            }
-#endif
-            reaclib_rates::rate_S34_p_to_n_Cl34_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // S34_p_to_He4_P31_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S34);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S34);
-            }
-#endif
-            reaclib_rates::rate_S34_p_to_He4_P31_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // S34_He4_to_n_Ar37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8249,22 +5023,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // S35_p_to_n_Cl35_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S35);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S35);
-            }
-#endif
-            reaclib_rates::rate_S35_p_to_n_Cl35_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // S35_p_to_He4_P32_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8291,22 +5049,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // S36_p_to_n_Cl36_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_S36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_S36);
-            }
-#endif
-            reaclib_rates::rate_S36_p_to_n_Cl36_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // S36_p_to_He4_P33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8320,22 +5062,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // S36_He4_to_n_Ar39_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_S36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_S36);
-            }
-#endif
-            reaclib_rates::rate_S36_He4_to_n_Ar39_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cl33_n_to_p_S33_reaclib
             reaclib_rates::rate_Cl33_n_to_p_S33_reaclib(rate_eval, tfactors);
         }
@@ -8369,22 +5095,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cl34_He4_to_n_K37_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cl34);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl34);
-            }
-#endif
-            reaclib_rates::rate_Cl34_He4_to_n_K37_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cl34_He4_to_p_Ar37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8421,22 +5131,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cl35_He4_to_n_K38_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cl35);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl35);
-            }
-#endif
-            reaclib_rates::rate_Cl35_He4_to_n_K38_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cl35_He4_to_p_Ar38_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8460,22 +5154,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cl36_p_to_n_Ar36_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cl36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cl36);
-            }
-#endif
-            reaclib_rates::rate_Cl36_p_to_n_Ar36_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cl36_p_to_He4_S33_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8489,87 +5167,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cl36_He4_to_n_K39_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cl36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl36);
-            }
-#endif
-            reaclib_rates::rate_Cl36_He4_to_n_K39_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cl36_He4_to_p_Ar39_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cl36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl36);
-            }
-#endif
-            reaclib_rates::rate_Cl36_He4_to_p_Ar39_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cl37_p_to_n_Ar37_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cl37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cl37);
-            }
-#endif
-            reaclib_rates::rate_Cl37_p_to_n_Ar37_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cl37_p_to_He4_S34_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cl37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cl37);
-            }
-#endif
-            reaclib_rates::rate_Cl37_p_to_He4_S34_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cl37_He4_to_n_K40_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cl37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl37);
-            }
-#endif
-            reaclib_rates::rate_Cl37_He4_to_n_K40_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cl37_He4_to_p_Ar40_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cl37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cl37);
-            }
-#endif
-            reaclib_rates::rate_Cl37_He4_to_p_Ar40_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ar36_n_to_p_Cl36_reaclib
             reaclib_rates::rate_Ar36_n_to_p_Cl36_reaclib(rate_eval, tfactors);
         }
@@ -8580,178 +5177,16 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ar36_p_to_He4_Cl33_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar36);
-            }
-#endif
-            reaclib_rates::rate_Ar36_p_to_He4_Cl33_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar36_He4_to_p_K39_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar36);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar36);
-            }
-#endif
-            reaclib_rates::rate_Ar36_He4_to_p_K39_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ar37_n_to_p_Cl37_reaclib
             reaclib_rates::rate_Ar37_n_to_p_Cl37_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ar37_n_to_He4_S34_reaclib
-            reaclib_rates::rate_Ar37_n_to_He4_S34_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar37_p_to_n_K37_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar37);
-            }
-#endif
-            reaclib_rates::rate_Ar37_p_to_n_K37_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar37_p_to_He4_Cl34_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar37);
-            }
-#endif
-            reaclib_rates::rate_Ar37_p_to_He4_Cl34_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar37_He4_to_n_Ca40_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar37);
-            }
-#endif
-            reaclib_rates::rate_Ar37_He4_to_n_Ca40_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar37_He4_to_p_K40_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar37);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar37);
-            }
-#endif
-            reaclib_rates::rate_Ar37_He4_to_p_K40_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar38_n_to_He4_S35_reaclib
-            reaclib_rates::rate_Ar38_n_to_He4_S35_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ar38_p_to_n_K38_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar38);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar38);
-            }
-#endif
-            reaclib_rates::rate_Ar38_p_to_n_K38_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar38_p_to_He4_Cl35_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar38);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar38);
-            }
-#endif
-            reaclib_rates::rate_Ar38_p_to_He4_Cl35_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar38_He4_to_n_Ca41_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar38);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar38);
-            }
-#endif
-            reaclib_rates::rate_Ar38_He4_to_n_Ca41_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar38_He4_to_p_K41_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar38);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar38);
-            }
-#endif
-            reaclib_rates::rate_Ar38_He4_to_p_K41_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ar39_n_to_He4_S36_reaclib
             reaclib_rates::rate_Ar39_n_to_He4_S36_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ar39_p_to_n_K39_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar39);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar39);
-            }
-#endif
-            reaclib_rates::rate_Ar39_p_to_n_K39_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ar39_p_to_He4_Cl36_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8765,35 +5200,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ar39_He4_to_n_Ca42_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar39);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar39);
-            }
-#endif
-            reaclib_rates::rate_Ar39_He4_to_n_Ca42_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ar40_p_to_n_K40_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ar40);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ar40);
-            }
-#endif
-            reaclib_rates::rate_Ar40_p_to_n_K40_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ar40_p_to_He4_Cl37_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -8807,22 +5213,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ar40_He4_to_n_Ca43_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ar40);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ar40);
-            }
-#endif
-            reaclib_rates::rate_Ar40_He4_to_n_Ca43_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // K37_n_to_p_Ar37_reaclib
             reaclib_rates::rate_K37_n_to_p_Ar37_reaclib(rate_eval, tfactors);
         }
@@ -8892,22 +5282,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // K39_He4_to_p_Ca42_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_K39);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_K39);
-            }
-#endif
-            reaclib_rates::rate_K39_He4_to_p_Ca42_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // K40_n_to_p_Ar40_reaclib
             reaclib_rates::rate_K40_n_to_p_Ar40_reaclib(rate_eval, tfactors);
         }
@@ -8944,22 +5318,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // K40_He4_to_n_Sc43_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_K40);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_K40);
-            }
-#endif
-            reaclib_rates::rate_K40_He4_to_n_Sc43_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // K40_He4_to_p_Ca43_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9025,100 +5383,16 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ca40_n_to_p_K40_reaclib
-            reaclib_rates::rate_Ca40_n_to_p_K40_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca40_n_to_He4_Ar37_reaclib
             reaclib_rates::rate_Ca40_n_to_He4_Ar37_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ca40_p_to_He4_K37_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca40);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca40);
-            }
-#endif
-            reaclib_rates::rate_Ca40_p_to_He4_K37_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca40_He4_to_p_Sc43_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca40);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca40);
-            }
-#endif
-            reaclib_rates::rate_Ca40_He4_to_p_Sc43_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca41_n_to_p_K41_reaclib
-            reaclib_rates::rate_Ca41_n_to_p_K41_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca41_n_to_He4_Ar38_reaclib
             reaclib_rates::rate_Ca41_n_to_He4_Ar38_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ca41_p_to_He4_K38_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca41);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca41);
-            }
-#endif
-            reaclib_rates::rate_Ca41_p_to_He4_K38_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca41_He4_to_n_Ti44_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca41);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca41);
-            }
-#endif
-            reaclib_rates::rate_Ca41_He4_to_n_Ti44_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca41_He4_to_p_Sc44_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca41);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca41);
-            }
-#endif
-            reaclib_rates::rate_Ca41_He4_to_p_Sc44_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca42_n_to_He4_Ar39_reaclib
             reaclib_rates::rate_Ca42_n_to_He4_Ar39_reaclib(rate_eval, tfactors);
         }
@@ -9137,69 +5411,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ca42_He4_to_n_Ti45_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca42);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca42);
-            }
-#endif
-            reaclib_rates::rate_Ca42_He4_to_n_Ti45_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca42_He4_to_p_Sc45_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca42);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca42);
-            }
-#endif
-            reaclib_rates::rate_Ca42_He4_to_p_Sc45_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca43_n_to_He4_Ar40_reaclib
             reaclib_rates::rate_Ca43_n_to_He4_Ar40_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ca43_p_to_n_Sc43_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca43);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca43);
-            }
-#endif
-            reaclib_rates::rate_Ca43_p_to_n_Sc43_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca43_p_to_He4_K40_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca43);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca43);
-            }
-#endif
-            reaclib_rates::rate_Ca43_p_to_He4_K40_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca43_He4_to_n_Ti46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9213,87 +5429,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ca43_He4_to_p_Sc46_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca43);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca43);
-            }
-#endif
-            reaclib_rates::rate_Ca43_He4_to_p_Sc46_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca44_p_to_n_Sc44_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca44);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca44);
-            }
-#endif
-            reaclib_rates::rate_Ca44_p_to_n_Sc44_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca44_p_to_He4_K41_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca44);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca44);
-            }
-#endif
-            reaclib_rates::rate_Ca44_p_to_He4_K41_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca44_He4_to_n_Ti47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca44);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca44);
-            }
-#endif
-            reaclib_rates::rate_Ca44_He4_to_n_Ti47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca44_He4_to_p_Sc47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca44);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca44);
-            }
-#endif
-            reaclib_rates::rate_Ca44_He4_to_p_Sc47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca45_p_to_n_Sc45_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca45);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca45);
-            }
-#endif
-            reaclib_rates::rate_Ca45_p_to_n_Sc45_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca45_He4_to_n_Ti48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9307,61 +5442,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ca45_He4_to_p_Sc48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca45);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca45);
-            }
-#endif
-            reaclib_rates::rate_Ca45_He4_to_p_Sc48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca46_p_to_n_Sc46_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca46);
-            }
-#endif
-            reaclib_rates::rate_Ca46_p_to_n_Sc46_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca46_He4_to_n_Ti49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca46);
-            }
-#endif
-            reaclib_rates::rate_Ca46_He4_to_n_Ti49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca46_He4_to_p_Sc49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca46);
-            }
-#endif
-            reaclib_rates::rate_Ca46_He4_to_p_Sc49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ca47_p_to_n_Sc47_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9388,35 +5468,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ca48_p_to_n_Sc48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ca48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ca48);
-            }
-#endif
-            reaclib_rates::rate_Ca48_p_to_n_Sc48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ca48_He4_to_n_Ti51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ca48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ca48);
-            }
-#endif
-            reaclib_rates::rate_Ca48_He4_to_n_Ti51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc43_n_to_p_Ca43_reaclib
             reaclib_rates::rate_Sc43_n_to_p_Ca43_reaclib(rate_eval, tfactors);
         }
@@ -9440,22 +5491,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc43_He4_to_n_V46_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Sc43);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc43);
-            }
-#endif
-            reaclib_rates::rate_Sc43_He4_to_n_V46_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc43_He4_to_p_Ti46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9474,27 +5509,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc44_n_to_He4_K41_reaclib
-            reaclib_rates::rate_Sc44_n_to_He4_K41_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc44_p_to_n_Ti44_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Sc44);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Sc44);
-            }
-#endif
-            reaclib_rates::rate_Sc44_p_to_n_Ti44_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc44_p_to_He4_Ca41_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9508,22 +5522,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc44_He4_to_n_V47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Sc44);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc44);
-            }
-#endif
-            reaclib_rates::rate_Sc44_He4_to_n_V47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc44_He4_to_p_Ti47_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9542,22 +5540,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc45_p_to_n_Ti45_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Sc45);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Sc45);
-            }
-#endif
-            reaclib_rates::rate_Sc45_p_to_n_Ti45_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc45_p_to_He4_Ca42_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9571,22 +5553,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc45_He4_to_n_V48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Sc45);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc45);
-            }
-#endif
-            reaclib_rates::rate_Sc45_He4_to_n_V48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc45_He4_to_p_Ti48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9657,27 +5623,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc47_n_to_p_Ca47_reaclib
-            reaclib_rates::rate_Sc47_n_to_p_Ca47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Sc47_p_to_n_Ti47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Sc47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Sc47);
-            }
-#endif
-            reaclib_rates::rate_Sc47_p_to_n_Ti47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc47_p_to_He4_Ca44_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9691,22 +5636,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc47_He4_to_n_V50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Sc47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc47);
-            }
-#endif
-            reaclib_rates::rate_Sc47_He4_to_n_V50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Sc47_He4_to_p_Ti50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9803,22 +5732,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Sc49_He4_to_n_V52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Sc49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Sc49);
-            }
-#endif
-            reaclib_rates::rate_Sc49_He4_to_n_V52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti44_n_to_p_Sc44_reaclib
             reaclib_rates::rate_Ti44_n_to_p_Sc44_reaclib(rate_eval, tfactors);
         }
@@ -9852,22 +5765,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ti45_He4_to_n_Cr48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti45);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti45);
-            }
-#endif
-            reaclib_rates::rate_Ti45_He4_to_n_Cr48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti45_He4_to_p_V48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -9881,71 +5778,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ti46_n_to_p_Sc46_reaclib
-            reaclib_rates::rate_Ti46_n_to_p_Sc46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti46_n_to_He4_Ca43_reaclib
-            reaclib_rates::rate_Ti46_n_to_He4_Ca43_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti46_p_to_n_V46_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti46);
-            }
-#endif
-            reaclib_rates::rate_Ti46_p_to_n_V46_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti46_p_to_He4_Sc43_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti46);
-            }
-#endif
-            reaclib_rates::rate_Ti46_p_to_He4_Sc43_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti46_He4_to_n_Cr49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti46);
-            }
-#endif
-            reaclib_rates::rate_Ti46_He4_to_n_Cr49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti46_He4_to_p_V49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti46);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti46);
-            }
-#endif
-            reaclib_rates::rate_Ti46_He4_to_p_V49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti47_n_to_p_Sc47_reaclib
             reaclib_rates::rate_Ti47_n_to_p_Sc47_reaclib(rate_eval, tfactors);
         }
@@ -9956,162 +5788,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ti47_p_to_n_V47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti47);
-            }
-#endif
-            reaclib_rates::rate_Ti47_p_to_n_V47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti47_p_to_He4_Sc44_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti47);
-            }
-#endif
-            reaclib_rates::rate_Ti47_p_to_He4_Sc44_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti47_He4_to_n_Cr50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti47);
-            }
-#endif
-            reaclib_rates::rate_Ti47_He4_to_n_Cr50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti47_He4_to_p_V50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti47);
-            }
-#endif
-            reaclib_rates::rate_Ti47_He4_to_p_V50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti48_n_to_p_Sc48_reaclib
-            reaclib_rates::rate_Ti48_n_to_p_Sc48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti48_n_to_He4_Ca45_reaclib
-            reaclib_rates::rate_Ti48_n_to_He4_Ca45_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti48_p_to_n_V48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti48);
-            }
-#endif
-            reaclib_rates::rate_Ti48_p_to_n_V48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti48_p_to_He4_Sc45_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti48);
-            }
-#endif
-            reaclib_rates::rate_Ti48_p_to_He4_Sc45_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti48_He4_to_n_Cr51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti48);
-            }
-#endif
-            reaclib_rates::rate_Ti48_He4_to_n_Cr51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti48_He4_to_p_V51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti48);
-            }
-#endif
-            reaclib_rates::rate_Ti48_He4_to_p_V51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti49_n_to_p_Sc49_reaclib
-            reaclib_rates::rate_Ti49_n_to_p_Sc49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti49_n_to_He4_Ca46_reaclib
             reaclib_rates::rate_Ti49_n_to_He4_Ca46_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ti49_p_to_n_V49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti49);
-            }
-#endif
-            reaclib_rates::rate_Ti49_p_to_n_V49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti49_p_to_He4_Sc46_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti49);
-            }
-#endif
-            reaclib_rates::rate_Ti49_p_to_He4_Sc46_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti49_He4_to_n_Cr52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10125,66 +5806,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ti49_He4_to_p_V52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti49);
-            }
-#endif
-            reaclib_rates::rate_Ti49_He4_to_p_V52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti50_n_to_He4_Ca47_reaclib
-            reaclib_rates::rate_Ti50_n_to_He4_Ca47_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Ti50_p_to_n_V50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti50);
-            }
-#endif
-            reaclib_rates::rate_Ti50_p_to_n_V50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti50_p_to_He4_Sc47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti50);
-            }
-#endif
-            reaclib_rates::rate_Ti50_p_to_He4_Sc47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ti50_He4_to_n_Cr53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ti50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ti50);
-            }
-#endif
-            reaclib_rates::rate_Ti50_He4_to_n_Cr53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti51_n_to_He4_Ca48_reaclib
             reaclib_rates::rate_Ti51_n_to_He4_Ca48_reaclib(rate_eval, tfactors);
         }
@@ -10203,22 +5824,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ti51_p_to_He4_Sc48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ti51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ti51);
-            }
-#endif
-            reaclib_rates::rate_Ti51_p_to_He4_Sc48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ti51_He4_to_n_Cr54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10265,35 +5870,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V47_p_to_He4_Ti44_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_V47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V47);
-            }
-#endif
-            reaclib_rates::rate_V47_p_to_He4_Ti44_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // V47_He4_to_n_Mn50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_V47);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V47);
-            }
-#endif
-            reaclib_rates::rate_V47_He4_to_n_Mn50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V47_He4_to_p_Cr50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10317,48 +5893,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V48_p_to_n_Cr48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_V48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V48);
-            }
-#endif
-            reaclib_rates::rate_V48_p_to_n_Cr48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // V48_p_to_He4_Ti45_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_V48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V48);
-            }
-#endif
-            reaclib_rates::rate_V48_p_to_He4_Ti45_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // V48_He4_to_n_Mn51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_V48);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V48);
-            }
-#endif
-            reaclib_rates::rate_V48_He4_to_n_Mn51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V48_He4_to_p_Cr51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10377,27 +5911,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V49_n_to_He4_Sc46_reaclib
-            reaclib_rates::rate_V49_n_to_He4_Sc46_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V49_p_to_n_Cr49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_V49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V49);
-            }
-#endif
-            reaclib_rates::rate_V49_p_to_n_Cr49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V49_p_to_He4_Ti46_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10411,22 +5924,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V49_He4_to_n_Mn52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_V49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V49);
-            }
-#endif
-            reaclib_rates::rate_V49_He4_to_n_Mn52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V49_He4_to_p_Cr52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10476,22 +5973,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V50_He4_to_n_Mn53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_V50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V50);
-            }
-#endif
-            reaclib_rates::rate_V50_He4_to_n_Mn53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V50_He4_to_p_Cr53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10505,32 +5986,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V51_n_to_p_Ti51_reaclib
-            reaclib_rates::rate_V51_n_to_p_Ti51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V51_n_to_He4_Sc48_reaclib
-            reaclib_rates::rate_V51_n_to_He4_Sc48_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // V51_p_to_n_Cr51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_V51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_V51);
-            }
-#endif
-            reaclib_rates::rate_V51_p_to_n_Cr51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V51_p_to_He4_Ti48_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10544,35 +5999,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // V51_He4_to_n_Mn54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_V51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V51);
-            }
-#endif
-            reaclib_rates::rate_V51_He4_to_n_Mn54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // V51_He4_to_p_Cr54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_V51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_V51);
-            }
-#endif
-            reaclib_rates::rate_V51_He4_to_p_Cr54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // V52_n_to_He4_Sc49_reaclib
             reaclib_rates::rate_V52_n_to_He4_Sc49_reaclib(rate_eval, tfactors);
         }
@@ -10650,35 +6076,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cr49_p_to_He4_V46_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr49);
-            }
-#endif
-            reaclib_rates::rate_Cr49_p_to_He4_V46_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr49_He4_to_n_Fe52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr49);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr49);
-            }
-#endif
-            reaclib_rates::rate_Cr49_He4_to_n_Fe52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cr49_He4_to_p_Mn52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10692,74 +6089,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cr50_n_to_p_V50_reaclib
-            reaclib_rates::rate_Cr50_n_to_p_V50_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // Cr50_n_to_He4_Ti47_reaclib
             reaclib_rates::rate_Cr50_n_to_He4_Ti47_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Cr50_p_to_n_Mn50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr50);
-            }
-#endif
-            reaclib_rates::rate_Cr50_p_to_n_Mn50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr50_p_to_He4_V47_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr50);
-            }
-#endif
-            reaclib_rates::rate_Cr50_p_to_He4_V47_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr50_He4_to_n_Fe53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr50);
-            }
-#endif
-            reaclib_rates::rate_Cr50_He4_to_n_Fe53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr50_He4_to_p_Mn53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr50);
-            }
-#endif
-            reaclib_rates::rate_Cr50_He4_to_p_Mn53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cr51_n_to_p_V51_reaclib
             reaclib_rates::rate_Cr51_n_to_p_V51_reaclib(rate_eval, tfactors);
         }
@@ -10770,188 +6104,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cr51_p_to_n_Mn51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr51);
-            }
-#endif
-            reaclib_rates::rate_Cr51_p_to_n_Mn51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr51_p_to_He4_V48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr51);
-            }
-#endif
-            reaclib_rates::rate_Cr51_p_to_He4_V48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr51_He4_to_n_Fe54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr51);
-            }
-#endif
-            reaclib_rates::rate_Cr51_He4_to_n_Fe54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr51_He4_to_p_Mn54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr51);
-            }
-#endif
-            reaclib_rates::rate_Cr51_He4_to_p_Mn54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr52_n_to_p_V52_reaclib
-            reaclib_rates::rate_Cr52_n_to_p_V52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr52_n_to_He4_Ti49_reaclib
-            reaclib_rates::rate_Cr52_n_to_He4_Ti49_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr52_p_to_n_Mn52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr52);
-            }
-#endif
-            reaclib_rates::rate_Cr52_p_to_n_Mn52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr52_p_to_He4_V49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr52);
-            }
-#endif
-            reaclib_rates::rate_Cr52_p_to_He4_V49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr52_He4_to_n_Fe55_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr52);
-            }
-#endif
-            reaclib_rates::rate_Cr52_He4_to_n_Fe55_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr52_He4_to_p_Mn55_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr52);
-            }
-#endif
-            reaclib_rates::rate_Cr52_He4_to_p_Mn55_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cr53_n_to_He4_Ti50_reaclib
             reaclib_rates::rate_Cr53_n_to_He4_Ti50_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Cr53_p_to_n_Mn53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr53);
-            }
-#endif
-            reaclib_rates::rate_Cr53_p_to_n_Mn53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr53_p_to_He4_V50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr53);
-            }
-#endif
-            reaclib_rates::rate_Cr53_p_to_He4_V50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr53_He4_to_n_Fe56_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr53);
-            }
-#endif
-            reaclib_rates::rate_Cr53_He4_to_n_Fe56_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cr54_n_to_He4_Ti51_reaclib
-            reaclib_rates::rate_Cr54_n_to_He4_Ti51_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Cr54_p_to_n_Mn54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cr54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cr54);
-            }
-#endif
-            reaclib_rates::rate_Cr54_p_to_n_Mn54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cr54_p_to_He4_V51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -10965,22 +6122,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cr54_He4_to_n_Fe57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cr54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cr54);
-            }
-#endif
-            reaclib_rates::rate_Cr54_He4_to_n_Fe57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn50_n_to_p_Cr50_reaclib
             reaclib_rates::rate_Mn50_n_to_p_Cr50_reaclib(rate_eval, tfactors);
         }
@@ -10991,22 +6132,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn50_He4_to_n_Co53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn50);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn50);
-            }
-#endif
-            reaclib_rates::rate_Mn50_He4_to_n_Co53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn50_He4_to_p_Fe53_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11030,35 +6155,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn51_p_to_He4_Cr48_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mn51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn51);
-            }
-#endif
-            reaclib_rates::rate_Mn51_p_to_He4_Cr48_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mn51_He4_to_n_Co54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn51);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn51);
-            }
-#endif
-            reaclib_rates::rate_Mn51_He4_to_n_Co54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn51_He4_to_p_Fe54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11082,48 +6178,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn52_p_to_n_Fe52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mn52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn52);
-            }
-#endif
-            reaclib_rates::rate_Mn52_p_to_n_Fe52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mn52_p_to_He4_Cr49_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mn52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn52);
-            }
-#endif
-            reaclib_rates::rate_Mn52_p_to_He4_Cr49_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mn52_He4_to_n_Co55_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn52);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn52);
-            }
-#endif
-            reaclib_rates::rate_Mn52_He4_to_n_Co55_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn52_He4_to_p_Fe55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11147,22 +6201,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn53_p_to_n_Fe53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mn53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn53);
-            }
-#endif
-            reaclib_rates::rate_Mn53_p_to_n_Fe53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn53_p_to_He4_Cr50_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11176,22 +6214,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn53_He4_to_n_Co56_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn53);
-            }
-#endif
-            reaclib_rates::rate_Mn53_He4_to_n_Co56_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn53_He4_to_p_Fe56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11215,22 +6237,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn54_p_to_n_Fe54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mn54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn54);
-            }
-#endif
-            reaclib_rates::rate_Mn54_p_to_n_Fe54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn54_p_to_He4_Cr51_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11244,53 +6250,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn54_He4_to_n_Co57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn54);
-            }
-#endif
-            reaclib_rates::rate_Mn54_He4_to_n_Co57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mn54_He4_to_p_Fe57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn54);
-            }
-#endif
-            reaclib_rates::rate_Mn54_He4_to_p_Fe57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mn55_n_to_He4_V52_reaclib
-            reaclib_rates::rate_Mn55_n_to_He4_V52_reaclib(rate_eval, tfactors);
-        }
-
-        {
-            // Mn55_p_to_n_Fe55_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Mn55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Mn55);
-            }
-#endif
-            reaclib_rates::rate_Mn55_p_to_n_Fe55_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Mn55_p_to_He4_Cr52_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11304,35 +6263,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Mn55_He4_to_n_Co58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn55);
-            }
-#endif
-            reaclib_rates::rate_Mn55_He4_to_n_Co58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Mn55_He4_to_p_Fe58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Mn55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Mn55);
-            }
-#endif
-            reaclib_rates::rate_Mn55_He4_to_p_Fe58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe52_n_to_p_Mn52_reaclib
             reaclib_rates::rate_Fe52_n_to_p_Mn52_reaclib(rate_eval, tfactors);
         }
@@ -11366,48 +6296,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Fe53_p_to_n_Co53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe53);
-            }
-#endif
-            reaclib_rates::rate_Fe53_p_to_n_Co53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe53_p_to_He4_Mn50_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe53);
-            }
-#endif
-            reaclib_rates::rate_Fe53_p_to_He4_Mn50_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe53_He4_to_n_Ni56_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe53);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe53);
-            }
-#endif
-            reaclib_rates::rate_Fe53_He4_to_n_Ni56_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe53_He4_to_p_Co56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11431,61 +6319,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Fe54_p_to_n_Co54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe54);
-            }
-#endif
-            reaclib_rates::rate_Fe54_p_to_n_Co54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe54_p_to_He4_Mn51_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe54);
-            }
-#endif
-            reaclib_rates::rate_Fe54_p_to_He4_Mn51_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe54_He4_to_n_Ni57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe54);
-            }
-#endif
-            reaclib_rates::rate_Fe54_He4_to_n_Ni57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe54_He4_to_p_Co57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe54);
-            }
-#endif
-            reaclib_rates::rate_Fe54_He4_to_p_Co57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe55_n_to_p_Mn55_reaclib
             reaclib_rates::rate_Fe55_n_to_p_Mn55_reaclib(rate_eval, tfactors);
         }
@@ -11496,142 +6329,16 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Fe55_p_to_n_Co55_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe55);
-            }
-#endif
-            reaclib_rates::rate_Fe55_p_to_n_Co55_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe55_p_to_He4_Mn52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe55);
-            }
-#endif
-            reaclib_rates::rate_Fe55_p_to_He4_Mn52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe55_He4_to_n_Ni58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe55);
-            }
-#endif
-            reaclib_rates::rate_Fe55_He4_to_n_Ni58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe55_He4_to_p_Co58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe55);
-            }
-#endif
-            reaclib_rates::rate_Fe55_He4_to_p_Co58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe56_n_to_He4_Cr53_reaclib
             reaclib_rates::rate_Fe56_n_to_He4_Cr53_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Fe56_p_to_n_Co56_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe56);
-            }
-#endif
-            reaclib_rates::rate_Fe56_p_to_n_Co56_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe56_p_to_He4_Mn53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe56);
-            }
-#endif
-            reaclib_rates::rate_Fe56_p_to_He4_Mn53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe56_He4_to_n_Ni59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe56);
-            }
-#endif
-            reaclib_rates::rate_Fe56_He4_to_n_Ni59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe56_He4_to_p_Co59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe56);
-            }
-#endif
-            reaclib_rates::rate_Fe56_He4_to_p_Co59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe57_n_to_He4_Cr54_reaclib
             reaclib_rates::rate_Fe57_n_to_He4_Cr54_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Fe57_p_to_n_Co57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe57);
-            }
-#endif
-            reaclib_rates::rate_Fe57_p_to_n_Co57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe57_p_to_He4_Mn54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11645,35 +6352,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Fe57_He4_to_n_Ni60_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe57);
-            }
-#endif
-            reaclib_rates::rate_Fe57_He4_to_n_Ni60_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Fe58_p_to_n_Co58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Fe58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Fe58);
-            }
-#endif
-            reaclib_rates::rate_Fe58_p_to_n_Co58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Fe58_p_to_He4_Mn55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11687,22 +6365,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Fe58_He4_to_n_Ni61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Fe58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Fe58);
-            }
-#endif
-            reaclib_rates::rate_Fe58_He4_to_n_Ni61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co53_n_to_p_Fe53_reaclib
             reaclib_rates::rate_Co53_n_to_p_Fe53_reaclib(rate_eval, tfactors);
         }
@@ -11736,22 +6398,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co54_He4_to_n_Cu57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co54);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co54);
-            }
-#endif
-            reaclib_rates::rate_Co54_He4_to_n_Cu57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co54_He4_to_p_Ni57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11775,35 +6421,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co55_p_to_He4_Fe52_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Co55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co55);
-            }
-#endif
-            reaclib_rates::rate_Co55_p_to_He4_Fe52_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Co55_He4_to_n_Cu58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co55);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co55);
-            }
-#endif
-            reaclib_rates::rate_Co55_He4_to_n_Cu58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co55_He4_to_p_Ni58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11827,48 +6444,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co56_p_to_n_Ni56_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Co56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co56);
-            }
-#endif
-            reaclib_rates::rate_Co56_p_to_n_Ni56_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Co56_p_to_He4_Fe53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Co56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co56);
-            }
-#endif
-            reaclib_rates::rate_Co56_p_to_He4_Fe53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Co56_He4_to_n_Cu59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co56);
-            }
-#endif
-            reaclib_rates::rate_Co56_He4_to_n_Cu59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co56_He4_to_p_Ni59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11892,22 +6467,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co57_p_to_n_Ni57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Co57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co57);
-            }
-#endif
-            reaclib_rates::rate_Co57_p_to_n_Ni57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co57_p_to_He4_Fe54_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11921,22 +6480,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co57_He4_to_n_Cu60_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co57);
-            }
-#endif
-            reaclib_rates::rate_Co57_He4_to_n_Cu60_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co57_He4_to_p_Ni60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11960,22 +6503,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co58_p_to_n_Ni58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Co58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co58);
-            }
-#endif
-            reaclib_rates::rate_Co58_p_to_n_Ni58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co58_p_to_He4_Fe55_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -11989,48 +6516,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co58_He4_to_n_Cu61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co58);
-            }
-#endif
-            reaclib_rates::rate_Co58_He4_to_n_Cu61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Co58_He4_to_p_Ni61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co58);
-            }
-#endif
-            reaclib_rates::rate_Co58_He4_to_p_Ni61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Co59_p_to_n_Ni59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Co59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Co59);
-            }
-#endif
-            reaclib_rates::rate_Co59_p_to_n_Ni59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Co59_p_to_He4_Fe56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12044,35 +6529,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Co59_He4_to_n_Cu62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co59);
-            }
-#endif
-            reaclib_rates::rate_Co59_He4_to_n_Cu62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Co59_He4_to_p_Ni62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Co59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Co59);
-            }
-#endif
-            reaclib_rates::rate_Co59_He4_to_p_Ni62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni56_n_to_p_Co56_reaclib
             reaclib_rates::rate_Ni56_n_to_p_Co56_reaclib(rate_eval, tfactors);
         }
@@ -12083,48 +6539,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ni56_p_to_He4_Co53_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni56);
-            }
-#endif
-            reaclib_rates::rate_Ni56_p_to_He4_Co53_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni56_He4_to_n_Zn59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni56);
-            }
-#endif
-            reaclib_rates::rate_Ni56_He4_to_n_Zn59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni56_He4_to_p_Cu59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni56);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni56);
-            }
-#endif
-            reaclib_rates::rate_Ni56_He4_to_p_Cu59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni57_n_to_p_Co57_reaclib
             reaclib_rates::rate_Ni57_n_to_p_Co57_reaclib(rate_eval, tfactors);
         }
@@ -12135,61 +6549,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ni57_p_to_n_Cu57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni57);
-            }
-#endif
-            reaclib_rates::rate_Ni57_p_to_n_Cu57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni57_p_to_He4_Co54_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni57);
-            }
-#endif
-            reaclib_rates::rate_Ni57_p_to_He4_Co54_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni57_He4_to_n_Zn60_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni57);
-            }
-#endif
-            reaclib_rates::rate_Ni57_He4_to_n_Zn60_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni57_He4_to_p_Cu60_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni57);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni57);
-            }
-#endif
-            reaclib_rates::rate_Ni57_He4_to_p_Cu60_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni58_n_to_p_Co58_reaclib
             reaclib_rates::rate_Ni58_n_to_p_Co58_reaclib(rate_eval, tfactors);
         }
@@ -12200,61 +6559,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ni58_p_to_n_Cu58_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni58);
-            }
-#endif
-            reaclib_rates::rate_Ni58_p_to_n_Cu58_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni58_p_to_He4_Co55_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni58);
-            }
-#endif
-            reaclib_rates::rate_Ni58_p_to_He4_Co55_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni58_He4_to_n_Zn61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni58);
-            }
-#endif
-            reaclib_rates::rate_Ni58_He4_to_n_Zn61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni58_He4_to_p_Cu61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni58);
-            }
-#endif
-            reaclib_rates::rate_Ni58_He4_to_p_Cu61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni59_n_to_p_Co59_reaclib
             reaclib_rates::rate_Ni59_n_to_p_Co59_reaclib(rate_eval, tfactors);
         }
@@ -12265,142 +6569,16 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ni59_p_to_n_Cu59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni59);
-            }
-#endif
-            reaclib_rates::rate_Ni59_p_to_n_Cu59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni59_p_to_He4_Co56_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni59);
-            }
-#endif
-            reaclib_rates::rate_Ni59_p_to_He4_Co56_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni59_He4_to_n_Zn62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni59);
-            }
-#endif
-            reaclib_rates::rate_Ni59_He4_to_n_Zn62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni59_He4_to_p_Cu62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni59);
-            }
-#endif
-            reaclib_rates::rate_Ni59_He4_to_p_Cu62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni60_n_to_He4_Fe57_reaclib
             reaclib_rates::rate_Ni60_n_to_He4_Fe57_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ni60_p_to_n_Cu60_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni60);
-            }
-#endif
-            reaclib_rates::rate_Ni60_p_to_n_Cu60_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni60_p_to_He4_Co57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni60);
-            }
-#endif
-            reaclib_rates::rate_Ni60_p_to_He4_Co57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni60_He4_to_n_Zn63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni60);
-            }
-#endif
-            reaclib_rates::rate_Ni60_He4_to_n_Zn63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni60_He4_to_p_Cu63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni60);
-            }
-#endif
-            reaclib_rates::rate_Ni60_He4_to_p_Cu63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni61_n_to_He4_Fe58_reaclib
             reaclib_rates::rate_Ni61_n_to_He4_Fe58_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Ni61_p_to_n_Cu61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni61);
-            }
-#endif
-            reaclib_rates::rate_Ni61_p_to_n_Cu61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni61_p_to_He4_Co58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12414,48 +6592,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ni61_He4_to_n_Zn64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni61);
-            }
-#endif
-            reaclib_rates::rate_Ni61_He4_to_n_Zn64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni61_He4_to_p_Cu64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni61);
-            }
-#endif
-            reaclib_rates::rate_Ni61_He4_to_p_Cu64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni62_p_to_n_Cu62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni62);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni62);
-            }
-#endif
-            reaclib_rates::rate_Ni62_p_to_n_Cu62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ni62_p_to_He4_Co59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12469,74 +6605,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ni62_He4_to_n_Zn65_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni62);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni62);
-            }
-#endif
-            reaclib_rates::rate_Ni62_He4_to_n_Zn65_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni62_He4_to_p_Cu65_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni62);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni62);
-            }
-#endif
-            reaclib_rates::rate_Ni62_He4_to_p_Cu65_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni63_p_to_n_Cu63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni63);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni63);
-            }
-#endif
-            reaclib_rates::rate_Ni63_p_to_n_Cu63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni63_He4_to_n_Zn66_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Ni63);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Ni63);
-            }
-#endif
-            reaclib_rates::rate_Ni63_He4_to_n_Zn66_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Ni64_p_to_n_Cu64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ni64);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ni64);
-            }
-#endif
-            reaclib_rates::rate_Ni64_p_to_n_Cu64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu57_n_to_p_Ni57_reaclib
             reaclib_rates::rate_Cu57_n_to_p_Ni57_reaclib(rate_eval, tfactors);
         }
@@ -12570,22 +6638,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu58_He4_to_p_Zn61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu58);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu58);
-            }
-#endif
-            reaclib_rates::rate_Cu58_He4_to_p_Zn61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu59_n_to_p_Ni59_reaclib
             reaclib_rates::rate_Cu59_n_to_p_Ni59_reaclib(rate_eval, tfactors);
         }
@@ -12596,22 +6648,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu59_p_to_n_Zn59_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu59);
-            }
-#endif
-            reaclib_rates::rate_Cu59_p_to_n_Zn59_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu59_p_to_He4_Ni56_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12625,35 +6661,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu59_He4_to_n_Ga62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu59);
-            }
-#endif
-            reaclib_rates::rate_Cu59_He4_to_n_Ga62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cu59_He4_to_p_Zn62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu59);
-            }
-#endif
-            reaclib_rates::rate_Cu59_He4_to_p_Zn62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu60_n_to_p_Ni60_reaclib
             reaclib_rates::rate_Cu60_n_to_p_Ni60_reaclib(rate_eval, tfactors);
         }
@@ -12664,22 +6671,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu60_p_to_n_Zn60_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu60);
-            }
-#endif
-            reaclib_rates::rate_Cu60_p_to_n_Zn60_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu60_p_to_He4_Ni57_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12693,35 +6684,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu60_He4_to_n_Ga63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu60);
-            }
-#endif
-            reaclib_rates::rate_Cu60_He4_to_n_Ga63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cu60_He4_to_p_Zn63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu60);
-            }
-#endif
-            reaclib_rates::rate_Cu60_He4_to_p_Zn63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu61_n_to_p_Ni61_reaclib
             reaclib_rates::rate_Cu61_n_to_p_Ni61_reaclib(rate_eval, tfactors);
         }
@@ -12732,22 +6694,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu61_p_to_n_Zn61_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu61);
-            }
-#endif
-            reaclib_rates::rate_Cu61_p_to_n_Zn61_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu61_p_to_He4_Ni58_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12761,35 +6707,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu61_He4_to_n_Ga64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu61);
-            }
-#endif
-            reaclib_rates::rate_Cu61_He4_to_n_Ga64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Cu61_He4_to_p_Zn64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu61);
-            }
-#endif
-            reaclib_rates::rate_Cu61_He4_to_p_Zn64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu62_n_to_p_Ni62_reaclib
             reaclib_rates::rate_Cu62_n_to_p_Ni62_reaclib(rate_eval, tfactors);
         }
@@ -12800,22 +6717,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu62_p_to_n_Zn62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu62);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu62);
-            }
-#endif
-            reaclib_rates::rate_Cu62_p_to_n_Zn62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu62_p_to_He4_Ni59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12829,43 +6730,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu62_He4_to_p_Zn65_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu62);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu62);
-            }
-#endif
-            reaclib_rates::rate_Cu62_He4_to_p_Zn65_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu63_n_to_p_Ni63_reaclib
             reaclib_rates::rate_Cu63_n_to_p_Ni63_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Cu63_p_to_n_Zn63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu63);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu63);
-            }
-#endif
-            reaclib_rates::rate_Cu63_p_to_n_Zn63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu63_p_to_He4_Ni60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12879,43 +6748,11 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu63_He4_to_p_Zn66_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Cu63);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Cu63);
-            }
-#endif
-            reaclib_rates::rate_Cu63_He4_to_p_Zn66_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu64_n_to_p_Ni64_reaclib
             reaclib_rates::rate_Cu64_n_to_p_Ni64_reaclib(rate_eval, tfactors);
         }
 
         {
-<<<<<<< HEAD
-            // Cu64_p_to_n_Zn64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu64);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu64);
-            }
-#endif
-            reaclib_rates::rate_Cu64_p_to_n_Zn64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu64_p_to_He4_Ni61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12929,22 +6766,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Cu65_p_to_n_Zn65_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Cu65);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Cu65);
-            }
-#endif
-            reaclib_rates::rate_Cu65_p_to_n_Zn65_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Cu65_p_to_He4_Ni62_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -12968,22 +6789,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Zn59_He4_to_p_Ga62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Zn59);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn59);
-            }
-#endif
-            reaclib_rates::rate_Zn59_He4_to_p_Ga62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn60_n_to_p_Cu60_reaclib
             reaclib_rates::rate_Zn60_n_to_p_Cu60_reaclib(rate_eval, tfactors);
         }
@@ -12994,48 +6799,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Zn60_p_to_He4_Cu57_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Zn60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn60);
-            }
-#endif
-            reaclib_rates::rate_Zn60_p_to_He4_Cu57_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Zn60_He4_to_n_Ge63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Zn60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn60);
-            }
-#endif
-            reaclib_rates::rate_Zn60_He4_to_n_Ge63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Zn60_He4_to_p_Ga63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Zn60);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn60);
-            }
-#endif
-            reaclib_rates::rate_Zn60_He4_to_p_Ga63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn61_n_to_p_Cu61_reaclib
             reaclib_rates::rate_Zn61_n_to_p_Cu61_reaclib(rate_eval, tfactors);
         }
@@ -13059,35 +6822,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Zn61_He4_to_n_Ge64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Zn61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn61);
-            }
-#endif
-            reaclib_rates::rate_Zn61_He4_to_n_Ge64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // Zn61_He4_to_p_Ga64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_Zn61);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_Zn61);
-            }
-#endif
-            reaclib_rates::rate_Zn61_He4_to_p_Ga64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn62_n_to_p_Cu62_reaclib
             reaclib_rates::rate_Zn62_n_to_p_Cu62_reaclib(rate_eval, tfactors);
         }
@@ -13098,22 +6832,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Zn62_p_to_n_Ga62_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Zn62);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn62);
-            }
-#endif
-            reaclib_rates::rate_Zn62_p_to_n_Ga62_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn62_p_to_He4_Cu59_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13137,22 +6855,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Zn63_p_to_n_Ga63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Zn63);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn63);
-            }
-#endif
-            reaclib_rates::rate_Zn63_p_to_n_Ga63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn63_p_to_He4_Cu60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13176,22 +6878,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Zn64_p_to_n_Ga64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Zn64);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Zn64);
-            }
-#endif
-            reaclib_rates::rate_Zn64_p_to_n_Ga64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Zn64_p_to_He4_Cu61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13279,22 +6965,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ga63_p_to_n_Ge63_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ga63);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ga63);
-            }
-#endif
-            reaclib_rates::rate_Ga63_p_to_n_Ge63_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ga63_p_to_He4_Zn60_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13318,22 +6988,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // Ga64_p_to_n_Ge64_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_Ga64);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_Ga64);
-            }
-#endif
-            reaclib_rates::rate_Ga64_p_to_n_Ge64_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Ga64_p_to_He4_Zn61_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13367,22 +7021,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // d_p_to_n_p_p_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_d);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_d);
-            }
-#endif
-            reaclib_rates::rate_d_p_to_n_p_p_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // He3_He3_to_p_p_He4_reaclib
             amrex::Real log_scor {0.0_rt};
             amrex::Real dlog_scor_dT {0.0_rt};
@@ -13544,126 +7182,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // He4_p_p_to_He3_He3_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_p_p) + rate_eval.log_screen(k_He2_He4);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_p_p) + rate_eval.dlog_screen_dT(k_He2_He4);
-            }
-#endif
-            reaclib_rates::rate_He4_p_p_to_He3_He3_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_n_to_d_Li7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_n_to_d_Li7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_p_to_n_B8_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_p_to_n_B8_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_p_to_d_Be7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_p_to_d_Be7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // d_He4_He4_to_p_Be9_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_d_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_d_Be8);
-            }
-#endif
-            reaclib_rates::rate_d_He4_He4_to_p_Be9_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_He4_to_p_B11_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_He4_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_He4_Be8);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_He4_to_p_B11_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_p_n_to_He3_Li7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_p_n_to_He3_Li7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_p_n_to_p_Be9_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_Be8);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_p_n_to_p_Be9_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-            // He4_He4_p_p_to_He3_Be7_reaclib
-            amrex::Real log_scor {0.0_rt};
-            amrex::Real dlog_scor_dT {0.0_rt};
-#ifdef SCREENING
-            log_scor = rate_eval.log_screen(k_He4_He4) + rate_eval.log_screen(k_p_p) + rate_eval.log_screen(k_He2_Be8);
-            if constexpr (std::is_same_v<T, rate_derivs_t>) {
-                dlog_scor_dT = rate_eval.dlog_screen_dT(k_He4_He4) + rate_eval.dlog_screen_dT(k_p_p) + rate_eval.dlog_screen_dT(k_He2_Be8);
-            }
-#endif
-            reaclib_rates::rate_He4_He4_p_p_to_He3_Be7_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
-        }
-
-        {
-=======
->>>>>>> development
             // Na21_to_Ne21_electron_capture_weaktab
             tabular_weak_rates::rate_Na21_to_Ne21_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
         }
@@ -14503,8 +8021,6 @@ namespace rate_util {
             tabular_weak_rates::rate_p_to_n_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
         }
 
-<<<<<<< HEAD
-=======
         {
             // d_to_n_p_derived
             derived_rates::rate_d_to_n_p_derived(rate_eval, tfactors, pf_cache);
@@ -20534,7 +14050,6 @@ namespace rate_util {
             derived_rates::rate_He4_He4_p_p_to_He3_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
         }
 
->>>>>>> development
 
     }
 

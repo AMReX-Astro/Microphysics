@@ -49,8 +49,6 @@ namespace tabular_weak_rates {
         rate_eval.enuc_weak += C::n_A * Y(F17) * (table_values.enu + table_values.gamma);
     }
 
-<<<<<<< HEAD
-=======
     template <typename T>
     AMREX_GPU_DEVICE AMREX_INLINE
     void rate_O17_to_F17_beta_neg_weaktab(T& rate_eval, const amrex::Real temp, const amrex::Real log_temp, const amrex::Real rho, const amrex::Real rhoy, const amrex::Real log_rhoy, const amrex::Array1D<amrex::Real, 1, NumSpec>& Y) {
@@ -83,6 +81,5 @@ namespace tabular_weak_rates {
     }
 
 
->>>>>>> development
 }
 #endif

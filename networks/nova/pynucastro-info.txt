@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-pynucastro version: 3.2.0-100-g8848f5226
-=======
-pynucastro version: 3.2.0-20-g84f0ad0c3
->>>>>>> development
+pynucastro version: 3.2.0-105-g13b2636b8
 
 Network summary
 ---------------
@@ -12,20 +8,6 @@ Network summary
 
   NSE compatible? False
 
-<<<<<<< HEAD
-  total number of rates: 31
-
-  rates explicitly connecting nuclei: 31
-  hidden rates: 0
-
-  reaclib rates: 31
-  starlib rates: 0
-  temperature tabular rates: 0
-  weak tabular rates: 0
-  beta-limited rates: 0
-  approximate rates: 0
-  derived rates: 0
-=======
   total number of rates: 55
 
   rates explicitly connecting nuclei: 55
@@ -38,7 +20,6 @@ Network summary
   beta-limited rates: 0
   approximate rates: 0
   derived rates: 23
->>>>>>> development
   branched rates: 0
   modified rates: 0
   custom rates: 0

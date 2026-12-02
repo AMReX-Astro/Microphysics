@@ -97,8 +97,6 @@ namespace derived_rates {
         }
     }
 
-<<<<<<< HEAD
-=======
     template <typename T>
     AMREX_GPU_DEVICE AMREX_INLINE
     void rate_He4_to_d_d_derived(T& rate_eval, const tf_t& tfactors, [[maybe_unused]] part_fun::pf_cache_t& pf_cache) {
@@ -2273,6 +2271,5 @@ namespace derived_rates {
     }
 
 
->>>>>>> development
 }
 #endif

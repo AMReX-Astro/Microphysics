@@ -719,14 +719,6 @@ void get_ydot_weak(const burn_t& state,
     [[maybe_unused]] const amrex::Real rhoy = state.rho * state.y_e;
 
     const tf_t tfactors = evaluate_tfactors(state.T);
-<<<<<<< HEAD
-=======
-
-    // fill only the weak rates
-    rate_util::fill_weak_rates(tfactors, state.T, state.rho, rhoy, Y, rate_eval);
-
-    // assemble Ydot for just the weak rate evolution
->>>>>>> development
 
     // get screening terms for weak rates only
 #ifdef SCREENING
@@ -751,15 +743,12 @@ void get_ydot_weak(const burn_t& state,
     }
 #endif
 
-<<<<<<< HEAD
 
     // fill only the weak rates
     rate_util::fill_weak_rates(tfactors, state.T, state.rho, rhoy, Y, rate_eval);
 
     // assemble Ydot for just the weak rate evolution
 
-=======
->>>>>>> development
     const auto& screened_rates = rate_eval.screened_rates;
 
     ydot_nuc(H1) =
@@ -1360,11 +1349,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
         }
         {
-            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
-        }
-        {
             const amrex::Real flux = -screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
@@ -1398,6 +1382,11 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = 2.0*screened_rates(k_Be7_He3_to_p_p_He4_He4_reaclib)*Y(Be7)*Y(He3)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He3_Be7));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He3_Be7));
+        }
+        {
+            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -1814,11 +1803,6 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_O18));
         }
         {
-            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
-            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
-            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
-        }
-        {
             const amrex::Real flux = screened_rates(k_F18_p_to_He4_O15_reaclib)*Y(F18)*Y(H1)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_p_F18));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F18));
@@ -1857,6 +1841,11 @@ void jac_nuc(const burn_t& state,
             const amrex::Real flux = -0.5*screened_rates(k_He4_He4_He4_to_C12_reaclib)*amrex::Math::powi<3>(Y(He4))*amrex::Math::powi<2>(state.rho);
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_He4) + rate_eval.dlog_screen_dYe(k_He4_Be8));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_He4) + rate_eval.dlog_screen_dS2(k_He4_Be8));
+        }
+        {
+            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
+            dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
+            dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
         }
         for (int jcol = 1; jcol <= NumSpec; ++jcol) {
             const amrex::Real Z = zion[jcol-1];
@@ -3165,7 +3154,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_O14));
         }
         {
-            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
+            const amrex::Real flux = -screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
         }
@@ -3602,7 +3591,7 @@ void jac_nuc(const burn_t& state,
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_p_F19));
         }
         {
-            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_reaclib)*Y(F17)*Y(He4)*state.rho;
+            const amrex::Real flux = screened_rates(k_F17_He4_to_p_Ne20_derived)*Y(F17)*Y(He4)*state.rho;
             dscreen_ydot_dYe += flux * (rate_eval.dlog_screen_dYe(k_He4_F17));
             dscreen_ydot_dS2 += flux * (rate_eval.dlog_screen_dS2(k_He4_F17));
         }

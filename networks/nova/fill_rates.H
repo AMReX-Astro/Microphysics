@@ -44,13 +44,10 @@ namespace rate_util {
 
         // rates are filled in a topologically-sorted order
 
-<<<<<<< HEAD
-=======
         part_fun::pf_cache_t pf_cache{};
 
         pf_cache.index_temp_array_1 = interp_net::find_index(tfactors.T9, part_fun::temp_array_1);
 
->>>>>>> development
         {
             // N13_to_C13_beta_pos_reaclib
             reaclib_rates::rate_N13_to_C13_beta_pos_reaclib(rate_eval, tfactors);
@@ -67,14 +64,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // F17_to_O17_beta_pos_reaclib
-            reaclib_rates::rate_F17_to_O17_beta_pos_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
@@ -417,8 +406,6 @@ namespace rate_util {
             reaclib_rates::rate_He4_He4_He4_to_C12_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
         }
 
-<<<<<<< HEAD
-=======
         {
             // F17_to_O17_electron_capture_weaktab
             tabular_weak_rates::rate_F17_to_O17_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
@@ -616,7 +603,6 @@ namespace rate_util {
             derived_rates::rate_He4_He4_p_p_to_He3_Be7_derived(rate_eval, tfactors, log_scor, dlog_scor_dT, pf_cache);
         }
 
->>>>>>> development
 
     }
 
@@ -660,14 +646,6 @@ namespace rate_util {
         }
 
         {
-<<<<<<< HEAD
-            // F17_to_O17_beta_pos_reaclib
-            reaclib_rates::rate_F17_to_O17_beta_pos_reaclib(rate_eval, tfactors);
-        }
-
-        {
-=======
->>>>>>> development
             // B8_to_He4_He4_beta_pos_reaclib
             reaclib_rates::rate_B8_to_He4_He4_beta_pos_reaclib(rate_eval, tfactors);
         }
@@ -711,8 +689,6 @@ namespace rate_util {
             reaclib_rates::rate_He3_p_to_He4_beta_pos_reaclib(rate_eval, tfactors, log_scor, dlog_scor_dT);
         }
 
-<<<<<<< HEAD
-=======
         {
             // F17_to_O17_electron_capture_weaktab
             tabular_weak_rates::rate_F17_to_O17_electron_capture_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
@@ -723,7 +699,6 @@ namespace rate_util {
             tabular_weak_rates::rate_O17_to_F17_beta_neg_weaktab(rate_eval, temp, log_temp, rho, rhoy, log_rhoy, Y);
         }
 
->>>>>>> development
 
     }
 

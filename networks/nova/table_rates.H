@@ -17,11 +17,7 @@ using namespace amrex::literals;
 // Table is expected to be in terms of dens*ye and temp (logarithmic, cgs units)
 // Table energy units are expected in terms of ergs
 
-<<<<<<< HEAD
-constexpr int num_tables = 0;
-=======
 constexpr int num_tables = 2;
->>>>>>> development
 
 enum TableVars : std::uint8_t
 {
