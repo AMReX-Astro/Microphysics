@@ -106,7 +106,6 @@ For most integrators this algebraic change should not affect the output
 to more than roundoff, but the option is included to allow for some
 different integration approaches in the future.
 
-This option currently does not work with the ForwardEuler or QSS integrators.
 
 Timestep selection
 ==================
