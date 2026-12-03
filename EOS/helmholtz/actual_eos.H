@@ -19,7 +19,6 @@
 #include <eos_type.H>
 #include <eos_data.H>
 #include <actual_eos_data.H>
-#include <eos_inversion.H>
 #include <cmath>
 #include <vector>
 
