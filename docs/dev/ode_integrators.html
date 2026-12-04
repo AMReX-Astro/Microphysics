@@ -225,12 +225,15 @@ internal energy that the integrator sees by the initial value of
 simplified-SDC.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>For the <code class="docutils literal notranslate"><span class="pre">RKC</span></code> integrator, this is enabled by default.</p>
+<p>For the <code class="docutils literal notranslate"><span class="pre">RKC</span></code> and <code class="docutils literal notranslate"><span class="pre">Rosenbrock</span></code> integrators, this is enabled by default.</p>
 </div>
 <p>For most integrators this algebraic change should not affect the output
 to more than roundoff, but the option is included to allow for some
 different integration approaches in the future.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
 <p>This option currently does not work with the ForwardEuler or QSS integrators.</p>
+</div>
 </section>
 <section id="timestep-selection">
 <h2>Timestep selection<a class="headerlink" href="#timestep-selection" title="Link to this heading"></a></h2>
