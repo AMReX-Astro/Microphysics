@@ -100,7 +100,7 @@ simplified-SDC.
 
 .. note::
 
-   For the ``RKC`` integrator, this is enabled by default.
+   For the ``RKC`` and ``Rosenbrock`` integrators, this is enabled by default.
 
 For most integrators this algebraic change should not affect the output
 to more than roundoff, but the option is included to allow for some
