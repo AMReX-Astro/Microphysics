@@ -1,4 +1,4 @@
-pynucastro version: 3.2.0-20-g84f0ad0c3
+pynucastro version: 3.2.0-105-g13b2636b8
 
 Network summary
 ---------------
