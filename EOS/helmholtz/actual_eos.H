@@ -45,6 +45,8 @@
 // references: cox & giuli chapter 24 ; timmes & swesty apj 1999
 
 constexpr std::string_view eos_name = "helmholtz";
+constexpr bool EOS_NEEDS_INVERSION{true};
+
 
 // quintic hermite polynomial functions
 // psi0 and its derivatives
@@ -861,72 +863,51 @@ void finalize_state (I input, T& state,
 
     if (input_is_constant) {
 
-       if (input == eos_input_rh) {  // NOLINT(bugprone-branch-clone)
-
-           if constexpr (has_enthalpy<T>) {
-               state.h = v_want;
-           }
-
-       }
-       else if (input == eos_input_tp) {  // NOLINT(bugprone-branch-clone)
-
-           if constexpr (has_pressure<T>) {
-               state.p = v_want;
-           }
-
-       }
-       else if (input == eos_input_rp) {
-
-           if constexpr (has_pressure<T>) {
-               state.p = v_want;
-           }
-
-       }
-       else if (input == eos_input_re) {
-
-           if constexpr (has_energy<T>) {
-               state.e = v_want;
-           }
-
-       }
-       else if (input == eos_input_ps) {
-
-           if constexpr (has_pressure<T>) {
-               state.p = v1_want;
-           }
-           if constexpr (has_entropy<T>) {
-               state.s = v2_want;
-           }
-
-       }
-       else if (input == eos_input_ph) {
-
-           if constexpr (has_pressure<T>) {
-               state.p = v1_want;
-           }
-           if constexpr (has_enthalpy<T>) {
-               state.h = v2_want;
-           }
-
-       }
-       else if (input == eos_input_th) {
-
-           if constexpr (has_enthalpy<T>) {
-               state.h = v_want;
-           }
-
-       }
-
+        if (input == eos_input_rh) {  // NOLINT(bugprone-branch-clone)
+            if constexpr (has_enthalpy<T>) {
+                state.h = v_want;
+            }
+        } else if (input == eos_input_tp) {  // NOLINT(bugprone-branch-clone)
+            if constexpr (has_pressure<T>) {
+                state.p = v_want;
+            }
+        } else if (input == eos_input_rp) {
+            if constexpr (has_pressure<T>) {
+                state.p = v_want;
+            }
+        } else if (input == eos_input_re) {
+            if constexpr (has_energy<T>) {
+                state.e = v_want;
+            }
+        } else if (input == eos_input_ps) {
+            if constexpr (has_pressure<T>) {
+                state.p = v1_want;
+            }
+            if constexpr (has_entropy<T>) {
+                state.s = v2_want;
+            }
+        } else if (input == eos_input_ph) {
+            if constexpr (has_pressure<T>) {
+                state.p = v1_want;
+            }
+            if constexpr (has_enthalpy<T>) {
+                state.h = v2_want;
+            }
+        } else if (input == eos_input_th) {
+            if constexpr (has_enthalpy<T>) {
+                state.h = v_want;
+            }
+        }
     }
+
+
 }
 
 
 template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void apply_eos(T& state)
+void actual_eos(T& state)
 {
-
-    using namespace helmholtz;
 
     // Radiation must come first since it initializes the
     // state instead of adding to it.
@@ -937,16 +918,6 @@ void apply_eos(T& state)
     if (do_coulomb) {
         apply_coulomb_corrections(state);
     }
-}
-
-
-template <typename I, typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void actual_eos (I input, T& state)
-{
-    static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
-
-    invert_eos(input, state);
 
 }
 
