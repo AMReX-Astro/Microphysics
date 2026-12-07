@@ -915,7 +915,7 @@ void actual_eos(T& state)
     apply_radiation(state);
     apply_ions(state);
     apply_electrons(state);
-    if (do_coulomb) {
+    if (helmholtz::do_coulomb) {
         apply_coulomb_corrections(state);
     }
 
