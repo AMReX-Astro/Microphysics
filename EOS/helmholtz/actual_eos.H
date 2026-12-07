@@ -824,6 +824,7 @@ void apply_coulomb_corrections (T& state)
 
 
 template <typename I, EOSState T>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void finalize_state (I input, T& state,
                      amrex::Real v_want, amrex::Real v1_want, amrex::Real v2_want)
 {
