@@ -16,6 +16,7 @@
 // (gamma = 5/3).
 
 constexpr std::string_view eos_name = "gamma_law";
+constexpr bool EOS_NEEDS_INVERSION{};
 
 inline
 void actual_eos_init() {

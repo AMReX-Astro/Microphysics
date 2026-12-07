@@ -1,5 +1,5 @@
-Initializing AMReX (26.04-96-g21b2deea3233)...
-AMReX (26.04-96-g21b2deea3233) initialized
+Initializing AMReX (26.11-57-g0e6a903f8036)...
+AMReX (26.11-57-g0e6a903f8036) initialized
 starting the single zone burn...
 Maximum Time (s): 0.01
 State Density (g/cm^3): 1000000
@@ -33,41 +33,41 @@ RHS at t = 0
   Ni56 3.938787868e-40
 ------------------------------------
 successful? 1
- - Hnuc = 8.559157083e+18
- - added e = 8.559157083e+16
+ - Hnuc = 8.55915709e+18
+ - added e = 8.55915709e+16
  - final T = 1516461213
 ------------------------------------
 e initial = 1.284393683e+17
 e final =   2.140309392e+17
 ------------------------------------
 new mass fractions: 
-He4 0.8760688621
+He4 0.876068862
 C12 0.1064064626
-O16 0.0001403261505
-Ne20 8.129222053e-05
-Mg24 0.000297218442
-Si28 0.01113102526
-S32 0.005302198622
-Ar36 0.0005664412981
-Ca40 6.171246879e-06
-Ti44 2.042378765e-09
-Cr48 3.372233427e-14
-Fe52 6.090017275e-17
-Ni56 6.550908082e-23
+O16 0.0001403261514
+Ne20 8.12922204e-05
+Mg24 0.0002972184428
+Si28 0.01113102521
+S32 0.005302198731
+Ar36 0.0005664413507
+Ca40 6.171248434e-06
+Ti44 2.042379648e-09
+Cr48 3.372235414e-14
+Fe52 7.430366882e-20
+Ni56 1.285448803e-26
 ------------------------------------
 species creation rates: 
-omegadot(He4): -12.39311379
+omegadot(He4): -12.3931138
 omegadot(C12): 10.64064626
-omegadot(O16): 0.01403261505
-omegadot(Ne20): 0.008129222053
-omegadot(Mg24): 0.0297218442
-omegadot(Si28): 1.113102526
-omegadot(S32): 0.5302198622
-omegadot(Ar36): 0.05664412981
-omegadot(Ca40): 0.0006171246879
-omegadot(Ti44): 2.042378765e-07
-omegadot(Cr48): 3.372233427e-12
-omegadot(Fe52): 6.090017275e-15
-omegadot(Ni56): 6.550907982e-21
+omegadot(O16): 0.01403261514
+omegadot(Ne20): 0.00812922204
+omegadot(Mg24): 0.02972184428
+omegadot(Si28): 1.113102521
+omegadot(S32): 0.5302198731
+omegadot(Ar36): 0.05664413507
+omegadot(Ca40): 0.0006171248434
+omegadot(Ti44): 2.042379648e-07
+omegadot(Cr48): 3.372235414e-12
+omegadot(Fe52): 7.430366882e-18
+omegadot(Ni56): 1.285348803e-24
 number of steps taken: 100
-AMReX (26.04-96-g21b2deea3233) finalized
+AMReX (26.11-57-g0e6a903f8036) finalized

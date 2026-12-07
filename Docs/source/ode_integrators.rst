@@ -100,13 +100,15 @@ simplified-SDC.
 
 .. note::
 
-   For the ``RKC`` integrator, this is enabled by default.
+   For the ``RKC`` and ``Rosenbrock`` integrators, this is enabled by default.
 
 For most integrators this algebraic change should not affect the output
 to more than roundoff, but the option is included to allow for some
 different integration approaches in the future.
 
-This option currently does not work with the ForwardEuler or QSS integrators.
+.. important::
+
+   This option currently does not work with the ForwardEuler or QSS integrators.
 
 Timestep selection
 ==================

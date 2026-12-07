@@ -10,6 +10,7 @@
 #include <string_view>
 
 constexpr std::string_view eos_name = "breakout";
+constexpr bool EOS_NEEDS_INVERSION{};
 
 inline
 void actual_eos_init ()
