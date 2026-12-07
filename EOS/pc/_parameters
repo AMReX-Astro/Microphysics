@@ -1,0 +1,7 @@
+@namespace: eos
+
+# Density target for radiation pressure smoothing (negative means smoothing is disabled)
+prad_limiter_rho_c                  real               -1.0e0
+
+# Density gradient for radiation pressure smoothing (negative means smoothing is disabled)
+prad_limiter_delta_rho              real               -1.0e0

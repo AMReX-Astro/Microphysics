@@ -2578,8 +2578,8 @@ void actual_eos_init ()
     // limits are numerical guardrails, not a physical validity envelope.
     EOSData::mindens = 1.e-19_rt;
     EOSData::maxdens = 1.e15_rt;
-    EOSData::mintemp = eos_rp::pc_min_temp;
-    EOSData::maxtemp = eos_rp::pc_max_temp;
+    EOSData::mintemp = 1.e3_rt;  // needs to be double checked
+    EOSData::maxtemp = 1.e10_rt;  // needs to be double checked
     EOSData::minx = 0.0_rt;
     if (!std::isfinite(EOSData::mintemp) || !std::isfinite(EOSData::maxtemp) ||
         EOSData::mintemp <= 0.0_rt || EOSData::maxtemp < EOSData::mintemp) {
