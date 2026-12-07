@@ -118,6 +118,7 @@
 // 04.03.21 - corrected SUBFERMJ: defined parameter EPS (was undefined).
 
 const std::string eos_name = "pc";
+constexpr bool EOS_NEEDS_INVERSION{true};
 
 // Inverse Fermi integral with q=1/2
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -2551,15 +2552,23 @@ void melange9 (EOSState& state)
 
 }
 
+
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void actual_eos (I input, T& state)
+void finalize_state (I input, T& state,
+                     amrex::Real v_want, amrex::Real v1_want, amrex::Real v2_want)
 {
-    static_assert(std::is_same<I, eos_input_t>::value, "input must be an eos_input_t");
 
-    if (input == eos_input_rt) {
-        melange9(state);
-    }
+    // nothing to do here
+
+}
+
+
+template <typename T>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void actual_eos (T& state)
+{
+    melange9(state);
 }
 
 AMREX_INLINE
@@ -2569,8 +2578,8 @@ void actual_eos_init ()
     // limits are numerical guardrails, not a physical validity envelope.
     EOSData::mindens = 1.e-19_rt;
     EOSData::maxdens = 1.e15_rt;
-    EOSData::mintemp = eos_rp::pc_min_temp;
-    EOSData::maxtemp = eos_rp::pc_max_temp;
+    EOSData::mintemp = 1.e3_rt;  // needs to be double checked
+    EOSData::maxtemp = 1.e10_rt;  // needs to be double checked
     EOSData::minx = 0.0_rt;
     if (!std::isfinite(EOSData::mintemp) || !std::isfinite(EOSData::maxtemp) ||
         EOSData::mintemp <= 0.0_rt || EOSData::maxtemp < EOSData::mintemp) {
