@@ -1,5 +1,48 @@
 # Changelog
 
+## 26.12
+
+  * networks
+
+    * update `nova` and `nova-li` to use detailed-balance reverse rates
+      (#1962)
+    * update `sn160` to be NSE compatible (#2050)
+
+  * integrators
+
+    * Rosenbrock: small optimizations (#2084)
+    * Rosenbrock: specalize stage loops at compile time (#2121)
+    * Rosenbrock: add `reject_scale` to stage rejection logic (#2119)
+    * RKC: remove unnecessary copies (#2138)
+    * RKC: fix two issues with Gershgorin circle theorem (#2139)
+    * fix typo in comment (#2142)
+
+  * NSE
+
+    * use monotonic cubic Hermite interpolation for NSE table (#2092)
+    * fix derivatives of NSE table when doing trilinear (#2110)
+    * fix fallback from NSE Newton-Raphson solver (#2145)
+    * add a check on NSE EOS convergence (#2148)
+
+  * docs
+
+    * add documentation on `SMALL_X_SAFE` and `small_x` (#2123)
+    * update the burn failure docs (#2133)
+
+  * infrastructure
+
+    * make clang-tidy recognize .H as a header (#1521)
+    * update `AGENTS.md` about compile-time generated headers (#2118)
+    * general makefile fixes for robustness (#2131)
+    * use GNU make target groups for auto-generated source (#2132)
+    * linkcheck fixes (#2135)
+    * add concurrency groups to CI (#2136)
+
+  * other
+
+    * remove the chemistry networks and support.  Quokka will
+      distribute these directly now (#2129)
+
 ## 26.11
 
   * eos
@@ -35,13 +78,10 @@
 
   * docs
 
-    * correct the default RKC spectral-radius estimator and document how to
-      select the power method (PR pending)
     * fix energy generation rate notation (#2107)
 
   * infrastructure
 
-    * generate runtime parameter files with a grouped GNU make target so missing outputs are recreated
     * clean up workflow files (#2103)
     * revert some CI to ubuntu-24.04 (#2122)
 

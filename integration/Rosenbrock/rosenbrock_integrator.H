@@ -187,7 +187,7 @@ bool valid_integrator_state ([[maybe_unused]] amrex::Real time, [[maybe_unused]]
             return false;
         }
 
-        if (! integrator_rp::use_number_densities && y(n) > 1.0_rt) {
+        if (y(n) > 1.0_rt) {
             return false;
         }
     }
@@ -371,9 +371,6 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     const amrex::Real hmax = amrex::min(integrator_rp::ode_max_dt,
                                         std::abs(rstate.tout - rstate.t));
     amrex::Real h = amrex::min(std::abs(rstate.dt), hmax) * posneg;
-    if (std::abs(h) <= 10.0_rt * std::numeric_limits<amrex::Real>::epsilon()) {
-        h = 1.e-6_rt * posneg;
-    }
 
     bool reject = false;
     bool last = false;
@@ -415,9 +412,15 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
         }
 
         hopt = h;
+        const amrex::Real remaining = rstate.tout - x;
         if ((x + h * (1.0_rt + timestep_safety_factor) - rstate.tout) * posneg >= 0.0_rt) {
-            h = rstate.tout - x;
-            last = true;
+            if (std::abs(remaining) <= hmax) {
+                h = remaining;
+                last = true;
+            } else {
+                // Split the remaining interval to avoid a tiny final step.
+                h = posneg * amrex::min(std::abs(h), 0.5_rt * std::abs(remaining));
+            }
         }
 
 #ifdef NSE
