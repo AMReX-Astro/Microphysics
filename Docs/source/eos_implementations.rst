@@ -120,6 +120,17 @@ The following runtime parameters affect the EOS:
   via a $\tanh$ profile to zero over a scale
   ``eos.prad_limiter_delta_rho``.
 
+The figure below shows $\Gamma_1$ in the density-temperature plane.
+
+.. image:: helmholtz_eos_gam1.png
+   :align: center
+
+Coulomb corrections push it above 5/3 at high density / low
+temperatures and electron-positron pairs push it below 4/3 at low
+density / high temperatures.  The feature around $\log_{10}\rho \sim 2$
+and low temperature is an artifact of the effect of Coulomb corrections
+becoming invalid (:math:`P_\mathrm{Coul} \sim P_\mathrm{ion} + P_e + P_\gamma`).
+
 We thank Frank Timmes for permitting us to modify his code and
 publicly release it in this repository.
 
