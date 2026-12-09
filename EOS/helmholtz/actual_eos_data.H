@@ -14,15 +14,15 @@ namespace helmholtz
 
     // for the tables
 
-    constexpr int imax = 541;
-    constexpr int jmax = 201;
+    constexpr int imax = 1101;
+    constexpr int jmax = 421;
 
     constexpr amrex::Real tlo   = 3.0e0_rt;
-    constexpr amrex::Real thi   = 13.0e0_rt;
+    constexpr amrex::Real thi   = 11.4e0_rt;
     constexpr amrex::Real tstp  = (thi - tlo) / (static_cast<amrex::Real>(jmax-1));
     constexpr amrex::Real tstpi = 1.0e0_rt / tstp;
-    constexpr amrex::Real dlo   = -12.0e0_rt;
-    constexpr amrex::Real dhi   = 15.0e0_rt;
+    constexpr amrex::Real dlo   = -10.0e0_rt;
+    constexpr amrex::Real dhi   = 12.0e0_rt;
     constexpr amrex::Real dstp  = (dhi - dlo) / (static_cast<amrex::Real>(imax-1));
     constexpr amrex::Real dstpi = 1.0e0_rt / dstp;
 

@@ -19,6 +19,7 @@
 #include <eos_type.H>
 #include <eos_data.H>
 #include <actual_eos_data.H>
+#include <eos_inversion.H>
 #include <cmath>
 #include <vector>
 
@@ -367,6 +368,7 @@ void apply_electrons (T& state)
     amrex::Real x       = din * din;
     amrex::Real pele    = x * df_d;
     amrex::Real dpepdt  = x * df_dt;
+
     [[maybe_unused]] amrex::Real dpepda{};
     [[maybe_unused]] amrex::Real dpepdz{};
     if constexpr (has_pressure<T>) {
@@ -907,19 +909,13 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void actual_eos(T& state)
 {
 
-    // this interface always uses rho, T as inputs.  It is
-    // meant to be called via apply_eos defined in eos_inversion.H
-    // to manage the Newton iterations.
-
-    using namespace helmholtz;
-
     // Radiation must come first since it initializes the
     // state instead of adding to it.
 
     apply_radiation(state);
     apply_ions(state);
     apply_electrons(state);
-    if (do_coulomb) {
+    if (helmholtz::do_coulomb) {
         apply_coulomb_corrections(state);
     }
 
@@ -965,14 +961,15 @@ void actual_eos_init ()
 
         // open the table
         std::ifstream table;
-        table.open("helm_table.dat");
+        table.open("helm_table_p128_q400.dat");
 
         if (!table.is_open()) {
             // the table was not present or we could not open it; abort
-            amrex::Error("helm_table.dat could not be opened");
+            amrex::Error("helm_table_p128_q400.dat could not be opened");
         }
 
         std::string line;
+        std::istringstream data;
 
         // read in the free energy table
         int idx = 0;
@@ -980,9 +977,10 @@ void actual_eos_init ()
             for (int i = 0; i < imax; ++i) {
                 std::getline(table, line);
                 if (line.empty()) {
-                    amrex::Error("Error reading free energy from helm_table.dat");
+                    amrex::Error("Error reading free energy from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> f_local[idx] >> f_local[idx+3] >> f_local[idx+1]
                      >> f_local[idx+4] >> f_local[idx+2] >> f_local[idx+5]
                      >> f_local[idx+6] >> f_local[idx+7] >> f_local[idx+8];
@@ -996,9 +994,10 @@ void actual_eos_init ()
             for (int i = 0; i < imax; ++i) {
                 std::getline(table, line);
                 if (line.empty()) {
-                    amrex::Error("Error reading pressure derivative from helm_table.dat");
+                    amrex::Error("Error reading pressure derivative from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> dpdf_local[idx] >> dpdf_local[idx+2]
                      >> dpdf_local[idx+1] >> dpdf_local[idx+3];
                 idx += 4;
@@ -1011,9 +1010,10 @@ void actual_eos_init ()
             for (int i = 0; i < imax; ++i) {
                 std::getline(table, line);
                 if (line.empty()) {
-                    amrex::Error("Error reading electron chemical potential from helm_table.dat");
+                    amrex::Error("Error reading electron chemical potential from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> ef_local[idx] >> ef_local[idx+2]
                      >> ef_local[idx+1] >> ef_local[idx+3];
                 idx += 4;
@@ -1026,9 +1026,10 @@ void actual_eos_init ()
             for (int i = 0; i < imax; ++i) {
                 std::getline(table, line);
                 if (line.empty()) {
-                    amrex::Error("Error reading number density from helm_table.dat");
+                    amrex::Error("Error reading number density from helm_table_p128_q400.dat");
                 }
-                std::istringstream data(line);
+                data.clear();
+                data.str(line);
                 data >> xf_local[idx] >> xf_local[idx+2]
                      >> xf_local[idx+1] >> xf_local[idx+3];
                 idx += 4;
