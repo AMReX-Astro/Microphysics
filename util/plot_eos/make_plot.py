@@ -39,25 +39,28 @@ def doit(datafile):
                    origin="lower",
                    extent=[rhos.min(), rhos.max(), Ts.min(), Ts.max()])
 
-    ax.set_xlabel(r"$\rho$ [g/cm$^3$]")
-    ax.set_ylabel("T [K]")
+    ax.set_xlabel(r"$\log_{10}(\rho)$ [g/cm$^3$]")
+    ax.set_ylabel(r"$\log_{10}(T)$ [K]")
 
     orientation = "horizontal" if nrho > nT else "vertical"
 
     label = varname
+    if varname == "gam1":
+        label = r"$\Gamma_1$"
+
     if logged:
-        label = f"log10({label})"
+        label = rf"$\log_{{10}}$({label})"
 
     fig.colorbar(im, ax=ax, label=label, orientation=orientation)
 
     aspect = nT / nrho
 
-    width = 7
+    width = 8
     height = width * aspect
 
     if nrho > nT:
         # extra for colorbar
-        height += 1
+        height += 1.5
     else:
         width += 1
 
