@@ -124,6 +124,10 @@
 const std::string eos_name = "pc";
 constexpr bool EOS_NEEDS_INVERSION{true};
 
+// Density limits from the reference MELANGE implementation.
+constexpr amrex::Real pc_min_density = 1.e-19_rt;
+constexpr amrex::Real pc_max_density = 1.e15_rt;
+
 // Inverse Fermi integral with q=1/2
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void ferinv7 (amrex::Real F, amrex::Real& X)
@@ -2365,9 +2369,11 @@ void melange9 (EOSState& state)
     amrex::Real RHO = state.rho;
     amrex::Real T = state.T;
 
+    // The application can raise the shared EOS floors. Use the PC limits
+    // here so the inversion can evaluate an initial guess below those floors.
     if (!std::isfinite(RHO) || !std::isfinite(T) ||
-        RHO < EOSData::mindens || RHO > EOSData::maxdens ||
-        T < EOSData::mintemp || T > EOSData::maxtemp) {
+        RHO < pc_min_density || RHO > pc_max_density ||
+        T < eos_rp::pc_min_temp || T > eos_rp::pc_max_temp) {
 #ifndef AMREX_USE_GPU
         std::cout << "density = " << RHO << std::endl;
         std::cout << "temperature = " << T << std::endl;
@@ -2653,12 +2659,11 @@ void actual_eos (T& state)
 AMREX_INLINE
 void actual_eos_init ()
 {
-    // Density limits from the reference MELANGE implementation. Temperature
-    // limits are numerical guardrails, not a physical validity envelope.
-    EOSData::mindens = 1.e-19_rt;
-    EOSData::maxdens = 1.e15_rt;
-    EOSData::mintemp = eos_rp::pc_min_temp;  // needs to be double checked
-    EOSData::maxtemp = eos_rp::pc_max_temp;  // needs to be double checked
+    // Temperature limits are numerical guardrails.
+    EOSData::mindens = pc_min_density;
+    EOSData::maxdens = pc_max_density;
+    EOSData::mintemp = eos_rp::pc_min_temp;
+    EOSData::maxtemp = eos_rp::pc_max_temp;
     EOSData::minx = 0.0_rt;
     if (!std::isfinite(EOSData::mintemp) || !std::isfinite(EOSData::maxtemp) ||
         EOSData::mintemp <= 0.0_rt || EOSData::maxtemp < EOSData::mintemp) {
