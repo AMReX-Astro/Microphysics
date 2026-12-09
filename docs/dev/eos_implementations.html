@@ -238,6 +238,13 @@ starting at a density <code class="docutils literal notranslate"><span class="pr
 via a <span class="math notranslate nohighlight">\(\tanh\)</span> profile to zero over a scale
 <code class="docutils literal notranslate"><span class="pre">eos.prad_limiter_delta_rho</span></code>.</p></li>
 </ul>
+<p>The figure below shows <span class="math notranslate nohighlight">\(\Gamma_1\)</span> in the density-temperature plane.</p>
+<img alt="_images/helmholtz_eos_gam1.png" class="align-center" src="_images/helmholtz_eos_gam1.png" />
+<p>Coulomb corrections push it above 5/3 at high density / low
+temperatures and electron-positron pairs push it below 4/3 at low
+density / high temperatures.  The feature around <span class="math notranslate nohighlight">\(\log_{10}\rho \sim 2\)</span>
+and low temperature is an artifact of the effect of Coulomb corrections
+becoming invalid (<span class="math notranslate nohighlight">\(P_\mathrm{Coul} \sim P_\mathrm{ion} + P_e + P_\gamma\)</span>).</p>
 <p>We thank Frank Timmes for permitting us to modify his code and
 publicly release it in this repository.</p>
 </section>
