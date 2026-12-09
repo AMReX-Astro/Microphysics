@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <iomanip>
 #include <iostream>
+#include <numbers>
 #include <stdlib.h>
 
 #include <AMReX.H>
@@ -16,20 +17,20 @@
 
 // Equation of state for fully ionized electron-ion plasmas (EOS EIP)
 // A.Y.Potekhin & G.Chabrier, Contrib. Plasma Phys., 50 (2010) 82,
-//       and references therein
+//       and references therein, with ion fits from Baiko & Chugunov,
+//       MNRAS, 510, 2628 (2022), as implemented in eos26.f.
 // Please communicate comments/suggestions to Alexander Potekhin:
 //                                            palex@astro.ioffe.ru
 // Previously distributed versions (obsolete):
 //   eos2000, eos2002, eos2004, eos2006, eos2007, eos2009, eos10, eos11,
 //     eos13, and eos14.
-// Last update: 04.03.21. All updates since 2008 are listed below.
+// Reference updates since 2008 are listed below.
 ////   L I S T   O F   S U B R O U T I N E S :
-//  MAIN (normally commented-out) - example driving routine.
 //  MELANGE9 - for arbitrary ionic mixture, renders total (ion+electron)
 //          pressure, internal energy, entropy, heat capacity (all
 //          normalized to the ionic ideal-gas values), logarithmic
 //          derivatives of pressure over temperature and density.
-//  EOSFI8 - nonideal (ion-ion + ion-electron + electron-electron)
+//  EOSFI22 - nonideal (ion-ion + ion-electron + electron-electron)
 //          contributions to the free and internal energies, pressure,
 //          entropy, heat capacity, derivatives of pressure over
 //          logarithm of temperature and over logarithm of density (all
@@ -38,6 +39,7 @@
 //  FITION9 - ion-ion interaction contributions to the free and internal
 //          energies, pressure, entropy, heat capacity, derivatives of
 //          pressure over logarithms of temperature and density.
+//  LIQUBC - quantum corrections to the classical OCP liquid.
 //  FSCRliq8 - ion-electron (screening) contributions to the free and
 //          internal energies, pressure, entropy, heat capacity,
 //          derivatives of pressure over logarithms of temperature and
@@ -52,7 +54,7 @@
 //          entropy, heat capacity, derivatives of pressure over
 //          logarithms of temperature and density for solid OCP.
 //  HLfit12 - the same as FHARM12, but only for thermal contributions
-//  ANHARM8 - anharmonic contributions to the free and internal energies,
+//  ANHBC - anharmonic contributions to the free and internal energies,
 //          pressure, entropy, heat capacity, derivatives of pressure
 //          over logarithms of temperature and density for solid OCP.
 //  CORMIX - correction to the linear mixing rule for the Coulomb
@@ -116,6 +118,8 @@
 // 27.01.19 - safeguard against X1=0 in CORMIX.
 // 18.04.20 - corrected Wigner-Kirkwood term for heat capacity.
 // 04.03.21 - corrected SUBFERMJ: defined parameter EPS (was undefined).
+// 09.06.22 - added LIQUBC and ANHBC in EOSFI22 and removed quantum melting.
+// 26.11.26 - corrected the liquid screening density derivative.
 
 const std::string eos_name = "pc";
 constexpr bool EOS_NEEDS_INVERSION{true};
@@ -1142,7 +1146,6 @@ void sommerf (amrex::Real TEMR, amrex::Real CHI,
     // [Draft source: yellow book pages 124-127]
 
     const amrex::Real PI = 3.141592653_rt;
-    const amrex::Real PI2 = PI * PI;
 
     if (CHI < 0.5_rt) {
         printf("SOMMERF: non-degenerate (small CHI)\n");
@@ -1155,7 +1158,6 @@ void sommerf (amrex::Real TEMR, amrex::Real CHI,
     }
 
     amrex::Real CMU1 = CHI * TEMR; // chemical potential in rel.units
-    amrex::Real CMU = 1.0_rt + CMU1;
 
     amrex::Real CJ00, CJ10, CJ20;
     amrex::Real CJ01, CJ11, CJ21;
@@ -1605,56 +1607,93 @@ void fscrsol8 (amrex::Real RS, amrex::Real GAMI, amrex::Real ZNUCL, amrex::Real 
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void anharm8 (double GAMI, double TPT,
-              double& Fah, double& Uah, double& Pah,
-              double& CVah, double& PDTah, double& PDRah)
+void anhbc (amrex::Real GAMI, amrex::Real TPT,
+            amrex::Real& Fah, amrex::Real& Uah, amrex::Real& Pah,
+            amrex::Real& CVah, amrex::Real& PDTah, amrex::Real& PDRah)
 {
-    // ANHARMONIC free energy
-    // Version 27.07.07
-    // cleaned 16.06.09
-    // Stems from ANHARM8b. Difference: AC = 0., B1 = .12 (.1217 - over accuracy)
-    // Input: GAMI - ionic Gamma, TPT = Tp/T - ionic quantum parameter
-    // Output: anharm.free en. Fah = F_{AH}/(N_i kT), internal energy Uah,
-    //   pressure Pah = P_{AH}/(n_i kT), specific heat CVah  =  C_{V,AH}/(N_i k),
-    //   PDTah  =  Pah  +  d Pah / d ln T, PDRah  =  Pah  +  d Pah / d ln\rho
+    // Anharmonic corrections for an OCP crystal, ANHBC (09.06.22).
+    // GAMI is the ion coupling parameter and TPT is the ion plasma temperature / T.
+    constexpr amrex::Real A1CL = 10.2_rt;
+    constexpr amrex::Real A2CL = 248.0_rt;
+    constexpr amrex::Real A3CL = 2.03e5_rt;
+    constexpr amrex::Real A1Q = -0.62_rt / 6.0_rt;
+    constexpr amrex::Real A2Q = -0.56_rt;
+    constexpr amrex::Real A3Q = 2.35_rt;
+    constexpr amrex::Real A11 = -10.0_rt;
+    constexpr amrex::Real A12 = 6.0e-3_rt;
+    constexpr amrex::Real A13 = -A1CL - A11;
+    constexpr amrex::Real A14 = (A1Q - A11 * A12) / A13;
+    const amrex::Real A21 = std::pow(-2.0_rt * A2Q / A2CL, 4.0_rt / 3.0_rt);
 
-    const int NM = 3;
-    const amrex::Real AA[NM] = {10.9_rt, 247.0_rt, 1.765e5_rt}; // Farouki & Hamaguchi'93
-    const amrex::Real B1 = 0.12_rt; // coeff.at \eta^2/\Gamma at T = 0
-
-    amrex::Real CK = B1 / AA[0]; // fit coefficient
-    amrex::Real TPT2 = TPT * TPT;
-    amrex::Real TPT4 = TPT2 * TPT2;
-    amrex::Real TQ = B1 * TPT2 / GAMI; // quantum dependence
-    amrex::Real TK2 = CK * TPT2;
-    amrex::Real SUP = std::exp(-TK2); // suppress.factor of class.anharmonicity
-
+    if (TPT <= 0.0_rt || GAMI <= 0.0_rt) {
+        amrex::Error("PC EOS: ANHBC requires positive TPT and GAMI");
+    }
     Fah = 0.0_rt;
     Uah = 0.0_rt;
     Pah = 0.0_rt;
     CVah = 0.0_rt;
     PDTah = 0.0_rt;
     PDRah = 0.0_rt;
-
-    amrex::Real SUPGN = SUP;
-    for (int N = 1; N <= NM; ++N) {
-        amrex::Real CN = (amrex::Real) N;
-        SUPGN = SUPGN / GAMI; // SUP/Gamma^n
-        amrex::Real ACN = AA[N-1];
-        Fah = Fah - ACN / CN * SUPGN;
-        Uah = Uah + (ACN * (1.0_rt + 2.0_rt * TK2 / CN)) * SUPGN;
-        amrex::Real PN = AA[N-1] / 3.0_rt + TK2 * AA[N-1] / CN;
-        Pah = Pah + PN * SUPGN;
-        CVah = CVah + ((CN + 1.0_rt) * AA[N-1] + (4.0_rt - 2.0_rt / CN) * AA[N-1] * TK2 +
-                       4.0_rt * AA[N-1] * CK * CK / CN * TPT4) * SUPGN;
-        PDTah = PDTah + (PN * (1.0_rt + CN + 2.0_rt * TK2) - 2.0_rt / CN * AA[N-1] * TK2) * SUPGN;
-        PDRah = PDRah + (PN * (1.0_rt - CN / 3.0_rt - TK2) + AA[N-1] / CN * TK2) * SUPGN;
+    if (TPT < 1.e-19_rt) {
+        return;
     }
 
-    Fah = Fah - TQ;
-    Uah = Uah - TQ;
-    Pah = Pah - TQ / 1.5_rt;
-    PDRah = PDRah - TQ / 4.5_rt;
+    const amrex::Real GAMQ = GAMI / TPT;
+    const amrex::Real GAMQ2 = GAMQ * GAMQ;
+    const amrex::Real GAMQ3 = GAMQ2 * GAMQ;
+    const amrex::Real GAMQ4 = GAMQ2 * GAMQ2;
+    const amrex::Real TPT2 = TPT * TPT;
+    const amrex::Real TPT3 = TPT2 * TPT;
+    const amrex::Real TPT4 = TPT2 * TPT2;
+    const amrex::Real DN12 = 1.0_rt + A12 * TPT2;
+    const amrex::Real DN14 = 1.0_rt + A14 * TPT2;
+    const amrex::Real DN2F = 1.0_rt + A21 * TPT4;
+    const amrex::Real root4 = std::sqrt(std::sqrt(DN2F));
+
+    // Internal energy, Baiko & Chugunov (2022), Eq. (5).
+    const amrex::Real A1U = -A11 / TPT2 * (3.0_rt * A12 * TPT2 + 1.0_rt) / (DN12 * DN12) -
+                            A13 / TPT2 * (3.0_rt * A14 * TPT2 + 1.0_rt) / (DN14 * DN14) + A1Q;
+    const amrex::Real A2U = (A2CL / TPT3) * (2.0_rt - A21 * TPT4) * 0.5_rt / root4;
+    const amrex::Real A3U = A3CL / TPT4 + A3Q;
+    Uah = GAMI * (A1U / GAMQ2 + A2U / GAMQ3 + A3U / GAMQ4);
+
+    // Free energy and its TPT derivatives, Eq. (15).
+    const amrex::Real A1F1 = A11 / TPT2 / DN12;
+    const amrex::Real A1F2 = A13 / TPT2 / DN14;
+    const amrex::Real A1F = A1F1 + A1F2 + A1Q;
+    const amrex::Real A1FD = A1F1 * (-2.0_rt - 2.0_rt * A12 * TPT2 / DN12) +
+                            A1F2 * (-2.0_rt - 2.0_rt * A14 * TPT2 / DN14);
+    const amrex::Real A2F = -0.5_rt * A2CL * amrex::Math::powi<3>(root4 / TPT);
+    const amrex::Real A2FD = A2F * (-3.0_rt + 3.0_rt * A21 * TPT4 / DN2F);
+    const amrex::Real A3F = -A3CL / (3.0_rt * TPT4) + A3Q;
+    const amrex::Real A3FD = A3CL / (0.75_rt * TPT4);
+    Fah = GAMI * (A1F / GAMQ2 + A2F / GAMQ3 + A3F / GAMQ4);
+
+    const amrex::Real A1S1 = -2.0_rt * A11 / TPT * (2.0_rt * A12 * TPT2 + 1.0_rt) / (DN12 * DN12);
+    const amrex::Real A1S2 = -2.0_rt * A13 / TPT * (2.0_rt * A14 * TPT2 + 1.0_rt) / (DN14 * DN14);
+    const amrex::Real A1S = A1S1 + A1S2;
+    const amrex::Real A1S1D = A1S1 * (-1.0_rt + 4.0_rt * A12 *
+        (TPT2 / (2.0_rt * A12 * TPT2 + 1.0_rt) - TPT2 / DN12));
+    const amrex::Real A1S2D = A1S2 * (-1.0_rt + 4.0_rt * A14 *
+        (TPT2 / (2.0_rt * A14 * TPT2 + 1.0_rt) - TPT2 / DN14));
+    const amrex::Real A1SD = A1S1D + A1S2D;
+    const amrex::Real A2S = 1.5_rt * A2CL / TPT2 / root4;
+    const amrex::Real A2SD = A2S * (-2.0_rt - A21 * TPT4 / DN2F);
+    const amrex::Real A3S = A3CL / (0.75_rt * TPT3);
+    const amrex::Real A3SD = -3.0_rt * A3S;
+    const amrex::Real Sah = A1S / GAMQ + A2S / GAMQ2 + A3S / GAMQ3;
+    const amrex::Real SahDR = (A1S / 6.0_rt + 0.5_rt * A1SD) / GAMQ +
+                             (A2S / 3.0_rt + 0.5_rt * A2SD) / GAMQ2 +
+                              0.5_rt * (A3S + A3SD) / GAMQ3;
+    const amrex::Real SahDT = -A1SD / GAMQ - A2SD / GAMQ2 - A3SD / GAMQ3;
+    Pah = 0.5_rt * Sah + TPT * (A1F / (1.5_rt * GAMQ) + A2F / (1.2_rt * GAMQ2) + A3F / GAMQ3);
+    const amrex::Real PahDR = 0.5_rt * SahDR + TPT * ((A1F / 2.25_rt + A1FD / 3.0_rt) / GAMQ +
+        (A2FD / 2.4_rt + A2F / 1.44_rt) / GAMQ2 + (0.5_rt * A3FD + A3F) / GAMQ3);
+    const amrex::Real PahDT = 0.5_rt * SahDT - TPT * ((A1FD + A1F) / (1.5_rt * GAMQ) +
+        (A2FD + A2F) / (1.2_rt * GAMQ2) + (A3FD + A3F) / GAMQ3);
+    PDRah = Pah + PahDR;
+    PDTah = Pah + PahDT;
+    CVah = SahDT;
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -1919,7 +1958,6 @@ void fscrliq8 (amrex::Real RS, amrex::Real GAME, amrex::Real Zion,
     }
 
     amrex::Real SQG = std::sqrt(GAME);
-    amrex::Real SQR = std::sqrt(RS);
     amrex::Real SQZ1 = std::sqrt(1.0_rt + Zion);
     amrex::Real SQZ = std::sqrt(Zion);
     amrex::Real CDH0 = Zion / 1.73205_rt; // 1.73205 = std::sqrt(3.0_rt)
@@ -2011,7 +2049,6 @@ void fscrliq8 (amrex::Real RS, amrex::Real GAME, amrex::Real Zion,
     amrex::Real FDX = FX * GAME;
     amrex::Real FG = (UP * DNDG / DN - UPDG) / DN;
     amrex::Real FDG = FG * GAME - UP / DN;
-    amrex::Real FDGDH = SQG * DNDG / (DN * DN); // d FDG / d CDH
     amrex::Real FDXX = ((UP * DNDXX + 2.0_rt * (UPDX * DNDX - UP * DNDX * DNDX / DN)) / DN - UPDXX) / DN * GAME;
     amrex::Real FDGG = 2.0_rt * FG + GAME * ((2.0_rt * DNDG * (UPDG - UP * DNDG / DN) + UP * DNDGG) / DN - UPDGG) / DN;
     amrex::Real FDXG = FX + GAME * FXDG;
@@ -2065,17 +2102,84 @@ void fition9 (amrex::Real GAMI, amrex::Real& FION, amrex::Real& UION, amrex::Rea
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void eosfi8(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex::Real GAMI,
-            amrex::Real& FC1, amrex::Real& UC1, amrex::Real& PC1, amrex::Real& SC1, amrex::Real& CV1,
-            amrex::Real& PDT1, amrex::Real& PDR1, amrex::Real& FC2, amrex::Real& UC2, amrex::Real& PC2,
-            amrex::Real& SC2, amrex::Real& CV2, amrex::Real& PDT2, amrex::Real& PDR2)
+void liqubc (amrex::Real RSI, amrex::Real TPT,
+             amrex::Real& FQL, amrex::Real& UQL, amrex::Real& PQL,
+             amrex::Real& CVQL, amrex::Real& PDTQL, amrex::Real& PDRQL)
 {
-    // Version 16.09.08
-    // call FHARM8 has been replaced by call FHARM12 27.04.12
-    // Wigner - Kirkwood correction excluded 20.05.13
-    // slight cleaning 10.12.14
+    // Quantum corrections for a liquid OCP, LIQUBC (04.06.22).
+    // RSI is the ion-sphere radius / ion Bohr radius.
+    constexpr amrex::Real P1 = 0.351_rt;
+    constexpr amrex::Real P2 = 0.294_rt;
+    constexpr amrex::Real P3 = 90.0_rt;
+
+    if (TPT <= 0.0_rt || RSI <= 0.0_rt) {
+        amrex::Error("PC EOS: LIQUBC requires positive TPT and RSI");
+    }
+    FQL = 0.0_rt;
+    UQL = 0.0_rt;
+    PQL = 0.0_rt;
+    CVQL = 0.0_rt;
+    PDTQL = 0.0_rt;
+    PDRQL = 0.0_rt;
+    if (TPT < 1.e-19_rt) {
+        return;
+    }
+
+    const amrex::Real C1 = P1 * RSI / (P3 + RSI);
+    const amrex::Real C3 = std::sqrt(1.0_rt - C1 * C1 - P2 * P2);
+    const amrex::Real D1 = P3 / (P3 + RSI);
+    const amrex::Real C[3] = {C1, P2, C3};
+    const amrex::Real D[3] = {D1, 0.0_rt, -(C1 / C3) * (C1 / C3) * D1};
+
+    for (int i = 0; i < 3; ++i) {
+        const amrex::Real TPTI = C[i] * TPT;
+        const amrex::Real DI = D[i];
+        amrex::Real FQLI, UQLI, CVQLI, PDTQLI, PDRQLI;
+        if (TPTI < 2.e-3_rt) {
+            FQLI = TPTI * TPTI / 24.0_rt;
+            UQLI = 2.0_rt * FQLI;
+            CVQLI = -UQLI;
+            PDTQLI = -FQLI;
+            PDRQLI = UQLI;
+        }
+        else {
+            if (TPTI > 33.0_rt) {
+                FQLI = 0.5_rt * TPTI - std::log(TPTI);
+                UQLI = 0.5_rt * TPTI - 1.0_rt;
+                CVQLI = -1.0_rt;
+            }
+            else {
+                const amrex::Real ET = std::exp(-TPTI);
+                const amrex::Real ET1 = -std::expm1(-TPTI);
+                FQLI = std::log(ET1 / (ET * TPTI)) - 0.5_rt * TPTI;
+                UQLI = TPTI / ET1 - 0.5_rt * TPTI - 1.0_rt;
+                CVQLI = TPTI * TPTI * ET / (ET1 * ET1) - 1.0_rt;
+            }
+            PDTQLI = (0.5_rt - DI / 3.0_rt) * CVQLI;
+            PDRQLI = 0.75_rt * UQLI - 0.25_rt * CVQLI -
+                     0.5_rt * DI * (UQLI - CVQLI / 3.0_rt) -
+                     RSI / (P3 + RSI) * DI / 9.0_rt * UQLI;
+        }
+        FQL += FQLI;
+        UQL += UQLI;
+        PQL += (0.5_rt - DI / 3.0_rt) * UQLI;
+        CVQL += CVQLI;
+        PDTQL += PDTQLI;
+        PDRQL += PDRQLI;
+    }
+}
+
+// Minimum ion charge is exclusive, as in the reference EOSFI22.
+inline constexpr amrex::Real pc_ion_charge_cutoff = 0.1_rt;
+
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void eosfi22(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex::Real GAMI,
+             amrex::Real& FC1, amrex::Real& UC1, amrex::Real& PC1, amrex::Real& SC1, amrex::Real& CV1,
+             amrex::Real& PDT1, amrex::Real& PDR1, amrex::Real& FC2, amrex::Real& UC2, amrex::Real& PC2,
+             amrex::Real& SC2, amrex::Real& CV2, amrex::Real& PDT2, amrex::Real& PDR2)
+{
+    // EOSFI22 (09.06.22), with the LIQUBC and ANHBC ion corrections.
     // Non - ideal parts of thermodynamic functions in the fully ionized plasma
-    // Stems from EOSFI5 and EOSFI05 v.04.10.05
     // Input: LIQSOL = 0 / 1(liquid / solid),
     //        Zion,CMI  -  ion charge and mass numbers,
     //        RS = r_s (electronic density parameter),
@@ -2096,26 +2200,26 @@ void eosfi8(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex
 
     const amrex::Real C53 = 5.0_rt / 3.0_rt;
     const amrex::Real C76 = 7.0_rt / 6.0_rt; // TINY excl.10.12.14
-    const amrex::Real AUM = 1822.888_rt; // a.m.u / m_e
+    const amrex::Real AUM = 1822.88848_rt; // a.m.u / m_e
 
     if (LIQSOL != 1 && LIQSOL != 0) {
-        printf("EOSFI8: invalid LIQSOL\n");
+        printf("EOSFI22: invalid LIQSOL\n");
         exit(1);
     }
     if (CMI <= 0.1_rt) {
-        printf("EOSFI8: too small CMI\n");
+        printf("EOSFI22: too small CMI\n");
         exit(1);
     }
-    if (Zion <= 0.1_rt) {
-        printf("EOSFI8: too small Zion\n");
+    if (Zion <= pc_ion_charge_cutoff) {
+        printf("EOSFI22: too small Zion\n");
         exit(1);
     }
     if (RS <= 0.0_rt) {
-        printf("EOSFI8: invalid RS\n");
+        printf("EOSFI22: invalid RS\n");
         exit(1);
     }
     if (GAMI <= 0.0_rt) {
-        printf("EOSFI8: invalid GAMI\n");
+        printf("EOSFI22: invalid GAMI\n");
         exit(1);
     }
 
@@ -2135,13 +2239,17 @@ void eosfi8(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex
 
     if (LIQSOL == 0) {               // liquid
         fition9(GAMI, FION, UION, PION, CVii, PDTii, PDRii);
-        FItot = FION + FidION;
-        UItot = UION + 1.5_rt;
-        PItot = PION + 1.0_rt;
-        CVItot = CVii + 1.5_rt;
+        const amrex::Real RSI = 3.0_rt * (GAMI / TPT) * (GAMI / TPT);
+        amrex::Real FQL, UQL, PQL, CVQL, PDTQL, PDRQL;
+        liqubc(RSI, TPT, FQL, UQL, PQL, CVQL, PDTQL, PDRQL);
+        FItot = FION + FidION + FQL;
+        UItot = UION + 1.5_rt + UQL;
+        PItot = PION + 1.0_rt + PQL;
+        CVItot = CVii + 1.5_rt + CVQL;
         SCItot = UItot - FItot;
-        PDTi = PDTii + 1.0_rt;
-        PDRi = PDRii + 1.0_rt;
+        PDTi = PDTii + 1.0_rt + PDTQL;
+        // eos26.f adds PDTQL here as well. LIQUBC returns PDRQL for dP/dln(rho).
+        PDRi = PDRii + 1.0_rt + PDRQL;
     }
     else {                           // solid
         amrex::Real Fharm, Uharm, Pharm, CVharm, Sharm, PDTharm, PDRharm;
@@ -2149,7 +2257,7 @@ void eosfi8(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex
                 CVharm, Sharm, PDTharm, PDRharm); // harm."ii"
 
         amrex::Real Fah, Uah, Pah, CVah, PDTah, PDRah;
-        anharm8(GAMI, TPT, Fah, Uah, Pah, CVah, PDTah, PDRah); // anharm.
+        anhbc(GAMI, TPT, Fah, Uah, Pah, CVah, PDTah, PDRah);
 
         FItot = Fharm + Fah;
         FION = FItot - FidION;
@@ -2214,7 +2322,8 @@ amrex::Real pc_solid_pair (amrex::Real z1, amrex::Real z2,
 {
     constexpr amrex::Real tiny = 1.e-7_rt;
     constexpr amrex::Real c53 = 5.0_rt / 3.0_rt;
-    if (x1 <= 0.0_rt || x2 <= 0.0_rt || z1 < 1.0_rt || z2 < 1.0_rt || z1 == z2) {
+    if (x1 <= 0.0_rt || x2 <= 0.0_rt ||
+        z1 <= pc_ion_charge_cutoff || z2 <= pc_ion_charge_cutoff || z1 == z2) {
         return 0.0_rt;
     }
     if (z2 < z1) {
@@ -2243,22 +2352,9 @@ template <typename EOSState>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void melange9 (EOSState& state)
 {
-    // Version 18.04.20
-    // Difference from v.10.12.14: included switch - off of WK correction
-    // Stems from MELANGE8 v.26.12.09.
-    // Difference: output PRADnkT instead of input KRAD
-    //  +  EOS of fully ionized electron - ion plasma mixture.
-    // Limitations:
-    // (a) inapplicable in the regimes of
-    //      (1) bound - state formation,
-    //      (2) quantum liquid,
-    //      (3) presence of positrons;
-    // (b) for the case of a composition gradually depending on RHO or TEMP,
-    //  second - order functions (CV,CHIR,CHIT in output) should not be trusted
-    // Choice of the liquid or solid regime  -  criterion GAMI [because the
-    //     choice based on comparison of total (non - OCP) free energies can be
-    //     sometimes dangerous because of the fit uncertainties ("Local field
-    //     correction" in solid and quantum effects in liquid are unknown)].
+    // MELANGE9 (09.06.22) for a fully ionized electron-ion plasma mixture.
+    // The phase criterion uses the effective ion coupling parameter.
+    // The thermodynamic derivatives assume fixed composition.
     // Input: state.rho [g/cm^3], state.T [K], and state.xn (mass fractions).
     // Output: the available thermodynamic and electron fields in state, in CGS.
     // The chemical potential fit followed by ELECT11 gives an electron density
@@ -2272,23 +2368,20 @@ void melange9 (EOSState& state)
     if (!std::isfinite(RHO) || !std::isfinite(T) ||
         RHO < EOSData::mindens || RHO > EOSData::maxdens ||
         T < EOSData::mintemp || T > EOSData::maxtemp) {
+#ifndef AMREX_USE_GPU
+        std::cout << "density = " << RHO << std::endl;
+        std::cout << "temperature = " << T << std::endl;
+#endif
         amrex::Error("PC EOS: density or temperature outside configured bounds");
     }
 
-    // Convert temperature to a.u. = 2Ryd = 3.1577e5 K.
-    const amrex::Real UN_T6 = 0.3157746_rt;
-    amrex::Real Tlg = std::log10(T);
-    amrex::Real T6 = std::pow(10.0_rt, Tlg - 6.0_rt);
-    amrex::Real TEMP = T6 / UN_T6; // T [au]
+    const amrex::Real TEMP = T / 315775.0_rt; // T in atomic units (Hartree / k)
 
-    const amrex::Real CWK = 1.0_rt; // Turn on Wigner corrections
     const amrex::Real TINY = 1.e-7_rt;
-    const amrex::Real PI = 3.141592653_rt;
+    const amrex::Real PI = std::numbers::pi;
     const amrex::Real C53 = 5.0_rt / 3.0_rt;
     const amrex::Real C13 = 1.0_rt / 3.0_rt;
-    const amrex::Real AUM = 1822.888_rt;      // a.m.u. / m_e
     const amrex::Real GAMIMELT = 175.0_rt; // OCP value of Gamma_i for melting
-    const amrex::Real RSIMELT = 140.0_rt; // ion density parameter of quantum melting
 
     // MELANGE uses ion number fractions, while state.xn contains mass fractions.
     // x_i = (X_i / A_i) / sum_j(X_j / A_j).
@@ -2298,9 +2391,6 @@ void melange9 (EOSState& state)
         if (!std::isfinite(state.xn[i]) || state.xn[i] < 0.0_rt) {
             amrex::Error("PC EOS: mass fractions must be finite and nonnegative");
         }
-        if (state.xn[i] > 0.0_rt && zion[i] < 1.0_rt) {
-            amrex::Error("PC EOS: nonzero abundances require charged ion species");
-        }
         number_fractions[i] = state.xn[i] / aion[i];
         sum_molar += number_fractions[i];
     }
@@ -2309,6 +2399,10 @@ void melange9 (EOSState& state)
     }
     for (int i = 0; i < NumSpec; ++i) {
         number_fractions[i] /= sum_molar;
+        // MELANGE9 checks ion charge only for species passed to the ion EOS.
+        if (number_fractions[i] >= TINY && zion[i] <= pc_ion_charge_cutoff) {
+            amrex::Error("PC EOS: species with number fraction >= 1.e-7 require Z > 0.1");
+        }
     }
 
     // Calculation of average values:
@@ -2316,7 +2410,6 @@ void melange9 (EOSState& state)
     amrex::Real z2bar = 0.0_rt;
     amrex::Real Z52 = 0.0_rt;
     amrex::Real Z53 = 0.0_rt;
-    amrex::Real Z73 = 0.0_rt;
     amrex::Real Z321 = 0.0_rt; // corr.26.12.09
     amrex::Real abar = 0.0_rt;
 
@@ -2325,7 +2418,6 @@ void melange9 (EOSState& state)
         z2bar = z2bar + number_fractions[i] * zion[i] * zion[i];
         amrex::Real Z13 = std::pow(zion[i], C13);
         Z53 = Z53 + number_fractions[i] * amrex::Math::powi<5>(Z13);
-        Z73 = Z73 + number_fractions[i] * amrex::Math::powi<7>(Z13);
         Z52 = Z52 + number_fractions[i] * std::pow(zion[i], 2.5_rt);
         Z321 = Z321 + number_fractions[i] * zion[i] * std::pow(zion[i] + 1.0_rt, 1.5_rt); // 26.12.09
         abar = abar + number_fractions[i] * aion[i];
@@ -2350,17 +2442,10 @@ void melange9 (EOSState& state)
 
     // (2) non - ideal Coulomb EIP
     amrex::Real RS = std::pow(0.75_rt / PI / DENS, C13); // r_s - electron density parameter
-    amrex::Real RSI = RS * abar * Z73 * AUM; // R_S - ion density parameter
     amrex::Real GAME = 1.0_rt / RS / TEMP; // electron Coulomb parameter Gamma_e
     amrex::Real GAMImean = Z53 * GAME; // effective Gamma_i - ion Coulomb parameter
 
-    amrex::Real LIQSOL;
-    if (GAMImean < GAMIMELT || RSI < RSIMELT) {
-        LIQSOL = 0; // liquid regime
-    }
-    else {
-        LIQSOL = 1; // solid regime
-    }
+    const int LIQSOL = GAMImean < GAMIMELT ? 0 : 1;
 
     // Calculate partial thermodynamic quantities and combine them together:
     amrex::Real UINT = UINTE;
@@ -2371,14 +2456,10 @@ void melange9 (EOSState& state)
     amrex::Real PDLR = PRESSE * CHIRE; // d P_e[a.u.]  /  d ln\rho
     amrex::Real DENSI = DENS / zbar; // number density of all ions
     amrex::Real PRESSI = DENSI * TEMP; // ideal - ions total pressure (normalization)
-    amrex::Real TPT2 = 0.0_rt;
-    amrex::Real CTP = 4.0_rt * PI / AUM / (TEMP * TEMP); // common coefficient for TPT2.10.12.14
 
     // Add Coulomb + xc nonideal contributions, and ideal free energy:
     for (int i = 0; i < NumSpec; ++i) {
-        // Only include species with non-negligible number fraction
-        // and Z >= 1 (to exclude e.g. free neutron species).
-        if (number_fractions[i] >= TINY && zion[i] >= 1.0_rt) {
+        if (number_fractions[i] >= TINY) {
             amrex::Real Zion = zion[i];
             amrex::Real CMI = aion[i];
             amrex::Real GAMI = std::pow(Zion, C53) * GAME; // Gamma_i for given ion species
@@ -2388,9 +2469,9 @@ void melange9 (EOSState& state)
             amrex::Real FC1, UC1, PC1, SC1, CV1, PDT1, PDR1;
             amrex::Real FC2, UC2, PC2, SC2, CV2, PDT2, PDR2;
 
-            eosfi8(LIQSOL, CMI, Zion, RS, GAMI,
-                   FC1, UC1, PC1, SC1, CV1, PDT1, PDR1,
-                   FC2, UC2, PC2, SC2, CV2, PDT2, PDR2);
+            eosfi22(LIQSOL, CMI, Zion, RS, GAMI,
+                    FC1, UC1, PC1, SC1, CV1, PDT1, PDR1,
+                    FC2, UC2, PC2, SC2, CV2, PDT2, PDR2);
 
             // First - order TD functions:
             UINT = UINT + UC2 * PRI; // internal energy density (e + i + Coul.)
@@ -2401,22 +2482,7 @@ void melange9 (EOSState& state)
             CVtot = CVtot + DNI * CV2; // C_V (e + i + Coul.) /  V (optim.10.12.14)
             PDLT = PDLT + PRI * PDT2; // d P  /  d ln T
             PDLR = PDLR + PRI * PDR2; // d P  /  d ln\rho
-            TPT2 = TPT2 + CTP * DNI / aion[i] * zion[i] * zion[i]; // opt.10.12.14
         }
-    }
-
-    // Wigner - Kirkwood perturbative correction for liquid:
-    amrex::Real TPT = std::sqrt(TPT2); // effective T_p / T  -  ion quantum parameter
-    // (in the case of a mixture, this estimate is crude)
-    if (LIQSOL == 0) {
-        amrex::Real FWK = TPT2 / 24.0_rt * CWK; // Wigner - Kirkwood (quantum diffr.) term
-        amrex::Real UWK = 2.0_rt * FWK;
-        UINT = UINT + UWK * PRESSI;
-        Stot = Stot + FWK * DENSI; // corrected 28.05.15
-        PRESS = PRESS + FWK * PRESSI;
-        CVtot = CVtot - UWK * DENSI; // corrected 18.04.20
-        PDLT = PDLT - FWK * PRESSI;
-        PDLR = PDLR + UWK * PRESSI;
     }
 
     // Corrections to the linear mixing rule:
