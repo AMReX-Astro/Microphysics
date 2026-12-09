@@ -206,6 +206,11 @@ from ``eos26.f``. The phase is selected using an effective ion Coulomb coupling
 parameter of 175 at melting. Radiation is included with the same runtime
 parameters as ``helmholtz``.
 
+Set ``eos.pc_coulomb_fallback = 1`` to use ideal electrons, classical ideal
+ions, and the configured radiation contribution whenever the corrected total
+pressure is zero or negative. This option defaults to 0. The EOS values can
+jump where the fallback switches on.
+
 .. note::
 
    The contribution from positrons is not included here, so this EOS should

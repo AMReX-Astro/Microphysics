@@ -2171,6 +2171,7 @@ void liqubc (amrex::Real RSI, amrex::Real TPT,
 
 // Minimum ion charge is exclusive, as in the reference EOSFI22.
 inline constexpr amrex::Real pc_ion_charge_cutoff = 0.1_rt;
+inline constexpr amrex::Real pc_amu_over_me = 1822.88848_rt;
 
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void eosfi22(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amrex::Real GAMI,
@@ -2200,7 +2201,6 @@ void eosfi22(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amre
 
     const amrex::Real C53 = 5.0_rt / 3.0_rt;
     const amrex::Real C76 = 7.0_rt / 6.0_rt; // TINY excl.10.12.14
-    const amrex::Real AUM = 1822.88848_rt; // a.m.u / m_e
 
     if (LIQSOL != 1 && LIQSOL != 0) {
         printf("EOSFI22: invalid LIQSOL\n");
@@ -2228,7 +2228,7 @@ void eosfi22(int LIQSOL, amrex::Real CMI, amrex::Real Zion, amrex::Real RS, amre
     excor7(RS, GAME, FXC, UXC, PXC, CVXC, SXC, PDTXC, PDRXC); // "ee"("xc")
 
     // Calculate "ii" part:
-    amrex::Real COTPT = std::sqrt(3.0_rt / AUM / CMI) / std::pow(Zion, C76); // auxiliary coefficient
+    amrex::Real COTPT = std::sqrt(3.0_rt / pc_amu_over_me / CMI) / std::pow(Zion, C76); // auxiliary coefficient
     amrex::Real TPT = GAMI / std::sqrt(RS) * COTPT;            // = T_p / T in the OCP
     amrex::Real FidION = 1.5_rt * std::log(TPT * TPT / GAMI) - 1.323515_rt;
     // 1.3235 = 1 + 0.5 * ln(6 / pi); FidION  =  F_{id.ion gas} / (N_i kT), but without
@@ -2514,16 +2514,6 @@ void melange9 (EOSState& state)
     PDLT = PDLT + PRESSI * PDTMIX;
     PDLR = PDLR + PRESSI * PDRMIX;
 
-    // First - order:
-    amrex::Real PnkT = PRESS / PRESSI; // P / n_i k T
-    amrex::Real UNkT = UINT / PRESSI; // U / N_i k T
-    amrex::Real SNk = Stot / DENSI; // S / N_i k
-
-    // Second - order:
-    amrex::Real CV = CVtot / DENSI; // C_V per ion
-    amrex::Real CHIR = PDLR / PRESS; // d ln P / d ln\rho
-    amrex::Real CHIT = PDLT / PRESS; // d ln P / d ln T
-
     // Use one conversion factor for pressure, specific energies, entropy,
     // and specific heats, so the thermodynamic identities use consistent units.
     constexpr amrex::Real avo_eos = 6.0221417930e23_rt;
@@ -2532,12 +2522,7 @@ void melange9 (EOSState& state)
     const amrex::Real Nk = N * k_B;
     const amrex::Real rhoinv = 1.0_rt / RHO;
     const amrex::Real Tinv = 1.0_rt / T;
-    amrex::Real pressure = PnkT * RHO * Nk * T;
-    amrex::Real energy = UNkT * Nk * T;
-    amrex::Real entropy = SNk * Nk;
-    amrex::Real cv = CV * Nk;
-    amrex::Real dpdT = pressure * CHIT * Tinv;
-    const amrex::Real dpdr = pressure * CHIR * rhoinv;
+    const amrex::Real pressure_scale = RHO * Nk * T / PRESSI;
 
     // Match Helmholtz's equilibrium radiation contribution and constants.
     // With separate radiation evolution, the EOS must not include photons.
@@ -2556,11 +2541,39 @@ void melange9 (EOSState& state)
     // As in Helmholtz, ignore density derivatives of the limiter itself.
     const amrex::Real dprad_dT = 4.0_rt * prad * Tinv;
     const amrex::Real erad = 3.0_rt * prad * rhoinv;
-    pressure += prad;
-    energy += erad;
-    entropy += (prad * rhoinv + erad) * Tinv;
-    cv += 3.0_rt * dprad_dT * rhoinv;
-    dpdT += dprad_dT;
+
+    // Coulomb corrections can drive the total pressure, including radiation,
+    // to zero or below. Fall back to ideal electrons and ions for all plasma
+    // quantities so the pressure, energy, entropy, and derivatives agree.
+    if (eos_rp::pc_coulomb_fallback && PRESS * pressure_scale + prad <= 0.0_rt) {
+        amrex::Real ideal_ion_density = 0.0_rt;
+        Stot = SEid * DENS;
+        for (int i = 0; i < NumSpec; ++i) {
+            if (number_fractions[i] >= TINY) {
+                const amrex::Real DNI = DENSI * number_fractions[i];
+                ideal_ion_density += DNI;
+                if constexpr (has_entropy<EOSState>) {
+                    // Sackur-Tetrode entropy using the partial density of each ion.
+                    const amrex::Real inverse_lambda2 = pc_amu_over_me * aion[i] * TEMP / (2.0_rt * PI);
+                    Stot += DNI * (2.5_rt + 1.5_rt * std::log(inverse_lambda2) - std::log(DNI));
+                }
+            }
+        }
+        const amrex::Real ideal_ion_pressure = ideal_ion_density * TEMP;
+        PRESS = PRESSE + ideal_ion_pressure;
+        UINT = UINTE + 1.5_rt * ideal_ion_pressure;
+        CVtot = CVE * DENS + 1.5_rt * ideal_ion_density;
+        PDLT = PRESSE * CHITE + ideal_ion_pressure;
+        PDLR = PRESSE * CHIRE + ideal_ion_pressure;
+    }
+
+    // PDLT and PDLR are derivatives of pressure with respect to log T and log rho.
+    const amrex::Real pressure = PRESS * pressure_scale + prad;
+    const amrex::Real energy = (UINT / PRESSI) * Nk * T + erad;
+    const amrex::Real entropy = (Stot / DENSI) * Nk + (prad * rhoinv + erad) * Tinv;
+    const amrex::Real cv = (CVtot / DENSI) * Nk + 3.0_rt * dprad_dT * rhoinv;
+    const amrex::Real dpdT = PDLT * pressure_scale * Tinv + dprad_dT;
+    const amrex::Real dpdr = PDLR * pressure_scale * rhoinv;
 
     // Fixed-composition thermodynamic identities:
     // (de/drho)_T = (P - T (dP/dT)_rho) / rho^2,
