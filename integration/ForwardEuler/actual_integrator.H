@@ -52,12 +52,16 @@ amrex::Real calculate_dt (IntT& int_state, BurnT& state, amrex::Array1D<amrex::R
 
         amrex::Real target_de;
         if (ener_rhs > 0.0) {
-            target_de = (integrator_rp::maximum_timestep_change_factor - 1.0_rt) * state.e;
+            target_de = (integrator_rp::maximum_timestep_change_factor - 1.0_rt) * int_state.y(net_ienuc);
         } else {
-            target_de = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor) * state.e;
+            target_de = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor) * int_state.y(net_ienuc);
         }
 
-        amrex::Real dedt = amrex::max(std::abs(ener_rhs), 1.0e-30_rt);
+        amrex::Real dedt_floor = 1.0e-30_rt;
+        if (integrator_rp::scale_system) {
+            dedt_floor /= state.e_scale;
+        }
+        amrex::Real dedt = amrex::max(std::abs(ener_rhs), dedt_floor);
 
         dt = amrex::min(dt, target_de / dedt);
 
@@ -111,6 +115,9 @@ void evaluate_rhs (IntT& int_state, BurnT& state, amrex::Array1D<amrex::Real, 1,
     }
 
     ener_rhs = ydot(net_ienuc);
+    if (integrator_rp::scale_system) {
+        ener_rhs /= state.e_scale;
+    }
 }
 
 template <typename BurnT>
@@ -170,6 +177,17 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
 
     initialize_int_state(fe);
 
+    // Keep the burn state in physical units and scale only the ODE energy.
+    state.e_scale = state.e;
+    for (int n = 1; n <= NumSpec; ++n) {
+        fe.y(n) = state.xn[n-1];
+    }
+    fe.y(net_ienuc) = state.e;
+    if (integrator_rp::scale_system) {
+        fe.y(net_ienuc) /= state.e_scale;
+        fe.atol_enuc /= state.e_scale;
+    }
+
     fe.tout = dt;
 
     amrex::Real T_in = state.T;
@@ -208,13 +226,22 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
 
         if (integrator_rp::integrate_energy) {
             fe.y(net_ienuc) += ener_rhs * dt_sub;
-            state.e += ener_rhs * dt_sub;
+            state.e = fe.y(net_ienuc);
+            if (integrator_rp::scale_system) {
+                state.e *= state.e_scale;
+            }
         }
 
         fe.t += dt_sub;
         ++fe.n_step;
 
         clean_state(fe.t, fe, state);
+
+        // The EOS may adjust the energy when cleaning the state.
+        fe.y(net_ienuc) = state.e;
+        if (integrator_rp::scale_system) {
+            fe.y(net_ienuc) /= state.e_scale;
+        }
     }
 
     if (fe.n_step >= integrator_rp::ode_max_steps) {
