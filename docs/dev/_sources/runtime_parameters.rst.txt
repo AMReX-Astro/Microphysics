@@ -211,9 +211,6 @@ namespace: ``integrator``
 |                                       | heat to the values at the beginning of the burn, which  |                              |
 |                                       | is inaccurate but cheaper.                              |                              |
 +---------------------------------------+---------------------------------------------------------+------------------------------+
-| ``integrate_energy``                  | Allow the energy integration to be disabled by setting  | 1                            |
-|                                       | the RHS to zero.                                        |                              |
-+---------------------------------------+---------------------------------------------------------+------------------------------+
 | ``jacobian``                          | Whether to use an analytical or numerical Jacobian. 1   | 1                            |
 |                                       | == Analytical 2 == Numerical                            |                              |
 +---------------------------------------+---------------------------------------------------------+------------------------------+
