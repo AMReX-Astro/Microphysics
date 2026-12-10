@@ -48,21 +48,16 @@ amrex::Real calculate_dt (IntT& int_state, BurnT& state, amrex::Array1D<amrex::R
 
     }
 
-    if (integrator_rp::integrate_energy) {
-
-        amrex::Real target_de;
-        if (ener_rhs > 0.0) {
-            target_de = (integrator_rp::maximum_timestep_change_factor - 1.0_rt) * state.e;
-        } else {
-            target_de = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor) * state.e;
-        }
-
-        amrex::Real dedt = amrex::max(std::abs(ener_rhs), 1.0e-30_rt);
-
-        dt = amrex::min(dt, target_de / dedt);
-
+    amrex::Real target_de;
+    if (ener_rhs > 0.0) {
+        target_de = (integrator_rp::maximum_timestep_change_factor - 1.0_rt) * state.e;
+    } else {
+        target_de = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor) * state.e;
     }
 
+    amrex::Real dedt = amrex::max(std::abs(ener_rhs), 1.0e-30_rt);
+
+    dt = amrex::min(dt, target_de / dedt);
     dt = amrex::min(dt, integrator_rp::ode_max_dt);
 
     return dt;
@@ -206,10 +201,8 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
             state.xn[n-1] += spec_rhs(n) * dt_sub;
         }
 
-        if (integrator_rp::integrate_energy) {
-            fe.y(net_ienuc) += ener_rhs * dt_sub;
-            state.e += ener_rhs * dt_sub;
-        }
+        fe.y(net_ienuc) += ener_rhs * dt_sub;
+        state.e += ener_rhs * dt_sub;
 
         fe.t += dt_sub;
         ++fe.n_step;
