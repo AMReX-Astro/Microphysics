@@ -208,6 +208,14 @@ namespace eos_inversion {
                 }
             }
 
+#ifndef AMREX_USE_GPU
+            if (! converged) {
+                std::cout << "input : " << static_cast<int>(Input) << std::endl;
+                std::cout << state << std::endl;
+                amrex::Error("EOS did not converge");
+            }
+#endif
+
             finalize_state(Input, state, v_want, v1_want, v2_want);
 
             return converged;
