@@ -8,9 +8,6 @@
 # to the values at the beginning of the burn, which is inaccurate but cheaper.
 call_eos_in_rhs          bool   1
 
-# Allow the energy integration to be disabled by setting the RHS to zero.
-integrate_energy         bool   1
-
 # Whether to use an analytical or numerical Jacobian.
 # 1 == Analytical
 # 2 == Numerical
