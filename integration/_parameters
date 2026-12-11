@@ -8,9 +8,6 @@
 # to the values at the beginning of the burn, which is inaccurate but cheaper.
 call_eos_in_rhs          bool   1
 
-# Allow the energy integration to be disabled by setting the RHS to zero.
-integrate_energy         bool   1
-
 # Whether to use an analytical or numerical Jacobian.
 # 1 == Analytical
 # 2 == Numerical
@@ -96,9 +93,6 @@ do_species_clip              bool         0
 # in the corrector loop, do we check if the predicted state is
 # valid (X > 0) before calling the RHS?
 do_corrector_validation      bool         1
-
-# flag for turning on the use of number densities for all species
-use_number_densities     bool     0
 
 # flag for tuning on the subtraction of internal energy
 subtract_internal_energy   bool     1

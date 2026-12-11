@@ -16,6 +16,7 @@
 // (gamma = 5/3).
 
 constexpr std::string_view eos_name = "gamma_law";
+constexpr bool EOS_NEEDS_INVERSION{};
 
 inline
 void actual_eos_init() {
@@ -264,9 +265,6 @@ void actual_eos (I input, T& state)
 
             // sound speed
             state.cs = std::sqrt(eos_rp::eos_gamma * state.p * rhoinv);
-            if constexpr (has_G<T>) {
-                state.G = 0.5 * (1.0 + eos_rp::eos_gamma);
-            }
         }
     }
 
