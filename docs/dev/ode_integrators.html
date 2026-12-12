@@ -198,6 +198,9 @@ Julia implementation in <a class="reference external" href="https://github.com/S
 accuracy conditions of <span class="bibtex-citation" id="id6">[<a class="reference internal" href="zreferences.html#id73" title="A. Prothero and A. Robinson. On the stability and accuracy of one-step methods for solving stiff systems of ordinary differential equations. Mathematics of Computation, 28(125):145–162, January 1974. URL: https://doi.org/10.1090/S0025-5718-1974-0331793-2, doi:10.1090/S0025-5718-1974-0331793-2.">42</a>]</span> (ROS2S also satisfies
 these).</p>
 <p>The H211b error-history timestep controller from <span class="bibtex-citation" id="id7">[<a class="reference internal" href="zreferences.html#id75" title="Gustaf Söderlind. Digital filters in adaptive time-stepping. ACM Trans. Math. Softw., 29(1):1–26, March 2003. URL: https://doi.org/10.1145/641876.641877, doi:10.1145/641876.641877.">43</a>]</span> (see Eq. 31) is used.</p>
+<p>For SDC coupling, Rodas5P includes partial time derivatives of the RHS,
+needed when the prescribed density changes during integration. These are
+estimated via finite-differencing.</p>
 </li>
 </ul>
 <ul id="index-2">
