@@ -356,6 +356,40 @@ unless specified explicitly as species a, b, or c</p></td>
 </tr>
 </tbody>
 </table>
+<p><strong>EOS_DIR=pc:</strong></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>parameter</p></th>
+<th class="head"><p>description</p></th>
+<th class="head"><p>default value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prad_limiter_rho_c</span></code></p></td>
+<td><p>Match the optional low-density radiation limiter in
+helmholtz. Negative values disable smoothing.</p></td>
+<td><p>-1.0e0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prad_limiter_delta_rho</span></code></p></td>
+<td></td>
+<td><p>-1.0e0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pc_min_temp</span></code></p></td>
+<td><p>Numerical temperature guardrails (K), not physical
+validity limits.</p></td>
+<td><p>1.0e0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pc_max_temp</span></code></p></td>
+<td></td>
+<td><p>1.0e12</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pc_coulomb_fallback</span></code></p></td>
+<td><p>Use ideal electrons and ions when the corrected total
+pressure is nonpositive.</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
 <p><strong>EOS_DIR=polytrope:</strong></p>
 <table class="docutils align-default">
 <thead>

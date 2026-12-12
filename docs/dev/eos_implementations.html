@@ -71,6 +71,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#gamma-law"><code class="docutils literal notranslate"><span class="pre">gamma_law</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#helmholtz"><code class="docutils literal notranslate"><span class="pre">helmholtz</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#multigamma"><code class="docutils literal notranslate"><span class="pre">multigamma</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pc"><code class="docutils literal notranslate"><span class="pre">pc</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#polytrope"><code class="docutils literal notranslate"><span class="pre">polytrope</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#rad-power-law"><code class="docutils literal notranslate"><span class="pre">rad_power_law</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#tillotson"><code class="docutils literal notranslate"><span class="pre">tillotson</span></code></a></li>
@@ -294,6 +295,50 @@ Here, <code class="docutils literal notranslate"><span class="pre">X</span></cod
 different species.</p></li>
 </ul>
 </section>
+<section id="pc">
+<h2><code class="docutils literal notranslate"><span class="pre">pc</span></code><a class="headerlink" href="#pc" title="Link to this heading"></a></h2>
+<p>A port of the Potekhin-Chabrier EOS (described in <span class="bibtex-citation" id="id2">[<a class="reference internal" href="zreferences.html#id45" title="A. Y. Potekhin and G. Chabrier. Thermodynamic Functions of Dense Plasmas: Analytic Approximations for Astrophysical Applications. Contributions to Plasma Physics, 50(1):82-87, January 2010. arXiv:1001.0690, doi:10.1002/ctpp.201010017.">8</a>]</span>).
+It models electrons and ions with Coulomb interactions. The ion model includes
+the Baiko and Chugunov (2022) quantum liquid and anharmonic crystal corrections
+from <code class="docutils literal notranslate"><span class="pre">eos26.f</span></code>. The phase is selected using an effective ion Coulomb coupling
+parameter of 175 at melting. Radiation is included with the same runtime
+parameters as <code class="docutils literal notranslate"><span class="pre">helmholtz</span></code>.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Coulomb corrections can make the total pressure negative in some
+regions of the thermodynamic plane.  Set <code class="docutils literal notranslate"><span class="pre">eos.pc_coulomb_fallback</span>
+<span class="pre">=</span> <span class="pre">1</span></code> to use ideal electrons, classical ideal ions, and the
+configured radiation contribution whenever the corrected total
+pressure is zero or negative. This option defaults to 0. The EOS
+values can jump where the fallback switches on.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The contribution from positrons is not included here, so this EOS should
+not be used a low density and high temperature, when electron-positron
+pairs can be important.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This EOS is not designed to deal with large abundances of free neutrons.
+If the number abundance of free neutrons exceeds <span class="math notranslate nohighlight">\(10^{-7}\)</span> then an
+error is raised.</p>
+</div>
+<p>Unlike the <code class="docutils literal notranslate"><span class="pre">helmholtz</span></code> EOS, this does not use a tabulation of the free
+energy for the Fermi integrals, but instead uses fits internally.</p>
+<p>The density bounds are <span class="math notranslate nohighlight">\(10^{-19}\)</span>–<span class="math notranslate nohighlight">\(10^{15}\)</span> g/cm<sup>3</sup>,
+following the reference implementation. Temperature bounds are set by
+<code class="docutils literal notranslate"><span class="pre">eos.pc_min_temp</span></code> (default 1 K) and <code class="docutils literal notranslate"><span class="pre">eos.pc_max_temp</span></code> (default
+<span class="math notranslate nohighlight">\(10^{12}\)</span> K).</p>
+<p>Species with a normalized number fraction of at least <span class="math notranslate nohighlight">\(10^{-7}\)</span>
+must have charge <span class="math notranslate nohighlight">\(Z &gt; 0.1\)</span>. Below that abundance, the per-species
+ion calculation skips the species. The EOS has no free-neutron
+thermodynamic contribution.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Composition derivatives are not currently supported.</p>
+</div>
+</section>
 <section id="polytrope">
 <h2><code class="docutils literal notranslate"><span class="pre">polytrope</span></code><a class="headerlink" href="#polytrope" title="Link to this heading"></a></h2>
 <p id="index-4"><code class="docutils literal notranslate"><span class="pre">polytrope</span></code> represents a polytropic fluid, with equation of
@@ -343,13 +388,13 @@ a parameterization of the specific heat at constant volume:</p>
 </section>
 <section id="tillotson">
 <h2><code class="docutils literal notranslate"><span class="pre">tillotson</span></code><a class="headerlink" href="#tillotson" title="Link to this heading"></a></h2>
-<p>This is an equation of state for hypervelocity impacts based on <span class="bibtex-citation" id="id2">[<a class="reference internal" href="zreferences.html#id55" title="J. H. Tillotson. Metallic Equations of State for Hypervelocity Impact. Internal Report, General Atomics, 1962. URL: https://apps.dtic.mil/sti/citations/AD0486711.">8</a>]</span>.
+<p>This is an equation of state for hypervelocity impacts based on <span class="bibtex-citation" id="id3">[<a class="reference internal" href="zreferences.html#id56" title="J. H. Tillotson. Metallic Equations of State for Hypervelocity Impact. Internal Report, General Atomics, 1962. URL: https://apps.dtic.mil/sti/citations/AD0486711.">9</a>]</span>.
 It can be used to model planetary impacts.</p>
 </section>
 <section id="ztwd">
 <h2><code class="docutils literal notranslate"><span class="pre">ztwd</span></code><a class="headerlink" href="#ztwd" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ztwd</span></code> is the zero-temperature degenerate electron equation
-of state of <span class="bibtex-citation" id="id3">Chandrasekhar [<a class="reference internal" href="zreferences.html#id59" title="Subrahmanyan Chandrasekhar. An introduction to the study of stellar structure. University of Chicago Press, 1939.">9</a>]</span>, which is designed to describe
+of state of <span class="bibtex-citation" id="id4">Chandrasekhar [<a class="reference internal" href="zreferences.html#id60" title="Subrahmanyan Chandrasekhar. An introduction to the study of stellar structure. University of Chicago Press, 1939.">10</a>]</span>, which is designed to describe
 white dwarf material. The pressure satisfies the equation:</p>
 <div class="math notranslate nohighlight">
 \[p(x) = A \left( x(2x^2-3)(x^2 + 1)^{1/2} + 3\, \text{sinh}^{-1}(x) \right),\]</div>
@@ -357,7 +402,7 @@ white dwarf material. The pressure satisfies the equation:</p>
 measure of the Fermi momentum, with <span class="math notranslate nohighlight">\(\rho = B x^3\)</span> and <span class="math notranslate nohighlight">\(B = 8\pi \mu_e
 m_p m_e^3 c^3 / (3h^3)\)</span>, where <span class="math notranslate nohighlight">\(\mu_e\)</span> is the mean molecular weight
 per electron and <span class="math notranslate nohighlight">\(h\)</span> is the Planck constant.</p>
-<p>The enthalpy was worked out by <span class="bibtex-citation" id="id4">Hachisu [<a class="reference internal" href="zreferences.html#id60" title="I. Hachisu. A Versatile Method for Obtaining Structures of Rapidly Rotating Stars. ApJS, 61:479, July 1986. doi:10.1086/191121.">10</a>]</span>:</p>
+<p>The enthalpy was worked out by <span class="bibtex-citation" id="id5">Hachisu [<a class="reference internal" href="zreferences.html#id61" title="I. Hachisu. A Versatile Method for Obtaining Structures of Rapidly Rotating Stars. ApJS, 61:479, July 1986. doi:10.1086/191121.">11</a>]</span>:</p>
 <div class="math notranslate nohighlight">
 \[h(x) = \frac{8A}{B}\left(x^2 + 1\right)^{1/2}.\]</div>
 <p>(note the unfortunate notation here, but this <span class="math notranslate nohighlight">\(h\)</span> is specific

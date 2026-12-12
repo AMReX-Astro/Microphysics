@@ -293,6 +293,21 @@ distribute these directly now (<a class="reference external" href="https://githu
 <section id="id23">
 <h2>26.11<a class="headerlink" href="#id23" title="Link to this heading"></a></h2>
 <ul class="simple">
+<li><p>eos</p>
+<ul>
+<li><p>pc: guard absent solid-mixture pairs, remove charge-order dependence,
+reject invalid compositions, and initialize density and temperature bounds</p></li>
+<li><p>pc: add equilibrium radiation and its thermodynamic derivatives, with
+the Helmholtz density limiter and RADIATION build behavior</p></li>
+<li><p>pc: convert mass fractions to ion number fractions for mixture thermodynamics
+(fixes the composition handling introduced in 22ef98a4)</p></li>
+<li><p>pc: correct electron derivative formulas and the missing CJ02 assignment
+in the Fortran-to-C++ translation</p></li>
+<li><p>pc: qualify Real types with the amrex namespace for current AMReX builds</p></li>
+<li><p>pc: return thermodynamic derivatives, specific heats, enthalpy, sound speed,
+and electron diagnostics, including for reduced EOS state types</p></li>
+</ul>
+</li>
 <li><p>networks</p>
 <ul>
 <li><p>update pynucastro networks with the new Jacobian terms (<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/pull/2105">#2105</a>)</p></li>
