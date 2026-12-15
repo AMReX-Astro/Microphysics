@@ -17,7 +17,7 @@ each method of computing the Jacobian.
 
    Some integrators, like VODE, have their own numerical Jacobian
    routines.  This test uses the implementation in
-   ``integration/util/numerical_jacobian.H``, which closely follows the ideas
+   :cpp-source:`integration/utils/numerical_jacobian.H`, which closely follows the ideas
    of the VODE numerical approximation, as described in :cite:`lsode`.
 
 

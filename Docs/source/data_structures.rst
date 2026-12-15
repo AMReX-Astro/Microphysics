@@ -16,7 +16,7 @@ EOS
 
 .. index:: eos_t
 
-The main data structure for interacting with the EOS is ``eos_t``.
+The main data structure for interacting with the EOS is :cpp-source:`eos_t`.
 This is a collection of data specifying the microphysical state of the
 fluid that we are evaluating. This has many components. For a
 particular instantiation named ``eos_state``, the most important
@@ -39,13 +39,13 @@ data is the following:
 * ``eos_state.aux[]`` : any auxiliary variables carried with the fluid (this is an array, dimensioned to be the number of auxiliary quantities, ``NumAux`` )
 
 Note that both ``NumSpec`` and ``NumAux`` are meant to be properties of the
-network, and they will come in through the ``network_properties.H`` header file.
+network, and they will come in through the :cpp-source:`network_properties.H` header file.
 
 There is a lot more information that can be saved here, such as the
 partial derivatives of the thermodynamic state variables with respect
 to each other.
 
-To see a complete list, examine the `eos_type.H <https://github.com/AMReX-Astro/Microphysics/blob/main/interfaces/eos_type.H>`_ header.
+To see a complete list, examine the :cpp-source:`eos_type.H` header.
 
 Networks
 ========
@@ -56,7 +56,7 @@ Networks
 .. index:: burn_t
 
 The main data structure for interacting with the reaction networks is
-``burn_t``. This holds the composition (mass fractions), thermodynamic
+:cpp-source:`burn_t`. This holds the composition (mass fractions), thermodynamic
 state, and a lot of internal information used by the reaction network
 (e.g. the righthand side of the ODEs, the Jacobian, etc.). Typically
 the user will only need to fill/use the following information:
@@ -98,12 +98,12 @@ the user will only need to fill/use the following information:
       between integration and simulation time.
 
 
-``burn_type.H``
----------------
+:cpp-source:`burn_type.H`
+-------------------------
 
 .. index:: burn_type.H
 
-In addition to defining the ``burn_t`` type, the header `burn_type.H <https://github.com/AMReX-Astro/Microphysics/blob/main/interfaces/burn_type.H>`_
+In addition to defining the :cpp-source:`burn_t` type, the header :cpp-source:`burn_type.H`
 also defines integer indices into the solution vector that can be used
 to access the different components of the state:
 
@@ -113,7 +113,7 @@ to access the different components of the state:
 * ``net_ienuc`` : the index of the specific internal energy in the solution vector
 
 For :ref:`sdc-evolution`, it also defines integer indices for the
-``burn_t y[]`` array:
+``y[]`` array in :cpp-source:`burn_t`:
 
 * ``SFS`` :  the first species
 
@@ -139,19 +139,19 @@ Each integrator also has their own internal data structure that holds
 the information needed for the integration.  Meta-data that is not
 part of the integration vector of ODEs, but is attached to a
 particular state (:math:`X_k`, :math:`T`, :math:`e`), is stored in the
-``burn_t`` and can be passed into the righthand side routine.
+:cpp-source:`burn_t` and can be passed into the righthand side routine.
 
 Converting Between Types
 ========================
 
-There is significant overlap between ``eos_t`` and ``burn_t``.
-The ``burn_type.H`` header defines two functions,
-``burn_to_eos`` and ``eos_to_burn`` that convert a ``burn_t``
-state to an ``eos_t`` state, and back. Only the thermodynamic
+There is significant overlap between :cpp-source:`eos_t` and :cpp-source:`burn_t`.
+The :cpp-source:`burn_type.H` header defines two functions,
+``burn_to_eos`` and ``eos_to_burn`` that convert a :cpp-source:`burn_t`
+state to an :cpp-source:`eos_t` state, and back. Only the thermodynamic
 variables that are common in the two types are copied.
 
 .. tip::
 
-   The equation of state can be called directly with a ``burn_t`` and
+   The equation of state can be called directly with a :cpp-source:`burn_t` and
    the EOS will fill the thermodynamic quantities it defines.  This
    eliminates the need to convert between types in many cases.

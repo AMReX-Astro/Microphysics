@@ -14,6 +14,17 @@ code.docutils.literal.notranslate {
    font-size: 95%;
 }
 
+a[href] code {
+   font-weight: bold;
+   text-decoration: underline dotted;
+   text-underline-offset: 0.30em;
+}
+
+a[href]:hover code,
+a[href]:focus-visible code {
+   color: #3635df;
+}
+
 div#example-notebook div.highlight-default div.highlight {
     background-color: inherit;
 }

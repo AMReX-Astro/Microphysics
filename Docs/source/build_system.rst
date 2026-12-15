@@ -61,20 +61,21 @@ the sub-directory may have a different name).
 
 .. index:: network_properties.H, extern_parameters.H, AMReX_buildInfo.cpp
 
+Links for generated headers point to the template or script that writes them.
 The main files are:
 
-* ``network_properties.H`` : this defines the properties of the composition that
+* :cpp-source:`network_properties.H` : this defines the properties of the composition that
   make up the network (and therefore, used by the equation of state and other
   physics).  It is regenerated when the network input, generation scripts,
   header template, or preprocessor defines change.  A companion
   ``network_properties.options`` file records the selected input and defines.
 
-* ``extern_parameters.H`` : this defines all of the runtime parameters that are
+* :cpp-source:`extern_parameters.H` : this defines all of the runtime parameters that are
   part of the build.  At the moment, they are treated as global variables
   (using managed memory on GPUs), but a ``struct`` that carries their values
-  is also available through ``extern_type.H``.  The runtime parameter files
-  (``extern_parameters.cpp``, ``extern_parameters.H``, ``extern_type.H``, and
-  ``extern_job_info_tests.H``) are generated together; removing any one of
+  is also available through :cpp-source:`extern_type.H`.  The runtime parameter files
+  (``extern_parameters.cpp``, :cpp-source:`extern_parameters.H`, :cpp-source:`extern_type.H`, and
+  :cpp-source:`extern_job_info_tests.H`) are generated together; removing any one of
   them causes the group to be regenerated on the next build.
 
 * ``AMReX_buildInfo.cpp`` : this defines functions that return the git hashes,
@@ -136,7 +137,7 @@ These can be set to ``TRUE`` to enable and ``FALSE`` to disable specific feature
 * ``USE_REACT`` : determines whether we need to include any of the
   source related to reaction networks or integrators and sets the
   ``REACTIONS`` preprocessor variable.  Note: even if this is set to
-  ``TRUE``, the ``network_properties.H`` file is still generated.  No
+  ``TRUE``, the :cpp-source:`network_properties.H` file is still generated.  No
   default is set.
 
 * ``USE_SCREENING`` : determines whether the screening routines are
@@ -232,5 +233,5 @@ Some other targets include:
   ``write_probin.py`` script that generates the headers and C++ files necessary to use
   the parameters.  These will be generated under ``tmp_build_dir/microphysics_sources/``.
 
-* ``net_prop_debug`` : this will simply create the ``network_properties.H`` file for the
+* ``net_prop_debug`` : this will simply create the :cpp-source:`network_properties.H` file for the
   current network and output it into ``tmp_build_dir/microphysics_sources/``.

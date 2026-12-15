@@ -51,7 +51,7 @@ For approximate networks, it may be the case that the exponent on
    \frac{dY(A)}{dt} = -n_A \, \rho^{a + b + c - 1} \, Y(A)^a \, Y(B)^b \, Y(C)^c \frac{N_A \langle \sigma v \rangle_{ABC,DEF}}{a! b! c!}
 
 The properties of a templated network are contained in the network's
-``actual_network.H`` file.
+:cpp-source:`actual_network.H <networks/iso7/actual_network.H>` file (here shown for ``iso7``).
 
 Rate ``enum``
 =============
@@ -88,7 +88,7 @@ With the above formulation, adding a rate to the network means
 supplying the nuclei (:math:`A`, ...), coefficients (:math:`n_A`,
 ...), and the exponents (:math:`a`, ...).
 
-The network provides a function that returns a ``rhs_t`` given a rate
+The network provides a function that returns a :cpp-source:`rhs_t` given a rate
 (passed in as an integer from an ``enum`` of all the rates that makeup
 the network).  The function signature is:
 
@@ -127,7 +127,7 @@ For example, consider the reaction :math:`\isotm{He}{4} + \isotm{C}{12} \rightar
    data.exponent_B = 1;
    data.exponent_D = 1;
 
-There are some additional fields in ``rhs_t`` that can be used in
+There are some additional fields in :cpp-source:`rhs_t` that can be used in
 special cases (e.g., for approximate nets):
 
 * ``forward_branching_ratio``, ``reverse_branching_ratio`` :
@@ -307,7 +307,7 @@ special cases (e.g., for approximate nets):
 Loop over Rates
 ===============
 
-The main logic for constructing RHS is contained in ``Microphysics/networks/rhs.H`` as ``rhs()``:
+The main logic for constructing RHS is contained in :cpp-source:`Microphysics/networks/rhs.H <networks/rhs.H>` as ``rhs()``:
 
 .. code:: c++
 
@@ -318,7 +318,7 @@ The basic flow is:
 
 #. Convert the incoming mass fractions into molar fractions
 
-#. Compute the common temperature factors (used by rates) and
+#. Compute the common temperature factors (:cpp-source:`tf_t`, used by rates) and
    composition factors (used by screening)
 
 #. Compute all of the intermediate rates.

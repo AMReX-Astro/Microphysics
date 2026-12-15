@@ -10,8 +10,8 @@ choose an EOS and a network. These two components work together. The
 design philosophy is that the EOS depends on the network, but not the
 other way around. The decision was made for the network to act as the
 core module, and lots of code depends on it. This avoids circular
-dependencies by having the main EOS datatype, ``eos_t``, and the
-main reaction network datatype, ``burn_t``, be built on top of the
+dependencies by having the main EOS datatype, :cpp-source:`eos_t`, and the
+main reaction network datatype, :cpp-source:`burn_t`, be built on top of the
 network.
 
 The network is meant to store the properties of the species (typically
