@@ -213,15 +213,5 @@ void numerical_jac(const BurnT& state, const jac_info_t& jac_info, JacNetArray2D
         jac.mul(integrator_rp::react_boost);
     }
 
-    // Allow temperature and energy integration to be disabled.
-
-    if (! integrator_rp::integrate_energy) {
-        for (int n = 1; n <= int_neqs; ++n) {
-            jac(net_ienuc, n) = 0.0_rt;
-        }
-    }
-
-
-
 }
 #endif

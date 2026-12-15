@@ -49,7 +49,7 @@ The `make_plot.py` script can be used to visualize the EOS quantity.  For exampl
 
 ```
 ./main3d.gnu.ex plot.var="gam1" > eosdata.out
-./make_plot eosdata.out
+./make_plot.py eosdata.out
 ```
 
 produces a file `eos_gam1.png`.

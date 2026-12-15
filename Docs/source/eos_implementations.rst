@@ -120,6 +120,17 @@ The following runtime parameters affect the EOS:
   via a $\tanh$ profile to zero over a scale
   ``eos.prad_limiter_delta_rho``.
 
+The figure below shows $\Gamma_1$ in the density-temperature plane.
+
+.. image:: helmholtz_eos_gam1.png
+   :align: center
+
+Coulomb corrections push it above 5/3 at high density / low
+temperatures and electron-positron pairs push it below 4/3 at low
+density / high temperatures.  The feature around $\log_{10}\rho \sim 2$
+and low temperature is an artifact of the effect of Coulomb corrections
+becoming invalid (:math:`P_\mathrm{Coul} \sim P_\mathrm{ion} + P_e + P_\gamma`).
+
 We thank Frank Timmes for permitting us to modify his code and
 publicly release it in this repository.
 
@@ -182,6 +193,56 @@ the :math:`\gamma_i` for a specific species. The parameters are:
    Here, ``X`` can be one of the letters: ``a``, ``b``, or
    ``c``, allowing us to specify custom :math:`\gamma_i` for up to three
    different species.
+
+
+
+``pc``
+======
+
+A port of the Potekhin-Chabrier EOS (described in :cite:`potekhinchabrier:2010`).
+It models electrons and ions with Coulomb interactions. The ion model includes
+the Baiko and Chugunov (2022) quantum liquid and anharmonic crystal corrections
+from ``eos26.f``. The phase is selected using an effective ion Coulomb coupling
+parameter of 175 at melting. Radiation is included with the same runtime
+parameters as ``helmholtz``.
+
+.. important::
+
+   Coulomb corrections can make the total pressure negative in some
+   regions of the thermodynamic plane.  Set ``eos.pc_coulomb_fallback
+   = 1`` to use ideal electrons, classical ideal ions, and the
+   configured radiation contribution whenever the corrected total
+   pressure is zero or negative. This option defaults to 0. The EOS
+   values can jump where the fallback switches on.
+
+.. note::
+
+   The contribution from positrons is not included here, so this EOS should
+   not be used a low density and high temperature, when electron-positron
+   pairs can be important.
+
+.. note::
+
+   This EOS is not designed to deal with large abundances of free neutrons.
+   If the number abundance of free neutrons exceeds $10^{-7}$ then an
+   error is raised.
+
+Unlike the ``helmholtz`` EOS, this does not use a tabulation of the free
+energy for the Fermi integrals, but instead uses fits internally.
+
+The density bounds are :math:`10^{-19}`--:math:`10^{15}` g/cm\ :sup:`3`,
+following the reference implementation. Temperature bounds are set by
+``eos.pc_min_temp`` (default 1 K) and ``eos.pc_max_temp`` (default
+:math:`10^{12}` K).
+
+Species with a normalized number fraction of at least :math:`10^{-7}`
+must have charge :math:`Z > 0.1`. Below that abundance, the per-species
+ion calculation skips the species. The EOS has no free-neutron
+thermodynamic contribution.
+
+.. note::
+
+   Composition derivatives are not currently supported.
 
 
 
