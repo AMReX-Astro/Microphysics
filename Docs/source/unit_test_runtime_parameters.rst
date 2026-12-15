@@ -65,4 +65,4 @@ initial mass-fractions, $X_k$).  There are a few ways this can be done
   the species abundances (it takes a parameter which is the index into
   the cube of data that is being initialized) which is then used by
   ``get_xn()`` to create the individual mass fractions.  Both of these
-  routines are contained in ``react_util.H``.
+  routines are contained in :cpp-source:`react_util.H <unit_test/react_util.H>`.

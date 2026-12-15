@@ -12,7 +12,7 @@ with its output value.  This results in largely the same arithmetic
 operations as manually calculating the analytical derivative of each
 intermediate step, but with much less code and fewer typos.  All the
 machinery needed for use in Microphysics is located in
-``Microphysics/util/microphysics_autodiff.H``.
+:cpp-source:`Microphysics/util/microphysics_autodiff.H <util/microphysics_autodiff.H>`.
 
 Most functions can be updated to support ``autodiff`` by adding a
 template parameter for the numeric type (the current code calls it
