@@ -18,7 +18,7 @@
 struct state_backup_t {
     amrex::Real T_in{};
     amrex::Real rhoe_in{};
-#ifndef AMREX_USE_GPU
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
     amrex::Real xn_in[NumSpec]{};
 #ifdef AUX_THERMO
     amrex::Real aux_in[NumAux]{};
@@ -113,7 +113,7 @@ state_backup_t integrator_backup (const BurnT& state) {
 
     state_backup_t state_save;
 
-#ifndef AMREX_USE_GPU
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
     for (int n = 0; n < NumSpec; ++n) {
         state_save.xn_in[n] = state.y[SFS+n] / state.y[SRHO];
     }
@@ -261,8 +261,47 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
             std::cout << std::endl;
 #endif
 #elif defined(ALLOW_GPU_PRINTF)
-            AMREX_DEVICE_PRINTF("[ERROR] integration failed in net, istate = %d, time = %g, dt = %g, dens_start = %g, temp_start = %g\n",
-                                istate, state.time, dt, state.rho_orig, state_save.T_in);
+            AMREX_DEVICE_PRINTF(
+                "[ERROR] integration failed in net\n"
+                "istate = %d\nzone = (%d, %d, %d)\n"
+                "time = %.*g\ndt = %.*g\n"
+                "dens start = %.*g\ntemp start = %.*g\nrhoe start = %.*g\n",
+                istate, state.i, state.j, state.k,
+                OUTDIGITS, state.time, OUTDIGITS, dt,
+                OUTDIGITS, state.rho_orig, OUTDIGITS, state_save.T_in,
+                OUTDIGITS, state_save.rhoe_in);
+
+            AMREX_DEVICE_PRINTF("xn start =%c", ' ');
+            for (int n = 0; n < NumSpec; ++n) {
+                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state_save.xn_in[n],
+                                    n + 1 == NumSpec ? '\n' : ' ');
+            }
+
+#ifdef AUX_THERMO
+            AMREX_DEVICE_PRINTF("aux start =%c", ' ');
+            for (int n = 0; n < NumAux; ++n) {
+                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state_save.aux_in[n],
+                                    n + 1 == NumAux ? '\n' : ' ');
+            }
+#endif
+
+            AMREX_DEVICE_PRINTF("A(rho) = %.*g\nA(rho e) = %.*g\n",
+                                OUTDIGITS, state.ydot_a[SRHO],
+                                OUTDIGITS, state.ydot_a[SEINT]);
+
+            AMREX_DEVICE_PRINTF("A(rho X_k) =%c", ' ');
+            for (int n = 0; n < NumSpec; ++n) {
+                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state.ydot_a[SFS+n],
+                                    n + 1 == NumSpec ? '\n' : ' ');
+            }
+
+#ifdef AUX_THERMO
+            AMREX_DEVICE_PRINTF("A(rho aux_k) =%c", ' ');
+            for (int n = 0; n < NumAux; ++n) {
+                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state.ydot_a[SFX+n],
+                                    n + 1 == NumAux ? '\n' : ' ');
+            }
+#endif
 #endif
         } else {
 #ifndef AMREX_USE_GPU
