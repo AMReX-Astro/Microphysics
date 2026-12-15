@@ -35,9 +35,6 @@ endif
 # Require C++20
 CXXSTD := c++20
 
-# turn on USE_GPU_PRINTF if DEBUG or TEST is on
-USE_GPU_PRINTF ?= $(if $(filter TRUE,$(DEBUG) $(TEST)),TRUE,FALSE)
-
 ifeq ($(USE_GPU_PRINTF),TRUE)
   DEFINES += -DALLOW_GPU_PRINTF
 endif
