@@ -4,7 +4,7 @@
 
   * eos
 
-    * add temperature–Gibbs and entropy–enthalpy inversions with optional convergence reporting (#2166)
+    * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)
 
 ## 26.12
 

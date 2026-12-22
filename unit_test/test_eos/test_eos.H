@@ -7,6 +7,7 @@
 
 template <typename State>
 struct test_eos_t : State {
+    amrex::Real g{};
     bool converged{};
 };
 

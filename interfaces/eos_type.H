@@ -13,7 +13,6 @@ struct eos_t:eos_base_t {
     amrex::Real e{};
     amrex::Real h{};
     amrex::Real s{};
-    amrex::Real g{};  // specific Gibbs free energy
     amrex::Real xn[NumSpec]{};
 #if NAUX_NET > 0
     amrex::Real aux[NumAux]{};

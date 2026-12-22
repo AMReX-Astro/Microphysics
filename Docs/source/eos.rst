@@ -51,7 +51,7 @@ and is one of:
 
 The *eos_type* passed in is one of
 
-* ``eos_t`` : provides access to all available thermodynamic information,
+* ``eos_t`` : provides the standard thermodynamic quantities,
   including derivatives.
 
 * ``eos_re_t`` : only provides the energy-based thermodynamic information, including
@@ -79,10 +79,9 @@ The *eos_type* passed in is one of
 Gibbs and entropy inversions
 -----------------------------
 
-Use a full ``eos_t`` or ``eos_extra_t`` and check ``is_input_valid(mode)``
-for the selected EOS.  Helmholtz and the monatomic gamma-law EOS
-(:math:`\gamma = 5/3`) support both modes.  The Potekhin--Chabrier EOS
-supports ``eos_input_tg`` only.
+Check ``is_input_valid(mode)`` for the selected EOS.  Helmholtz and the
+monatomic gamma-law EOS (:math:`\gamma = 5/3`) support both modes.
+The Potekhin--Chabrier EOS supports ``eos_input_tg`` only.
 
 At fixed composition, the specific Gibbs free energy is
 :math:`g = h - Ts` and :math:`dg = dP/\rho - s\,dT`.  On an isotherm,
@@ -90,9 +89,13 @@ a difference in :math:`g` gives the integral of :math:`dP/\rho`.
 On an isentrope, the same integral is a difference in :math:`h`.
 
 * For ``eos_input_tg``, supply ``T`` and ``g`` (erg/g, either sign)
-  and an initial guess for ``rho``.
+  and an initial guess for ``rho``.  Define ``amrex::Real g{}`` in a state
+  derived from ``eos_t`` or ``eos_extra_t``.  The ``has_gibbs`` concept
+  detects this field at compile time.  The base states do not store or
+  compute ``g``.
 * For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
-  both ``rho`` and ``T``.  The usual entropy and enthalpy floors apply.
+  both ``rho`` and ``T``.  This mode works with ``eos_t`` or ``eos_extra_t``
+  directly.  The usual entropy and enthalpy floors apply.
 
 To inspect convergence, define an application state with a
 ``bool converged`` member.  The ``has_converged`` concept detects it at
@@ -101,6 +104,7 @@ compile time.
 .. code:: c++
 
    struct scf_eos_t : eos_t {
+       amrex::Real g{};
        bool converged{};
    };
 
