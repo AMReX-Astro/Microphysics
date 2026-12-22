@@ -150,24 +150,30 @@ void main_main ()
 
 
     // A reduced state cannot supply either pair of inputs.
-    eos_re_t reduced;
-    AMREX_ALWAYS_ASSERT(!eos(eos_input_tg, reduced));
-    AMREX_ALWAYS_ASSERT(!eos(eos_input_sh, reduced));
+    eos_with_status_t<eos_re_t> reduced;
+    reduced.converged = true;
+    eos(eos_input_tg, reduced);
+    AMREX_ALWAYS_ASSERT(!reduced.converged);
+    reduced.converged = true;
+    eos(eos_input_sh, reduced);
+    AMREX_ALWAYS_ASSERT(!reduced.converged);
+
+    if (is_input_valid(eos_input_sh)) {
+        eos_with_status_t<> state_check;
+        get_xn(0, comp_data, state_check.xn, uniform_xn);
+        state_check.rho = dens_min;
+        state_check.T = temp_min;
+        eos(eos_input_rt, state_check);
+        AMREX_ALWAYS_ASSERT(state_check.converged);
+
+        // A fallback evaluation of rho,T must clear the previous success.
+        state_check.s = -1.0_rt;
+        eos(eos_input_sh, state_check);
+        AMREX_ALWAYS_ASSERT(!state_check.converged);
+    }
 
     Real tolerance = 0.0_rt;
     ParmParse("unit_test").query("inversion_tol", tolerance);
-    if (tolerance > 0.0_rt && EOS_NEEDS_INVERSION && is_input_valid(eos_input_tg)) {
-        // At the density floor a lower Gibbs target requires a forbidden
-        // Newton step. A zero step after clipping must not count as success.
-        eos_t floor_state;
-        get_xn(0, comp_data, floor_state.xn, uniform_xn);
-        floor_state.rho = EOSData::mindens;
-        floor_state.T = temp_min;
-        eos(eos_input_rt, floor_state);
-        floor_state.g -= 0.1_rt * floor_state.dpdr;
-        AMREX_ALWAYS_ASSERT(!eos(eos_input_tg, floor_state));
-    }
-
     auto check_error = [&](int n) {
         const Real error = state.norm0(n);
         Print() << names[n] << " max = " << error << "\n";

@@ -11,8 +11,8 @@
 #include <AMReX_Algorithm.H>
 
 
-// Some algebraic EOS implementations accept all legacy input modes.
-// Only expose the new entropy-based inversions where they are implemented.
+// Some algebraic EOS implementations accept every input in their validity
+// check. Restrict tg and sh to EOSes that implement these inversions.
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool is_input_valid (eos_input_t input)
 {
@@ -426,14 +426,17 @@ void check_inputs (const I input, T& state)
 
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-bool eos (const I input, T& state)
+void eos (const I input, T& state)
 {
   static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
   if (input == eos_input_tg || input == eos_input_sh) {
       if (!is_input_valid(input) || !has_entropy<T> || !has_enthalpy<T> ||
           (input == eos_input_tg && !has_gibbs<T>)) {
-          return false;
+          if constexpr (has_converged<T>) {
+              state.converged = false;
+          }
+          return;
       }
   }
 
@@ -462,14 +465,12 @@ bool eos (const I input, T& state)
 
   // Call the EOS.
 
-  if (has_been_reset || !eos_driver(input, state)) {
-      return false;
+  if (!has_been_reset) {
+    eos_driver(input, state);
+  } else if constexpr (has_converged<T>) {
+    // The fallback evaluated rho,T instead of solving for the requested pair.
+    state.converged = false;
   }
-  if (input == eos_input_tg || input == eos_input_sh) {
-      return state.rho >= EOSData::mindens && state.rho <= EOSData::maxdens &&
-             state.T >= EOSData::mintemp && state.T <= EOSData::maxtemp;
-  }
-  return true;
 }
 
 #endif

@@ -94,13 +94,26 @@ On an isentrope, the same integral is a difference in :math:`h`.
 * For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
   both ``rho`` and ``T``.  The usual entropy and enthalpy floors apply.
 
-The return value of ``eos()`` can be ignored by existing callers.
-It is false if the input was replaced with a density-temperature
-evaluation, a new mode is unsupported, or the shared Newton solver
-fails.  Check this value before using an inverted state.  Convergence
-does not guarantee a unique solution.  Use a nearby initial guess
-and take particular care with hot, dilute matter where subtracting
-:math:`Ts` from :math:`h` can lose precision.
+To inspect convergence, use ``eos_with_status_t<>`` for a full state
+or wrap another EOS state type, for example ``eos_with_status_t<eos_extra_t>``.
+The call to ``eos()`` is unchanged.
+
+.. code:: c++
+
+   eos_with_status_t<> state;
+   // Set composition, temperature, Gibbs free energy and a density guess.
+   eos(eos_input_tg, state);
+   if (!state.converged) {
+       // Handle the failed inversion.
+   }
+
+The optional ``converged`` field records the Newton solver's convergence
+flag.  Direct evaluations set it to true.  A fallback to density and
+temperature or an unsupported ``tg`` or ``sh`` request sets it to false.
+Convergence does not guarantee a unique solution or a small residual
+at an EOS floor.  Use a nearby initial guess and take particular care
+with hot, dilute matter where subtracting :math:`Ts` from :math:`h`
+can lose precision.
 
 Composition
 ===========

@@ -141,6 +141,15 @@ struct eos_rep_extra_t:eos_rep_t {
     amrex::Real dedZ{};
 };
 
+// Opt in to the inversion result without enlarging the underlying state.
+template <typename State = eos_t>
+struct eos_with_status_t : State {
+    bool converged{};
+};
+
+template <typename T>
+concept has_converged = requires { std::declval<T&>().converged; };
+
 template <typename T>
 concept has_energy = requires { std::declval<T&>().e; };
 

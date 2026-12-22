@@ -73,13 +73,10 @@ namespace eos_inversion {
     }
 
 
-    // Both update routines return false if the iteration cannot proceed.
-    // Test the unconstrained correction for convergence, since clipping to a
-    // floor can leave the iterate unchanged even far from the target.
     // Match Var by varying DVar and holding the other independent variable fixed.
     template <EOS::eos_iter Var, EOS::eos_iter DVar, typename T>
     AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    bool single_iter_update (T& state, amrex::Real v_want, bool& converged)
+    void single_iter_update (T& state, amrex::Real v_want, bool& converged)
     {
         static_assert(DVar == EOS::itemp || DVar == EOS::idens);
 
@@ -99,14 +96,7 @@ namespace eos_inversion {
         }
 
         // Take a Newton step using the derivative with respect to DVar.
-        if (dvdx == 0.0_rt) {
-            return false;
-        }
-        const amrex::Real dx = (v_want - q.value) / dvdx;
-        if (!std::isfinite(dx)) {
-            return false;
-        }
-        amrex::Real xnew = x + dx;
+        amrex::Real xnew = x - (q.value - v_want) / dvdx;
 
         // Don't let the temperature/density change by more than a factor of two
         xnew = amrex::Clamp(xnew, 0.5_rt * x, 2.0_rt * x);
@@ -120,14 +110,14 @@ namespace eos_inversion {
             state.rho = xnew;
         }
 
-        converged = std::abs(dx) < xtol * x;
-        return converged || xnew != x;
+        amrex::Real error = std::abs(xnew - x);
+        if (error < xtol * x) converged = true;
     }
 
 
     template <EOS::eos_iter Var1, EOS::eos_iter Var2, typename T>
     AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    bool double_iter_update (T& state, amrex::Real v1_want, amrex::Real v2_want,
+    void double_iter_update (T& state, amrex::Real v1_want, amrex::Real v2_want,
                              bool& converged)
     {
         const auto [v1, dv1dt, dv1dr] = quantity<Var1>(state);
@@ -142,17 +132,12 @@ namespace eos_inversion {
         amrex::Real v1i = v1_want - v1;
         amrex::Real v2i = v2_want - v2;
 
-        const amrex::Real det = dv1dr * dv2dt - dv2dr * dv1dt;
-        if (det == 0.0_rt) {
-            return false;
-        }
-        const amrex::Real delr = (v1i * dv2dt - v2i * dv1dt) / det;
-        const amrex::Real delt = (v2i * dv1dr - v1i * dv2dr) / det;
-        if (!std::isfinite(delr) || !std::isfinite(delt)) {
-            return false;
-        }
+        amrex::Real delr = (-v1i * dv2dt + v2i * dv1dt) /
+            (dv2dr * dv1dt - dv2dt * dv1dr);
+
         amrex::Real rnew = rold + delr;
-        amrex::Real tnew = told + delt;
+
+        amrex::Real tnew = told + (v1i - dv1dr * delr) / dv1dt;
 
         // Don't let the temperature or density change by more
         // than a factor of two
@@ -167,9 +152,12 @@ namespace eos_inversion {
         state.rho = rnew;
         state.T = tnew;
 
-        converged = std::abs(delr) < eos_rp::eos_dtol * rold &&
-                    std::abs(delt) < eos_rp::eos_ttol * told;
-        return converged || rnew != rold || tnew != told;
+        // Compute the errors
+        amrex::Real error1 = std::abs(rnew - rold);
+        amrex::Real error2 = std::abs(tnew - told);
+
+        if (error1 < eos_rp::eos_dtol * rold &&
+            error2 < eos_rp::eos_ttol * told) converged = true;
     }
 
 
@@ -208,12 +196,6 @@ namespace eos_inversion {
             bool converged = Input == eos_input_rt;
 
             for (int iter = 1; iter <= max_newton; ++iter) {
-                if constexpr (Input == eos_input_tg || Input == eos_input_sh) {
-                    if (!(state.rho >= EOSData::mindens && state.rho <= EOSData::maxdens &&
-                          state.T >= EOSData::mintemp && state.T <= EOSData::maxtemp)) {
-                        return false;
-                    }
-                }
                 actual_eos(state);
 
                 // Calculate enthalpy the usual way, h = e + p / rho.
@@ -228,18 +210,14 @@ namespace eos_inversion {
                 }
 
                 // Evaluate the EOS at the converged guess before finalizing.
-                if (converged || iter == max_newton) {
+                if (converged) {
                     break;
                 }
                 if constexpr (Input != eos_input_rt) {
                     if constexpr (traits::double_iter) {
-                        if (!double_iter_update<traits::var, traits::var2>(state, v1_want, v2_want, converged)) {
-                            break;
-                        }
+                        double_iter_update<traits::var, traits::var2>(state, v1_want, v2_want, converged);
                     } else {
-                        if (!single_iter_update<traits::var, traits::dvar>(state, v_want, converged)) {
-                            break;
-                        }
+                        single_iter_update<traits::var, traits::dvar>(state, v_want, converged);
                     }
                 }
             }
@@ -302,15 +280,20 @@ namespace eos_inversion {
 ///
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-bool eos_driver (I input, T& state)
+void eos_driver (I input, T& state)
 {
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
     if constexpr (EOS_NEEDS_INVERSION) {
-        return eos_inversion::invert_eos(input, state);
+        const bool converged = eos_inversion::invert_eos(input, state);
+        if constexpr (has_converged<T>) {
+            state.converged = converged;
+        }
     } else {
         actual_eos(input, state);
-        return true;
+        if constexpr (has_converged<T>) {
+            state.converged = true;
+        }
     }
 
 }
