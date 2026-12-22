@@ -94,13 +94,17 @@ On an isentrope, the same integral is a difference in :math:`h`.
 * For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
   both ``rho`` and ``T``.  The usual entropy and enthalpy floors apply.
 
-To inspect convergence, use ``eos_with_status_t<>`` for a full state
-or wrap another EOS state type, for example ``eos_with_status_t<eos_extra_t>``.
-The call to ``eos()`` is unchanged.
+To inspect convergence, define an application state with a
+``bool converged`` member.  The ``has_converged`` concept detects it at
+compile time.
 
 .. code:: c++
 
-   eos_with_status_t<> state;
+   struct scf_eos_t : eos_t {
+       bool converged{};
+   };
+
+   scf_eos_t state;
    // Set composition, temperature, Gibbs free energy and a density guess.
    eos(eos_input_tg, state);
    if (!state.converged) {

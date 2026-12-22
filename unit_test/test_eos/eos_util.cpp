@@ -6,7 +6,7 @@
 #include <AMReX_MultiFab.H>
 #include <AMReX_BCRec.H>
 
-#include <variables.H>
+#include <test_eos.H>
 #include <network.H>
 #include <eos.H>
 #include <react_util.H>
@@ -30,7 +30,7 @@ void eos_test_C(const Box& bx,
       Real xn[NumSpec];
       get_xn(k, comp_data, xn, unit_test_rp::uniform_xn);
 
-      eos_with_status_t<eos_extra_t> eos_state;
+      test_eos_t<eos_extra_t> eos_state;
 
       for (int n = 0; n < NumSpec; n++) {
           eos_state.xn[n] = xn[n];
@@ -54,7 +54,7 @@ void eos_test_C(const Box& bx,
 
       eos_xderivs_t eos_xderivs = composition_derivatives(eos_state);
 
-      eos_with_status_t<eos_extra_t> eos_state_reference;
+      test_eos_t<eos_extra_t> eos_state_reference;
       eos_state_reference = eos_state;
 
       sp(i, j, k, vars.ih) = eos_state.h;

@@ -150,7 +150,7 @@ void main_main ()
 
 
     // A reduced state cannot supply either pair of inputs.
-    eos_with_status_t<eos_re_t> reduced;
+    test_eos_t<eos_re_t> reduced;
     reduced.converged = true;
     eos(eos_input_tg, reduced);
     AMREX_ALWAYS_ASSERT(!reduced.converged);
@@ -159,7 +159,7 @@ void main_main ()
     AMREX_ALWAYS_ASSERT(!reduced.converged);
 
     if (is_input_valid(eos_input_sh)) {
-        eos_with_status_t<> state_check;
+        test_eos_t<eos_t> state_check;
         get_xn(0, comp_data, state_check.xn, uniform_xn);
         state_check.rho = dens_min;
         state_check.T = temp_min;

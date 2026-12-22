@@ -5,6 +5,11 @@
 #include <variables.H>
 #include <react_util.H>
 
+template <typename State>
+struct test_eos_t : State {
+    bool converged{};
+};
+
 void main_main();
 
 void eos_test_C(const amrex::Box& bx,
