@@ -208,5 +208,26 @@ void eos_test_C(const Box& bx,
           eos_state = eos_state_reference;
       }
 
+      // Round trip from rho, T with perturbed guesses. Mark failed solves
+      // explicitly so an unchanged initial guess cannot pass as a solution.
+      if (is_input_valid(eos_input_tg)) {
+          eos_state.rho = 0.9_rt * dens_zone;
+          eos_state.g = eos_state_reference.g;
+          const bool ok = eos(eos_input_tg, eos_state);
+          sp(i, j, k, vars.ierr_rho_eos_tg) = ok ?
+              std::abs(eos_state.rho / dens_zone - 1.0_rt) : 1.0_rt;
+      }
+
+      if (is_input_valid(eos_input_sh) && eos_state_reference.s > 0.0_rt) {
+          eos_state = eos_state_reference;
+          eos_state.rho = 0.9_rt * dens_zone;
+          eos_state.T = 1.1_rt * temp_zone;
+          const bool ok = eos(eos_input_sh, eos_state);
+          sp(i, j, k, vars.ierr_rho_eos_sh) = ok ?
+              std::abs(eos_state.rho / dens_zone - 1.0_rt) : 1.0_rt;
+          sp(i, j, k, vars.ierr_T_eos_sh) = ok ?
+              std::abs(eos_state.T / temp_zone - 1.0_rt) : 1.0_rt;
+      }
+
   });
 }

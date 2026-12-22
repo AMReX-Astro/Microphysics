@@ -45,6 +45,10 @@ and is one of:
 
 * ``eos_input_th`` : temperature and specific enthalpy are inputs
 
+* ``eos_input_tg`` : temperature and specific Gibbs free energy are inputs
+
+* ``eos_input_sh`` : specific entropy and specific enthalpy are inputs
+
 The *eos_type* passed in is one of
 
 * ``eos_t`` : provides access to all available thermodynamic information,
@@ -71,6 +75,32 @@ The *eos_type* passed in is one of
    You can also pass a ``burn_t`` struct into the EOS, although this
    will give you access to a much smaller range of data.
 
+
+Gibbs and entropy inversions
+-----------------------------
+
+Use a full ``eos_t`` or ``eos_extra_t`` and check ``is_input_valid(mode)``
+for the selected EOS.  Helmholtz and the monatomic gamma-law EOS
+(:math:`\gamma = 5/3`) support both modes.  The Potekhin--Chabrier EOS
+supports ``eos_input_tg`` only.
+
+At fixed composition, the specific Gibbs free energy is
+:math:`g = h - Ts` and :math:`dg = dP/\rho - s\,dT`.  On an isotherm,
+a difference in :math:`g` gives the integral of :math:`dP/\rho`.
+On an isentrope, the same integral is a difference in :math:`h`.
+
+* For ``eos_input_tg``, supply ``T`` and ``g`` (erg/g, either sign)
+  and an initial guess for ``rho``.
+* For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
+  both ``rho`` and ``T``.  The usual entropy and enthalpy floors apply.
+
+The return value of ``eos()`` can be ignored by existing callers.
+It is false if the input was replaced with a density-temperature
+evaluation, a new mode is unsupported, or the shared Newton solver
+fails.  Check this value before using an inverted state.  Convergence
+does not guarantee a unique solution.  Use a nearby initial guess
+and take particular care with hot, dilute matter where subtracting
+:math:`Ts` from :math:`h` can lose precision.
 
 Composition
 ===========

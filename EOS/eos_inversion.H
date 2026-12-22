@@ -14,11 +14,15 @@ namespace eos_inversion {
     // independent variables Newton updates. The rho-T mode uses neither.
     template <eos_input_t Input>
     struct inversion_traits {
-        // Pressure-entropy and pressure-enthalpy solve for both rho and T.
-        static constexpr bool double_iter = Input == eos_input_ps || Input == eos_input_ph;
+        static constexpr bool double_iter =
+            Input == eos_input_ps || Input == eos_input_ph || Input == eos_input_sh;
         static constexpr EOS::eos_iter var = [] {
             if constexpr (Input == eos_input_rh || Input == eos_input_th) {
                 return EOS::ienth;
+            } else if constexpr (Input == eos_input_tg) {
+                return EOS::igibbs;
+            } else if constexpr (Input == eos_input_sh) {
+                return EOS::ientr;
             } else if constexpr (Input == eos_input_re) {
                 return EOS::iener;
             } else {
@@ -29,7 +33,7 @@ namespace eos_inversion {
         // Only the two-variable modes use var2. Only the one-variable modes use dvar.
         static constexpr EOS::eos_iter var2 = Input == eos_input_ps ? EOS::ientr : EOS::ienth;
         static constexpr EOS::eos_iter dvar =
-            Input == eos_input_tp || Input == eos_input_th ? EOS::idens : EOS::itemp;
+            Input == eos_input_tp || Input == eos_input_th || Input == eos_input_tg ? EOS::idens : EOS::itemp;
     };
 
     // A reduced EOS state can omit properties and their derivatives.
@@ -38,7 +42,8 @@ namespace eos_inversion {
         (Var == EOS::ipres && has_pressure<T>) ||
         (Var == EOS::iener && has_energy<T>) ||
         (Var == EOS::ientr && has_entropy<T>) ||
-        (Var == EOS::ienth && has_enthalpy<T>);
+        (Var == EOS::ienth && has_enthalpy<T>) ||
+        (Var == EOS::igibbs && has_gibbs<T> && has_entropy<T> && has_pressure<T>);
 
     struct eos_quantity {
         amrex::Real value;
@@ -61,14 +66,20 @@ namespace eos_inversion {
             return {state.s, state.dsdT, state.dsdr};
         } else if constexpr (Var == EOS::ienth) {
             return {state.h, state.dhdT, state.dhdr};
+        } else if constexpr (Var == EOS::igibbs) {
+            // At fixed composition, dg = dP/rho - s dT.
+            return {state.g, state.dpdT / state.rho - state.s, state.dpdr / state.rho};
         }
     }
 
 
+    // Both update routines return false if the iteration cannot proceed.
+    // Test the unconstrained correction for convergence, since clipping to a
+    // floor can leave the iterate unchanged even far from the target.
     // Match Var by varying DVar and holding the other independent variable fixed.
     template <EOS::eos_iter Var, EOS::eos_iter DVar, typename T>
     AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    void single_iter_update (T& state, amrex::Real v_want, bool& converged)
+    bool single_iter_update (T& state, amrex::Real v_want, bool& converged)
     {
         static_assert(DVar == EOS::itemp || DVar == EOS::idens);
 
@@ -88,7 +99,14 @@ namespace eos_inversion {
         }
 
         // Take a Newton step using the derivative with respect to DVar.
-        amrex::Real xnew = x - (q.value - v_want) / dvdx;
+        if (dvdx == 0.0_rt) {
+            return false;
+        }
+        const amrex::Real dx = (v_want - q.value) / dvdx;
+        if (!std::isfinite(dx)) {
+            return false;
+        }
+        amrex::Real xnew = x + dx;
 
         // Don't let the temperature/density change by more than a factor of two
         xnew = amrex::Clamp(xnew, 0.5_rt * x, 2.0_rt * x);
@@ -102,14 +120,14 @@ namespace eos_inversion {
             state.rho = xnew;
         }
 
-        amrex::Real error = std::abs(xnew - x);
-        if (error < xtol * x) converged = true;
+        converged = std::abs(dx) < xtol * x;
+        return converged || xnew != x;
     }
 
 
     template <EOS::eos_iter Var1, EOS::eos_iter Var2, typename T>
     AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    void double_iter_update (T& state, amrex::Real v1_want, amrex::Real v2_want,
+    bool double_iter_update (T& state, amrex::Real v1_want, amrex::Real v2_want,
                              bool& converged)
     {
         const auto [v1, dv1dt, dv1dr] = quantity<Var1>(state);
@@ -124,12 +142,17 @@ namespace eos_inversion {
         amrex::Real v1i = v1_want - v1;
         amrex::Real v2i = v2_want - v2;
 
-        amrex::Real delr = (-v1i * dv2dt + v2i * dv1dt) /
-            (dv2dr * dv1dt - dv2dt * dv1dr);
-
+        const amrex::Real det = dv1dr * dv2dt - dv2dr * dv1dt;
+        if (det == 0.0_rt) {
+            return false;
+        }
+        const amrex::Real delr = (v1i * dv2dt - v2i * dv1dt) / det;
+        const amrex::Real delt = (v2i * dv1dr - v1i * dv2dr) / det;
+        if (!std::isfinite(delr) || !std::isfinite(delt)) {
+            return false;
+        }
         amrex::Real rnew = rold + delr;
-
-        amrex::Real tnew = told + (v1i - dv1dr * delr) / dv1dt;
+        amrex::Real tnew = told + delt;
 
         // Don't let the temperature or density change by more
         // than a factor of two
@@ -144,12 +167,9 @@ namespace eos_inversion {
         state.rho = rnew;
         state.T = tnew;
 
-        // Compute the errors
-        amrex::Real error1 = std::abs(rnew - rold);
-        amrex::Real error2 = std::abs(tnew - told);
-
-        if (error1 < eos_rp::eos_dtol * rold &&
-            error2 < eos_rp::eos_ttol * told) converged = true;
+        converged = std::abs(delr) < eos_rp::eos_dtol * rold &&
+                    std::abs(delt) < eos_rp::eos_ttol * told;
+        return converged || rnew != rold || tnew != told;
     }
 
 
@@ -177,6 +197,8 @@ namespace eos_inversion {
                 if constexpr (traits::double_iter) {
                     v1_want = quantity<traits::var>(state).value;
                     v2_want = quantity<traits::var2>(state).value;
+                } else if constexpr (Input == eos_input_tg) {
+                    v_want = state.g;
                 } else {
                     v_want = quantity<traits::var>(state).value;
                 }
@@ -186,6 +208,12 @@ namespace eos_inversion {
             bool converged = Input == eos_input_rt;
 
             for (int iter = 1; iter <= max_newton; ++iter) {
+                if constexpr (Input == eos_input_tg || Input == eos_input_sh) {
+                    if (!(state.rho >= EOSData::mindens && state.rho <= EOSData::maxdens &&
+                          state.T >= EOSData::mintemp && state.T <= EOSData::maxtemp)) {
+                        return false;
+                    }
+                }
                 actual_eos(state);
 
                 // Calculate enthalpy the usual way, h = e + p / rho.
@@ -195,21 +223,32 @@ namespace eos_inversion {
                     state.dhdT = state.dedT + state.dpdT / state.rho;
                 }
 
+                if constexpr (Input == eos_input_tg) {
+                    state.g = state.h - state.T * state.s;
+                }
+
                 // Evaluate the EOS at the converged guess before finalizing.
-                if (converged) {
+                if (converged || iter == max_newton) {
                     break;
                 }
                 if constexpr (Input != eos_input_rt) {
                     if constexpr (traits::double_iter) {
-                        double_iter_update<traits::var, traits::var2>(state, v1_want, v2_want, converged);
+                        if (!double_iter_update<traits::var, traits::var2>(state, v1_want, v2_want, converged)) {
+                            break;
+                        }
                     } else {
-                        single_iter_update<traits::var, traits::dvar>(state, v_want, converged);
+                        if (!single_iter_update<traits::var, traits::dvar>(state, v_want, converged)) {
+                            break;
+                        }
                     }
                 }
             }
 
             finalize_state(Input, state, v_want, v1_want, v2_want);
 
+            if constexpr (has_gibbs<T> && Input != eos_input_tg) {
+                state.g = state.h - state.T * state.s;
+            }
             return converged;
         }
     }
@@ -240,6 +279,10 @@ namespace eos_inversion {
             return invert_eos_impl<eos_input_ph>(state);
         case eos_input_th:
             return invert_eos_impl<eos_input_th>(state);
+        case eos_input_tg:
+            return invert_eos_impl<eos_input_tg>(state);
+        case eos_input_sh:
+            return invert_eos_impl<eos_input_sh>(state);
         }
 
 #ifndef AMREX_USE_GPU
@@ -259,14 +302,15 @@ namespace eos_inversion {
 ///
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void eos_driver (I input, T& state)
+bool eos_driver (I input, T& state)
 {
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
     if constexpr (EOS_NEEDS_INVERSION) {
-        eos_inversion::invert_eos(input, state);
+        return eos_inversion::invert_eos(input, state);
     } else {
         actual_eos(input, state);
+        return true;
     }
 
 }
