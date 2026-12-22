@@ -11,18 +11,6 @@
 #include <AMReX_Algorithm.H>
 
 
-// Some algebraic EOS implementations accept every input in their validity
-// check. Restrict tg and sh to EOSes that implement these inversions.
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-bool is_input_valid (eos_input_t input)
-{
-    constexpr bool supports_modes = EOS_NEEDS_INVERSION || eos_name == "gamma_law";
-    if (!supports_modes && (input == eos_input_tg || input == eos_input_sh)) {
-        return false;
-    }
-    return is_input_valid<eos_input_t>(input);
-}
-
 // EOS initialization routine: read in general EOS parameters, then
 // call any specific initialization used by the EOS.
 
