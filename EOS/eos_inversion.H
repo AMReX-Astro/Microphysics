@@ -14,6 +14,7 @@ namespace eos_inversion {
     // independent variables Newton updates. The rho-T mode uses neither.
     template <eos_input_t Input>
     struct inversion_traits {
+        // These input modes require solving for both rho and T.
         static constexpr bool double_iter =
             Input == eos_input_ps || Input == eos_input_ph || Input == eos_input_sh;
         static constexpr EOS::eos_iter var = [] {
