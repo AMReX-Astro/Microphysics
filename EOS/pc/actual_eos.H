@@ -2684,7 +2684,7 @@ bool is_input_valid (I input)
 
   bool valid = true;
 
-  if (input != eos_input_rt) {
+  if (input != eos_input_rt && input != eos_input_tg) {
       valid = false;
   }
 

@@ -58,7 +58,9 @@ bool is_input_valid (I input)
       input == eos_input_rp ||
       input == eos_input_ps ||
       input == eos_input_ph ||
-      input == eos_input_th) {
+      input == eos_input_th ||
+      input == eos_input_tg ||
+      input == eos_input_sh) {
     valid = false;
   }
 

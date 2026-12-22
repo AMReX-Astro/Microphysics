@@ -45,9 +45,13 @@ and is one of:
 
 * ``eos_input_th`` : temperature and specific enthalpy are inputs
 
+* ``eos_input_tg`` : temperature and specific Gibbs free energy are inputs
+
+* ``eos_input_sh`` : specific entropy and specific enthalpy are inputs
+
 The *eos_type* passed in is one of
 
-* ``eos_t`` : provides access to all available thermodynamic information,
+* ``eos_t`` : provides the standard thermodynamic quantities,
   including derivatives.
 
 * ``eos_re_t`` : only provides the energy-based thermodynamic information, including
@@ -71,6 +75,53 @@ The *eos_type* passed in is one of
    You can also pass a ``burn_t`` struct into the EOS, although this
    will give you access to a much smaller range of data.
 
+
+Gibbs and entropy inversions
+-----------------------------
+
+Check ``is_input_valid(mode)`` for the selected EOS.  Helmholtz and the
+monatomic gamma-law EOS (:math:`\gamma = 5/3`) support both modes.
+The Potekhin--Chabrier EOS supports ``eos_input_tg`` only.
+
+At fixed composition, the specific Gibbs free energy is
+:math:`g = h - Ts` and :math:`dg = dP/\rho - s\,dT`.  On an isotherm,
+a difference in :math:`g` gives the integral of :math:`dP/\rho`.
+On an isentrope, the same integral is a difference in :math:`h`.
+
+* For ``eos_input_tg``, supply ``T`` and ``g`` (erg/g, either sign)
+  and an initial guess for ``rho``.  Define ``amrex::Real g{}`` in a state
+  derived from ``eos_t`` or ``eos_extra_t``.  The ``has_gibbs`` concept
+  detects this field at compile time.  The base states do not store or
+  compute ``g``.
+* For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
+  both ``rho`` and ``T``.  This mode works with ``eos_t`` or ``eos_extra_t``
+  directly.  The usual entropy and enthalpy floors apply.
+
+To inspect convergence, define an application state with a
+``bool converged`` member.  The ``has_converged`` concept detects it at
+compile time.
+
+.. code:: c++
+
+   struct scf_eos_t : eos_t {
+       amrex::Real g{};
+       bool converged{};
+   };
+
+   scf_eos_t state;
+   // Set composition, temperature, Gibbs free energy and a density guess.
+   eos(eos_input_tg, state);
+   if (!state.converged) {
+       // Handle the failed inversion.
+   }
+
+The optional ``converged`` field records the Newton solver's convergence
+flag.  Direct evaluations set it to true.  A fallback to density and
+temperature or an unsupported ``tg`` or ``sh`` request sets it to false.
+Convergence does not guarantee a unique solution or a small residual
+at an EOS floor.  Use a nearby initial guess and take particular care
+with hot, dilute matter where subtracting :math:`Ts` from :math:`h`
+can lose precision.
 
 Composition
 ===========

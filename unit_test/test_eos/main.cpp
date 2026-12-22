@@ -148,6 +148,36 @@ void main_main ()
     const int IOProc = ParallelDescriptor::IOProcessorNumber();
     ParallelDescriptor::ReduceRealMax(stop_time, IOProc);
 
+    if (is_input_valid(eos_input_sh)) {
+        test_eos_t<eos_extra_t> state_check;
+        get_xn(0, comp_data, state_check.xn, uniform_xn);
+        state_check.rho = dens_min;
+        state_check.T = temp_min;
+        eos(eos_input_rt, state_check);
+        AMREX_ALWAYS_ASSERT(state_check.converged);
+
+        // A fallback evaluation of rho,T must clear the previous success.
+        state_check.s = -1.0_rt;
+        eos(eos_input_sh, state_check);
+        AMREX_ALWAYS_ASSERT(!state_check.converged);
+    }
+
+    Real tolerance = 0.0_rt;
+    ParmParse("unit_test").query("inversion_tol", tolerance);
+    auto check_error = [&](int n) {
+        const Real error = state.norm0(n);
+        Print() << names[n] << " max = " << error << "\n";
+        if (tolerance > 0.0_rt && !(error <= tolerance)) {
+            amrex::Abort(names[n] + " exceeded unit_test.inversion_tol");
+        }
+    };
+    if (is_input_valid(eos_input_tg)) {
+        check_error(vars.ierr_rho_eos_tg);
+    }
+    if (is_input_valid(eos_input_sh)) {
+        check_error(vars.ierr_rho_eos_sh);
+        check_error(vars.ierr_T_eos_sh);
+    }
 
     std::string name = "test_eos.";
 

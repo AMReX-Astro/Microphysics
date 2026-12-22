@@ -14,11 +14,16 @@ namespace eos_inversion {
     // independent variables Newton updates. The rho-T mode uses neither.
     template <eos_input_t Input>
     struct inversion_traits {
-        // Pressure-entropy and pressure-enthalpy solve for both rho and T.
-        static constexpr bool double_iter = Input == eos_input_ps || Input == eos_input_ph;
+        // These input modes require solving for both rho and T.
+        static constexpr bool double_iter =
+            Input == eos_input_ps || Input == eos_input_ph || Input == eos_input_sh;
         static constexpr EOS::eos_iter var = [] {
             if constexpr (Input == eos_input_rh || Input == eos_input_th) {
                 return EOS::ienth;
+            } else if constexpr (Input == eos_input_tg) {
+                return EOS::igibbs;
+            } else if constexpr (Input == eos_input_sh) {
+                return EOS::ientr;
             } else if constexpr (Input == eos_input_re) {
                 return EOS::iener;
             } else {
@@ -29,7 +34,7 @@ namespace eos_inversion {
         // Only the two-variable modes use var2. Only the one-variable modes use dvar.
         static constexpr EOS::eos_iter var2 = Input == eos_input_ps ? EOS::ientr : EOS::ienth;
         static constexpr EOS::eos_iter dvar =
-            Input == eos_input_tp || Input == eos_input_th ? EOS::idens : EOS::itemp;
+            Input == eos_input_tp || Input == eos_input_th || Input == eos_input_tg ? EOS::idens : EOS::itemp;
     };
 
     // A reduced EOS state can omit properties and their derivatives.
@@ -38,7 +43,8 @@ namespace eos_inversion {
         (Var == EOS::ipres && has_pressure<T>) ||
         (Var == EOS::iener && has_energy<T>) ||
         (Var == EOS::ientr && has_entropy<T>) ||
-        (Var == EOS::ienth && has_enthalpy<T>);
+        (Var == EOS::ienth && has_enthalpy<T>) ||
+        (Var == EOS::igibbs && has_gibbs<T> && has_entropy<T> && has_pressure<T>);
 
     struct eos_quantity {
         amrex::Real value;
@@ -61,6 +67,9 @@ namespace eos_inversion {
             return {state.s, state.dsdT, state.dsdr};
         } else if constexpr (Var == EOS::ienth) {
             return {state.h, state.dhdT, state.dhdr};
+        } else if constexpr (Var == EOS::igibbs) {
+            // At fixed composition, dg = dP/rho - s dT.
+            return {state.g, state.dpdT / state.rho - state.s, state.dpdr / state.rho};
         }
     }
 
@@ -177,6 +186,8 @@ namespace eos_inversion {
                 if constexpr (traits::double_iter) {
                     v1_want = quantity<traits::var>(state).value;
                     v2_want = quantity<traits::var2>(state).value;
+                } else if constexpr (Input == eos_input_tg) {
+                    v_want = state.g;
                 } else {
                     v_want = quantity<traits::var>(state).value;
                 }
@@ -195,6 +206,10 @@ namespace eos_inversion {
                     state.dhdT = state.dedT + state.dpdT / state.rho;
                 }
 
+                if constexpr (Input == eos_input_tg) {
+                    state.g = state.h - state.T * state.s;
+                }
+
                 // Evaluate the EOS at the converged guess before finalizing.
                 if (converged) {
                     break;
@@ -210,6 +225,9 @@ namespace eos_inversion {
 
             finalize_state(Input, state, v_want, v1_want, v2_want);
 
+            if constexpr (has_gibbs<T> && Input != eos_input_tg) {
+                state.g = state.h - state.T * state.s;
+            }
             return converged;
         }
     }
@@ -240,6 +258,10 @@ namespace eos_inversion {
             return invert_eos_impl<eos_input_ph>(state);
         case eos_input_th:
             return invert_eos_impl<eos_input_th>(state);
+        case eos_input_tg:
+            return invert_eos_impl<eos_input_tg>(state);
+        case eos_input_sh:
+            return invert_eos_impl<eos_input_sh>(state);
         }
 
 #ifndef AMREX_USE_GPU
@@ -264,9 +286,15 @@ void eos_driver (I input, T& state)
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
     if constexpr (EOS_NEEDS_INVERSION) {
-        eos_inversion::invert_eos(input, state);
+        const bool converged = eos_inversion::invert_eos(input, state);
+        if constexpr (has_converged<T>) {
+            state.converged = converged;
+        }
     } else {
         actual_eos(input, state);
+        if constexpr (has_converged<T>) {
+            state.converged = true;
+        }
     }
 
 }

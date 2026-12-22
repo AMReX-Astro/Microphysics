@@ -891,6 +891,15 @@ void finalize_state (I input, T& state,
             if constexpr (has_enthalpy<T>) {
                 state.h = v2_want;
             }
+        } else if (input == eos_input_sh) {
+            if constexpr (has_entropy<T> && has_enthalpy<T>) {
+                state.s = v1_want;
+                state.h = v2_want;
+            }
+        } else if (input == eos_input_tg) {
+            if constexpr (has_gibbs<T>) {
+                state.g = v_want;
+            }
         } else if (input == eos_input_th) {
             if constexpr (has_enthalpy<T>) {
                 state.h = v_want;

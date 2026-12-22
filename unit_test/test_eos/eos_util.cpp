@@ -6,7 +6,7 @@
 #include <AMReX_MultiFab.H>
 #include <AMReX_BCRec.H>
 
-#include <variables.H>
+#include <test_eos.H>
 #include <network.H>
 #include <eos.H>
 #include <react_util.H>
@@ -30,7 +30,7 @@ void eos_test_C(const Box& bx,
       Real xn[NumSpec];
       get_xn(k, comp_data, xn, unit_test_rp::uniform_xn);
 
-      eos_extra_t eos_state;
+      test_eos_t<eos_extra_t> eos_state;
 
       for (int n = 0; n < NumSpec; n++) {
           eos_state.xn[n] = xn[n];
@@ -54,7 +54,7 @@ void eos_test_C(const Box& bx,
 
       eos_xderivs_t eos_xderivs = composition_derivatives(eos_state);
 
-      eos_extra_t eos_state_reference;
+      test_eos_t<eos_extra_t> eos_state_reference;
       eos_state_reference = eos_state;
 
       sp(i, j, k, vars.ih) = eos_state.h;
@@ -206,6 +206,29 @@ void eos_test_C(const Box& bx,
               std::abs(eos_state.rho - dens_zone)/dens_zone;
 
           eos_state = eos_state_reference;
+      }
+
+      // Round trip from rho, T with perturbed guesses. Mark failed solves
+      // explicitly so an unchanged initial guess cannot pass as a solution.
+      if (is_input_valid(eos_input_tg)) {
+          eos_state.rho = 0.9_rt * dens_zone;
+          eos_state.g = eos_state_reference.g;
+          eos_state.converged = false;
+          eos(eos_input_tg, eos_state);
+          sp(i, j, k, vars.ierr_rho_eos_tg) = eos_state.converged ?
+              std::abs(eos_state.rho / dens_zone - 1.0_rt) : 1.0_rt;
+      }
+
+      if (is_input_valid(eos_input_sh) && eos_state_reference.s > 0.0_rt) {
+          eos_state = eos_state_reference;
+          eos_state.rho = 0.9_rt * dens_zone;
+          eos_state.T = 1.1_rt * temp_zone;
+          eos_state.converged = false;
+          eos(eos_input_sh, eos_state);
+          sp(i, j, k, vars.ierr_rho_eos_sh) = eos_state.converged ?
+              std::abs(eos_state.rho / dens_zone - 1.0_rt) : 1.0_rt;
+          sp(i, j, k, vars.ierr_T_eos_sh) = eos_state.converged ?
+              std::abs(eos_state.T / temp_zone - 1.0_rt) : 1.0_rt;
       }
 
   });

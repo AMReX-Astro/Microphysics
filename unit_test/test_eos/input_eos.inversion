@@ -1,0 +1,12 @@
+n_cell = 16
+max_grid_size = 32
+
+unit_test.dens_min = 1.e4
+unit_test.dens_max = 1.e7
+unit_test.temp_min = 1.e7
+unit_test.temp_max = 1.e8
+
+unit_test.primary_species_1 = "carbon-12"
+unit_test.primary_species_2 = "oxygen-16"
+unit_test.inversion_tol = 1.e-6
+unit_test.small_dens = 1.e-4
