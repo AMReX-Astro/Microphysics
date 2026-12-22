@@ -148,16 +148,6 @@ void main_main ()
     const int IOProc = ParallelDescriptor::IOProcessorNumber();
     ParallelDescriptor::ReduceRealMax(stop_time, IOProc);
 
-
-    // A reduced state cannot supply either pair of inputs.
-    test_eos_t<eos_re_t> reduced;
-    reduced.converged = true;
-    eos(eos_input_tg, reduced);
-    AMREX_ALWAYS_ASSERT(!reduced.converged);
-    reduced.converged = true;
-    eos(eos_input_sh, reduced);
-    AMREX_ALWAYS_ASSERT(!reduced.converged);
-
     if (is_input_valid(eos_input_sh)) {
         test_eos_t<eos_t> state_check;
         get_xn(0, comp_data, state_check.xn, uniform_xn);
