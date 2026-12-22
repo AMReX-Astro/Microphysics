@@ -149,7 +149,7 @@ void main_main ()
     ParallelDescriptor::ReduceRealMax(stop_time, IOProc);
 
     if (is_input_valid(eos_input_sh)) {
-        test_eos_t<eos_t> state_check;
+        test_eos_t<eos_extra_t> state_check;
         get_xn(0, comp_data, state_check.xn, uniform_xn);
         state_check.rho = dens_min;
         state_check.T = temp_min;
