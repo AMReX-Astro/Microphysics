@@ -1211,11 +1211,18 @@ void rhs_init ()
     }
 }
 
-// Energy evaluation after a composition update needs the same network
-// state as the rate evaluation, including temperature and composition.
+// The components of ydot can either be the actual RHS terms (neqs)
+// or separate tracking of positive and negative contributions to
+// the RHS (2 * neqs, with the positive followed by the negative
+// for each term in ydot).
+template<int nrhs>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void fill_rhs_state (const burn_t& burn_state, rhs_state_t<amrex::Real>& rhs_state)
+void rhs (const burn_t& burn_state, amrex::Array1D<amrex::Real, 1, nrhs>& ydot)
 {
+    static_assert(nrhs == neqs || nrhs == 2 * neqs);
+
+    rhs_state_t<amrex::Real> rhs_state;
+
     rhs_state.rho = burn_state.rho;
     rhs_state.eta = burn_state.eta;
     rhs_state.y_e = burn_state.y_e;
@@ -1235,20 +1242,6 @@ void fill_rhs_state (const burn_t& burn_state, rhs_state_t<amrex::Real>& rhs_sta
     if (use_tables) {
         rhs_state.tab.initialize(burn_state.T);
     }
-}
-
-// The components of ydot can either be the actual RHS terms (neqs)
-// or separate tracking of positive and negative contributions to
-// the RHS (2 * neqs, with the positive followed by the negative
-// for each term in ydot).
-template<int nrhs>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void rhs (const burn_t& burn_state, amrex::Array1D<amrex::Real, 1, nrhs>& ydot)
-{
-    static_assert(nrhs == neqs || nrhs == 2 * neqs);
-
-    rhs_state_t<amrex::Real> rhs_state;
-    fill_rhs_state(burn_state, rhs_state);
 
     // Initialize the RHS terms.
     for (int n = 1; n <= nrhs; ++n) {

@@ -1,2 +1,1 @@
 CEXE_headers += actual_integrator.H
-CEXE_headers += adaptive_qss.H
