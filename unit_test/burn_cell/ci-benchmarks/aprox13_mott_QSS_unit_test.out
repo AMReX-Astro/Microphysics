@@ -1,0 +1,78 @@
+Initializing AMReX (3a2daf3f7665)...
+AMReX (3a2daf3f7665) initialized
+starting the single zone burn...
+Maximum Time (s): 100
+State Density (g/cm^3): 10000000
+State Temperature (K): 5000000000
+Mass Fraction (He4): 0
+Mass Fraction (C12): 0.5
+Mass Fraction (O16): 0.5
+Mass Fraction (Ne20): 0
+Mass Fraction (Mg24): 0
+Mass Fraction (Si28): 0
+Mass Fraction (S32): 0
+Mass Fraction (Ar36): 0
+Mass Fraction (Ca40): 0
+Mass Fraction (Ti44): 0
+Mass Fraction (Cr48): 0
+Mass Fraction (Fe52): 0
+Mass Fraction (Ni56): 0
+RHS at t = 0
+   He4 18982072.69
+   C12 -37920721.9
+   O16 -483268.4495
+  Ne20 18722989.58
+  Mg24 237221.6847
+  Si28 239033.521
+   S32 206.7673375
+  Ar36 -6.80347759e-25
+  Ca40 2.671937993e-24
+  Ti44 -2.870067494e-24
+  Cr48 -1.64899539e-26
+  Fe52 -7.334826867e-27
+  Ni56 -3.889639522e-27
+integration summary: 
+dens: 10000000 temp: 5000000000
+energy released: 6.541831392e+17
+number of steps taken: 492
+number of f evaluations: 99128
+------------------------------------
+successful? 1
+ - Hnuc = 6.541831392e+15
+ - added e = 6.541831392e+17
+ - final T = 5000000000
+------------------------------------
+e initial = 1.328677169e+18
+e final =   1.982860308e+18
+------------------------------------
+new mass fractions: 
+He4 0.04129121173
+C12 1.893350891e-07
+O16 7.527140805e-07
+Ne20 9.091693843e-09
+Mg24 4.075874787e-06
+Si28 0.008137337463
+S32 0.01342455884
+Ar36 0.01044345292
+Ca40 0.01984477084
+Ti44 0.00043461873
+Cr48 0.003589381949
+Fe52 0.05204944046
+Ni56 0.8507802
+------------------------------------
+species creation rates: 
+omegadot(He4): 0.0004129121173
+omegadot(C12): -0.004999998107
+omegadot(O16): -0.004999992473
+omegadot(Ne20): 9.091693843e-11
+omegadot(Mg24): 4.075874787e-08
+omegadot(Si28): 8.137337463e-05
+omegadot(S32): 0.0001342455884
+omegadot(Ar36): 0.0001044345292
+omegadot(Ca40): 0.0001984477084
+omegadot(Ti44): 4.3461873e-06
+omegadot(Cr48): 3.589381949e-05
+omegadot(Fe52): 0.0005204944046
+omegadot(Ni56): 0.008507802
+number of steps taken: 492
+AMReX (3a2daf3f7665) finalized

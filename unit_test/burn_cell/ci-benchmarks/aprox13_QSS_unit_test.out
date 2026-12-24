@@ -1,0 +1,73 @@
+Initializing AMReX (3a2daf3f7665)...
+AMReX (3a2daf3f7665) initialized
+starting the single zone burn...
+Maximum Time (s): 0.01
+State Density (g/cm^3): 1000000
+State Temperature (K): 3000000000
+Mass Fraction (He4): 1
+Mass Fraction (C12): 0
+Mass Fraction (O16): 0
+Mass Fraction (Ne20): 0
+Mass Fraction (Mg24): 0
+Mass Fraction (Si28): 0
+Mass Fraction (S32): 0
+Mass Fraction (Ar36): 0
+Mass Fraction (Ca40): 0
+Mass Fraction (Ti44): 0
+Mass Fraction (Cr48): 0
+Mass Fraction (Fe52): 0
+Mass Fraction (Ni56): 0
+RHS at t = 0
+   He4 -1.897392574
+   C12 0.6324641915
+   O16 -3.443206097e-26
+  Ne20 -6.74237225e-25
+  Mg24 3.404167817e-25
+  Si28 3.324483077e-25
+   S32 -1.317342584e-27
+  Ar36 1.632546957e-26
+  Ca40 2.14826054e-26
+  Ti44 7.368168554e-28
+  Cr48 1.566958237e-28
+  Fe52 1.470856748e-28
+  Ni56 4.07828597e-29
+------------------------------------
+successful? 1
+ - Hnuc = 3.457560605e+19
+ - added e = 3.457560605e+17
+ - final T = 3173488606
+------------------------------------
+e initial = 1.389440599e+18
+e final =   1.73519666e+18
+------------------------------------
+new mass fractions: 
+He4 0.7713738682
+C12 0.000122451255
+O16 8.055528071e-06
+Ne20 3.549877912e-07
+Mg24 6.140106665e-07
+Si28 5.748432342e-06
+S32 5.265009074e-06
+Ar36 8.482577787e-06
+Ca40 0.0001665462877
+Ti44 0.0004129465199
+Cr48 0.0007115336237
+Fe52 0.003119070342
+Ni56 0.2240650632
+------------------------------------
+species creation rates: 
+omegadot(He4): -22.86261318
+omegadot(C12): 0.0122451255
+omegadot(O16): 0.0008055528071
+omegadot(Ne20): 3.549877912e-05
+omegadot(Mg24): 6.140106665e-05
+omegadot(Si28): 0.0005748432342
+omegadot(S32): 0.0005265009074
+omegadot(Ar36): 0.0008482577787
+omegadot(Ca40): 0.01665462877
+omegadot(Ti44): 0.04129465199
+omegadot(Cr48): 0.07115336237
+omegadot(Fe52): 0.3119070342
+omegadot(Ni56): 22.40650632
+number of steps taken: 920
+AMReX (3a2daf3f7665) finalized

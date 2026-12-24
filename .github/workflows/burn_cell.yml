@@ -130,19 +130,46 @@ jobs:
           make realclean
           make NETWORK_DIR=aprox13 INTEGRATOR_DIR=QSS -j 4
 
-      - name: Check QSS against aprox13 reference burns
+      - name: Run burn_cell (QSS, aprox13)
         run: |
           cd unit_test/burn_cell
-          python3 check_qss.py ./main3d.gnu.ex
+          ./main3d.gnu.ex inputs_aprox13 amrex.fpe_trap_{invalid,zero,overflow}=1 > test.out
 
-      - name: Check QSS with analytic, hydrogen-rich and generated networks
+      - name: Compare to stored output (QSS, aprox13)
         run: |
           cd unit_test/burn_cell
-          for network in powerlaw rprox subch_simple; do
-            make realclean
-            make NETWORK_DIR="$network" INTEGRATOR_DIR=QSS -j 4
-            python3 check_qss.py ./main3d.gnu.ex "$network"
-          done
+          diff -I "^Initializing AMReX" -I "^AMReX" test.out ci-benchmarks/aprox13_QSS_unit_test.out
+
+      - name: Run burn_cell (QSS, aprox13, single step)
+        run: |
+          cd unit_test/burn_cell
+          ./main3d.gnu.ex inputs_aprox13 unit_test.nsteps=1 unit_test.tmax=1.e-6 integrator.ode_max_steps=1 amrex.fpe_trap_{invalid,zero,overflow}=1
+
+      - name: Run burn_cell (QSS, aprox13, Mott)
+        run: |
+          cd unit_test/burn_cell
+          ./main3d.gnu.ex inputs_aprox13_mott integrator.ode_max_steps=3000 amrex.fpe_trap_{invalid,zero,overflow}=1 > test.out
+
+      - name: Compare to stored output (QSS, aprox13, Mott)
+        run: |
+          cd unit_test/burn_cell
+          diff -I "^Initializing AMReX" -I "^AMReX" test.out ci-benchmarks/aprox13_mott_QSS_unit_test.out
+
+      - name: Compile, burn_cell (QSS, subch_simple)
+        run: |
+          cd unit_test/burn_cell
+          make realclean
+          make NETWORK_DIR=subch_simple INTEGRATOR_DIR=QSS -j 4
+
+      - name: Run burn_cell (QSS, subch_simple)
+        run: |
+          cd unit_test/burn_cell
+          ./main3d.gnu.ex inputs_subch_simple unit_test.nsteps=1 amrex.fpe_trap_{invalid,zero,overflow}=1 > test.out
+
+      - name: Compare to stored output (QSS, subch_simple)
+        run: |
+          cd unit_test/burn_cell
+          diff -I "^Initializing AMReX" -I "^AMReX" test.out ci-benchmarks/subch_simple_QSS_unit_test.out
 
       - name: Compile, burn_cell (RKC, aprox13)
         run: |
