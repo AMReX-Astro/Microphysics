@@ -142,8 +142,6 @@ bool predict_from_rates (const BurnT& state_0,
 
     state.e = state_0.e + dt * dedt_0;
 
-    clean_state(state);
-
     return true;
 }
 

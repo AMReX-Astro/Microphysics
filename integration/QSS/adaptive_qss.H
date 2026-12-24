@@ -62,6 +62,15 @@ bool forward_pair (BurnT& state, Real step, Real tolerance, bool startup,
         return false;
     }
 
+    // A low-turnover startup pair only needs an EOS inversion after
+    // damping. During stiff sampling, use the undamped temperature as
+    // the initial guess to reduce sensitivity in the extrapolation.
+    if (startup) {
+        normalize_abundances_burn(state);
+    } else {
+        clean_state(state);
+    }
+
     // Damping goes to zero with step and tends to 1/2 for stiff sinks.
     for (int j = 0; j < NumSpec; ++j) {
         Real z = step * loss(j+1) / amrex::max(old.xn[j], integrator_rp::SMALL_X_SAFE);
