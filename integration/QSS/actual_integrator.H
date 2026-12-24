@@ -61,6 +61,7 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void evaluate_rhs (BurnT& state, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minus, amrex::Array1D<amrex::Real, 1, NumSpec>& f_plus,
                    amrex::Real& dedt)
 {
+#ifdef NEW_NETWORK_IMPLEMENTATION
     // Call the RHS with a special array that will record both the positive and negative
     // contributions to each integration quantity.
 
@@ -77,6 +78,18 @@ void evaluate_rhs (BurnT& state, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minu
     }
 
     dedt = ydot(2 * net_ienuc - 1) - ydot(2 * net_ienuc);
+#else
+    // A net rate admits a minimal nonnegative split. It preserves the
+    // instantaneous derivative but loses simultaneous production and loss.
+    amrex::Array1D<amrex::Real, 1, neqs> ydot{};
+    actual_rhs(state, ydot);
+    for (int n = 1; n <= NumSpec; ++n) {
+        const amrex::Real dxdt = aion[n-1] * ydot(n);
+        f_plus(n) = amrex::max(dxdt, 0.0_rt);
+        f_minus(n) = amrex::max(-dxdt, 0.0_rt);
+    }
+    dedt = ydot(net_ienuc);
+#endif
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
@@ -115,7 +128,7 @@ bool predict_from_rates (const BurnT& state_0,
     for (int n = 1; n <= NumSpec; ++n)
     {
         amrex::Real X_0 = state_0.xn[n-1];
-        amrex::Real k_0 = f_minus_0(n) / X_0;
+        amrex::Real k_0 = f_minus_0(n) / amrex::max(X_0, integrator_rp::SMALL_X_SAFE);
         amrex::Real r_0 = 1.0_rt / amrex::max(k_0 * dt, 1.0e-50_rt);
         amrex::Real alpha_0 = alpha(r_0);
 
@@ -158,8 +171,8 @@ bool corrector (const BurnT& state_0, const amrex::Array1D<amrex::Real, 1, NumSp
     {
         amrex::Real X_0 = state_0.xn[n-1];
         amrex::Real X_p = state.xn[n-1];
-        amrex::Real k_0 = f_minus_0(n) / X_0;
-        amrex::Real k_p = f_minus_p(n) / X_p;
+        amrex::Real k_0 = f_minus_0(n) / amrex::max(X_0, integrator_rp::SMALL_X_SAFE);
+        amrex::Real k_p = f_minus_p(n) / amrex::max(X_p, integrator_rp::SMALL_X_SAFE);
         amrex::Real k_bar = 0.5_rt * (k_p + k_0);
         amrex::Real r_bar = 1.0_rt / amrex::max(k_bar * dt, 1.0e-50_rt);
         amrex::Real alpha_bar = alpha(r_bar);
@@ -180,6 +193,23 @@ bool corrector (const BurnT& state_0, const amrex::Array1D<amrex::Real, 1, NumSp
     amrex::Real dedt = 0.5_rt * (dedt_0 + dedt_p);
     amrex::Real e_c = e_0 + dt * dedt;
 
+    // Normalization can shift mass between species with different Z/A.
+    // Use the squared variance of Z/A as an empirical weight. This
+    // tightens the check for heterogeneous mixtures while suppressing
+    // sensitivity to trace species in nearly uniform Z/A material.
+    amrex::Real drift = -1.0_rt;
+    amrex::Real mean = 0.0_rt;
+    amrex::Real second = 0.0_rt;
+    for (int j = 0; j < NumSpec; ++j) {
+        drift += state.xn[j];
+        const amrex::Real za = zion[j] / aion[j];
+        mean += state_0.xn[j] * za;
+        second += state_0.xn[j] * za * za;
+    }
+    const amrex::Real variance = second - mean * mean;
+    if (std::abs(drift) * variance * variance > 2.5e-11_rt) {
+        return false;
+    }
     state.e = e_c;
 
     clean_state(state);

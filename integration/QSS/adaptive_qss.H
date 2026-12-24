@@ -6,7 +6,18 @@ namespace adaptive_qss {
 
 using Real = amrex::Real;
 using Rates = amrex::Array1D<Real, 1, NumSpec>;
-using Vector = amrex::GpuArray<Real, NumSpec>;
+
+// Only a split RHS gives a turnover frequency before cancellation.
+#ifdef NEW_NETWORK_IMPLEMENTATION
+constexpr bool has_split_rates = true;
+#else
+constexpr bool has_split_rates = false;
+#endif
+constexpr int components = NumSpec + (has_split_rates ? 0 : 1);
+// For a net-only RHS the energy increment includes any weak losses.
+// Carry it through the same linear combinations as X, but keep dot
+// products in composition space so the units of energy do not matter.
+using Vector = amrex::GpuArray<Real, components>;
 constexpr int stages = 18;
 constexpr int wide_stride = 32;
 
@@ -53,7 +64,7 @@ bool forward_pair (BurnT& state, Real step, Real tolerance, bool startup,
 
     // Damping goes to zero with step and tends to 1/2 for stiff sinks.
     for (int j = 0; j < NumSpec; ++j) {
-        Real z = step * loss(j+1) / amrex::max(old.xn[j], 1.e-30_rt);
+        Real z = step * loss(j+1) / amrex::max(old.xn[j], integrator_rp::SMALL_X_SAFE);
         state.xn[j] += 0.5_rt * z / (1 + z) * (old.xn[j] - state.xn[j]);
     }
     clean_state(state);
@@ -74,8 +85,10 @@ bool forward_pair (BurnT& state, Real step, Real tolerance, bool startup,
             if (diff / amrex::max(x, 1.e-5_rt) > tolerance) {
                 return false;
             }
-        } else if (startup && diff > integrator_rp::atol_spec) {
-            // A newly produced trace species can ignite during the first step.
+        } else if ((startup && diff > integrator_rp::atol_spec) || (!has_split_rates && diff > 1.e-9_rt)) {
+            // Newly produced species can ignite during startup. For net
+            // rates the missing turnover also warrants an absolute check
+            // on trace species throughout each forward trajectory.
             return false;
         }
     }
@@ -93,14 +106,14 @@ bool extrapolate (BurnT& state, const Vector* samples, const Vector* increments,
     constexpr Real cutoff = 1.e-11_rt;
     constexpr int last = stages - 1;
     Vector basis[stages-2], images[stages-2], curvature, anchor, endpoint;
-    for (int j = 0; j < NumSpec; ++j) {
+    for (int j = 0; j < components; ++j) {
         curvature[j] = increments[last][j] - increments[last-1][j];
         anchor[j] = samples[last][j] + (ratio - last - 1) * increments[last][j];
     }
     endpoint = anchor;
     int k = 0;
     for (int i = last - 1; i >= 1; --i) {
-        for (int j = 0; j < NumSpec; ++j) {
+        for (int j = 0; j < components; ++j) {
             basis[k][j] = increments[i][j] - increments[i-1][j] -
                           increments[last][j] + increments[last-1][j];
             Real projected = samples[i][j] + (ratio - i - 1) * increments[i][j];
@@ -108,7 +121,7 @@ bool extrapolate (BurnT& state, const Vector* samples, const Vector* increments,
         }
         for (int l = 0; l < k; ++l) {
             Real w = dot(basis[k], basis[l]);
-            for (int j = 0; j < NumSpec; ++j) {
+            for (int j = 0; j < components; ++j) {
                 basis[k][j] -= w * basis[l][j];
                 images[k][j] -= w * images[l][j];
             }
@@ -117,17 +130,20 @@ bool extrapolate (BurnT& state, const Vector* samples, const Vector* increments,
         if (len < cutoff) {
             continue;
         }
-        for (int j = 0; j < NumSpec; ++j) {
+        for (int j = 0; j < components; ++j) {
             basis[k][j] /= len;
             images[k][j] /= len;
         }
         Real w = dot(curvature, basis[k]);
-        for (int j = 0; j < NumSpec; ++j) {
+        for (int j = 0; j < components; ++j) {
             endpoint[j] -= w * images[k][j];
         }
         ++k;
     }
 
+    if constexpr (!has_split_rates) {
+        state.e = endpoint[NumSpec];
+    }
     for (int j = 0; j < NumSpec; ++j) {
         if (!amrex::Math::isfinite(endpoint[j]) || endpoint[j] < -1.e-10_rt ||
             std::abs(endpoint[j] - state.xn[j]) > 0.2_rt * (state.xn[j] + 1.e-4_rt)) {
@@ -143,32 +159,31 @@ bool extrapolate (BurnT& state, const Vector* samples, const Vector* increments,
 // otherwise leave temperature inconsistent with the composition.
 template <typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-bool update_energy (const BurnT& start, BurnT& state, Real interval, bool use_corrector)
+bool update_energy (const BurnT& start, BurnT& state, [[maybe_unused]] Real interval,
+                    bool use_corrector)
 {
-    // When a single pair barely changes the composition, subtracting
-    // rounded mass fractions can overwhelm the actual energy release.
-    // In that limit the corrector already integrated heating and cooling.
-    if (use_corrector) {
-        return amrex::Math::isfinite(state.e) && amrex::Math::isfinite(state.T) &&
-               std::abs(state.e - start.e) <= 0.1_rt * std::abs(start.e) &&
-               std::abs(state.T - start.T) <= 0.02_rt * start.T;
-    }
-
-    Real nu = 0;
+#ifdef NEW_NETWORK_IMPLEMENTATION
+    // At very low turnover the corrector avoids subtracting nearly
+    // identical mass fractions. For a net RHS always retain the integrated
+    // energy source, which can include network-specific weak losses.
+    if (!use_corrector) {
+        Real nu = 0;
 #ifdef NEUTRINOS
-    Real dT = 0, drho = 0, dA = 0, dZ = 0;
-    neutrino_cooling<0>(state.T, state.rho, state.abar, state.zbar, nu, dT, drho, dA, dZ);
+        Real dT = 0, drho = 0, dA = 0, dZ = 0;
+        neutrino_cooling<0>(state.T, state.rho, state.abar, state.zbar, nu, dT, drho, dA, dZ);
 #endif
-    state.e = start.e - interval * nu;
-    // Ask the network for energy per unit molar abundance change.
-    // Some networks prescribe a density-dependent Q value.
-    RHS::rhs_state_t<Real> rhs_state{};
-    rhs_state.rho = state.rho;
-    amrex::constexpr_for<1, NumSpec+1>([&] (auto n) {
-        constexpr int species = n;
-        Real q = RHS::ener_gener_rate<species>(rhs_state, 1.0_rt);
-        state.e += q / aion[species-1] * (state.xn[species-1] - start.xn[species-1]);
-    });
+        state.e = start.e - interval * nu;
+        // Ask the network for energy per unit molar abundance change.
+        // Some networks prescribe a density-dependent Q value.
+        RHS::rhs_state_t<Real> rhs_state;
+        RHS::fill_rhs_state(start, rhs_state);
+        amrex::constexpr_for<1, NumSpec+1>([&] (auto n) {
+            constexpr int species = n;
+            Real q = RHS::ener_gener_rate<species>(rhs_state, 1.0_rt);
+            state.e += q / aion[species-1] * (state.xn[species-1] - start.xn[species-1]);
+        });
+    }
+#endif
     if (!amrex::Math::isfinite(state.e)) {
         return false;
     }
@@ -176,7 +191,9 @@ bool update_energy (const BurnT& start, BurnT& state, Real interval, bool use_co
         if (std::abs(state.e - start.e) > 0.1_rt * std::abs(start.e)) {
             return false;
         }
-        eos(eos_input_re, state);
+        if (!use_corrector) {
+            eos(eos_input_re, state);
+        }
         if (!amrex::Math::isfinite(state.T) || state.T > integrator_rp::MAX_TEMP ||
             std::abs(state.T - start.T) > 0.02_rt * start.T) {
             return false;
@@ -190,7 +207,9 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& interval,
               const Rates& loss, const Rates& gain, Real heat, int& calls)
 {
-    // Sum destruction before cancellation to retain a scale near equilibrium.
+    // A split RHS retains turnover information near equilibrium.
+    // A net-only RHS gives a lower bound, so the trial window must
+    // also adapt to rejected forward pairs.
     Real turnover = 0;
     for (int n = 1; n <= NumSpec; ++n) {
         turnover += loss(n);
@@ -198,7 +217,7 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
     if (!amrex::Math::isfinite(turnover) || turnover < 0) {
         return false;
     }
-    const Real spacing = 1.4_rt / amrex::max(turnover, 1.e-40_rt);
+    Real spacing = 1.4_rt / amrex::max(turnover, 1.e-40_rt);
     const Real initial = interval;
     bool startup = time == 0 && duration <= integrator_rp::ode_max_dt &&
                    turnover * duration <= 1.e-3_rt;
@@ -212,7 +231,7 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
     int stride = 1;
     Vector increments[stages], samples[stages];
     auto sampled = start;
-    int cached_stride = 0;
+    Real cached_spacing = 0;
     int cached_split = 0;
     for (int attempt = 0; attempt < integrator_rp::num_timestep_iters; ++attempt) {
         if (startup && attempt > 0) {
@@ -220,7 +239,7 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
             interval = initial;
             parts = 2;
         }
-        if (time + interval <= time) {
+        if (time + interval <= time || spacing <= 0.0_rt) {
             return false;
         }
         state = start;
@@ -236,10 +255,10 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
         // A shorter projection with the same sample times and subdivision
         // can reuse the trajectory. Always recompute the endpoint filter.
         bool ok = true;
-        if (project && stride == cached_stride && split == cached_split) {
+        if (project && h == cached_spacing && split == cached_split) {
             state = sampled;
         } else {
-            cached_stride = 0;
+            cached_spacing = 0;
             for (int i = 0; i < count && ok; ++i) {
                 const auto before = state;
                 for (int part = 0; part < split && ok; ++part) {
@@ -251,10 +270,21 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
                         increments[i][j] = state.xn[j] - before.xn[j];
                         samples[i][j] = state.xn[j];
                     }
+                    if constexpr (!has_split_rates) {
+                        increments[i][NumSpec] = state.e - before.e;
+                        samples[i][NumSpec] = state.e;
+                    }
                 }
             }
         }
         if (!ok) {
+            // With net rates, cancellation can hide an arbitrarily short
+            // lifetime. Shorten the forward window instead of repeatedly
+            // shrinking the interval we are trying to advance.
+            if (!has_split_rates && !startup) {
+                spacing = 0.5_rt * h;
+                continue;
+            }
             // Refine a failed forward sample before shortening the outer step.
             if (split < 128 && turnover * h > 1.e-3_rt) {
                 parts = 2 * split;
@@ -269,7 +299,7 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
         }
         if (project) {
             // Small residuals of large fluxes need a longer observation window.
-            if (stride == 1 && interval > stages * wide_stride * spacing) {
+            if (has_split_rates && stride == 1 && interval > stages * wide_stride * spacing) {
                 Real change = 0;
                 for (int j = 0; j < NumSpec; ++j) {
                     change += std::abs(increments[stages-1][j]);
@@ -280,7 +310,7 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
                 }
             }
             sampled = state;
-            cached_stride = stride;
+            cached_spacing = h;
             cached_split = split;
             if (!extrapolate(state, samples, increments, interval / h)) {
                 if (stride > 1 && interval * integrator_rp::dt_cut_factor <= stages * stride * spacing) {
@@ -301,7 +331,9 @@ bool advance (BurnT& state, const BurnT& start, Real time, Real duration, Real& 
                 continue;
             }
         }
-        if (update_energy(start, state, interval, startup && turnover * interval < 1.e-10_rt)) {
+        const bool use_corrector = has_split_rates ?
+            (startup && turnover * interval < 1.e-10_rt) : !project;
+        if (update_energy(start, state, interval, use_corrector)) {
             return true;
         }
         interval *= integrator_rp::dt_cut_factor;

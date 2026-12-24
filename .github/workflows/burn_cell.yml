@@ -135,6 +135,15 @@ jobs:
           cd unit_test/burn_cell
           python3 check_qss.py ./main3d.gnu.ex
 
+      - name: Check QSS with analytic, hydrogen-rich and generated networks
+        run: |
+          cd unit_test/burn_cell
+          for network in powerlaw rprox subch_simple; do
+            make realclean
+            make NETWORK_DIR="$network" INTEGRATOR_DIR=QSS -j 4
+            python3 check_qss.py ./main3d.gnu.ex "$network"
+          done
+
       - name: Compile, burn_cell (RKC, aprox13)
         run: |
           cd unit_test/burn_cell

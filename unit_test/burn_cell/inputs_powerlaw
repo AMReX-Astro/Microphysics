@@ -1,0 +1,17 @@
+# A fixed-temperature, two-body burn with an initially absent product.
+unit_test.small_temp = 1.e5
+unit_test.small_dens = 1.e5
+unit_test.temperature = 1.e9
+unit_test.density = 1.e9
+unit_test.tmax = 1.0
+unit_test.nsteps = 1
+unit_test.skip_initial_normalization = 1
+unit_test.X1 = 0.8
+unit_test.X2 = 0.0
+unit_test.X3 = 0.2
+
+network.T_burn_ref = 1.e9
+network.rho_burn_ref = 1.e9
+network.specific_q_burn = 1.e17
+network.f_act = 0
+integrator.call_eos_in_rhs = 0

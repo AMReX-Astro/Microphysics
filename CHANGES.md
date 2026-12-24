@@ -10,7 +10,7 @@
 
   * integrators
 
-    * QSS: use adaptive explicit sampling and extrapolation for stiff burns
+    * QSS: use adaptive explicit sampling and extrapolation with split or net reaction rates
     * Rosenbrock: small optimizations (#2084)
     * Rosenbrock: specalize stage loops at compile time (#2121)
     * Rosenbrock: add `reject_scale` to stage rejection logic (#2119)

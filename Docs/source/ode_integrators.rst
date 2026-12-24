@@ -37,9 +37,19 @@ Presently, allowed integrators are:
 .. index:: integrator.predictor_corrector_tolerance, integrator.num_timestep_iters
 
 * ``QSS`` uses explicit quasi-steady-state predictor and corrector
-  updates based on :cite:`mott_qss` and :cite:`guidry_qss`. It requires
-  a network that supplies separate production and destruction rates
-  through ``RHS::rhs``. Select it with ``INTEGRATOR_DIR=QSS``.
+  updates based on :cite:`mott_qss` and :cite:`guidry_qss`. Select it
+  with ``INTEGRATOR_DIR=QSS``. The network interface determines which
+  rate information the solver can use.
+
+  * With separate production and destruction rates, the solver estimates
+    the sampling interval from total destruction before cancellation.
+    It uses the network's energy conversion for composition changes.
+  * With only net rates from ``actual_rhs``, the positive and negative
+    parts of each derivative supply production and loss. This preserves
+    the initial slope but cannot recover fast opposing reactions. QSS
+    shortens the sampling interval when forward steps fail and carries
+    the network's energy source through the same updates as the species.
+    Strongly cancelling rates can make this path expensive.
 
   For small initial destruction rates, QSS tries a single forward pair
   over the requested interval. It checks newly produced species against
@@ -48,6 +58,13 @@ Presently, allowed integrators are:
   and extrapolates the slower composition changes. The extrapolation
   is an extension of the underlying QSS method. It uses no Jacobian
   or implicit solve.
+
+  QSS checks mass drift before normalizing each corrected composition.
+  The check weights the drift by the squared variance of the charge
+  per nucleon across the mixture. This empirical criterion limits
+  cumulative bias when species have different charge-to-mass ratios.
+  A separate check compares the electron fraction change with the
+  initial charge source, allowing for weak reactions.
 
   ``integrator.predictor_corrector_tolerance`` (default 0.01) scales
   the local discrepancy limits. It does not bound the final composition
