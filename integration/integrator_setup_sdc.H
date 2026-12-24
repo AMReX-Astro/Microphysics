@@ -15,6 +15,12 @@
 
 #include <extern_parameters.H>
 
+#include <AMReX_GpuAtomic.H>
+
+#if defined(ALLOW_GPU_PRINTF) && (defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP))
+inline AMREX_GPU_MANAGED int failure_printing = 0;
+#endif
+
 struct state_backup_t {
     amrex::Real T_in{};
     amrex::Real rhoe_in{};
@@ -261,47 +267,62 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
             std::cout << std::endl;
 #endif
 #elif defined(ALLOW_GPU_PRINTF)
-            AMREX_DEVICE_PRINTF(
-                "[ERROR] integration failed in net\n"
-                "istate = %d\nzone = (%d, %d, %d)\n"
-                "time = %.*g\ndt = %.*g\n"
-                "dens start = %.*g\ntemp start = %.*g\nrhoe start = %.*g\n",
-                istate, state.i, state.j, state.k,
-                OUTDIGITS, state.time, OUTDIGITS, dt,
-                OUTDIGITS, state.rho_orig, OUTDIGITS, state_save.T_in,
-                OUTDIGITS, state_save.rhoe_in);
+            bool print_failure = true;
 
-            AMREX_DEVICE_PRINTF("xn start =%c", ' ');
-            for (int n = 0; n < NumSpec; ++n) {
-                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state_save.xn_in[n],
-                                    n + 1 == NumSpec ? '\n' : ' ');
-            }
-
-#ifdef AUX_THERMO
-            AMREX_DEVICE_PRINTF("aux start =%c", ' ');
-            for (int n = 0; n < NumAux; ++n) {
-                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state_save.aux_in[n],
-                                    n + 1 == NumAux ? '\n' : ' ');
-            }
+#if defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP)
+            AMREX_IF_ON_DEVICE((
+                print_failure = (amrex::Gpu::Atomic::CAS(&failure_printing, 0, 1) == 0);
+            ))
 #endif
 
-            AMREX_DEVICE_PRINTF("A(rho) = %.*g\nA(rho e) = %.*g\n",
-                                OUTDIGITS, state.ydot_a[SRHO],
-                                OUTDIGITS, state.ydot_a[SEINT]);
+            if (print_failure) {
+                AMREX_DEVICE_PRINTF(
+                    "[ERROR] integration failed in net\n"
+                    "istate = %d\nzone = (%d, %d, %d)\n"
+                    "time = %.17g\ndt = %.17g\n"
+                    "dens start = %.17g\ntemp start = %.17g\nrhoe start = %.17g\n",
+                    istate, state.i, state.j, state.k,
+                    state.time, dt,
+                    state.rho_orig, state_save.T_in,
+                    state_save.rhoe_in);
 
-            AMREX_DEVICE_PRINTF("A(rho X_k) =%c", ' ');
-            for (int n = 0; n < NumSpec; ++n) {
-                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state.ydot_a[SFS+n],
-                                    n + 1 == NumSpec ? '\n' : ' ');
-            }
+                AMREX_DEVICE_PRINTF("xn start =%c", ' ');
+                for (int n = 0; n < NumSpec; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state_save.xn_in[n],
+                                        n + 1 == NumSpec ? '\n' : ' ');
+                }
 
 #ifdef AUX_THERMO
-            AMREX_DEVICE_PRINTF("A(rho aux_k) =%c", ' ');
-            for (int n = 0; n < NumAux; ++n) {
-                AMREX_DEVICE_PRINTF("%.*g%c", OUTDIGITS, state.ydot_a[SFX+n],
-                                    n + 1 == NumAux ? '\n' : ' ');
-            }
+                AMREX_DEVICE_PRINTF("aux start =%c", ' ');
+                for (int n = 0; n < NumAux; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state_save.aux_in[n],
+                                        n + 1 == NumAux ? '\n' : ' ');
+                }
 #endif
+
+                AMREX_DEVICE_PRINTF("A(rho) = %.17g\nA(rho e) = %.17g\n",
+                                    state.ydot_a[SRHO],
+                                    state.ydot_a[SEINT]);
+
+                AMREX_DEVICE_PRINTF("A(rho X_k) =%c", ' ');
+                for (int n = 0; n < NumSpec; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state.ydot_a[SFS+n],
+                                        n + 1 == NumSpec ? '\n' : ' ');
+                }
+
+#ifdef AUX_THERMO
+                AMREX_DEVICE_PRINTF("A(rho aux_k) =%c", ' ');
+                for (int n = 0; n < NumAux; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state.ydot_a[SFX+n],
+                                        n + 1 == NumAux ? '\n' : ' ');
+                }
+#endif
+#if defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP)
+                AMREX_IF_ON_DEVICE((
+                    amrex::Gpu::Atomic::Exch(&failure_printing, 0);
+                ))
+#endif
+            }
 #endif
         } else {
 #ifndef AMREX_USE_GPU
