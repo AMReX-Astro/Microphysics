@@ -43,6 +43,9 @@ def check_aprox13(executable):
     check(executable, ["inputs_aprox13"], data["helium"], 50000)
     check(executable, ["inputs_aprox13_mott", "unit_test.tmax=0.01", "unit_test.nsteps=1"],
           data["mott"], 100000)
+    # Follow the same burn through relaxation to a nickel-rich composition.
+    check(executable, ["inputs_aprox13_mott", "integrator.ode_max_steps=3000"],
+          data["relax"], 150000)
     # A single pair is sufficient for a microsecond. A longer step from
     # the same state must resolve burning through newly formed species.
     check(executable, ["inputs_aprox13", "unit_test.nsteps=1", "unit_test.tmax=1.e-6",

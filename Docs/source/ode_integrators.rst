@@ -47,17 +47,19 @@ Presently, allowed integrators are:
   * With only net rates from ``actual_rhs``, the positive and negative
     parts of each derivative supply production and loss. This preserves
     the initial slope but cannot recover fast opposing reactions. QSS
-    shortens the sampling interval when forward steps fail and carries
-    the network's energy source through the same updates as the species.
+    carries the network's energy source through the same updates as
+    the species.
     Strongly cancelling rates can make this path expensive.
 
   For small initial destruction rates, QSS tries a single forward pair
   over the requested interval. It checks newly produced species against
   ``integrator.atol_spec`` before accepting this shortcut. Otherwise
   QSS subdivides the interval or samples a sequence of forward steps
-  and extrapolates the slower composition changes. The extrapolation
-  is an extension of the underlying QSS method. It uses no Jacobian
-  or implicit solve.
+  and extrapolates the slower composition changes. If a forward pair
+  fails, QSS halves the sampling interval. If the extrapolation fails,
+  QSS shortens the target interval and reuses the samples while the
+  target remains beyond the sampling window. This extension of the
+  underlying QSS method uses no Jacobian or implicit solve.
 
   QSS checks mass drift before normalizing each corrected composition.
   The check weights the drift by the squared variance of the charge
