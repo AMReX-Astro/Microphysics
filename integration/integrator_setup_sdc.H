@@ -18,7 +18,7 @@
 #include <AMReX_GpuAtomic.H>
 
 #if defined(ALLOW_GPU_PRINTF) && (defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP))
-inline AMREX_GPU_MANAGED int failure_printing = 0;
+inline AMREX_GPU_DEVICE int failure_printing = 0;
 #endif
 
 struct state_backup_t {
