@@ -34,11 +34,72 @@ Presently, allowed integrators are:
 * ``ForwardEuler``: an explicit first-order forward-Euler method.  This is
   meant for testing purposes only.  No Jacobian is needed.
 
-* ``QSS``: the quasi-steady-state method of :cite:`mott_qss` (see also
-  :cite:`guidry_qss`). This uses a second-order predictor-corrector method,
-  and is designed specifically for handling coupled ODE systems for chemical
-  and nuclear reactions. However, this integrator has difficulty near NSE,
-  so we don't recommend its use in production for nuclear astrophysics.
+.. index:: integrator.predictor_corrector_tolerance, integrator.num_timestep_iters
+
+* ``QSS`` uses explicit quasi-steady-state predictor and corrector
+  updates based on :cite:`mott_qss` and :cite:`guidry_qss`. Select it
+  with ``INTEGRATOR_DIR=QSS``. The network interface determines which
+  rate information the solver can use.
+
+  * With separate production and destruction rates, the solver estimates
+    the sampling interval from total destruction before cancellation.
+    It uses the network's energy conversion for composition changes.
+  * With only net rates from ``actual_rhs``, the positive and negative
+    parts of each derivative supply production and loss. This preserves
+    the initial slope but cannot recover fast opposing reactions. QSS
+    carries the network's energy source through the same updates as
+    the species. Strongly cancelling rates can make this path expensive.
+
+  Each forward step pairs a predictor with one corrector. For a species
+  with loss rate :math:`k X` and step size :math:`h`, QSS multiplies the
+  predictor increment by :math:`1 - kh / [2(1 + kh)]` before normalizing.
+  This leaves slow reactions nearly unchanged and halves the predicted
+  change in the stiff limit. The corrector evaluates the rates again
+  at the resulting composition and temperature.
+
+  For small initial destruction rates, QSS tries a single forward pair
+  over the requested interval. It checks newly produced species against
+  ``integrator.atol_spec`` before accepting this shortcut. Otherwise
+  QSS subdivides the interval or samples a sequence of forward steps
+  and extrapolates the slower composition changes. If a forward pair
+  fails, QSS halves the sampling interval. If the extrapolation fails,
+  QSS shortens the target interval and reuses the samples while the
+  target remains beyond the sampling window. This extension of the
+  underlying QSS method uses no Jacobian or implicit solve.
+
+  To extrapolate, let :math:`y_i` be samples separated by time :math:`s`,
+  and let :math:`d_i = y_i - y_{i-1}`. Each sample predicts an endpoint
+  :math:`p_i = y_i + (\Delta t/s - i)d_i` for a target time :math:`\Delta t`
+  measured from the start of the step. The change in slope is proportional
+  to :math:`c_i = d_i - d_{i-1}`. Starting with the last prediction, QSS
+  combines the predictions to minimize the residual curvature in the
+  mass fractions. It uses modified Gram-Schmidt on differences from the
+  final curvature and applies the same operations to differences between
+  predictions. This gives the energy component the same weights as the
+  species without mixing energy units into the projection.
+
+  QSS checks mass drift before normalizing each corrected composition.
+  The check weights the drift by the squared variance of the charge
+  per nucleon across the mixture. This empirical criterion limits
+  cumulative bias when species have different charge-to-mass ratios.
+  The electron fraction :math:`Y_e = \sum_i X_i Z_i/A_i` can change
+  during weak reactions. QSS does not impose a separate tolerance on
+  its evolution.
+
+  ``integrator.predictor_corrector_tolerance`` (default 0.01) scales
+  the local discrepancy limits. It does not bound the final composition
+  error. The previous
+  ``integrator.num_corrector_iters`` and ``integrator.tolerance_safety_factor``
+  parameters have been removed. The default outer step growth factor
+  ``integrator.dt_max_change_factor`` is 1.5 and the retry limit
+  ``integrator.num_timestep_iters`` is 60. The reported step count and
+  ``integrator.ode_max_steps`` refer to accepted outer steps. The RHS
+  count includes sampling and rejected attempts.
+
+  QSS can be inexpensive for short burns. Long burns near equilibrium
+  can still require many rate evaluations. Check the composition,
+  electron fraction and energy release against a converged reference
+  for the problem of interest, particularly for weak reactions.
 
 .. index:: integrator.use_circle_theorem
 
