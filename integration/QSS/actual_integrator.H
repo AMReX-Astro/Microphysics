@@ -77,8 +77,6 @@ void evaluate_rhs (BurnT& state, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minu
     }
 
     dedt = ydot(2 * net_ienuc - 1) - ydot(2 * net_ienuc);
-
-    state.n_rhs += 1;
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
@@ -105,13 +103,14 @@ amrex::Real alpha (const amrex::Real& r)
 
 template <typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-bool predictor (BurnT& state_0, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minus_0,
-                amrex::Array1D<amrex::Real, 1, NumSpec>& f_plus_0, amrex::Real& dedt_0,
-                const amrex::Real& t, const amrex::Real& dt, BurnT& state)
+bool predict_from_rates (const BurnT& state_0,
+                         const amrex::Array1D<amrex::Real, 1, NumSpec>& f_minus_0,
+                         const amrex::Array1D<amrex::Real, 1, NumSpec>& f_plus_0,
+                         amrex::Real dedt_0, amrex::Real dt, BurnT& state)
 {
-    evaluate_rhs(state_0, f_minus_0, f_plus_0, dedt_0);
-
-    // Compute the predictor state.
+    // Guidry et al. II, Eq. 5. Write dX/dt = f_plus - k X, where
+    // k = f_minus / X is held fixed during the predictor. The corrector
+    // reevaluates both rates at the damped predicted composition.
 
     for (int n = 1; n <= NumSpec; ++n)
     {
@@ -139,7 +138,7 @@ template <typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 bool corrector (const BurnT& state_0, const amrex::Array1D<amrex::Real, 1, NumSpec>& f_minus_0,
                 const amrex::Array1D<amrex::Real, 1, NumSpec>& f_plus_0, const amrex::Real& dedt_0,
-                const amrex::Real& t, const amrex::Real& dt, BurnT& state)
+                const amrex::Real& dt, BurnT& state)
 {
     // Note that the corrector involves a re-evaluation of the rates. This seems
     // safe given how temperature sensitive our rates are. Mott et al. recommend
@@ -177,7 +176,6 @@ bool corrector (const BurnT& state_0, const amrex::Array1D<amrex::Real, 1, NumSp
     }
 
     amrex::Real e_0 = state_0.e;
-    amrex::Real e_p = state.e;
 
     amrex::Real dedt = 0.5_rt * (dedt_0 + dedt_p);
     amrex::Real e_c = e_0 + dt * dedt;
@@ -188,6 +186,8 @@ bool corrector (const BurnT& state_0, const amrex::Array1D<amrex::Real, 1, NumSp
 
     return true;
 }
+
+#include <adaptive_qss.H>
 
 template <typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -208,16 +208,17 @@ void actual_integrator (BurnT& state, amrex::Real dt, const bool is_retry=false)
     // choose a dt that is some fraction of (X / dX/dt). The exception
     // will be cases where F_plus >> F_minus (see Mott 1999, Equation 3.40).
 
-    amrex::Array1D<amrex::Real, 1, NumSpec> f_minus_init, f_plus_init;
-    amrex::Real dedt_init;
+    amrex::Array1D<amrex::Real, 1, NumSpec> loss, gain;
+    amrex::Real heat;
 
-    evaluate_rhs(state, f_minus_init, f_plus_init, dedt_init);
+    evaluate_rhs(state, loss, gain, heat);
+    int calls = 1;
 
     amrex::Real dt_sub = dt;
 
     for (int n = 1; n <= NumSpec; ++n) {
         if (xn_in[n-1] >= integrator_rp::atol_spec) {
-            dt_sub = amrex::min(dt_sub, xn_in[n - 1] / amrex::max(std::abs(f_plus_init(n) - f_minus_init(n)), 1.e-50_rt));
+            dt_sub = amrex::min(dt_sub, xn_in[n - 1] / amrex::max(std::abs(gain(n) - loss(n)), 1.e-50_rt));
         }
     }
 
@@ -250,145 +251,33 @@ void actual_integrator (BurnT& state, amrex::Real dt, const bool is_retry=false)
 
         BurnT state_0 = state;
 
-        // Calculate the quasi-steady-state update. This is based on Guidry et al. paper II.
-        // (The actual implementation largely follows Mott et al. (2000, 2001) from CHEMEQ2.)
-        // Section 2 spells out the update for the species using a predictor-corrector method.
-        // The RHS for any term is split into terms f_plus and f_minus, where generally the
-        // terms in f_plus add to X, while f_minus contains all terms that deplete X.
-        // (In practice, we have some two-body reactions like C12 + C12 and three-body reactions
-        // like triple alpha where k is a function of X. The method ignores this subtlety.)
-        //
-        // dX/dt = f_plus - f_minus = f_plus - k * X
-        //
-        // In the QSS method we define the following variables:
-        //
-        // r = 1 / (k * dt)
-        // alpha(r) = (180 * r**3 + 60 * r**2 + 11 * r + 1) / (360 * r**3 + 60 * r**2 + 12 * r + 1)
-        //
-        // and then do a predictor step defined by Guidry Equation 5
-        //
-        // X_p = X_0 + dt * (f_plus - k_0 * X_0) / (1 + alpha_0 * k_0 * dt)
-        //
-        // Then we recompute f_plus and f_minus (and therefore k) from the RHS using the predictor state,
-        // and compute time-centered variables
-        //
-        // k_bar = (k_0 + k_p) / 2
-        // alpha_bar = (alpha_0 + alpha_p) / 2
-        //
-        // and then compute the corrector state
-        //
-        // X_c = X_0 + (f_plus_tilde - k_bar * X_0) / (1 + alpha_bar * k_bar * dt)
-        //
-        // where f_plus_tilde is a weighted average of the old and new terms:
-        //
-        // f_plus_tilde = alpha_bar * f_plus_p + (1 - alpha) * f_plus_0
-        //
-        // We can also do predictor-corrector on the energy update, which has the more familiar form
-        //
-        // e_p = e_0 + dt * f_0
-        // e_c = e_0 + dt * (f_0 + f_p) / 2
-        //
-        // This is actually a special case of the QSS update for k == 0 (no "self-depletion" term) and
-        // alpha = 1/2.
-        //
-        // We do not integrate temperature, and instead get it from the EOS.
-
-        // Iterate over dt.
-
-        int timestep_iter = 0;
-
-        for (timestep_iter = 0; timestep_iter < integrator_rp::num_timestep_iters; ++timestep_iter)
-        {
-            // Evaluate the predictor. The return value indicates whether we consider it
-            // a successful prediction; if it was unsuccessful, we'll cut the timestep by
-            // an arbitrary factor and try again.
-
-            amrex::Array1D<amrex::Real, 1, NumSpec> f_plus_0, f_minus_0;
-            amrex::Real dedt_0;
-
-            bool success = predictor(state_0, f_minus_0, f_plus_0, dedt_0, t, dt_sub, state);
-
-            // Save the initial predictor state.
-
-            BurnT predictor_state = state;
-
-            if (!success) {
-                dt_sub *= integrator_rp::dt_cut_factor;
-                continue;
-            }
-
-            // Do a fixed number of iterations on the corrector state. In each iteration
-            // after the first, we use the corrector from the previous iteration as the
-            // predictor for the next. The return value is the maximum relative diff between
-            // the predictor and the corrector.
-
-            for (int corrector_iter = 0; corrector_iter < integrator_rp::num_corrector_iters; ++corrector_iter)
-            {
-                success = corrector(state_0, f_minus_0, f_plus_0, dedt_0, t, dt_sub, state);
-
-                if (!success) {
-                    break;
-                }
-            }
-
-            if (!success) {
-                dt_sub *= integrator_rp::dt_cut_factor;
-                continue;
-            }
-
-            // Compute the maximum diff between the initial predictor and the final corrector.
-
-            amrex::Real max_diff = 0.0_rt;
-
-            for (int n = 1; n <= NumSpec; ++n)
-            {
-                amrex::Real dX = std::abs(state.xn[n-1] - predictor_state.xn[n-1]);
-                if (state_0.xn[n-1] >= integrator_rp::atol_spec) {
-                    max_diff = amrex::max(max_diff, dX / state.xn[n-1]);
-                }
-            }
-
-            // If the relative diff was smaller than the requested tolerance factor, we're done.
-            // Otherwise, cut dt and try again.
-
-            if (max_diff <= integrator_rp::predictor_corrector_tolerance) {
-                break;
-            }
-            else {
-                // Determine a new timestep as indicated in Mott and Oran (2001), Equation 50.
-                // In our notation, \epsilon == predictor_corrector_tolerance and
-                // \varepsilon == \epsilon * tolerance_safety_factor, with tolerance_safety_factor > 1.
-                // Note that Mott seems to suggest approximating the square root using Newton's
-                // method; given the expense of our RHS it seems unlikely that this would make
-                // a performance difference, but it is a potential optimization.
-
-                amrex::Real sigma = max_diff / (integrator_rp::predictor_corrector_tolerance / integrator_rp::tolerance_safety_factor);
-                dt_sub *= (1.0_rt / std::sqrt(sigma) + 0.005);
-            }
+        // Reuse the initial split RHS on the first step. Keep work
+        // counters independent of the transient predictor states.
+        if (num_timesteps > 0) {
+            evaluate_rhs(state_0, loss, gain, heat);
+            ++calls;
         }
-
-        // If we didn't get a converged timestep in the fixed number of iterations, the integration failed.
-
-        if (timestep_iter >= integrator_rp::num_timestep_iters) {
+        bool accepted = adaptive_qss::advance(state, state_0, t, dt, dt_sub,
+                                              loss, gain, heat, calls);
+        if (!accepted) {
+            state = state_0;
             state.success = false;
             state.error_code = IERR_CORRECTOR_CONVERGENCE;
             break;
         }
-
         t += dt_sub;
         state.time = t;
-
-        ++num_timesteps;
-        state.n_step = num_timesteps;
+        state.n_step = ++num_timesteps;
     }
 
-    if (num_timesteps >= integrator_rp::ode_max_steps) {
+    if (num_timesteps >= integrator_rp::ode_max_steps && t < (1.0_rt - timestep_safety_factor) * dt) {
         state.success = false;
         state.error_code = IERR_TOO_MANY_STEPS;
     }
 
     state.time = t;
     state.n_step = num_timesteps;
+    state.n_rhs = calls;
 
     // Subtract off the initial energy (the application codes expect
     // to get back only the generated energy during the burn).

@@ -34,11 +34,35 @@ Presently, allowed integrators are:
 * ``ForwardEuler``: an explicit first-order forward-Euler method.  This is
   meant for testing purposes only.  No Jacobian is needed.
 
-* ``QSS``: the quasi-steady-state method of :cite:`mott_qss` (see also
-  :cite:`guidry_qss`). This uses a second-order predictor-corrector method,
-  and is designed specifically for handling coupled ODE systems for chemical
-  and nuclear reactions. However, this integrator has difficulty near NSE,
-  so we don't recommend its use in production for nuclear astrophysics.
+.. index:: integrator.predictor_corrector_tolerance, integrator.num_timestep_iters
+
+* ``QSS`` uses explicit quasi-steady-state predictor and corrector
+  updates based on :cite:`mott_qss` and :cite:`guidry_qss`. It requires
+  a network that supplies separate production and destruction rates
+  through ``RHS::rhs``. Select it with ``INTEGRATOR_DIR=QSS``.
+
+  For small initial destruction rates, QSS tries a single forward pair
+  over the requested interval. It checks newly produced species against
+  ``integrator.atol_spec`` before accepting this shortcut. Otherwise
+  QSS subdivides the interval or samples a sequence of forward steps
+  and extrapolates the slower composition changes. The extrapolation
+  is an extension of the underlying QSS method. It uses no Jacobian
+  or implicit solve.
+
+  ``integrator.predictor_corrector_tolerance`` (default 0.01) scales
+  the local discrepancy limits. It does not bound the final composition
+  error. Each sample uses one corrector. The previous
+  ``integrator.num_corrector_iters`` and ``integrator.tolerance_safety_factor``
+  parameters have been removed. The default outer step growth factor
+  ``integrator.dt_max_change_factor`` is 1.5 and the retry limit
+  ``integrator.num_timestep_iters`` is 60. The reported step count and
+  ``integrator.ode_max_steps`` refer to accepted outer steps. The RHS
+  count includes sampling and rejected attempts.
+
+  QSS can be inexpensive for short burns. Long burns near equilibrium
+  can still require many rate evaluations. Check the composition,
+  electron fraction and energy release against a converged reference
+  for the problem of interest, particularly for weak reactions.
 
 .. index:: integrator.use_circle_theorem
 

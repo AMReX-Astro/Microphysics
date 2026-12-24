@@ -130,15 +130,10 @@ jobs:
           make realclean
           make NETWORK_DIR=aprox13 INTEGRATOR_DIR=QSS -j 4
 
-      - name: Run burn_cell (QSS, aprox13)
+      - name: Check QSS against aprox13 reference burns
         run: |
           cd unit_test/burn_cell
-          ./main3d.gnu.ex inputs_aprox13 amrex.fpe_trap_{invalid,zero,overflow}=1 > test.out
-
-      - name: Compare to stored output (QSS, aprox13)
-        run: |
-          cd unit_test/burn_cell
-          diff -I "^Initializing AMReX" -I "^AMReX" test.out ci-benchmarks/aprox13_QSS_unit_test.out
+          python3 check_qss.py ./main3d.gnu.ex
 
       - name: Compile, burn_cell (RKC, aprox13)
         run: |
