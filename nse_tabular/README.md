@@ -81,27 +81,21 @@ as a file.  There are a few things to control here:
   attempt to cache the chemical potentials that worked for the last
   temperature to hopefully accelerate the convergence.
 
+* The name of the NSE file
+
+  This is `nse.tbl` by default, but this name should really be
+  chosen to be something like* `nse_<network>.tbl`, where `<network>`
+  is replaced by the network name, e.g. `aprox19`.
+
 The script will take a long time to run.  Upon completion, the
 following should be copied into the on-grid network's subdirectory
 (e.g. `networks/aprox19/`):
 
-* `nse.tbl` : this is the table itself.  *It should really be renamed
-  do something like* `nse_<network>.tbl`, where `<network>` is
-  replaced by the network name, e.g. `aprox19`.
+* `nse.tbl` or `nse_<network>.tbl`: this is the table itself.
 
 * `nse_table_size.H` : this contains the information about the table
   size needed to allocate the memory to store the table and to index
-  into it.  Note the `table_name` string in the header should be
-  updated to reflect the new name of the table.
-
-You also need to ensure that the following line in the network's `Make.package`:
-
-```
-NSE_TABLE_NAME := nse.tbl
-```
-
-reflects whatever filename you renamed the table to.  This will
-be used to ensure that the table is symlinked into the build directory.
+  into it.
 
 
 ## Outputting for a different network

@@ -90,7 +90,7 @@ def make_nse_network():
 
     return rc
 
-def output_header(Ts, rhos, yes):
+def output_header(Ts, rhos, yes, filename):
 
     with open("nse_table_size.H", "w") as nse_h:
 
@@ -101,7 +101,7 @@ def output_header(Ts, rhos, yes):
 
         nse_h.write("namespace nse_table_size {\n\n")
 
-        nse_h.write('    const std::string table_name{"nse.tbl"};\n\n')
+        nse_h.write('    const std::string table_name{"'+filename+'"};\n\n')
 
         nse_h.write(f"    constexpr int ntemp = {len(Ts)};\n")
         nse_h.write(f"    constexpr int nden = {len(rhos)};\n")
@@ -126,21 +126,23 @@ def output_header(Ts, rhos, yes):
         nse_h.write("}\n")
         nse_h.write("#endif\n")
 
-def output_makefile():
+def output_makefile(filename):
 
     contains_makefile_line = False
 
     with open("Make.package", "r") as makefile:
         for line in makefile:
-            if f"NSE_TABLE_NAME := nse.tbl" in line:
+            if f"NSE_TABLE_NAME := {filename}" in line:
                 contains_makefile_line = True
 
     if not contains_makefile_line:
         with open(f"/global/homes/m/melilly/Microphysics/networks/{network_name}/Make.package", "a") as makefile:
-            makefile.write(f"NSE_TABLE_NAME := nse.tbl\n\n")
+            makefile.write(f"NSE_TABLE_NAME := {filename}\n\n")
 
 
 def generate_table():
+
+    filename = "nse.tbl"
 
     nse_net = make_nse_network()
 
@@ -152,8 +154,8 @@ def generate_table():
     #rhos = np.logspace(7, 10, 16)
     #yes = np.linspace(0.43, 0.5, 8)
 
-    output_header(Ts, rhos, yes)
-    output_makefile()
+    output_header(Ts, rhos, yes, filename)
+    output_makefile(filename)
 
     mu_p0 = -3.5
     mu_n0 = -15.0
@@ -165,6 +167,7 @@ def generate_table():
                            T_values=Ts,
                            Ye_values=yes,
                            comp_reduction_func=get_aprox19_comp,
+                           outfile=filename,
                            verbose=True)
 
 if __name__ == "__main__":
