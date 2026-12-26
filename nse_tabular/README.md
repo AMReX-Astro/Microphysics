@@ -94,13 +94,13 @@ following should be copied into the on-grid network's subdirectory
   into it.  Note the `table_name` string in the header should be
   updated to reflect the new name of the table.
 
-You also need to add a line to the network's `Make.package` of the form:
+You also need to ensure that the following line in the network's `Make.package`:
 
 ```
 NSE_TABLE_NAME := nse.tbl
 ```
 
-making sure to use whatever filename you renamed the table to.  This will
+reflects whatever filename you renamed the table to.  This will
 be used to ensure that the table is symlinked into the build directory.
 
 

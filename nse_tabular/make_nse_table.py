@@ -126,6 +126,19 @@ def output_header(Ts, rhos, yes):
         nse_h.write("}\n")
         nse_h.write("#endif\n")
 
+def output_makefile():
+
+    contains_makefile_line = False
+
+    with open("Make.package", "r") as makefile:
+        for line in makefile:
+            if f"NSE_TABLE_NAME := nse.tbl" in line:
+                contains_makefile_line = True
+
+    if not contains_makefile_line:
+        with open(f"/global/homes/m/melilly/Microphysics/networks/{network_name}/Make.package", "a") as makefile:
+            makefile.write(f"NSE_TABLE_NAME := nse.tbl\n\n")
+
 
 def generate_table():
 
@@ -140,6 +153,7 @@ def generate_table():
     #yes = np.linspace(0.43, 0.5, 8)
 
     output_header(Ts, rhos, yes)
+    output_makefile()
 
     mu_p0 = -3.5
     mu_n0 = -15.0
