@@ -62,13 +62,10 @@
 
   * docs
 
-    * correct the default RKC spectral-radius estimator and document how to
-      select the power method (PR pending)
     * fix energy generation rate notation (#2107)
 
   * infrastructure
 
-    * generate runtime parameter files with a grouped GNU make target so missing outputs are recreated
     * clean up workflow files (#2103)
     * revert some CI to ubuntu-24.04 (#2122)
 

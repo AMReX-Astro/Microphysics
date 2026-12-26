@@ -88,12 +88,6 @@ void rhs (const amrex::Real time, BurnT& state, T& int_state, RArray1D& ydot, [[
         ydot(net_ienuc) /= state.e_scale;
     }
 
-    // Allow energy integration to be disabled.
-
-    if (! integrator_rp::integrate_energy) {
-        ydot(net_ienuc) = 0.0_rt;
-    }
-
     // apply fudge factor:
 
     if (integrator_rp::react_boost > 0.0_rt) {
@@ -196,14 +190,6 @@ void jac ([[maybe_unused]] const amrex::Real time, BurnT& state, T& int_state, M
     // apply fudge factor:
     if (integrator_rp::react_boost > 0.0_rt) {
         pd.mul(integrator_rp::react_boost);
-    }
-
-    // Allow temperature and energy integration to be disabled.
-
-    if (! integrator_rp::integrate_energy) {
-        for (int j = 1; j <= INT_NEQS; ++j) {
-            pd(net_ienuc,j) = 0.0_rt;
-        }
     }
 
 }

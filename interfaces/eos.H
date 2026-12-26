@@ -6,6 +6,7 @@
 #include <eos_type.H>
 #include <eos_composition.H>
 #include <eos_override.H>
+#include <eos_inversion.H>
 #include <actual_eos.H>
 #include <AMReX_Algorithm.H>
 
@@ -73,7 +74,7 @@ void eos_reset (T& state, bool& has_been_reset)
   state.T = amrex::min(EOSData::maxtemp, amrex::max(EOSData::mintemp, state.T));
   state.rho = amrex::min(EOSData::maxdens, amrex::max(EOSData::mindens, state.rho));
 
-  actual_eos(eos_input_rt, state);
+  eos_driver(eos_input_rt, state);
 
   has_been_reset = true;
 }
@@ -426,7 +427,7 @@ void eos (const I input, T& state)
   // Call the EOS.
 
   if (!has_been_reset) {
-    actual_eos(input, state);
+    eos_driver(input, state);
   }
 }
 

@@ -1,0 +1,10 @@
+@namespace: eos
+
+# Force the EOS output quantities to match input
+eos_input_is_constant               bool           1
+
+# Tolerance for iterations with respect to temperature
+eos_ttol                            real               1.0e-8
+
+# Tolerance for iterations with respect to density
+eos_dtol                            real               1.0e-8

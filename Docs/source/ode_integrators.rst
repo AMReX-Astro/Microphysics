@@ -70,6 +70,10 @@ Presently, allowed integrators are:
 
   The H211b error-history timestep controller from :cite:`h211b` (see Eq. 31) is used.
 
+  For SDC coupling, Rodas5P includes partial time derivatives of the RHS,
+  needed when the prescribed density changes during integration. These are
+  estimated via finite-differencing.
+
 .. index:: integrator.use_jacobian_caching
 
 * ``VODE``: the VODE :cite:`vode` integration package.  We ported this
@@ -100,13 +104,15 @@ simplified-SDC.
 
 .. note::
 
-   For the ``RKC`` integrator, this is enabled by default.
+   For the ``RKC`` and ``Rosenbrock`` integrators, this is enabled by default.
 
 For most integrators this algebraic change should not affect the output
 to more than roundoff, but the option is included to allow for some
 different integration approaches in the future.
 
-This option currently does not work with the ForwardEuler or QSS integrators.
+.. important::
+
+   This option currently does not work with the ForwardEuler or QSS integrators.
 
 Timestep selection
 ==================
