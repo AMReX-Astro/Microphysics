@@ -1,5 +1,39 @@
 # Changelog
 
+## 27.01
+
+  * EOS
+
+    * add the Potekhin and Chabrier EOS (#2134)
+    * move EOS Newton inversion functions out of `helmholtz` (#2140)
+
+  * integrators
+
+    * fix the Rosenbrock 5th order convergence with SDC (#2127)
+    * fix minor issues in Rosenbrock enforcing timestep cap (#2147)
+    * set `integrator.scale_system=1` by default for Rosenbrock
+      (#2156)
+    * remove the `integrate_energy` option (#2161)
+
+  * NSE
+
+    * zero derivatives of NSE table outside of table boundary (#2158)
+    * make the NSE table generation more user-friendly (#2169)
+
+  * docs
+
+    * remove some stray changes by codex (#2149)
+    * dd a plot of Γ₁ to the helmholtz EOS docs (#2160)
+    * remove incorrect changelog entries (#2163)
+
+  * infrastructure
+
+    * add tool to output grid of EOS data (#2137)
+    * remove gfortran + bump ROCm version in CI (#2150)
+    * only run most actions on pull-request, no push (#2151)
+    * build CI `nse_interp_check` with `TEST=TRUE` (#2152)
+    * fix linkcheck (#2159)
+
 ## 26.12
 
   * networks
