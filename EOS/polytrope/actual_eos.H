@@ -83,6 +83,10 @@ bool is_input_valid (I input)
 
   bool valid = true;
 
+  if (input == eos_input_tg || input == eos_input_sh) {
+    valid = false;
+  }
+
   return valid;
 }
 
