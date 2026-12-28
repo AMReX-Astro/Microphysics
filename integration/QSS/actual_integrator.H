@@ -76,12 +76,7 @@ void evaluate_rhs (BurnT& state, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minu
         f_minus(n) = ydot(2 * n) * aion[n-1];
     }
 
-    if (integrator_rp::integrate_energy) {
-        dedt = ydot(2 * net_ienuc - 1) - ydot(2 * net_ienuc);
-    }
-    else {
-        dedt = 0.0_rt;
-    }
+    dedt = ydot(2 * net_ienuc - 1) - ydot(2 * net_ienuc);
 
     state.n_rhs += 1;
 }

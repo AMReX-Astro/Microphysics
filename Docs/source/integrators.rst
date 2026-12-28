@@ -562,8 +562,3 @@ temperature (as this is the form the rates are commonly provided in).
    If desired, the EOS call can be skipped and the temperature and
    $c_v$ kept frozen over the entire time interval of the integration
    by setting ``integrator.call_eos_in_rhs=0``.
-
-.. index:: integrator.integrate_energy
-
-We also provide the option to completely remove the energy equation from
-the system by setting ``integrator.integrate_energy=0``.

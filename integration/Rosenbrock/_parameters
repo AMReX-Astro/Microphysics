@@ -15,3 +15,7 @@ h211b_k                      real         2.5
 h211b_fac_min                real         0.2
 h211b_fac_max                real         6.0
 h211b_reduction_fac          real         0.5
+
+# do we scale the ODE system we integrate to make it O(1)?
+# for Strang, this simply means scaling e by the initial energy?
+scale_system              bool         1            100

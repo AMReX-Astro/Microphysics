@@ -846,7 +846,9 @@ void nse_interp(nse_table_t& nse_state, bool skip_X_fill=false) {
 
 ///
 /// compute the temperature derivative of the table quantity data
-/// at the point T, rho, ye by using cubic interpolation
+/// at the point T, rho, ye using the selected interpolation method.
+/// Outside the differentiated coordinate's table bounds, constant extension
+/// gives zero. At a bound, return the derivative from inside the table.
 ///
 template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -865,6 +867,10 @@ nse_interp_dT(const amrex::Real temp, const amrex::Real rho, const amrex::Real y
     {
         amrex::Real tmin = nse_table_size::logT_min;
         amrex::Real tmax = nse_table_size::logT_max;
+
+        if (tlog < tmin || tlog > tmax) {
+            return 0.0_rt;
+        }
 
         tlog = amrex::Clamp(tlog, tmin, tmax);
     }
@@ -906,7 +912,9 @@ nse_interp_dT(const amrex::Real temp, const amrex::Real rho, const amrex::Real y
 
 ///
 /// compute the density derivative of the table quantity data
-/// at the point T, rho, ye by using cubic interpolation
+/// at the point T, rho, ye using the selected interpolation method.
+/// Outside the differentiated coordinate's table bounds, constant extension
+/// gives zero. At a bound, return the derivative from inside the table.
 ///
 template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -917,6 +925,10 @@ nse_interp_drho(const amrex::Real temp, const amrex::Real rho, const amrex::Real
     {
         amrex::Real rmin = nse_table_size::logrho_min;
         amrex::Real rmax = nse_table_size::logrho_max;
+
+        if (rholog < rmin || rholog > rmax) {
+            return 0.0_rt;
+        }
 
         rholog = amrex::Clamp(rholog, rmin, rmax);
     }
