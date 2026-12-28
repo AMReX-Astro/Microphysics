@@ -6,6 +6,8 @@
 
     * add the Potekhin and Chabrier EOS (#2134)
     * move EOS Newton inversion functions out of `helmholtz` (#2140)
+    * add temperature-Gibbs and entropy-enthalpy EOS inversions
+      (#2166)
 
   * integrators
 
@@ -14,6 +16,8 @@
     * set `integrator.scale_system=1` by default for Rosenbrock
       (#2156)
     * remove the `integrate_energy` option (#2161)
+    * output burn failures in SDC on GPUs with `USE_GPU_PRINTF=TRUE`
+      (#2164)
 
   * NSE
 
