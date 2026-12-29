@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -149,7 +149,7 @@ with its output value.  This results in largely the same arithmetic
 operations as manually calculating the analytical derivative of each
 intermediate step, but with much less code and fewer typos.  All the
 machinery needed for use in Microphysics is located in
-<code class="docutils literal notranslate"><span class="pre">Microphysics/util/microphysics_autodiff.H</span></code>.</p>
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/util/microphysics_autodiff.H"><code class="docutils literal notranslate"><span class="pre">Microphysics/util/microphysics_autodiff.H</span></code></a>.</p>
 <p>Most functions can be updated to support <code class="docutils literal notranslate"><span class="pre">autodiff</span></code> by adding a
 template parameter for the numeric type (the current code calls it
 <code class="docutils literal notranslate"><span class="pre">number_t</span></code>).  This should be used for any values that depend on the

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -198,14 +198,14 @@ appropriate Jacobian terms) by the specified constant amount.</p>
 <section id="burner-interface">
 <h2><code class="docutils literal notranslate"><span class="pre">burner</span></code> interface<a class="headerlink" href="#burner-interface" title="Link to this heading"></a></h2>
 <p>The main entry point for integrating the reaction ODE system is
-<code class="docutils literal notranslate"><span class="pre">burner()</span></code> in <code class="docutils literal notranslate"><span class="pre">interfaces/burner.H</span></code>.  This simply calls the
+<code class="docutils literal notranslate"><span class="pre">burner()</span></code> in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burner.H"><code class="docutils literal notranslate"><span class="pre">interfaces/burner.H</span></code></a>.  This simply calls the
 <code class="docutils literal notranslate"><span class="pre">integrator()</span></code> routine (at the moment this can be
 <code class="docutils literal notranslate"><span class="pre">BackwardEuler</span></code>, <code class="docutils literal notranslate"><span class="pre">ForwardEuler</span></code>, <code class="docutils literal notranslate"><span class="pre">RKC</span></code>, <code class="docutils literal notranslate"><span class="pre">Rosenbrock</span></code>, <code class="docutils literal notranslate"><span class="pre">QSS</span></code>, or <code class="docutils literal notranslate"><span class="pre">VODE</span></code>).</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">AMREX_GPU_HOST_DEVICE</span><span class="w"> </span><span class="n">AMREX_FORCE_INLINE</span>
 <span class="kt">void</span><span class="w"> </span><span class="n">burner</span><span class="w"> </span><span class="p">(</span><span class="n">burn_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">amrex</span><span class="o">::</span><span class="n">Real</span><span class="w"> </span><span class="n">dt</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The input is a <code class="docutils literal notranslate"><span class="pre">burn_t</span></code>.</p>
+<p>The input is a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>For the thermodynamic state, only the density, temperature, and
@@ -214,16 +214,16 @@ corresponding to this input state through the equation of state
 before integrating.</p>
 </div>
 <p>When integrating the system, we often need auxiliary information to
-close the system.  This is kept in the original <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> that was
+close the system.  This is kept in the original <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> that was
 passed into the integration routines.  For this reason, we often need
 to pass both the specific integrator’s type (e.g. <code class="docutils literal notranslate"><span class="pre">dvode_t</span></code>) and
-<code class="docutils literal notranslate"><span class="pre">burn_t</span></code> objects into the lower-level network routines.</p>
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> objects into the lower-level network routines.</p>
 <p>Below we outline the overall flow of the integrator (using VODE as the
 example).  Most of the setup and cleanup after calling the particular
 integration routine is the same for all integrators, and is handled by
 the functions <code class="docutils literal notranslate"><span class="pre">integrator_setup()</span></code> and <code class="docutils literal notranslate"><span class="pre">integrator_cleanup()</span></code>.</p>
 <span id="index-1"></span><ol class="arabic simple" id="index-2">
-<li><p>Call the EOS directly on the input <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> state using
+<li><p>Call the EOS directly on the input <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> state using
 <span class="math notranslate nohighlight">\(\rho\)</span> and <span class="math notranslate nohighlight">\(T\)</span> as inputs.</p></li>
 <li><p>Scale the absolute energy tolerance if we are using
 <code class="docutils literal notranslate"><span class="pre">integrator.scale_system</span></code></p></li>
@@ -232,10 +232,10 @@ the functions <code class="docutils literal notranslate"><span class="pre">integ
 <li><p>Save the initial thermodynamic state for diagnostics and optionally
 subtracting off the initial energy later.</p></li>
 <li><p>Call the ODE integrator, <code class="docutils literal notranslate"><span class="pre">dvode()</span></code>, passing in the <code class="docutils literal notranslate"><span class="pre">dvode_t</span></code> <em>and</em> the
-<code class="docutils literal notranslate"><span class="pre">burn_t</span></code> — as noted above, the auxiliary information that is
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> — as noted above, the auxiliary information that is
 not part of the integration state will be obtained from the
-<code class="docutils literal notranslate"><span class="pre">burn_t</span></code>.</p></li>
-<li><p>Convert back to a <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> by calling <code class="docutils literal notranslate"><span class="pre">integrator_to_burn</span></code></p></li>
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>.</p></li>
+<li><p>Convert back to a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> by calling <code class="docutils literal notranslate"><span class="pre">integrator_to_burn</span></code></p></li>
 <li><p>Recompute the temperature if we are using <code class="docutils literal notranslate"><span class="pre">integrator.call_eos_in_rhs</span></code>.</p></li>
 <li><p>If we set <code class="docutils literal notranslate"><span class="pre">integrator.subtract_internal_energy</span></code>, then subtract
 off the energy offset, the energy stored is now just that generated
@@ -247,7 +247,7 @@ for every zone’s burn.</p></li>
 </ol>
 <div class="admonition important" id="index-3">
 <p class="admonition-title">Important</p>
-<p>By default, upon exit, <code class="docutils literal notranslate"><span class="pre">burn_t</span> <span class="pre">burn_state.e</span></code> is the energy <em>released</em> during
+<p>By default, upon exit, the <code class="docutils literal notranslate"><span class="pre">e</span></code> member of <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> is the energy <em>released</em> during
 the burn, and not the actual internal energy of the state.</p>
 <p>Optionally, by setting <code class="docutils literal notranslate"><span class="pre">integrator.subtract_internal_energy=0</span></code>
 the output will be the total internal energy, including that released
@@ -270,7 +270,7 @@ convert to mass fractions as needed for the integrators.</p>
 <section id="righthand-size-implementation">
 <h3>Righthand size implementation<a class="headerlink" href="#righthand-size-implementation" title="Link to this heading"></a></h3>
 <p>The righthand side of the network is implemented by
-<code class="docutils literal notranslate"><span class="pre">actual_rhs()</span></code> in <code class="docutils literal notranslate"><span class="pre">actual_rhs.H</span></code>, and appears as</p>
+<code class="docutils literal notranslate"><span class="pre">actual_rhs()</span></code> in the network’s <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/networks/CNO_extras/actual_rhs.H"><code class="docutils literal notranslate"><span class="pre">actual_rhs.H</span></code></a> (here shown for <code class="docutils literal notranslate"><span class="pre">CNO_extras</span></code>), and appears as</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">AMREX_GPU_HOST_DEVICE</span><span class="w"> </span><span class="n">AMREX_INLINE</span>
 <span class="kt">void</span><span class="w"> </span><span class="n">actual_rhs</span><span class="p">(</span><span class="n">burn_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">amrex</span><span class="o">::</span><span class="n">Array1D</span><span class="o">&lt;</span><span class="n">amrex</span><span class="o">::</span><span class="n">Real</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">neqs</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">ydot</span><span class="p">)</span>
 </pre></div>
@@ -329,7 +329,7 @@ integrators, selected via the <code class="docutils literal notranslate"><span c
 parameter (<code class="docutils literal notranslate"><span class="pre">1</span></code> = analytic; <code class="docutils literal notranslate"><span class="pre">2</span></code> = numerical).  For VODE, the
 numerical Jacobian is computed internally.  For the other integrators,
 a difference method is implemented in
-<code class="docutils literal notranslate"><span class="pre">integration/utils/numerical_jacobian.H</span></code>.</p>
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/integration/utils/numerical_jacobian.H"><code class="docutils literal notranslate"><span class="pre">integration/utils/numerical_jacobian.H</span></code></a>.</p>
 <p>The analytic Jacobian is specific to each network and is provided by
 <code class="docutils literal notranslate"><span class="pre">actual_jac(state,</span> <span class="pre">jac)</span></code>.  It takes the form:</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="o">&lt;</span><span class="k">class</span><span class="w"> </span><span class="nc">MatrixType</span><span class="o">&gt;</span>
@@ -337,7 +337,7 @@ a difference method is implemented in
 <span class="kt">void</span><span class="w"> </span><span class="n">actual_jac</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">burn_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">MatrixType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">jac</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>where the <code class="docutils literal notranslate"><span class="pre">MatrixType</span></code> is most commonly <code class="docutils literal notranslate"><span class="pre">MathArray2D&lt;1,</span> <span class="pre">neqs,</span> <span class="pre">1,</span> <span class="pre">neqs&gt;</span></code></p>
+<p>where the <code class="docutils literal notranslate"><span class="pre">MatrixType</span></code> is most commonly <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/ArrayUtilities.H#L38"><code class="docutils literal notranslate"><span class="pre">MathArray2D&lt;jac_t,</span> <span class="pre">1,</span> <span class="pre">neqs,</span> <span class="pre">1,</span> <span class="pre">neqs&gt;</span></code></a></p>
 <p>There are 4 different regions in the Jacobian: <span class="math notranslate nohighlight">\(\partial \dot{\bf Y} / \partial {\bf Y}\)</span>,
 <span class="math notranslate nohighlight">\(\partial \dot{\bf Y} / \partial {e}\)</span>, <span class="math notranslate nohighlight">\(\partial \dot{e} / \partial {\bf Y}\)</span>, <span class="math notranslate nohighlight">\(\partial \dot{e} / \partial {e}\)</span>.
 We discuss how these are computed and stored below:</p>
@@ -479,7 +479,7 @@ of the Jacobian implementation to zero the Jacobian array if necessary.</p>
 and those expects by the ODE integrators, we provide a set of wrappers.
 These handle the conversion of variables (e.g. <span class="math notranslate nohighlight">\(Y\)</span> to <span class="math notranslate nohighlight">\(X\)</span>) and ensure
 that the state is thermodynamically consistent at the start.</p>
-<p>These wrappers take an integrator state and copy back and forth to the <code class="docutils literal notranslate"><span class="pre">burn_t</span></code>
+<p>These wrappers take an integrator state and copy back and forth to the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>
 that the networks want.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -495,7 +495,7 @@ flow is:</p>
 <ol class="arabic simple">
 <li><p>call <code class="docutils literal notranslate"><span class="pre">clean_state</span></code> on <code class="docutils literal notranslate"><span class="pre">int_state</span></code></p></li>
 <li><p>update the thermodynamics by calling <code class="docutils literal notranslate"><span class="pre">update_thermodynamics</span></code>.  This takes both
-the <code class="docutils literal notranslate"><span class="pre">int_state</span></code> and the <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> and computes the temperature that matches the
+the <code class="docutils literal notranslate"><span class="pre">int_state</span></code> and the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> and computes the temperature that matches the
 current state.</p></li>
 <li><p>call <code class="docutils literal notranslate"><span class="pre">actual_rhs</span></code></p></li>
 <li><p>convert the derivatives to mass-fraction-based (since we integrate <span class="math notranslate nohighlight">\(X\)</span>)
@@ -517,7 +517,7 @@ wrapper above which did the <code class="docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">update_thermodynamics</span></code> calls.</p>
 </div>
 <ol class="arabic" id="index-5">
-<li><p>call <code class="docutils literal notranslate"><span class="pre">integrator_to_burn()</span></code> to update the <code class="docutils literal notranslate"><span class="pre">burn_t</span></code></p></li>
+<li><p>call <code class="docutils literal notranslate"><span class="pre">integrator_to_burn()</span></code> to update the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a></p></li>
 <li><p>call <code class="docutils literal notranslate"><span class="pre">actual_jac()</span></code> to have the network fill the Jacobian array</p></li>
 <li><p>convert the derivative to be mass-fraction-based.</p>
 <p>Since <span class="math notranslate nohighlight">\(Y_k = X_k/A_k\)</span>, we have <span class="math notranslate nohighlight">\(\partial/\partial X_k = A_k^{-1} \partial/\partial Y_k\)</span>.</p>
@@ -590,7 +590,7 @@ not pdV work.</p>
 </div>
 <p>If <code class="docutils literal notranslate"><span class="pre">integrator.subtract_internal_energy</span></code> is set, then, on exit, we
 subtract off this initial <span class="math notranslate nohighlight">\(e_0\)</span>, so <code class="docutils literal notranslate"><span class="pre">state.e</span></code> in the returned
-<code class="docutils literal notranslate"><span class="pre">burn_t</span></code> type from the <code class="docutils literal notranslate"><span class="pre">actual_integrator</span></code> call represents the
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type from the <code class="docutils literal notranslate"><span class="pre">actual_integrator</span></code> call represents the
 energy <em>release</em> during the burn.</p>
 <p>Integration of Equation <a class="reference internal" href="#equation-eq-enuc-integrate">(2)</a> requires an evaluation
 of the temperature at each integration step (since the RHS for the
