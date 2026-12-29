@@ -14,12 +14,9 @@ constexpr bool EOS_NEEDS_INVERSION{};
 inline
 void actual_eos_init() {
 
-    // Assert that the minimum internal energy should be e_0,
-    // since this is intended to be the internal energy at 0 K.
-    // (Note that rho_0 is not the minimum density but rather just
-    // a reference density.)
-
-    EOSData::set_mine(eos_rp::eos_e_0());
+    // The provisional temperature model uses the Tillotson energy
+    // scale as a constant offset. See #2171 for the cold curve issue.
+    EOSData::mine = eos_rp::eos_e_0;
 
 }
 
@@ -56,122 +53,109 @@ void actual_eos (I input, T& state)
     // that we are consistent with eos_input_re.
 
     if (input == eos_input_re) {
-        state.T = amrex::max((state.e - eos_rp::eos_e_0()) / eos_rp::eos_c_v(), EOSData::mintemp());
+        state.T = amrex::max((state.e - eos_rp::eos_e_0) / eos_rp::eos_c_v, EOSData::mintemp);
     }
     else if (input == eos_input_rt) {
-        state.e = amrex::max(eos_rp::eos_e_0() + eos_rp::eos_c_v() * state.T, EOSData::mine());
+        state.e = amrex::max(eos_rp::eos_e_0 + eos_rp::eos_c_v * state.T, EOSData::mine);
     }
 
-    amrex::Real eta = state.rho / eos_rp::eos_rho_0();
+    amrex::Real eta = state.rho / eos_rp::eos_rho_0;
     amrex::Real mu = eta - 1.0_rt;
-    amrex::Real omega = state.e / (eos_rp::eos_e_0() * eta * eta) + 1.0_rt;
+    amrex::Real omega = state.e / (eos_rp::eos_e_0 * eta * eta) + 1.0_rt;
     amrex::Real z = (1.0_rt / eta - 1.0_rt);
 
-    amrex::Real g_c = eos_rp::eos_la() + eos_rp::eos_lb() / omega;
-    amrex::Real g_e = eos_rp::eos_la() + eos_rp::eos_lb() / omega * std::exp(-eos_rp::eos_beta() * z * z);
+    amrex::Real g_c = eos_rp::eos_la + eos_rp::eos_lb / omega;
+    amrex::Real g_e = eos_rp::eos_la + eos_rp::eos_lb / omega * std::exp(-eos_rp::eos_beta * z * z);
 
-    amrex::Real P_c = g_c * state.e * state.rho + eos_rp::eos_A() * mu + eos_rp::eos_B() * mu * mu;
-    amrex::Real P_e = g_e * state.e * state.rho + eos_rp::eos_A() * mu * std::exp(-eos_rp::eos_alpha() * z - eos_rp::eos_beta() * z * z);
+    amrex::Real P_c = g_c * state.e * state.rho + eos_rp::eos_A * mu + eos_rp::eos_B * mu * mu;
+    amrex::Real P_e = g_e * state.e * state.rho + eos_rp::eos_A * mu * std::exp(-eos_rp::eos_alpha * z - eos_rp::eos_beta * z * z);
 
-    // Floor the pressure since the above expressions can be negative
+    // Density derivatives at fixed specific energy, before pressure floors.
+    amrex::Real dpdr_e_c = (g_c + 2.0_rt * eos_rp::eos_lb * (omega - 1.0_rt) / (omega * omega)) * state.e +
+                        (eos_rp::eos_A + 2.0_rt * eos_rp::eos_B * mu) / eos_rp::eos_rho_0;
+    amrex::Real dpdr_e_e = (g_e + (2.0_rt * eos_rp::eos_lb / omega) * std::exp(-eos_rp::eos_beta * z * z) *
+                         ((omega - 1.0_rt) / omega + eos_rp::eos_beta * z / eta)) * state.e +
+                        (eos_rp::eos_A / eos_rp::eos_rho_0) * std::exp(-eos_rp::eos_alpha * z - eos_rp::eos_beta * z * z) *
+                        (1.0_rt + mu / (eta * eta) * (eos_rp::eos_alpha + 2.0_rt * eos_rp::eos_beta * z));
 
-    P_c = amrex::max(P_c, EOSData::minp());
-    P_e = amrex::max(P_e, EOSData::minp());
+    amrex::Real dPde_c = eos_rp::eos_la * state.rho + eos_rp::eos_lb * state.rho / (omega * omega);
+    amrex::Real dPde_e = eos_rp::eos_la * state.rho + eos_rp::eos_lb * state.rho / (omega * omega) * std::exp(-eos_rp::eos_beta * z * z);
 
-    amrex::Real cs_squared_c = (g_c + 2.0_rt * eos_rp::eos_lb() * (omega - 1.0_rt) / (omega * omega)) * state.e +
-                        (eos_rp::eos_A() + 2.0_rt * eos_rp::eos_B() * mu) / eos_rp::eos_rho_0();
-    amrex::Real cs_squared_e = (g_e + (2.0_rt * eos_rp::eos_lb() / omega) * std::exp(-eos_rp::eos_beta() * z * z) *
-                         ((omega - 1.0_rt) / omega + eos_rp::eos_beta() * z / eta)) * state.e +
-                        (eos_rp::eos_A() / eos_rp::eos_rho_0()) * std::exp(-eos_rp::eos_alpha() * z - eos_rp::eos_beta() * z * z) *
-                        (1.0_rt + mu / (eta * eta) * (eos_rp::eos_alpha() + 2.0_rt * eos_rp::eos_beta() * z));
-
-    // Floor the sound speed as well (and make sure we get the floor dimensionally right)
-
-    cs_squared_c = amrex::max(cs_squared_c, EOSData::minp() / state.rho);
-    cs_squared_e = amrex::max(cs_squared_e, EOSData::minp() / state.rho);
-
-    amrex::Real dPde_c = eos_rp::eos_la() * state.rho + eos_rp::eos_lb() * state.rho / (omega * omega);
-    amrex::Real dPde_e = eos_rp::eos_la() * state.rho + eos_rp::eos_lb() * state.rho / (omega * omega) * std::exp(-eos_rp::eos_beta() * z * z);
-
-    // At this point we should have valid (rho, e); compute P = P(rho, e).
+    // Preserve the branch pressure floors. On a constant-pressure
+    // segment both partial derivatives vanish.
+    if (P_c <= EOSData::minp) {
+        P_c = EOSData::minp;
+        dpdr_e_c = 0.0_rt;
+        dPde_c = 0.0_rt;
+    }
+    if (P_e <= EOSData::minp) {
+        P_e = EOSData::minp;
+        dpdr_e_e = 0.0_rt;
+        dPde_e = 0.0_rt;
+    }
 
     amrex::Real pres, dpdr_e, dpde;
 
-    if (state.rho >= eos_rp::eos_rho_0() || (state.rho < eos_rp::eos_rho_0() && state.e < eos_rp::eos_e_s())) {
+    if (state.rho >= eos_rp::eos_rho_0 || (state.rho < eos_rp::eos_rho_0 && state.e < eos_rp::eos_e_s)) {
         // Region I, II (compressed state)
 
         pres = P_c;
-        dpdr_e = cs_squared_c;
+        dpdr_e = dpdr_e_c;
         dpde = dPde_c;
     }
-    else if (state.rho < eos_rp::eos_rho_0() && state.e > eos_rp::eos_e_s_prime()) {
+    else if (state.rho < eos_rp::eos_rho_0 && state.e > eos_rp::eos_e_s_prime) {
         // Region IV (expanded state)
 
         pres = P_e;
-        dpdr_e = cs_squared_e;
+        dpdr_e = dpdr_e_e;
         dpde = dPde_e;
     }
     else {
         // Region III (interpolate between compressed and expanded state)
 
-        amrex::Real denom = (eos_rp::eos_e_s_prime() - eos_rp::eos_e_s());
-        amrex::Real xi_c = (state.e - eos_rp::eos_e_s()) / denom;
-        amrex::Real xi_e = (eos_rp::eos_e_s_prime() - state.e) / denom;
+        const amrex::Real denom = eos_rp::eos_e_s_prime - eos_rp::eos_e_s;
+        const amrex::Real xi_e = (state.e - eos_rp::eos_e_s) / denom;
+        const amrex::Real xi_c = 1.0_rt - xi_e;
 
         pres = P_c * xi_c + P_e * xi_e;
-        dpdr_e = cs_squared_c * xi_c + cs_squared_e * xi_e;
-        // Note that the interpolation function depends on e, so this term
-        // needs to have the derivatives of xi to be accurate.
-        dpde = dPde_c * xi_c + P_c / denom + dPde_e * xi_e - P_e / denom;
+        dpdr_e = dpdr_e_c * xi_c + dpdr_e_e * xi_e;
+        // Include the energy dependence of both weights.
+        dpde = dPde_c * xi_c + dPde_e * xi_e + (P_e - P_c) / denom;
     }
 
-    // Pressure and pressure derivatives
+    // The current energy offset is independent of density.
+    state.cv = eos_rp::eos_c_v;
+    state.dedT = state.cv;
+    state.dedr = 0.0_rt;
 
     if constexpr (has_pressure<T>) {
         state.p = pres;
         state.dpdr_e = dpdr_e;
         state.dpde = dpde;
+        state.dpdr = dpdr_e + dpde * state.dedr;
+        state.dpdT = dpde * state.dedT;
 
-        // For this EOS dpdr == dpdr_e
+        // Along an adiabat de/drho = p/rho^2. Apply the numerical
+        // acoustic floor only after computing the full derivative.
+        const amrex::Real p_over_rho = pres / state.rho;
+        const amrex::Real work = p_over_rho / state.rho;
+        const amrex::Real cs2 = amrex::max(dpdr_e + work * dpde,
+                                           EOSData::minp / state.rho);
+        state.cs = std::sqrt(cs2);
+        state.gam1 = cs2 / p_over_rho;
 
-        state.dpdr = state.dpdr_e;
+        // cp = (dh/dT)_p. Use cv as a fallback where the isotherm
+        // has no locally stable pressure inversion.
+        state.cp = state.cv;
+        if (state.dpdr > 0.0_rt) {
+            state.cp += (work - state.dedr) * state.dpdT / state.dpdr;
+        }
 
-        // Use chain rule to get dp/dT from de/dT
-        state.dpdT = state.dpde * eos_rp::eos_c_v();
-    }
-
-    // Sound speed
-
-    if constexpr (has_pressure<T>) {
-        state.cs = std::sqrt(state.dpdr_e);
-    }
-
-    // Compute gamma from sound speed
-
-    if constexpr (has_pressure<T>) {
-        state.gam1 = state.cs * state.cs * state.rho / state.p;
-    }
-
-    // Fill in heat capacity (c_v from provided data, c_p from c_v)
-
-    state.cv = eos_rp::eos_c_v();
-
-    if constexpr (has_pressure<T>) {
-        state.cp = state.gam1 * eos_rp::eos_c_v();
-    }
-
-    // de/dT == specific heat at constant volume
-
-    state.dedT = eos_rp::eos_c_v();
-
-    // de/drho is not relevant for this EOS
-
-    state.dedr = 0.0_rt;
-
-    // Usual formula for enthalpy
-
-    if constexpr (has_enthalpy<T>) {
-        state.h = state.e + state.p / state.rho;
+        if constexpr (has_enthalpy<T>) {
+            state.h = state.e + p_over_rho;
+            state.dhdT = state.dedT + state.dpdT / state.rho;
+            state.dhdr = state.dedr + state.dpdr / state.rho - work;
+        }
     }
 
     // Arbitrary value for entropy

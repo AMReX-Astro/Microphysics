@@ -314,6 +314,32 @@ where the runtime parameters provide the constants:
 This is an equation of state for hypervelocity impacts based on :cite:`tillotson:1962`.
 It can be used to model planetary impacts.
 
+Below the reference density the pressure interpolates linearly from the
+compressed branch at incipient vaporization to the expanded branch at
+complete vaporization. Pressure is continuous across these boundaries,
+although its derivatives can jump. Each branch has a pressure floor.
+A clipped branch contributes zero pressure derivatives before interpolation.
+
+The sound speed includes adiabatic compression work,
+
+.. math::
+
+   c_s^2 = \left(\frac{\partial p}{\partial \rho}\right)_e
+         + \frac{p}{\rho^2}\left(\frac{\partial p}{\partial e}\right)_\rho .
+
+The numerical lower bound on :math:`c_s^2` is the pressure floor divided
+by density. The EOS reports :math:`c_p = (\partial h/\partial T)_p`
+where the isothermal pressure derivative with respect to density is
+positive and falls back to :math:`c_v` elsewhere.
+
+.. warning::
+
+   The temperature conversion is provisional. It uses the pressure-law
+   energy scale :math:`e_0` as a constant offset in :math:`e=e_0+c_v T`
+   and as a minimum energy. With the granite defaults this excludes the
+   onset of vaporization. Temperature and heat capacities reflect this
+   approximation, and entropy is a placeholder.
+
 
 ``ztwd``
 ========
