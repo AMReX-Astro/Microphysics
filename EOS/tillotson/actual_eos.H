@@ -7,6 +7,7 @@
 
 #include <cmath>
 #include <limits>
+#include <numbers>
 #include <string_view>
 #include <type_traits>
 
@@ -26,30 +27,31 @@ namespace tillotson {
 // Fit G = E/x^2, where E = e_cold/e_0 and x = rho/rho_0 - 1.
 // Factoring out the double zero preserves relative accuracy near x = 0.
 constexpr int degree = 12;
-inline AMREX_GPU_MANAGED amrex::Real coeff[degree + 1];
-inline AMREX_GPU_MANAGED amrex::Real shift, scale, xmax, end_energy, end_slope;
+inline AMREX_GPU_MANAGED amrex::Real chebyshev_coeff[degree + 1];
+inline AMREX_GPU_MANAGED amrex::Real map_shift, map_scale, xmax, end_energy, end_slope;
 
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 autodiff::dual cold_fit (const autodiff::dual& x)
 {
     // Map [0, xmax] to [-1, 1], resolving weak compression more finely.
-    const autodiff::dual z = 2.0_rt * scale * x / (x + shift) - 1.0_rt;
+    const autodiff::dual z = 2.0_rt * map_scale * x / (x + map_shift) - 1.0_rt;
 
     // Clenshaw recurrence for the Chebyshev series.
     autodiff::dual b1 = 0.0_rt;
     autodiff::dual b2 = 0.0_rt;
     for (int k = degree; k > 0; --k) {
-        const autodiff::dual b = 2.0_rt * z * b1 - b2 + coeff[k];
+        const autodiff::dual b = 2.0_rt * z * b1 - b2 + chebyshev_coeff[k];
         b2 = b1;
         b1 = b;
     }
-    return x * x * (z * b1 - b2 + coeff[0]);
+    return x * x * (z * b1 - b2 + chebyshev_coeff[0]);
 }
 
-inline
+AMREX_INLINE
 void init_cold_curve ()
 {
-    // Integrate de_cold/drho = P/rho^2 using the unfloored compressed law.
+    // Integrate de_cold/drho = P/rho^2 using the unfloored compressed
+    // pressure in actual_eos(), expressed here in terms of x and E.
     const amrex::Real C = eos_rp::eos_A / (eos_rp::eos_rho_0 * eos_rp::eos_e_0);
     const amrex::Real D = eos_rp::eos_B / (eos_rp::eos_rho_0 * eos_rp::eos_e_0);
     auto slope = [=] (amrex::Real x, amrex::Real E) {
@@ -58,24 +60,24 @@ void init_cold_curve ()
              + x * (C + D * x) / (eta * eta);
     };
 
-    xmax = eos_rp::tillotson_cold_curve_max_eta - 1.0_rt;
-    shift = std::sqrt(eos_rp::tillotson_cold_curve_max_eta);
-    scale = (xmax + shift) / xmax;
+    xmax = eos_rp::eos_cold_curve_max_eta - 1.0_rt;
+    map_shift = std::sqrt(eos_rp::eos_cold_curve_max_eta);
+    map_scale = (xmax + map_shift) / xmax;
 
     // Visit the Chebyshev roots in increasing density order so a single
     // integration supplies all the samples for the cosine transform.
     constexpr int n = degree + 1;
     constexpr int steps = 128;
-    const amrex::Real pi = std::acos(-1.0_rt);
+    constexpr amrex::Real pi = std::numbers::pi_v<amrex::Real>;
     amrex::Real x = 0.0_rt;
     amrex::Real E = 0.0_rt;
-    for (auto& c : coeff) {
+    for (auto& c : chebyshev_coeff) {
         c = 0.0_rt;
     }
     for (int j = n-1; j >= 0; --j) {
         const amrex::Real theta = pi * (j + 0.5_rt) / n;
         const amrex::Real t = 0.5_rt * (1.0_rt + std::cos(theta));
-        const amrex::Real target = shift * t / (scale - t);
+        const amrex::Real target = map_shift * t / (map_scale - t);
 
         // Fourth-order Runge-Kutta between successive samples.
         const amrex::Real h = (target - x) / steps;
@@ -90,10 +92,10 @@ void init_cold_curve ()
         x = target;
         const amrex::Real g = E / (x*x);
         for (int k = 0; k < n; ++k) {
-            coeff[k] += 2.0_rt * g * std::cos(k * theta) / n;
+            chebyshev_coeff[k] += 2.0_rt * g * std::cos(k * theta) / n;
         }
     }
-    coeff[0] *= 0.5_rt;
+    chebyshev_coeff[0] *= 0.5_rt;
 
     // Match the extrapolation to the fitted curve in both value and slope.
     autodiff::dual end = xmax;
@@ -128,7 +130,7 @@ autodiff::dual cold_energy (amrex::Real density)
 } // namespace tillotson
 
 
-inline
+AMREX_INLINE
 void actual_eos_init ()
 {
     const eos_param_t defaults{};
@@ -149,8 +151,8 @@ void actual_eos_init ()
     check(eos_rp::eos_B, defaults.eos_B, eos_rp::eos_B >= 0, "B");
     check(eos_rp::eos_alpha, defaults.eos_alpha, eos_rp::eos_alpha >= 0, "alpha");
     check(eos_rp::eos_beta, defaults.eos_beta, eos_rp::eos_beta >= 0, "beta");
-    check(eos_rp::tillotson_cold_curve_max_eta, defaults.tillotson_cold_curve_max_eta,
-          eos_rp::tillotson_cold_curve_max_eta > 1, "maximum compression");
+    check(eos_rp::eos_cold_curve_max_eta, defaults.eos_cold_curve_max_eta,
+          eos_rp::eos_cold_curve_max_eta > 1, "maximum compression");
     if (!(eos_rp::eos_e_s > 0 && eos_rp::eos_e_s_prime > eos_rp::eos_e_s &&
           std::isfinite(eos_rp::eos_e_s_prime))) {
         amrex::Print() << "WARNING: using default Tillotson vaporization energies\n";
@@ -254,25 +256,19 @@ void actual_eos (T& state)
 
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void finalize_state (I input, T& state, amrex::Real target,
+void finalize_state (I /*input*/, T& state, amrex::Real /*v_want*/,
                      amrex::Real /*v1_want*/, amrex::Real /*v2_want*/)
 {
     state.cv = state.dedT;
     if constexpr (has_pressure<T>) {
-        // If Newton exhausted its iterations, T may already contain the
-        // next guess. Keep it consistent with the last evaluated state.
-        if (input == eos_input_rp && std::abs(state.p - target) > eos_rp::eos_ttol * target) {
-            const amrex::Real e_cold = autodiff::val(tillotson::cold_energy(state.rho));
-            state.T = amrex::max(EOSData::mintemp, (state.e - e_cold) / state.cv);
-        }
-
         state.dpdT = state.dpde * state.dedT;
         if constexpr (has_enthalpy<T>) {
             state.dhdT = state.dedT + state.dpdT / state.rho;
         }
 
-        // Along an adiabat de/drho = p/rho^2. Apply the numerical
-        // acoustic floor only after computing the full derivative.
+        // The approximate temperature model need not satisfy the Maxwell
+        // relation rho^2 dedr = p - T dpdT. Compute cs and cp directly
+        // from adiabatic work de/drho = p/rho^2 and h = e + p/rho.
         const amrex::Real p_over_rho = state.p / state.rho;
         const amrex::Real work = p_over_rho / state.rho;
         const amrex::Real adiabatic = state.dpdr_e + work * state.dpde;
@@ -281,7 +277,11 @@ void finalize_state (I input, T& state, amrex::Real target,
         const bool stable = std::isfinite(adiabatic) && adiabatic >= 0.0_rt;
         const amrex::Real cs2 = amrex::max(stable ? adiabatic : 0.0_rt, EOSData::minp / state.rho);
         state.cs = std::sqrt(cs2);
-        state.gam1 = cs2 / p_over_rho;
+
+        // The pressure floor can underflow in single precision. Select
+        // both operands before dividing to avoid a speculative 0/0.
+        const amrex::Real denom = p_over_rho > 0.0_rt ? p_over_rho : 1.0_rt;
+        state.gam1 = (p_over_rho > 0.0_rt ? cs2 : 1.0_rt) / denom;
 
         // cp = (dh/dT)_p. Use cv as a fallback where the isotherm
         // has no locally stable pressure inversion.
@@ -289,6 +289,20 @@ void finalize_state (I input, T& state, amrex::Real target,
         if (state.dpdr > 0.0_rt) {
             state.cp += (work - state.dedr) * state.dpdT / state.dpdr;
         }
+    }
+
+    // The material parameters are independent of the network composition.
+    if constexpr (has_dpdA<T>) {
+        state.dpdA = 0.0_rt;
+    }
+    if constexpr (has_dpdZ<T>) {
+        state.dpdZ = 0.0_rt;
+    }
+    if constexpr (has_dedA<T>) {
+        state.dedA = 0.0_rt;
+    }
+    if constexpr (has_dedZ<T>) {
+        state.dedZ = 0.0_rt;
     }
 
     // The approximate temperature model has no entropy closure.
@@ -299,7 +313,7 @@ void finalize_state (I input, T& state, amrex::Real target,
     }
 }
 
-inline
+AMREX_INLINE
 void actual_eos_finalize ()
 {
 }

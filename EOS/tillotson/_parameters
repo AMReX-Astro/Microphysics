@@ -10,7 +10,6 @@ eos_e_0              real     1.6e11
 # reference density
 eos_rho_0            real     2.7
 
-
 eos_A                real     1.8e11
 
 eos_B                real     1.8e11
@@ -27,4 +26,4 @@ eos_beta             real     5.0
 eos_c_v              real     7.9e6
 
 # Upper density ratio of the cold-curve fit
-tillotson_cold_curve_max_eta       real  4.0
+eos_cold_curve_max_eta    real     4.0

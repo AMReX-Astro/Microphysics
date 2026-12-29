@@ -348,7 +348,7 @@ The fit uses 13 samples spaced at Chebyshev roots in the transformed
 coordinate :math:`x/(x+\sqrt{\eta_{\max}})`, rescaled to
 :math:`[-1,1]`. The coefficients are computed for the selected material.
 
-Set ``eos.tillotson_cold_curve_max_eta`` (default 4) to cover the largest
+Set ``eos.eos_cold_curve_max_eta`` (default 4) to cover the largest
 expected shock compression :math:`\eta_{\max}=\rho_{\max}/\rho_0`.
 A larger interval can reduce the accuracy of the fixed-degree fit.
 Above this limit the EOS extends the fitted cold energy linearly using
@@ -367,7 +367,9 @@ boundary, the returned pressure can differ from the target. Check the
 pressure residual when initializing a model. The optional ``converged``
 field reports the solver's step-based convergence or an input reset.
 It does not certify a unique root, a small pressure residual, or that
-the density lies inside the fitted density range.
+the density lies inside the fitted density range. If Newton exhausts
+its iterations, the returned temperature can be one update ahead of
+the other thermodynamic quantities.
 
 A negative or nonfinite adiabatic derivative activates the numerical
 sound-speed floor.
@@ -402,9 +404,11 @@ The sound speed includes adiabatic compression work,
          + \frac{p}{\rho^2}\left(\frac{\partial p}{\partial e}\right)_\rho .
 
 The numerical lower bound on :math:`c_s^2` is the pressure floor divided
-by density. The EOS reports :math:`c_p = (\partial h/\partial T)_p`
-where the isothermal pressure derivative with respect to density is
-positive and falls back to :math:`c_v` elsewhere.
+by density. If the pressure divided by density vanishes, the EOS uses
+:math:`\Gamma_1=1` as a numerical fallback. The EOS reports
+:math:`c_p = (\partial h/\partial T)_p` where the isothermal pressure
+derivative with respect to density is positive and falls back to
+:math:`c_v` elsewhere.
 
 .. warning::
 
