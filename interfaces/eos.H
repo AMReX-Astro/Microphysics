@@ -197,6 +197,16 @@ void reset_inputs(const I input, T& state, bool& has_been_reset)
 
     break;
 
+  case eos_input_tg:
+    // Gibbs free energy can have either sign.
+    reset_T(state);
+    break;
+
+  case eos_input_sh:
+    reset_s(state, has_been_reset);
+    reset_h(state, has_been_reset);
+    break;
+
   case eos_input_th:
 
     reset_T(state);
@@ -384,6 +394,15 @@ void check_inputs (const I input, T& state)
     check_h(state);
     break;
 
+  case eos_input_tg:
+    check_T(state);
+    break;
+
+  case eos_input_sh:
+    check_s(state);
+    check_h(state);
+    break;
+
   case eos_input_th:
 
     check_T(state);
@@ -399,7 +418,15 @@ void eos (const I input, T& state)
 {
   static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
-  // Input arguments
+  if (input == eos_input_tg || input == eos_input_sh) {
+      if (!is_input_valid(input) || !has_entropy<T> || !has_enthalpy<T> ||
+          (input == eos_input_tg && !has_gibbs<T>)) {
+          if constexpr (has_converged<T>) {
+              state.converged = false;
+          }
+          return;
+      }
+  }
 
   bool has_been_reset = false;
 
@@ -428,6 +455,9 @@ void eos (const I input, T& state)
 
   if (!has_been_reset) {
     eos_driver(input, state);
+  } else if constexpr (has_converged<T>) {
+    // The fallback evaluated rho,T instead of solving for the requested pair.
+    state.converged = false;
   }
 }
 

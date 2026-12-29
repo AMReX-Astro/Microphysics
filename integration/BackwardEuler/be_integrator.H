@@ -324,8 +324,13 @@ int be_integrator (BurnT& state, BeT& be)
                 be.y(n) = y_old(n);
             }
 
-            // adjust the timestep and try again
-            dt_sub /= 2;
+            // Scale error-test retries using the quadratic local error.
+            if (rel_error >= 1.0_rt) {
+                dt_sub *= amrex::Clamp(0.9_rt / std::sqrt(rel_error), 0.1_rt, 0.9_rt);
+            } else {
+                // A failed solve has no error estimate.
+                dt_sub /= 2;
+            }
 
         }
 

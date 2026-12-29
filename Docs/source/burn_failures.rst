@@ -9,7 +9,7 @@ Error codes
 ===========
 
 The error code that is output when the integrator fails can be
-interpreted from the ``enum`` in ``integrator_data.H``.  See
+interpreted from the ``enum`` in :cpp-source:`integrator_data.H <integration/integrator_data.H>`.  See
 :ref:`sec:error_codes` for a list of the possible codes.
 
 The most common errors are ``-2`` (timestep underflow) and ``-4`` (too
@@ -181,12 +181,11 @@ Things we no longer recommend:
 Debugging a burn failure
 ========================
 
-When a burn fails, the entire ``burn_t`` state will be output to
+When a burn fails, the entire :cpp-source:`burn_t` state will be output to
 stdout (CPU runs only).  This state can then be used with
 ``burn_cell_sdc`` to reproduce the burn failure outside of a
 simulation.  For SDC, see the discussion at :ref:`sec:redo_burn_fail`.
 
 .. index:: USE_GPU_PRINTF
 
-For GPU runs, some diagnostic information can be obtained by compiling
-with ``USE_GPU_PRINTF=TRUE``
+For GPU runs, the failed burn states can be printed to the output using ``USE_GPU_PRINTF=TRUE``.

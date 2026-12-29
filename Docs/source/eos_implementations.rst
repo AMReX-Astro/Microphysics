@@ -14,7 +14,7 @@ The following equations of state are available in Microphysics.
 .. note::
 
    Except where noted, each of these EOSs will provide the full
-   thermodynamic data (including all derivatives) in the ``eos_t``
+   thermodynamic data (including all derivatives) in the :cpp-source:`eos_t`
    type.
 
 

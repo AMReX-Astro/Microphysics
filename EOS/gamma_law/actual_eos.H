@@ -38,6 +38,10 @@ bool is_input_valid (I input)
 
   bool valid = true;
 
+  if (input == eos_input_tg || input == eos_input_sh) {
+    return eos_rp::eos_gamma == 5.0_rt / 3.0_rt;
+  }
+
   if (input == eos_input_th) {
     valid = false;
   }
@@ -168,6 +172,24 @@ void actual_eos (I input, T& state)
 
           break;
 
+      case eos_input_tg:
+      case eos_input_sh:
+          // For a monatomic gas h = 5 R T / 2. Recover the missing
+          // temperature or entropy, then invert Sackur-Tetrode for rho.
+          if constexpr (has_gibbs<T> && has_entropy<T> && has_enthalpy<T>) {
+              const auto mass = state.mu * m_nucleon;
+              const auto R = C::k_B / mass;
+              if (input == eos_input_sh) {
+                  state.T = state.h / (2.5_rt * R);
+              } else {
+                  state.s = 2.5_rt * R - state.g / state.T;
+              }
+              state.rho = mass * std::pow(mass * C::k_B * state.T /
+                          (2.0_rt * M_PI * C::hbar * C::hbar), 1.5_rt) *
+                          std::exp(2.5_rt - state.s / R);
+          }
+          break;
+
       case eos_input_th:
 
           // temperature, enthalpy and xmass are inputs
@@ -220,6 +242,10 @@ void actual_eos (I input, T& state)
         state.s = (C::k_B / (state.mu * m_nucleon)) *
                   (2.5 + std::log((std::pow(state.mu * m_nucleon, 2.5) * rhoinv) *
                                   std::pow(C::k_B * state.T, 1.5) * fac));
+    }
+
+    if constexpr (has_gibbs<T>) {
+        state.g = state.h - state.T * state.s;
     }
 
     // Compute the thermodynamic derivatives and specific heats
