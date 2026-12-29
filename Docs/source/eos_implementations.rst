@@ -340,18 +340,20 @@ and its density derivative to zero while retaining the thermal contribution.
 This numerical continuation has no physical validity there. The pressure
 is continuous at the cutoff but its slope can jump.
 
-At initialization the EOS integrates the compressed cold curve on a
-uniform grid in :math:`x=\rho/\rho_0-1` with 512 intervals. Each interval
-uses one fourth-order Runge--Kutta step. The table stores
-:math:`e_c/(e_0 x^2)` and its slope to preserve accuracy near
-:math:`x=0`. Cubic Hermite interpolation supplies the cold energy and
-its density derivative.
+At initialization the EOS integrates the compressed cold curve with
+fourth-order Runge--Kutta and fits a degree-12 Chebyshev polynomial to
+:math:`e_c/(e_0 x^2)`, where :math:`x=\rho/\rho_0-1`. Factoring out
+:math:`x^2` preserves the quadratic behavior near the reference density.
+The fit uses 13 samples spaced at Chebyshev roots in the transformed
+coordinate :math:`x/(x+\sqrt{\eta_{\max}})`, rescaled to
+:math:`[-1,1]`. The coefficients are computed for the selected material.
 
 Set ``eos.tillotson_cold_curve_max_eta`` (default 4) to cover the largest
-expected shock compression :math:`\rho/\rho_0`. Increasing this limit
-coarsens the grid. Above the table the EOS extends the cold energy
-linearly using the endpoint slope. Energy and slope remain continuous,
-but this extrapolation no longer follows the cold isentrope.
+expected shock compression :math:`\eta_{\max}=\rho_{\max}/\rho_0`.
+A larger interval can reduce the accuracy of the fixed-degree fit.
+Above this limit the EOS extends the fitted cold energy linearly using
+the endpoint slope. Energy and slope remain continuous, but this
+extrapolation no longer follows the cold isentrope.
 
 Tillotson uses the shared EOS Newton solver. For density and energy
 inputs it starts with the analytical estimate
@@ -366,7 +368,7 @@ boundary, the returned pressure can differ from the target. Check the
 pressure residual when initializing a model. The optional ``converged``
 field reports the solver's step-based convergence or an input reset.
 It does not certify a unique root, a small pressure residual, or that
-the density lies inside the cold-curve table.
+the density lies inside the fitted density range.
 
 Nonfinite temperature, energy or pressure inputs use the local
 minimum-temperature state. Nonfinite densities use the numerical
@@ -379,7 +381,7 @@ the numerical sound-speed floor.
    Each invalid coefficient reverts to its default. The vaporization
    energies revert together if either is invalid or they are out of
    order. The maximum density ratio must exceed one or it reverts to 4.
-   If the table integration produces nonfinite nodes, the EOS uses
+   If the fitted endpoint energy or slope is nonfinite, the EOS uses
    zero cold energy at all densities. Results from a substituted
    material or missing cold curve do not represent the requested model.
 
@@ -388,6 +390,12 @@ compressed branch at incipient vaporization to the expanded branch at
 complete vaporization. Pressure is continuous across these boundaries,
 although its derivatives can jump. Each branch has a pressure floor.
 A clipped branch contributes zero pressure derivatives before interpolation.
+
+The EOS uses :ref:`automatic differentiation <sec:autodiff>` to obtain
+the slope of the cold energy and the two partial derivatives of
+:math:`p(\rho,e)`. Density and energy are independent inputs to the
+pressure law. The derivative at fixed temperature then includes the
+change in cold energy with density.
 
 The sound speed includes adiabatic compression work,
 

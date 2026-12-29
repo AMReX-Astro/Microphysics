@@ -26,5 +26,5 @@ eos_beta             real     5.0
 # specific heat
 eos_c_v              real     7.9e6
 
-# Upper density ratio of the fixed cold-curve table
+# Upper density ratio of the cold-curve fit
 tillotson_cold_curve_max_eta       real  4.0
