@@ -154,7 +154,7 @@ Here we describe the most important data structures.</p>
 <h2>EOS<a class="headerlink" href="#eos" title="Link to this heading"></a></h2>
 <section id="eos-t">
 <h3><code class="docutils literal notranslate"><span class="pre">eos_t</span></code><a class="headerlink" href="#eos-t" title="Link to this heading"></a></h3>
-<p id="index-0">The main data structure for interacting with the EOS is <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>.
+<p id="index-0">The main data structure for interacting with the EOS is <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>.
 This is a collection of data specifying the microphysical state of the
 fluid that we are evaluating. This has many components. For a
 particular instantiation named <code class="docutils literal notranslate"><span class="pre">eos_state</span></code>, the most important
@@ -170,11 +170,11 @@ data is the following:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">eos_state.aux[]</span></code> : any auxiliary variables carried with the fluid (this is an array, dimensioned to be the number of auxiliary quantities, <code class="docutils literal notranslate"><span class="pre">NumAux</span></code> )</p></li>
 </ul>
 <p>Note that both <code class="docutils literal notranslate"><span class="pre">NumSpec</span></code> and <code class="docutils literal notranslate"><span class="pre">NumAux</span></code> are meant to be properties of the
-network, and they will come in through the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> header file.</p>
+network, and they will come in through the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> header file.</p>
 <p>There is a lot more information that can be saved here, such as the
 partial derivatives of the thermodynamic state variables with respect
 to each other.</p>
-<p>To see a complete list, examine the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/eos_type.H"><code class="docutils literal notranslate"><span class="pre">eos_type.H</span></code></a> header.</p>
+<p>To see a complete list, examine the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/eos_type.H"><code class="docutils literal notranslate"><span class="pre">eos_type.H</span></code></a> header.</p>
 </section>
 </section>
 <section id="networks">
@@ -182,7 +182,7 @@ to each other.</p>
 <section id="burn-t">
 <h3><code class="docutils literal notranslate"><span class="pre">burn_t</span></code><a class="headerlink" href="#burn-t" title="Link to this heading"></a></h3>
 <p id="index-1">The main data structure for interacting with the reaction networks is
-<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>. This holds the composition (mass fractions), thermodynamic
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>. This holds the composition (mass fractions), thermodynamic
 state, and a lot of internal information used by the reaction network
 (e.g. the righthand side of the ODEs, the Jacobian, etc.). Typically
 the user will only need to fill/use the following information:</p>
@@ -223,8 +223,8 @@ between integration and simulation time.</p>
 </ul>
 </section>
 <section id="burn-type-h">
-<h3><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H"><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code></a><a class="headerlink" href="#burn-type-h" title="Link to this heading"></a></h3>
-<p id="index-2">In addition to defining the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type, the header <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H"><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code></a>
+<h3><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H"><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code></a><a class="headerlink" href="#burn-type-h" title="Link to this heading"></a></h3>
+<p id="index-2">In addition to defining the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type, the header <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H"><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code></a>
 also defines integer indices into the solution vector that can be used
 to access the different components of the state:</p>
 <ul class="simple">
@@ -233,7 +233,7 @@ It is assumed that the first <code class="docutils literal notranslate"><span cl
 <li><p><code class="docutils literal notranslate"><span class="pre">net_ienuc</span></code> : the index of the specific internal energy in the solution vector</p></li>
 </ul>
 <p>For <a class="reference internal" href="sdc.html#sdc-evolution"><span class="std std-ref">Spectral Deferred Corrections</span></a>, it also defines integer indices for the
-<code class="docutils literal notranslate"><span class="pre">y[]</span></code> array in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>:</p>
+<code class="docutils literal notranslate"><span class="pre">y[]</span></code> array in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">SFS</span></code> :  the first species</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SEINT</span></code> : the energy</p></li>
@@ -255,18 +255,18 @@ variables <code class="docutils literal notranslate"><span class="pre">SVAR_EVOL
 the information needed for the integration.  Meta-data that is not
 part of the integration vector of ODEs, but is attached to a
 particular state (<span class="math notranslate nohighlight">\(X_k\)</span>, <span class="math notranslate nohighlight">\(T\)</span>, <span class="math notranslate nohighlight">\(e\)</span>), is stored in the
-<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> and can be passed into the righthand side routine.</p>
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> and can be passed into the righthand side routine.</p>
 </section>
 <section id="converting-between-types">
 <h2>Converting Between Types<a class="headerlink" href="#converting-between-types" title="Link to this heading"></a></h2>
-<p>There is significant overlap between <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a> and <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>.
-The <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H"><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code></a> header defines two functions,
-<code class="docutils literal notranslate"><span class="pre">burn_to_eos</span></code> and <code class="docutils literal notranslate"><span class="pre">eos_to_burn</span></code> that convert a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>
-state to an <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a> state, and back. Only the thermodynamic
+<p>There is significant overlap between <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a> and <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>.
+The <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H"><code class="docutils literal notranslate"><span class="pre">burn_type.H</span></code></a> header defines two functions,
+<code class="docutils literal notranslate"><span class="pre">burn_to_eos</span></code> and <code class="docutils literal notranslate"><span class="pre">eos_to_burn</span></code> that convert a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>
+state to an <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a> state, and back. Only the thermodynamic
 variables that are common in the two types are copied.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>The equation of state can be called directly with a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> and
+<p>The equation of state can be called directly with a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> and
 the EOS will fill the thermodynamic quantities it defines.  This
 eliminates the need to convert between types in many cases.</p>
 </div>

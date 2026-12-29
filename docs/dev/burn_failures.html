@@ -145,7 +145,7 @@ we summarize some wisdom on how to avoid integrator failures.</p>
 <section id="error-codes">
 <h2>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading"></a></h2>
 <p>The error code that is output when the integrator fails can be
-interpreted from the <code class="docutils literal notranslate"><span class="pre">enum</span></code> in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/integration/integrator_data.H"><code class="docutils literal notranslate"><span class="pre">integrator_data.H</span></code></a>.  See
+interpreted from the <code class="docutils literal notranslate"><span class="pre">enum</span></code> in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/integration/integrator_data.H"><code class="docutils literal notranslate"><span class="pre">integrator_data.H</span></code></a>.  See
 <a class="reference internal" href="ode_integrators.html#sec-error-codes"><span class="std std-ref">Integration errors</span></a> for a list of the possible codes.</p>
 <p>The most common errors are <code class="docutils literal notranslate"><span class="pre">-2</span></code> (timestep underflow) and <code class="docutils literal notranslate"><span class="pre">-4</span></code> (too
 many steps required).  A timestep underflow usually means that
@@ -294,7 +294,7 @@ cause numerical instabilities.</p></li>
 </section>
 <section id="debugging-a-burn-failure">
 <h2>Debugging a burn failure<a class="headerlink" href="#debugging-a-burn-failure" title="Link to this heading"></a></h2>
-<p>When a burn fails, the entire <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> state will be output to
+<p>When a burn fails, the entire <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> state will be output to
 stdout (CPU runs only).  This state can then be used with
 <code class="docutils literal notranslate"><span class="pre">burn_cell_sdc</span></code> to reproduce the burn failure outside of a
 simulation.  For SDC, see the discussion at <a class="reference internal" href="burn_cell_sdc.html#sec-redo-burn-fail"><span class="std std-ref">Rerunning a burn fail</span></a>.</p>

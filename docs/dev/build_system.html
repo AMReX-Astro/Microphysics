@@ -185,17 +185,17 @@ the sub-directory may have a different name).</p>
 <p id="index-2">Links for generated headers point to the template or script that writes them.
 The main files are:</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> : this defines the properties of the composition that
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> : this defines the properties of the composition that
 make up the network (and therefore, used by the equation of state and other
 physics).  It is regenerated when the network input, generation scripts,
 header template, or preprocessor defines change.  A companion
 <code class="docutils literal notranslate"><span class="pre">network_properties.options</span></code> file records the selected input and defines.</p></li>
-<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code></a> : this defines all of the runtime parameters that are
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code></a> : this defines all of the runtime parameters that are
 part of the build.  At the moment, they are treated as global variables
 (using managed memory on GPUs), but a <code class="docutils literal notranslate"><span class="pre">struct</span></code> that carries their values
-is also available through <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code></a>.  The runtime parameter files
-(<code class="docutils literal notranslate"><span class="pre">extern_parameters.cpp</span></code>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code></a>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code></a>, and
-<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_job_info_tests.H</span></code></a>) are generated together; removing any one of
+is also available through <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code></a>.  The runtime parameter files
+(<code class="docutils literal notranslate"><span class="pre">extern_parameters.cpp</span></code>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code></a>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_type.H</span></code></a>, and
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/util/build_scripts/write_probin.py"><code class="docutils literal notranslate"><span class="pre">extern_job_info_tests.H</span></code></a>) are generated together; removing any one of
 them causes the group to be regenerated on the next build.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">AMReX_buildInfo.cpp</span></code> : this defines functions that return the git hashes,
 compilers, compiler flags, and more meta-data about the build.  This file
@@ -244,7 +244,7 @@ the templated networks separately.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">USE_REACT</span></code> : determines whether we need to include any of the
 source related to reaction networks or integrators and sets the
 <code class="docutils literal notranslate"><span class="pre">REACTIONS</span></code> preprocessor variable.  Note: even if this is set to
-<code class="docutils literal notranslate"><span class="pre">TRUE</span></code>, the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> file is still generated.  No
+<code class="docutils literal notranslate"><span class="pre">TRUE</span></code>, the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> file is still generated.  No
 default is set.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">USE_SCREENING</span></code> : determines whether the screening routines are
 included in the list of build packages.  If enabled, this also
@@ -317,7 +317,7 @@ should always do <code class="docutils literal notranslate"><span class="pre">ma
 <li><p><code class="docutils literal notranslate"><span class="pre">test_extern_params</span></code> : this will simply parse the runtime parameters and execute the
 <code class="docutils literal notranslate"><span class="pre">write_probin.py</span></code> script that generates the headers and C++ files necessary to use
 the parameters.  These will be generated under <code class="docutils literal notranslate"><span class="pre">tmp_build_dir/microphysics_sources/</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">net_prop_debug</span></code> : this will simply create the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/b97deadfa93bc6934a9e3a8c31c90d1189d27d7c/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> file for the
+<li><p><code class="docutils literal notranslate"><span class="pre">net_prop_debug</span></code> : this will simply create the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> file for the
 current network and output it into <code class="docutils literal notranslate"><span class="pre">tmp_build_dir/microphysics_sources/</span></code>.</p></li>
 </ul>
 </section>
