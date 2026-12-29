@@ -315,9 +315,10 @@ This is an equation of state for hypervelocity impacts based on :cite:`tillotson
 It can be used to model planetary impacts.
 
 The default parameters describe granite. This single-material model treats
-expanded material as strengthless and does not support tension. Use
-``eos_input_rt``, ``eos_input_re`` or ``eos_input_rp``. The specific energy
-in the pressure law includes the cold compression energy,
+expanded material as strengthless and does not support tension. It
+supports only ``eos_input_re`` and ``eos_input_rt``. Pressure depends
+directly on density and specific internal energy. Temperature is an
+auxiliary measure of the energy above the cold compression curve,
 
 .. math::
 
@@ -325,12 +326,24 @@ in the pressure law includes the cold compression energy,
    \frac{d e_c}{d\rho} = \frac{p(\rho,e_c)}{\rho^2}
    \quad (\rho > \rho_0), \qquad e_c(\rho_0)=0.
 
+Both input modes evaluate the EOS directly. With ``eos_input_rt``, the
+EOS computes the specific energy from the supplied temperature. With
+``eos_input_re``, the EOS uses the supplied energy in the pressure law
+and returns :math:`T=(e-e_c)/c_v`. No initial temperature guess is needed
+for an admissible energy.
+
 The pressure-law parameter ``eos.eos_e_0`` sets an energy scale. The
-minimum allowed energy is :math:`e_c(\rho)+c_v T_{\min}`. Callers evolving
-conserved quantities should enforce this density-dependent floor and
-account for corrections to both internal and total energy. The shared
-input checks use global bounds. For example, negative energy triggers
-a density--temperature evaluation at the caller's bounded temperature.
+EOS raises nonnegative energies below :math:`e_c(\rho)+c_v T_{\min}`
+to this local floor. The shared input checks run first and handle
+negative energies by evaluating the EOS at the caller's bounded
+temperature. Callers evolving conserved quantities must account for
+changes to both internal and total energy.
+
+Check ``is_input_valid()`` before requesting other modes. In particular,
+density--pressure inversion (``eos_input_rp``) is unavailable. This
+excludes Castro's MHD paths and initializers that require that mode.
+The optional ``converged`` field does not indicate input-mode support
+or whether the local energy floor was applied.
 
 For :math:`\rho < \rho_0` both cold energy and its derivative vanish.
 If :math:`B>A`, densities below :math:`\rho_0(1-A/B)` lie outside this
@@ -354,22 +367,6 @@ A larger interval can reduce the accuracy of the fixed-degree fit.
 Above this limit the EOS extends the fitted cold energy linearly using
 the endpoint slope. Energy and slope remain continuous, but this
 extrapolation no longer follows the cold isentrope.
-
-Tillotson uses the shared EOS input checks and Newton solver. For
-density--energy and density--pressure inversions, the caller supplies
-the initial temperature in ``state.T``. Where pressure is flat or
-decreases with temperature, Newton uses a positive thermal slope for
-the update. The returned derivatives describe the actual pressure law.
-
-Pressure inversion can have multiple solutions. The starting estimate
-can affect which solution Newton finds. Near a floor or a vaporization
-boundary, the returned pressure can differ from the target. Check the
-pressure residual when initializing a model. The optional ``converged``
-field reports the solver's step-based convergence or an input reset.
-It does not certify a unique root, a small pressure residual, or that
-the density lies inside the fitted density range. If Newton exhausts
-its iterations, the returned temperature can be one update ahead of
-the other thermodynamic quantities.
 
 A negative or nonfinite adiabatic derivative activates the numerical
 sound-speed floor.

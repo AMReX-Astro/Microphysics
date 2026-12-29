@@ -20,7 +20,7 @@
 #include <microphysics_autodiff.H>
 
 constexpr std::string_view eos_name = "tillotson";
-constexpr bool EOS_NEEDS_INVERSION{true};
+constexpr bool EOS_NEEDS_INVERSION{};
 
 namespace tillotson {
 
@@ -179,22 +179,35 @@ bool is_input_valid (I input)
 {
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
-    return input == eos_input_rt || input == eos_input_re || input == eos_input_rp;
+    return input == eos_input_rt || input == eos_input_re;
 }
 
 
-template <typename T>
+template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void actual_eos (T& state)
+void actual_eos (I input, T& state)
 {
-    // The cold compression energy and thermal energy together determine
-    // the pressure, even when the thermal contribution is very small.
-    const autodiff::dual e_cold = tillotson::cold_energy(state.rho);
+    static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
-    state.T = amrex::Clamp(state.T, EOSData::mintemp, EOSData::maxtemp);
-    state.e = autodiff::val(e_cold) + eos_rp::eos_c_v * state.T;
-    state.dedr = autodiff::derivative(e_cold);
+    if (!is_input_valid(input)) {
+        return;
+    }
+
+    // Temperature is an auxiliary measure of the energy above the cold
+    // curve. The pressure law uses the full specific internal energy.
+    const autodiff::dual cold = tillotson::cold_energy(state.rho);
+    const amrex::Real e_cold = autodiff::val(cold);
+    state.dedr = autodiff::derivative(cold);
     state.dedT = eos_rp::eos_c_v;
+    state.cv = state.dedT;
+
+    if (input == eos_input_rt) {
+        state.e = e_cold + state.cv * state.T;
+    } else {
+        // Preserve the supplied energy above the local temperature floor.
+        state.e = amrex::max(e_cold + state.cv * EOSData::mintemp, state.e);
+        state.T = amrex::max(EOSData::mintemp, (state.e - e_cold) / state.cv);
+    }
 
     if constexpr (has_pressure<T>) {
         using number_t = autodiff::dual_array<1, 2>;
@@ -244,33 +257,17 @@ void actual_eos (T& state)
         state.dpdr = state.dpdr_e + state.dpde * state.dedr;
         state.dpdT = state.dpde * state.dedT;
 
-        // Newton divides by dp/dT. On a plateau or a decreasing segment
-        // of the mixture, use the positive thermal slope to step toward
-        // an increasing branch. Restore the physical slope in finalize_state().
-        if (state.dpdT <= 0.0_rt) {
-            state.dpdT = state.rho * eos_rp::eos_la * state.dedT;
-        }
-    }
-}
-
-
-template <typename I, typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void finalize_state (I /*input*/, T& state, amrex::Real /*v_want*/,
-                     amrex::Real /*v1_want*/, amrex::Real /*v2_want*/)
-{
-    state.cv = state.dedT;
-    if constexpr (has_pressure<T>) {
-        state.dpdT = state.dpde * state.dedT;
+        const amrex::Real p_over_rho = state.p / state.rho;
+        const amrex::Real work = p_over_rho / state.rho;
         if constexpr (has_enthalpy<T>) {
+            state.h = state.e + p_over_rho;
+            state.dhdr = state.dedr + state.dpdr / state.rho - work;
             state.dhdT = state.dedT + state.dpdT / state.rho;
         }
 
         // The approximate temperature model need not satisfy the Maxwell
         // relation rho^2 dedr = p - T dpdT. Compute cs and cp directly
         // from adiabatic work de/drho = p/rho^2 and h = e + p/rho.
-        const amrex::Real p_over_rho = state.p / state.rho;
-        const amrex::Real work = p_over_rho / state.rho;
         const amrex::Real adiabatic = state.dpdr_e + work * state.dpde;
         // A nonpositive stiffness has no physical acoustic speed. Keep
         // the numerical floor consistent with gamma_1 for the hydro solver.
@@ -310,6 +307,9 @@ void finalize_state (I /*input*/, T& state, amrex::Real /*v_want*/,
         state.s = 0.0_rt;
         state.dsdT = 0.0_rt;
         state.dsdr = 0.0_rt;
+    }
+    if constexpr (has_gibbs<T>) {
+        state.g = state.h - state.T * state.s;
     }
 }
 
