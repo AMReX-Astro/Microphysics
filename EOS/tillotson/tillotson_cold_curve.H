@@ -31,11 +31,20 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 ColdState cold_curve (Real rho)
 {
     using namespace eos_rp;
-    if (rho <= eos_rho_0) {
+    if (rho <= eos_rho_0 || intervals == 0) {
         return {0.0_rt, 0.0_rt};
     }
 
     const Real x = (rho - eos_rho_0) / eos_rho_0;
+    const Real end = intervals * dx;
+    if (x > end) {
+        // Tangent continuation preserves energy and slope at the join.
+        // Beyond the table it is no longer a solution of the cold ODE.
+        const auto last = nodes[intervals];
+        const Real E = end * end * last.g;
+        const Real slope = end * (2.0_rt * last.g + end * last.dg);
+        return {eos_e_0 * (E + (x-end) * slope), eos_e_0 * slope / eos_rho_0};
+    }
     const int i = amrex::min(static_cast<int>(x / dx), intervals - 1);
     const Real t = (x - i * dx) / dx;
 
@@ -55,12 +64,34 @@ ColdState cold_curve (Real rho)
 inline void init_cold_curve ()
 {
     using namespace eos_rp;
-    if (!(eos_rho_0 > 0 && eos_e_0 > 0 && eos_c_v > 0 &&
-          eos_A > 0 && eos_B >= 0 && eos_la > 0 && eos_lb >= 0 &&
-          eos_alpha >= 0 && eos_beta >= 0 && eos_e_s > 0 && eos_e_s_prime > eos_e_s &&
-          tillotson_cold_curve_max_eta > 1 && tillotson_cold_curve_rtol > 0 &&
-          tillotson_cold_curve_temp_atol > 0)) {
-        amrex::Abort("Invalid Tillotson material parameters or cold curve limits");
+    const eos_param_t defaults{};
+    auto positive = [] (Real v) { return std::isfinite(v) && v > 0; };
+    auto nonnegative = [] (Real v) { return std::isfinite(v) && v >= 0; };
+    if (!(positive(eos_rho_0) && positive(eos_e_0) && positive(eos_c_v) &&
+          positive(eos_A) && nonnegative(eos_B) && positive(eos_la) && nonnegative(eos_lb) &&
+          nonnegative(eos_alpha) && nonnegative(eos_beta) && positive(eos_e_s) &&
+          positive(eos_e_s_prime) && eos_e_s_prime > eos_e_s)) {
+        // Invalid material data have no physical extrapolation. Avoid mixing
+        // coefficients from different materials to repair a singular law.
+        amrex::Print() << "WARNING: invalid Tillotson material. Using granite defaults.\n";
+        eos_rho_0 = defaults.eos_rho_0;
+        eos_e_0 = defaults.eos_e_0;
+        eos_c_v = defaults.eos_c_v;
+        eos_A = defaults.eos_A;
+        eos_B = defaults.eos_B;
+        eos_la = defaults.eos_la;
+        eos_lb = defaults.eos_lb;
+        eos_alpha = defaults.eos_alpha;
+        eos_beta = defaults.eos_beta;
+        eos_e_s = defaults.eos_e_s;
+        eos_e_s_prime = defaults.eos_e_s_prime;
+    }
+    if (!positive(tillotson_cold_curve_max_eta - 1.0_rt) ||
+        !positive(tillotson_cold_curve_rtol) || !positive(tillotson_cold_curve_temp_atol)) {
+        amrex::Print() << "WARNING: invalid Tillotson table controls. Using defaults.\n";
+        tillotson_cold_curve_max_eta = defaults.tillotson_cold_curve_max_eta;
+        tillotson_cold_curve_rtol = defaults.tillotson_cold_curve_rtol;
+        tillotson_cold_curve_temp_atol = defaults.tillotson_cold_curve_temp_atol;
     }
 
     const Real C = eos_A / (eos_rho_0 * eos_e_0);
@@ -91,7 +122,15 @@ inline void init_cold_curve ()
                 const Real k4 = slope(x, E+h*k3);
                 E += h * (k1 + 2*k2 + 2*k3 + k4) / 6;
                 if (pass == 0 && j % steps == 0) {
-                    nodes[j/steps] = {E / (x*x), (slope(x, E) - 2*E/x) / (x*x)};
+                    const Node node{E / (x*x), (slope(x, E) - 2*E/x) / (x*x)};
+                    if (!std::isfinite(node.g) || !std::isfinite(node.dg)) {
+                        // No usable endpoint for extrapolation. Retain the
+                        // thermal energy only, with no claim to accuracy.
+                        intervals = 0;
+                        amrex::Print() << "WARNING: nonfinite Tillotson table. Using zero cold energy.\n";
+                        return;
+                    }
+                    nodes[j/steps] = node;
                 } else if (pass == 1 && j % (steps/4) == 0) {
                     const auto approx = cold_curve(eos_rho_0 * (1.0_rt + x));
                     const Real energy = eos_e_0 * E;
@@ -103,13 +142,15 @@ inline void init_cold_curve ()
                 }
             }
         }
-        if (accurate) {
+        if (intervals == max_intervals && !accurate) {
+            amrex::Print() << "WARNING: Tillotson cold curve missed tolerance. Keeping finest table.\n";
+        }
+        if (accurate || intervals == max_intervals) {
             amrex::Print() << "Tillotson cold curve: " << intervals << " intervals through rho/rho_0 = "
                            << tillotson_cold_curve_max_eta << "\n";
             return;
         }
     }
-    amrex::Abort("Tillotson cold curve failed tolerance checks at maximum table size");
 }
 }
 #endif

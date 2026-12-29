@@ -61,6 +61,13 @@ struct PressureLaw {
         compressed = {mu * ((eos_A - eos_B) + eos_B * eta), eos_lb};
         dc = (eos_A + 2.0_rt * eos_B * mu) / eos_rho_0;
         if (eta < 1.0_rt) {
+            // For B > A the polynomial becomes positive again at low
+            // density. Continue the separated state with zero cold stress
+            // instead. This extrapolation is outside the material model.
+            if (compressed.offset > 0.0_rt) {
+                compressed.offset = 0.0_rt;
+                dc = 0.0_rt;
+            }
             const Real z = -mu / eta;
             const Real damp = std::exp(-eos_beta * z * z);
             const Real h = damp * std::exp(-eos_alpha * z);
@@ -117,7 +124,7 @@ struct Roots {
     void add (Real e)
     {
         if (count == 0 || std::abs(e-energy) > tol * amrex::max(e, energy)) {
-            energy = e;
+            energy = count == 0 ? e : amrex::min(energy, e);
             ++count;
         }
     }
@@ -208,7 +215,8 @@ bool PressureLaw::invert (Real target, Real emin, Real& e) const
         // The coldest admissible plateau starts at emin or the upper
         // vaporization endpoint (where the compressed weight vanishes).
         e = emin;
-        if ((*this)(e).p != target && eta < 1.0_rt && emin < eos_e_s_prime) {
+        if ((*this)(e).p != target && eta < 1.0_rt && emin < eos_e_s_prime &&
+            (*this)(eos_e_s_prime).p == target) {
             e = eos_e_s_prime;
         }
         return (*this)(e).p == target;
@@ -236,11 +244,12 @@ bool PressureLaw::invert (Real target, Real emin, Real& e) const
             roots.add(amrex::max(ex, emin));
         }
     }
-    if (roots.count != 1 || std::abs((*this)(roots.energy).p-target) > tol*target) {
-        return false;
-    }
-    e = roots.energy;
-    return true;
+    // Use the coldest matching root if several exist. For unreachable
+    // targets return the local floor state, never a stale input guess.
+    const bool matched = roots.count > 0 && std::isfinite(roots.energy) &&
+                         std::abs((*this)(roots.energy).p-target) <= tol*target;
+    e = matched ? roots.energy : emin;
+    return matched && roots.count == 1;
 }
 }
 #endif

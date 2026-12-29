@@ -335,29 +335,53 @@ energy correction by setting it to false.
 For :math:`\rho < \rho_0` both cold energy and its derivative vanish.
 If :math:`B>A`, densities below :math:`\rho_0(1-A/B)` lie outside this
 model because the analytical cold pressure becomes positive again.
-Choose an ambient density and density floor within the supported range.
+Below this limit the EOS sets the polynomial cold pressure contribution
+and its density derivative to zero while retaining the thermal contribution.
+This numerical continuation has no physical validity there. The pressure
+is continuous at the cutoff but its slope can jump.
 
 At initialization the EOS integrates the compressed cold curve with
 fourth-order Runge--Kutta and tabulates :math:`e_c/(e_0 x^2)` and its
 slope on a uniform grid in :math:`x=\rho/\rho_0-1`. Cubic Hermite
 interpolation supplies the energy and its density derivative. The grid
 starts at 64 intervals and doubles up to 1024 until samples agree with
-a finer integration. Initialization fails if the tolerances cannot be met.
+a finer integration. If the tolerances are still unmet at 1024 intervals,
+the EOS warns and uses the finest table.
 
 * ``eos.tillotson_cold_curve_max_eta`` (default 4) sets the largest
-  supported :math:`\rho/\rho_0`. Allow for shock compression when setting
-  this parameter. The EOS does not extrapolate.
+  tabulated density ratio. Above the table the EOS extends the cold
+  energy linearly using the endpoint slope. Energy and slope remain
+  continuous, but this extrapolation no longer follows the cold isentrope.
+  Include the largest expected shock compression in the table.
 * ``eos.tillotson_cold_curve_rtol`` (default :math:`10^{-6}`) limits
   sampled relative error in cold energy and its slope.
 * ``eos.tillotson_cold_curve_temp_atol`` (default 0.1 K) limits sampled
   temperature error from cold energy interpolation at fixed total specific
   internal energy.
 
-For initialization at specified density and pressure the EOS chooses the
-coldest admissible state on a pressure-floor plateau. Above the floor the
-solution must be unique. Invalid material densities, unreachable pressures
-and ambiguous inversions return ``converged = false`` for states with that
-field and abort otherwise.
+For initialization at specified density and pressure, the EOS chooses
+the coldest matching state on the pressure-floor plateau or among
+multiple roots. If no solution is found, the EOS returns the local
+minimum-temperature state. Its pressure can differ from the request.
+Nonfinite temperature, energy or pressure inputs also use that state.
+Nonfinite densities use the numerical density floor. Extreme inputs
+are bounded to leave room for intermediate arithmetic.
+
+For states with a ``converged`` field, extrapolation, ambiguous roots
+above the floor and unsuccessful inversions set the flag to false
+while still populating the thermodynamic fields. A negative or nonfinite
+adiabatic derivative activates the numerical sound-speed floor and
+sets the same flag. These fallbacks keep the calculation running.
+They do not establish physical accuracy or mechanical stability.
+
+.. warning::
+
+   Check initialization warnings before interpreting a simulation.
+   Invalid material coefficients trigger a switch to the complete
+   granite defaults. Invalid table controls revert to their defaults.
+   If the table integration produces nonfinite nodes, the EOS uses
+   zero cold energy at all densities. Results from a substituted
+   material or missing cold curve do not represent the requested model.
 
 Below the reference density the pressure interpolates linearly from the
 compressed branch at incipient vaporization to the expanded branch at
