@@ -27,3 +27,6 @@ eos_c_v              real     7.9e6
 
 # Upper density ratio of the cold-curve fit
 eos_cold_curve_max_eta    real     4.0
+
+# Low-pressure smoothing width as a fraction of the energy-dependent pressure term
+eos_pressure_smoothing    real     1.0e-3

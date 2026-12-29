@@ -384,8 +384,18 @@ sound-speed floor.
 Below the reference density the pressure interpolates linearly from the
 compressed branch at incipient vaporization to the expanded branch at
 complete vaporization. Pressure is continuous across these boundaries,
-although its derivatives can jump. Each branch has a pressure floor.
-A clipped branch contributes zero pressure derivatives before interpolation.
+although its derivatives can jump.
+
+Before interpolation, each branch smoothly approaches zero pressure on
+release. Let :math:`q` be the raw branch pressure and :math:`w` its
+positive energy-dependent term multiplied by
+``eos.eos_pressure_smoothing`` (default 0.001). The EOS uses
+:math:`q` for :math:`q \ge w` and :math:`w^2/(2w-q)` below the join.
+Pressure and its first derivatives match at the join. The usual pressure
+floor still applies. The fraction must lie in :math:`(0,1]` to preserve
+the compressed branch. Invalid values revert to the default. This
+numerical width affects weakly confined material and does not represent
+tensile strength.
 
 The EOS uses :ref:`automatic differentiation <sec:autodiff>` to obtain
 the slope of the cold energy and the two partial derivatives of

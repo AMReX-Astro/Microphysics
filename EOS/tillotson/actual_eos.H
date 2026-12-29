@@ -136,10 +136,31 @@ autodiff::dual cold_energy (const material_t& mat, amrex::Real density)
     return mat.e_0 * cold_fit(mat, x);
 }
 
+// Join the positive pressure law to a tensile tail with continuous
+// first derivatives. At p = width both the value and slope match, even
+// when width varies with density and energy. No smoothing in compression.
+using pressure_t = autodiff::dual_array<1, 2>;
+
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-auto pressure (const material_t& mat, amrex::Real rho, amrex::Real energy, bool trial = false)
+pressure_t positive_pressure (const pressure_t& offset, const pressure_t& thermal)
 {
-    using number_t = autodiff::dual_array<1, 2>;
+    // Numerical regularization, not a material property. Scaling with
+    // thermal pressure lets the tail vanish in the dilute limit.
+    const pressure_t width = eos_rp::eos_pressure_smoothing * thermal;
+    pressure_t p = offset + thermal;
+    if (p < width && width > 0.0_rt) {
+        p = width * (width / (2.0_rt * width - p));
+    }
+    if (p <= EOSData::minp) {
+        p = EOSData::minp;
+    }
+    return p;
+}
+
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+auto pressure (const material_t& mat, amrex::Real rho, amrex::Real energy)
+{
+    using number_t = pressure_t;
     // Pressure uses independent rho and e, even on the cold curve.
     number_t density = rho;
     number_t e = energy;
@@ -156,26 +177,15 @@ auto pressure (const material_t& mat, amrex::Real rho, amrex::Real energy, bool 
     if (eta < 1.0_rt && offset > 0.0_rt) {
         offset = 0.0_rt;
     }
-    number_t p = offset + density * e * (mat.la + mat.lb * inv_omega);
-    // Continue the condensed isotherm through zero during Newton steps.
-    // Otherwise a clipped component has no slope to guide it off the floor.
-    if (trial && e < mat.e_s && eta > 0.5_rt) {
-        return p;
-    }
-    if (p <= EOSData::minp) {
-        p = EOSData::minp;
-    }
+    number_t p = positive_pressure(offset, density * e * (mat.la + mat.lb * inv_omega));
 
     if (eta < 1.0_rt && e >= mat.e_s) {
         // Expanded branch
         const number_t z = -mu / eta;
         const number_t damp = admath::exp(-mat.beta * z * z);
         const number_t h = damp * admath::exp(-mat.alpha * z);
-        number_t expanded = mat.A * mu * h +
-            density * e * (mat.la + mat.lb * damp * inv_omega);
-        if (expanded <= EOSData::minp) {
-            expanded = EOSData::minp;
-        }
+        const number_t expanded = positive_pressure(mat.A * mu * h,
+            density * e * (mat.la + mat.lb * damp * inv_omega));
 
         if (e <= mat.e_s_prime) {
             const number_t w = (e - mat.e_s) / (mat.e_s_prime - mat.e_s);
@@ -228,7 +238,8 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
 {
     using amrex::Real;
     constexpr int max_iter = 32;
-    constexpr Real tol = amrex::max(1.e-10_rt, 32 * std::numeric_limits<Real>::epsilon());
+    constexpr Real roundoff = 32 * std::numeric_limits<Real>::epsilon();
+    constexpr Real tol = amrex::max(1.e-10_rt, roundoff);
 
     // Start at equal compression rho_i / rho_0,i. Only carry the materials
     // present in this cell through the pressure iteration.
@@ -268,18 +279,14 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
         Real compliance = 0.0_rt;
         Real pressure_eq = 0.0_rt;
         Real dpdT = 0.0_rt;
-        Real pmin = std::numeric_limits<Real>::max();
-        Real pmax = 0.0_rt;
         bool stable = true;
         for (int i = 0; i < nactive; ++i) {
             auto& c = part[i];
             const auto& mat = materials[c.id];
-            const auto p = pressure(mat, c.rho, c.ec + mat.c_v * state.T, true);
+            const auto p = pressure(mat, c.rho, c.ec + mat.c_v * state.T);
             c.p = autodiff::val(p);
             c.dpdT = mat.c_v * p.grad(2);
             c.bulk = c.rho * p.grad(1) + c.dec * p.grad(2);
-            pmin = amrex::min(pmin, c.p);
-            pmax = amrex::max(pmax, c.p);
             if (c.bulk <= 0) {
                 // A pressure plateau has no unique volume split.
                 stable = false;
@@ -297,15 +304,21 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
         Real dedp = 0.0_rt;
         Real dedT = cv;
         Real residual = 0.0_rt;
+        bool balanced = true;
         for (int i = 0; i < nactive; ++i) {
             const auto& c = part[i];
+            // Test each material against its own pressure resolution.
+            // A dilute component can resolve pressures far below the
+            // cancellation error in a stiff condensed component.
+            if (std::abs(c.p - pressure_eq) > tol * std::abs(pressure_eq) + roundoff * c.bulk) {
+                balanced = false;
+            }
             const Real w = c.x * c.dec / c.bulk;
             dedp += w;
             dedT += w * (dpdT - c.dpdT);
             residual += w * (c.p - pressure_eq);
         }
 
-        const bool balanced = pmax <= EOSData::minp || pmax - pmin <= tol * pmax;
         if (!balanced && iter < max_iter && dedT > 0) {
             const Real dT = input == eos_input_re && state.T > EOSData::mintemp ? residual / dedT : 0.0_rt;
             volume = update_volumes(part, nactive, pressure_eq, dpdT, dT);
@@ -314,20 +327,20 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
 
         state.e = cold + cv * state.T;
         Real dpdr = 0.0_rt;
-        if (balanced && stable && pmin > EOSData::minp && dedT > 0) {
+        if (balanced && stable && pressure_eq > EOSData::minp && dedT > 0) {
             dpdr = 1.0_rt / (state.rho * compliance);
             state.dedr = dedp * dpdr;
             state.dedT = dedT;
         } else {
-            // Freeze the volume split on plateaus or failed solves.
+            // Freeze the volume split on failed solves.
             pressure_eq = 0.0_rt;
             dpdT = 0.0_rt;
             state.dedr = 0.0_rt;
             state.dedT = cv;
             for (int i = 0; i < nactive; ++i) {
                 const auto& c = part[i];
-                pressure_eq += c.v * amrex::max(EOSData::minp, c.p);
                 state.dedr += c.x * c.dec / state.rho;
+                pressure_eq += c.v * c.p;
                 if (c.p > EOSData::minp) {
                     dpdr += c.v * c.bulk / state.rho;
                     dpdT += c.v * c.dpdT;
@@ -369,6 +382,9 @@ void actual_eos_init ()
     check(eos_rp::eos_B, defaults.eos_B, eos_rp::eos_B >= 0, "B");
     check(eos_rp::eos_alpha, defaults.eos_alpha, eos_rp::eos_alpha >= 0, "alpha");
     check(eos_rp::eos_beta, defaults.eos_beta, eos_rp::eos_beta >= 0, "beta");
+    check(eos_rp::eos_pressure_smoothing, defaults.eos_pressure_smoothing,
+          eos_rp::eos_pressure_smoothing > 0 && eos_rp::eos_pressure_smoothing <= 1,
+          "pressure smoothing fraction");
     check(eos_rp::eos_cold_curve_max_eta, defaults.eos_cold_curve_max_eta,
           eos_rp::eos_cold_curve_max_eta > 1, "maximum compression");
     if (!(eos_rp::eos_e_s > 0 && eos_rp::eos_e_s_prime > eos_rp::eos_e_s &&
