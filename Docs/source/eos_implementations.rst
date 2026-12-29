@@ -329,8 +329,8 @@ The pressure-law parameter ``eos.eos_e_0`` sets an energy scale. The
 minimum allowed energy is :math:`e_c(\rho)+c_v T_{\min}`. A call with
 energy below this floor returns the complete floor state. Callers evolving
 conserved quantities must account for the correction to both internal and
-total energy. States that expose ``converged`` report a significant
-energy correction by setting it to false.
+total energy. States that expose ``converged`` report a sub-floor
+energy reset by setting it to false.
 
 For :math:`\rho < \rho_0` both cold energy and its derivative vanish.
 If :math:`B>A`, densities below :math:`\rho_0(1-A/B)` lie outside this
@@ -359,20 +359,25 @@ the EOS warns and uses the finest table.
   temperature error from cold energy interpolation at fixed total specific
   internal energy.
 
-For initialization at specified density and pressure, the EOS chooses
-the coldest matching state on the pressure-floor plateau or among
-multiple roots. If no solution is found, the EOS returns the local
-minimum-temperature state. Its pressure can differ from the request.
-Nonfinite temperature, energy or pressure inputs also use that state.
-Nonfinite densities use the numerical density floor. Extreme inputs
-are bounded to leave room for intermediate arithmetic.
+Tillotson uses the shared EOS Newton solver. For density and energy
+inputs it starts with the analytical estimate
+:math:`T=(e-e_c)/c_v`. For density and pressure inputs it estimates
+the energy from :math:`p \simeq a \rho e`. Where pressure is flat or
+decreases with temperature, Newton uses a positive thermal slope for
+the update. The returned derivatives describe the actual pressure law.
 
-For states with a ``converged`` field, extrapolation, ambiguous roots
-above the floor and unsuccessful inversions set the flag to false
-while still populating the thermodynamic fields. A negative or nonfinite
-adiabatic derivative activates the numerical sound-speed floor and
-sets the same flag. These fallbacks keep the calculation running.
-They do not establish physical accuracy or mechanical stability.
+Pressure inversion can have multiple solutions. The starting estimate
+can affect which solution Newton finds. Near a floor or a vaporization
+boundary, the returned pressure can differ from the target. Check the
+pressure residual when initializing a model. The optional ``converged``
+field reports the solver's step-based convergence or an input reset.
+It does not certify a unique root, a small pressure residual, or that
+the density lies inside the cold-curve table.
+
+Nonfinite temperature, energy or pressure inputs use the local
+minimum-temperature state. Nonfinite densities use the numerical
+density floor. A negative or nonfinite adiabatic derivative activates
+the numerical sound-speed floor.
 
 .. warning::
 
