@@ -314,10 +314,10 @@ where the runtime parameters provide the constants:
 This is an equation of state for hypervelocity impacts based on :cite:`tillotson:1962`.
 It can be used to model planetary impacts.
 
-The default parameters describe granite. This single-material model treats
-expanded material as strengthless and does not support tension. It
+The default parameters describe granite. The model treats expanded
+material as strengthless and does not support tension. It
 supports only ``eos_input_re`` and ``eos_input_rt``. Pressure depends
-directly on density and specific internal energy. Temperature is an
+on density, specific internal energy and composition. Temperature is an
 auxiliary measure of the energy above the cold compression curve,
 
 .. math::
@@ -326,7 +326,7 @@ auxiliary measure of the energy above the cold compression curve,
    \frac{d e_c}{d\rho} = \frac{p(\rho,e_c)}{\rho^2}
    \quad (\rho > \rho_0), \qquad e_c(\rho_0)=0.
 
-Both input modes evaluate the EOS directly. With ``eos_input_rt``, the
+For a pure material both modes evaluate the EOS directly. With ``eos_input_rt``, the
 EOS computes the specific energy from the supplied temperature. With
 ``eos_input_re``, the EOS uses the supplied energy in the pressure law
 and returns :math:`T=(e-e_c)/c_v`. No initial temperature guess is needed
@@ -359,7 +359,7 @@ fourth-order Runge--Kutta and fits a degree-12 Chebyshev polynomial to
 :math:`x^2` preserves the quadratic behavior near the reference density.
 The fit uses 13 samples spaced at Chebyshev roots in the transformed
 coordinate :math:`x/(x+\sqrt{\eta_{\max}})`, rescaled to
-:math:`[-1,1]`. The coefficients are computed for the selected material.
+:math:`[-1,1]`. The coefficients are computed separately for each material.
 
 Set ``eos.eos_cold_curve_max_eta`` (default 4) to cover the largest
 expected shock compression :math:`\eta_{\max}=\rho_{\max}/\rho_0`.
@@ -413,6 +413,67 @@ derivative with respect to density is positive and falls back to
    capacity model does not in general satisfy thermodynamic integrability.
    Entropy and entropy-based inversions are unsupported. Do not assume
    these temperatures are suitable for reaction rates or phase equilibrium.
+
+
+Material mixtures
+-----------------
+
+The EOS reads mass fractions from ``state.xn`` and matches the full
+lowercase species names in the network. The runtime parameters apply to
+``granite`` and any unrecognized species. With no significant mass fractions,
+the EOS uses this same runtime material. The other presets are fixed.
+The pressure coefficients follow
+`Reinhardt and Stadel, Table A1 <https://academic.oup.com/view-large/63736136>`_.
+
+.. list-table:: Material defaults in CGS units
+   :header-rows: 1
+
+   * - Species
+     - :math:`\rho_0` (g/cm\ :sup:`3`)
+     - :math:`c_v` (erg/g/K)
+   * - ``granite``
+     - 2.7
+     - 7.9e6
+   * - ``iron``
+     - 7.86
+     - 4.49e6
+   * - ``basalt``
+     - 2.7
+     - 8.4e6
+   * - ``olivine``
+     - 3.5
+     - 8.0e6
+   * - ``ice``
+     - 0.917
+     - 2.1e7
+   * - ``water``
+     - 1.0
+     - 4.18e7
+
+The heat capacities for basalt, olivine, ice and water are provisional.
+They affect energy partition and thus the pressure of a mixture.
+Ice and water are independent species. The EOS does not convert between
+them or model phase equilibrium.
+
+For material mass fractions :math:`X_i` and volume fractions :math:`v_i`,
+the intrinsic densities and specific energies obey
+
+.. math::
+
+   \rho_i = \rho X_i / v_i, \qquad \sum_i v_i = 1, \qquad
+   e = \sum_i X_i \left[e_{c,i}(\rho_i) + c_{v,i} T\right].
+
+A damped Newton iteration adjusts the volume fractions until the
+materials share a common pressure. For density--energy inputs it
+recomputes the common temperature from the energy constraint at each
+iteration. The mixture derivatives include the change in volume fractions
+at fixed composition. The returned :math:`c_v` is the derivative of
+mixture energy with respect to temperature at fixed density.
+
+Pressure plateaus can leave the volume split undetermined. On a plateau,
+an unstable branch or a failed solve, the EOS uses a volume-weighted
+pressure and estimates derivatives at fixed volume fractions. This
+fallback does not guarantee pressure equilibrium.
 
 
 ``ztwd``

@@ -1,22 +1,27 @@
-An implementation of the analytical EOS for hypervelocity impacts
-provided in Tillotson (1962):
+# Tillotson EOS
 
-https://ui.adsabs.harvard.edu/abs/1962geat.rept.3216T/abstract
+This implementation of [Tillotson (1962)](https://ui.adsabs.harvard.edu/abs/1962geat.rept.3216T/abstract)
+evaluates pressure for strengthless materials in impact simulations.
+Use `eos_input_re` for hydrodynamics or `eos_input_rt` to initialize a
+state from the auxiliary temperature. Density–pressure inversion and
+entropy are unsupported.
 
-This EOS primarily serves to give P = P(rho, e) for giant impact
-simulations. Since the Tillotson formulation can sometimes yield
-negative pressure, we make sure to apply a floor in that case.
+The EOS selects materials by lowercase network species name. For example,
+a `general_null` network for a differentiated planet can use
 
-The implementation here follows Reinhardt and Stadel (2017):
+```text
+iron iron 1.0 1.0
+granite granite 1.0 1.0
+```
 
-https://ui.adsabs.harvard.edu/abs/2017MNRAS.467.4252R/abstract
+Set `state.xn` to the material mass fractions in network order. The EOS
+also recognizes `basalt`, `olivine`, `ice`, and `water`. Unrecognized
+species share the runtime material with `granite`. The default parameters
+and additional material presets follow [Reinhardt and Stadel, Table A1](https://academic.oup.com/view-large/63736136).
+Only granite and iron have heat capacities listed there.
 
-Particularly, several quantities (particularly sound speed and
-temperature) are provided either in Appendix A of that paper and
-this GitHub repo linked in the paper:
-
-https://github.com/chreinhardt/tillotson
-
-The default parameters for this EOS are currently set to the values
-for granite from Reinhardt and Stadel's Table A1. At present there is
-no support for multi-material compositions.
+Mixed cells share pressure and auxiliary temperature. Their specific
+volumes and energies add by mass fraction. Ice and water are independent
+labels with no conversion between them. See the
+[EOS guide](../../Docs/source/eos_implementations.rst#tillotson)
+for the cold curve, mixture assumptions, and numerical limits.
