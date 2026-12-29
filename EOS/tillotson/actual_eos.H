@@ -107,7 +107,7 @@ void init_cold_curve ()
     }
 }
 
-// Use the same energy evaluation for the inversion floor and forward EOS.
+// Differentiate the cold energy with respect to density.
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 autodiff::dual cold_energy (amrex::Real density)
 {
@@ -178,47 +178,6 @@ bool is_input_valid (I input)
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
     return input == eos_input_rt || input == eos_input_re || input == eos_input_rp;
-}
-
-
-// Supply a starting temperature for the shared EOS inversion. The
-// factor-of-two limit on Newton updates makes a good guess important.
-template <typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void reset_inputs (eos_input_t input, T& state, bool& has_been_reset)
-{
-    state.rho = std::isfinite(state.rho) ?
-        amrex::Clamp(state.rho, EOSData::mindens, EOSData::maxdens) : EOSData::mindens;
-
-    if (input == eos_input_rt && std::isfinite(state.T)) {
-        return;
-    }
-
-    if (input == eos_input_re && std::isfinite(state.e)) {
-        const amrex::Real e_cold = autodiff::val(tillotson::cold_energy(state.rho));
-        const amrex::Real emin = e_cold + eos_rp::eos_c_v * EOSData::mintemp;
-        if (state.e >= emin && state.e <= EOSData::maxe) {
-            state.T = amrex::max(EOSData::mintemp, (state.e - e_cold) / eos_rp::eos_c_v);
-            return;
-        }
-    }
-
-    if constexpr (has_pressure<T>) {
-        if (input == eos_input_rp && state.p >= EOSData::minp && state.p <= EOSData::maxp) {
-            // At high energy p approaches a rho e. For expanded material
-            // start on the vaporized side to avoid the pressure plateau.
-            amrex::Real e = state.p / state.rho / eos_rp::eos_la;
-            if (state.rho < eos_rp::eos_rho_0) {
-                e = amrex::max(e, eos_rp::eos_e_s_prime);
-            }
-            state.T = state.p == EOSData::minp ? EOSData::mintemp : e / eos_rp::eos_c_v;
-            return;
-        }
-    }
-
-    // Unsupported inputs and sub-floor energies get a complete floor state.
-    state.T = EOSData::mintemp;
-    eos_reset(state, has_been_reset);
 }
 
 

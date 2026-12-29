@@ -326,11 +326,11 @@ in the pressure law includes the cold compression energy,
    \quad (\rho > \rho_0), \qquad e_c(\rho_0)=0.
 
 The pressure-law parameter ``eos.eos_e_0`` sets an energy scale. The
-minimum allowed energy is :math:`e_c(\rho)+c_v T_{\min}`. A call with
-energy below this floor returns the complete floor state. Callers evolving
-conserved quantities must account for the correction to both internal and
-total energy. States that expose ``converged`` report a sub-floor
-energy reset by setting it to false.
+minimum allowed energy is :math:`e_c(\rho)+c_v T_{\min}`. Callers evolving
+conserved quantities should enforce this density-dependent floor and
+account for corrections to both internal and total energy. The shared
+input checks use global bounds. For example, negative energy triggers
+a density--temperature evaluation at the caller's bounded temperature.
 
 For :math:`\rho < \rho_0` both cold energy and its derivative vanish.
 If :math:`B>A`, densities below :math:`\rho_0(1-A/B)` lie outside this
@@ -355,10 +355,9 @@ Above this limit the EOS extends the fitted cold energy linearly using
 the endpoint slope. Energy and slope remain continuous, but this
 extrapolation no longer follows the cold isentrope.
 
-Tillotson uses the shared EOS Newton solver. For density and energy
-inputs it starts with the analytical estimate
-:math:`T=(e-e_c)/c_v`. For density and pressure inputs it estimates
-the energy from :math:`p \simeq a \rho e`. Where pressure is flat or
+Tillotson uses the shared EOS input checks and Newton solver. For
+density--energy and density--pressure inversions, the caller supplies
+the initial temperature in ``state.T``. Where pressure is flat or
 decreases with temperature, Newton uses a positive thermal slope for
 the update. The returned derivatives describe the actual pressure law.
 
@@ -370,10 +369,8 @@ field reports the solver's step-based convergence or an input reset.
 It does not certify a unique root, a small pressure residual, or that
 the density lies inside the fitted density range.
 
-Nonfinite temperature, energy or pressure inputs use the local
-minimum-temperature state. Nonfinite densities use the numerical
-density floor. A negative or nonfinite adiabatic derivative activates
-the numerical sound-speed floor.
+A negative or nonfinite adiabatic derivative activates the numerical
+sound-speed floor.
 
 .. warning::
 
