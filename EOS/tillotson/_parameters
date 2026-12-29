@@ -4,7 +4,7 @@ eos_la               real     0.5
 
 eos_lb               real     1.3
 
-# minimum energy
+# characteristic specific energy in the pressure law (erg/g)
 eos_e_0              real     1.6e11
 
 # reference density
@@ -25,3 +25,8 @@ eos_beta             real     5.0
 
 # specific heat
 eos_c_v              real     7.9e6
+
+# Maximum compression ratio and cold curve interpolation tolerances
+tillotson_cold_curve_max_eta       real  4.0
+tillotson_cold_curve_rtol          real  1.e-6
+tillotson_cold_curve_temp_atol     real  0.1

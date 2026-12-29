@@ -1,11 +1,12 @@
 #ifndef ACTUAL_EOS_H
 #define ACTUAL_EOS_H
 
-#include <string>
 #include <string_view>
 #include <extern_parameters.H>
-#include <fundamental_constants.H>
 #include <eos_data.H>
+#include <eos_type.H>
+#include <tillotson_cold_curve.H>
+#include <tillotson_pressure.H>
 #include <cmath>
 
 constexpr std::string_view eos_name = "tillotson";
@@ -14,121 +15,109 @@ constexpr bool EOS_NEEDS_INVERSION{};
 inline
 void actual_eos_init() {
 
-    // The provisional temperature model uses the Tillotson energy
-    // scale as a constant offset. See #2171 for the cold curve issue.
-    EOSData::mine = eos_rp::eos_e_0;
-
+    tillotson::init_cold_curve();
+    EOSData::mine = 0.0_rt;
 }
 
-template <typename I>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-bool is_input_valid (I input)
+bool is_input_valid (eos_input_t input)
 {
-  static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
-
-  bool valid = false;
-
-  if (input == eos_input_rt || input == eos_input_re) {
-      // This EOS doesn't have a true dependence on T, so
-      // eos_input_re is really the only mode that is consistent
-      // with the Tillotson formulation; but since eos_input_rt
-      // is commonly needed, we need to support that too.
-
-      valid = true;
-  }
-
-  return valid;
+    return input == eos_input_rt || input == eos_input_re || input == eos_input_rp;
 }
 
-template <typename I, typename T>
+namespace tillotson {
+template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void actual_eos (I input, T& state)
+void fail (T& state, const char* message)
 {
-    static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
-
-    // First make T and e consistent with each other.
-    // We assume a simple relationship between energy and temperature.
-    // Although this shouldn't be used for other physics (e.g. chemistry)
-    // it is fine for making sure that if we come in with eos_input_rt
-    // that we are consistent with eos_input_re.
-
-    if (input == eos_input_re) {
-        state.T = amrex::max((state.e - eos_rp::eos_e_0) / eos_rp::eos_c_v, EOSData::mintemp);
+    if constexpr (has_converged<T>) {
+        state.converged = false;
+    } else {
+        amrex::Abort(message);
     }
-    else if (input == eos_input_rt) {
-        state.e = amrex::max(eos_rp::eos_e_0 + eos_rp::eos_c_v * state.T, EOSData::mine);
+}
+}
+
+// The generic reset substitutes an incoming temperature guess for an
+// invalid energy or pressure. Tillotson must instead use the local cold
+// curve for energy and reject unreachable pressure targets.
+template <typename T>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void reset_inputs (eos_input_t input, T& state, bool& has_been_reset)
+{
+    using namespace eos_rp;
+    if (!is_input_valid(input)) {
+        has_been_reset = true;
+        tillotson::fail(state, "Unsupported Tillotson EOS input pair");
+        return;
+    }
+    const auto rho_min = eos_B > eos_A ? eos_rho_0 * (1.0_rt - eos_A / eos_B) : 0.0_rt;
+    const auto rho_max = eos_rho_0 * tillotson_cold_curve_max_eta;
+    if (!std::isfinite(state.rho) || state.rho < rho_min ||
+        state.rho > rho_max || EOSData::mindens > rho_max) {
+        has_been_reset = true;
+        tillotson::fail(state, "Density outside Tillotson material or cold curve range");
+        return;
+    }
+    state.rho = amrex::max(state.rho, EOSData::mindens);
+}
+
+template <typename T>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void actual_eos (eos_input_t input, T& state)
+{
+    using namespace eos_rp;
+    if (!is_input_valid(input)) {
+        tillotson::fail(state, "Unsupported Tillotson EOS input pair");
+        return;
+    }
+    const auto cold = tillotson::cold_curve(state.rho);
+    const auto emin = cold.e + eos_c_v * EOSData::mintemp;
+    const tillotson::PressureLaw pressure(state.rho);
+
+    if constexpr (has_converged<T>) {
+        state.converged = true;
+    }
+    if (input == eos_input_rt) {
+        if (!std::isfinite(state.T)) {
+            tillotson::fail(state, "Nonfinite Tillotson temperature");
+            return;
+        }
+        state.T = amrex::min(EOSData::maxtemp, amrex::max(EOSData::mintemp, state.T));
+        state.e = cold.e + eos_c_v * state.T;
+    } else {
+        if (input == eos_input_rp) {
+            if constexpr (has_pressure<T>) {
+                if (!(state.p >= EOSData::minp && state.p <= EOSData::maxp) ||
+                    !pressure.invert(state.p, emin, state.e)) {
+                    tillotson::fail(state, "Unreachable or ambiguous Tillotson pressure");
+                    return;
+                }
+            } else {
+                tillotson::fail(state, "Tillotson pressure input requires a pressure field");
+                return;
+            }
+        }
+        if (!std::isfinite(state.e) || state.e > EOSData::maxe) {
+            tillotson::fail(state, "Invalid Tillotson energy");
+            return;
+        }
+        if (state.e < emin) {
+            if constexpr (has_converged<T>) {
+                state.converged = emin - state.e <= tillotson::tol * emin;
+            }
+            state.e = emin;
+        }
+        state.T = state.e == emin ? EOSData::mintemp :
+                  amrex::max(EOSData::mintemp, (state.e - cold.e) / eos_c_v);
     }
 
-    amrex::Real eta = state.rho / eos_rp::eos_rho_0;
-    amrex::Real mu = eta - 1.0_rt;
-    amrex::Real omega = state.e / (eos_rp::eos_e_0 * eta * eta) + 1.0_rt;
-    amrex::Real z = (1.0_rt / eta - 1.0_rt);
-
-    amrex::Real g_c = eos_rp::eos_la + eos_rp::eos_lb / omega;
-    amrex::Real g_e = eos_rp::eos_la + eos_rp::eos_lb / omega * std::exp(-eos_rp::eos_beta * z * z);
-
-    amrex::Real P_c = g_c * state.e * state.rho + eos_rp::eos_A * mu + eos_rp::eos_B * mu * mu;
-    amrex::Real P_e = g_e * state.e * state.rho + eos_rp::eos_A * mu * std::exp(-eos_rp::eos_alpha * z - eos_rp::eos_beta * z * z);
-
-    // Density derivatives at fixed specific energy, before pressure floors.
-    amrex::Real dpdr_e_c = (g_c + 2.0_rt * eos_rp::eos_lb * (omega - 1.0_rt) / (omega * omega)) * state.e +
-                        (eos_rp::eos_A + 2.0_rt * eos_rp::eos_B * mu) / eos_rp::eos_rho_0;
-    amrex::Real dpdr_e_e = (g_e + (2.0_rt * eos_rp::eos_lb / omega) * std::exp(-eos_rp::eos_beta * z * z) *
-                         ((omega - 1.0_rt) / omega + eos_rp::eos_beta * z / eta)) * state.e +
-                        (eos_rp::eos_A / eos_rp::eos_rho_0) * std::exp(-eos_rp::eos_alpha * z - eos_rp::eos_beta * z * z) *
-                        (1.0_rt + mu / (eta * eta) * (eos_rp::eos_alpha + 2.0_rt * eos_rp::eos_beta * z));
-
-    amrex::Real dPde_c = eos_rp::eos_la * state.rho + eos_rp::eos_lb * state.rho / (omega * omega);
-    amrex::Real dPde_e = eos_rp::eos_la * state.rho + eos_rp::eos_lb * state.rho / (omega * omega) * std::exp(-eos_rp::eos_beta * z * z);
-
-    // Preserve the branch pressure floors. On a constant-pressure
-    // segment both partial derivatives vanish.
-    if (P_c <= EOSData::minp) {
-        P_c = EOSData::minp;
-        dpdr_e_c = 0.0_rt;
-        dPde_c = 0.0_rt;
-    }
-    if (P_e <= EOSData::minp) {
-        P_e = EOSData::minp;
-        dpdr_e_e = 0.0_rt;
-        dPde_e = 0.0_rt;
-    }
-
-    amrex::Real pres, dpdr_e, dpde;
-
-    if (state.rho >= eos_rp::eos_rho_0 || (state.rho < eos_rp::eos_rho_0 && state.e < eos_rp::eos_e_s)) {
-        // Region I, II (compressed state)
-
-        pres = P_c;
-        dpdr_e = dpdr_e_c;
-        dpde = dPde_c;
-    }
-    else if (state.rho < eos_rp::eos_rho_0 && state.e > eos_rp::eos_e_s_prime) {
-        // Region IV (expanded state)
-
-        pres = P_e;
-        dpdr_e = dpdr_e_e;
-        dpde = dPde_e;
-    }
-    else {
-        // Region III (interpolate between compressed and expanded state)
-
-        const amrex::Real denom = eos_rp::eos_e_s_prime - eos_rp::eos_e_s;
-        const amrex::Real xi_e = (state.e - eos_rp::eos_e_s) / denom;
-        const amrex::Real xi_c = 1.0_rt - xi_e;
-
-        pres = P_c * xi_c + P_e * xi_e;
-        dpdr_e = dpdr_e_c * xi_c + dpdr_e_e * xi_e;
-        // Include the energy dependence of both weights.
-        dpde = dPde_c * xi_c + dPde_e * xi_e + (P_e - P_c) / denom;
-    }
-
-    // The current energy offset is independent of density.
-    state.cv = eos_rp::eos_c_v;
+    state.cv = eos_c_v;
     state.dedT = state.cv;
-    state.dedr = 0.0_rt;
+    state.dedr = cold.dedr;
 
     if constexpr (has_pressure<T>) {
+        const auto [pres, dpdr_e, dpde] = pressure(state.e);
         state.p = pres;
         state.dpdr_e = dpdr_e;
         state.dpde = dpde;
@@ -139,8 +128,12 @@ void actual_eos (I input, T& state)
         // acoustic floor only after computing the full derivative.
         const amrex::Real p_over_rho = pres / state.rho;
         const amrex::Real work = p_over_rho / state.rho;
-        const amrex::Real cs2 = amrex::max(dpdr_e + work * dpde,
-                                           EOSData::minp / state.rho);
+        const amrex::Real adiabatic = dpdr_e + work * dpde;
+        if (!std::isfinite(adiabatic) || adiabatic < 0.0_rt) {
+            tillotson::fail(state, "Invalid Tillotson adiabatic pressure derivative");
+            return;
+        }
+        const amrex::Real cs2 = amrex::max(adiabatic, EOSData::minp / state.rho);
         state.cs = std::sqrt(cs2);
         state.gam1 = cs2 / p_over_rho;
 
@@ -158,16 +151,23 @@ void actual_eos (I input, T& state)
         }
     }
 
-    // Arbitrary value for entropy
-
+    // The approximate temperature model has no entropy closure.
     if constexpr (has_entropy<T>) {
-        state.s = 1.0_rt;
+        state.s = 0.0_rt;
+        state.dsdT = 0.0_rt;
+        state.dsdr = 0.0_rt;
     }
 }
 
-inline
-void actual_eos_finalize() {
-
+// Preserve the status of sub-floor corrections and failed inversions.
+// The default direct EOS driver sets converged unconditionally.
+template <has_converged T>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void eos_driver (eos_input_t input, T& state)
+{
+    actual_eos(input, state);
 }
+
+inline void actual_eos_finalize () {}
 
 #endif

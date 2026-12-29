@@ -1,1 +1,3 @@
 CEXE_headers += actual_eos.H
+CEXE_headers += tillotson_cold_curve.H
+CEXE_headers += tillotson_pressure.H

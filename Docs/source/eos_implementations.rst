@@ -314,6 +314,51 @@ where the runtime parameters provide the constants:
 This is an equation of state for hypervelocity impacts based on :cite:`tillotson:1962`.
 It can be used to model planetary impacts.
 
+The default parameters describe granite. This single-material model treats
+expanded material as strengthless and does not support tension. Use
+``eos_input_rt``, ``eos_input_re`` or ``eos_input_rp``. The specific energy
+in the pressure law includes the cold compression energy,
+
+.. math::
+
+   e = e_c(\rho) + c_v T,\qquad
+   \frac{d e_c}{d\rho} = \frac{p(\rho,e_c)}{\rho^2}
+   \quad (\rho > \rho_0), \qquad e_c(\rho_0)=0.
+
+The pressure-law parameter ``eos.eos_e_0`` sets an energy scale. The
+minimum allowed energy is :math:`e_c(\rho)+c_v T_{\min}`. A call with
+energy below this floor returns the complete floor state. Callers evolving
+conserved quantities must account for the correction to both internal and
+total energy. States that expose ``converged`` report a significant
+energy correction by setting it to false.
+
+For :math:`\rho < \rho_0` both cold energy and its derivative vanish.
+If :math:`B>A`, densities below :math:`\rho_0(1-A/B)` lie outside this
+model because the analytical cold pressure becomes positive again.
+Choose an ambient density and density floor within the supported range.
+
+At initialization the EOS integrates the compressed cold curve with
+fourth-order Runge--Kutta and tabulates :math:`e_c/(e_0 x^2)` and its
+slope on a uniform grid in :math:`x=\rho/\rho_0-1`. Cubic Hermite
+interpolation supplies the energy and its density derivative. The grid
+starts at 64 intervals and doubles up to 1024 until samples agree with
+a finer integration. Initialization fails if the tolerances cannot be met.
+
+* ``eos.tillotson_cold_curve_max_eta`` (default 4) sets the largest
+  supported :math:`\rho/\rho_0`. Allow for shock compression when setting
+  this parameter. The EOS does not extrapolate.
+* ``eos.tillotson_cold_curve_rtol`` (default :math:`10^{-6}`) limits
+  sampled relative error in cold energy and its slope.
+* ``eos.tillotson_cold_curve_temp_atol`` (default 0.1 K) limits sampled
+  temperature error from cold energy interpolation at fixed total specific
+  internal energy.
+
+For initialization at specified density and pressure the EOS chooses the
+coldest admissible state on a pressure-floor plateau. Above the floor the
+solution must be unique. Invalid material densities, unreachable pressures
+and ambiguous inversions return ``converged = false`` for states with that
+field and abort otherwise.
+
 Below the reference density the pressure interpolates linearly from the
 compressed branch at incipient vaporization to the expanded branch at
 complete vaporization. Pressure is continuous across these boundaries,
@@ -334,11 +379,10 @@ positive and falls back to :math:`c_v` elsewhere.
 
 .. warning::
 
-   The temperature conversion is provisional. It uses the pressure-law
-   energy scale :math:`e_0` as a constant offset in :math:`e=e_0+c_v T`
-   and as a minimum energy. With the granite defaults this excludes the
-   onset of vaporization. Temperature and heat capacities reflect this
-   approximation, and entropy is a placeholder.
+   Temperature is an approximate impact diagnostic. The constant heat
+   capacity model does not in general satisfy thermodynamic integrability.
+   Entropy and entropy-based inversions are unsupported. Do not assume
+   these temperatures are suitable for reaction rates or phase equilibrium.
 
 
 ``ztwd``
