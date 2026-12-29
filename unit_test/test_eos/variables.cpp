@@ -22,6 +22,9 @@ plot_t init_variables() {
   p.ierr_rho_eos_ph = p.next_index(1);
   p.ierr_T_eos_ph = p.next_index(1);
   p.ierr_rho_eos_th = p.next_index(1);
+  p.ierr_rho_eos_tg = p.next_index(1);
+  p.ierr_rho_eos_sh = p.next_index(1);
+  p.ierr_T_eos_sh = p.next_index(1);
 
   p.icv = p.next_index(1);
   p.icp = p.next_index(1);
@@ -82,6 +85,9 @@ void get_varnames(const plot_t& p, amrex::Vector<std::string>& names) {
   names[p.ierr_rho_eos_ph] = "err_rho_eos_ph";
   names[p.ierr_T_eos_ph] = "err_T_eos_ph";
   names[p.ierr_rho_eos_th] = "err_rho_eos_th";
+  names[p.ierr_rho_eos_tg] = "err_rho_eos_tg";
+  names[p.ierr_rho_eos_sh] = "err_rho_eos_sh";
+  names[p.ierr_T_eos_sh] = "err_T_eos_sh";
 
   names[p.icv] = "c_v";
   names[p.icp] = "c_p";

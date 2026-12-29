@@ -188,5 +188,4 @@ simulation.  For SDC, see the discussion at :ref:`sec:redo_burn_fail`.
 
 .. index:: USE_GPU_PRINTF
 
-For GPU runs, some diagnostic information can be obtained by compiling
-with ``USE_GPU_PRINTF=TRUE``
+For GPU runs, the failed burn states can be printed to the output using ``USE_GPU_PRINTF=TRUE``.
