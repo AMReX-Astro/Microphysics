@@ -12,7 +12,6 @@
 
 #include <AMReX.H>
 #include <AMReX_Algorithm.H>
-#include <AMReX_Array.H>
 #include <AMReX_Print.H>
 #include <extern_parameters.H>
 #include <eos_data.H>
@@ -35,16 +34,15 @@ inline AMREX_GPU_MANAGED Node nodes[max_intervals+1];
 inline AMREX_GPU_MANAGED int intervals;
 inline AMREX_GPU_MANAGED amrex::Real dx;
 
-struct ColdState {
-    amrex::Real e;
-    amrex::Real dedr;
-};
-
+template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-ColdState cold_curve (amrex::Real rho)
+void cold_curve (T& state)
 {
+    const amrex::Real rho = state.rho;
     if (rho <= eos_rp::eos_rho_0 || intervals == 0) {
-        return {0.0_rt, 0.0_rt};
+        state.e = 0.0_rt;
+        state.dedr = 0.0_rt;
+        return;
     }
 
     const amrex::Real x = (rho - eos_rp::eos_rho_0) / eos_rp::eos_rho_0;
@@ -55,7 +53,9 @@ ColdState cold_curve (amrex::Real rho)
         const auto last = nodes[intervals];
         const amrex::Real E = end * end * last.g;
         const amrex::Real slope = end * (2.0_rt * last.g + end * last.dg);
-        return {eos_rp::eos_e_0 * (E + (x-end) * slope), eos_rp::eos_e_0 * slope / eos_rp::eos_rho_0};
+        state.e = eos_rp::eos_e_0 * (E + (x - end) * slope);
+        state.dedr = eos_rp::eos_e_0 * slope / eos_rp::eos_rho_0;
+        return;
     }
     const int i = amrex::min(static_cast<int>(x / dx), intervals - 1);
     const amrex::Real t = (x - i * dx) / dx;
@@ -68,7 +68,8 @@ ColdState cold_curve (amrex::Real rho)
     const amrex::Real g = nodes[i].g + t * (a + t * (b + t * c));
     const amrex::Real dg = (a + t * (2.0_rt * b + 3.0_rt * t * c)) / dx;
 
-    return {eos_rp::eos_e_0 * x * x * g, eos_rp::eos_e_0 * x * (2.0_rt * g + x * dg) / eos_rp::eos_rho_0};
+    state.e = eos_rp::eos_e_0 * x * x * g;
+    state.dedr = eos_rp::eos_e_0 * x * (2.0_rt * g + x * dg) / eos_rp::eos_rho_0;
 }
 
 // Integrate de_cold/drho = P/rho^2 using the unfloored compressed law.
@@ -145,7 +146,9 @@ void init_cold_curve ()
                     }
                     nodes[j/steps] = node;
                 } else if (pass == 1 && j % (steps/4) == 0) {
-                    const auto approx = cold_curve(eos_rp::eos_rho_0 * (1.0_rt + x));
+                    eos_re_t approx{};
+                    approx.rho = eos_rp::eos_rho_0 * (1.0_rt + x);
+                    cold_curve(approx);
                     const amrex::Real energy = eos_rp::eos_e_0 * E;
                     const amrex::Real derivative = eos_rp::eos_e_0 * slope(x, E) / eos_rp::eos_rho_0;
                     const amrex::Real error = std::abs(approx.e - energy);
@@ -167,106 +170,46 @@ void init_cold_curve ()
 }
 
 
-struct Pressure {
-    amrex::Real p;
-    amrex::Real dpdr_e;
-    amrex::Real dpde;
-};
+// Both pressure branches have the form
+// p = offset + rho e (a + b / omega), with omega = 1 + e / scale.
+// The expanded branch has a density-dependent b.
+template <typename T>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void branch_pressure (T& state, amrex::Real scale, amrex::Real offset,
+                      amrex::Real doffset_drho, amrex::Real b, amrex::Real rho_db_drho)
+{
+    const amrex::Real inv_omega = scale / (scale + state.e);
+    const amrex::Real g = eos_rp::eos_la + b * inv_omega;
 
-// At fixed density each pure branch is
-// p = offset + rho e (a + b scale / (scale + e)).
-struct Branch {
-    amrex::Real offset;
-    amrex::Real b;
+    state.p = offset + state.rho * state.e * g;
+    state.dpdr_e = doffset_drho + state.e * (g + inv_omega *
+                   (rho_db_drho + 2.0_rt * b * (1.0_rt - inv_omega)));
+    state.dpde = state.rho * (eos_rp::eos_la + b * inv_omega * inv_omega);
 
-    // Positive root of the quadratic for p = target. The caller checks
-    // the energy range and handles plateaus separately.
-    AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    amrex::Real inverse (amrex::Real target, amrex::Real rho, amrex::Real scale) const
-    {
-        const amrex::Real a = eos_rp::eos_la;
-        const amrex::Real q = (target - offset) / rho;
-        if (q <= 0.0_rt) {
-            return 0.0_rt;
-        }
-        const amrex::Real l = (a+b)*scale - q;
-        const amrex::Real disc = std::hypot(l, 2.0_rt * std::sqrt(a * scale) * std::sqrt(q));
-        return l > 0.0_rt ? q * (2.0_rt * scale / (disc + l)) : (disc - l) / (2.0_rt * a);
+    if (state.p <= EOSData::minp) {
+        state.p = EOSData::minp;
+        state.dpdr_e = 0.0_rt;
+        state.dpde = 0.0_rt;
     }
-};
+}
 
-struct PressureLaw {
-    amrex::Real rho;
-    amrex::Real eta;
-    amrex::Real scale;
-    Branch compressed;
-    Branch expanded;
-    amrex::Real dc;
-    amrex::Real dexpanded;
-    amrex::Real db;
 
-    AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    explicit PressureLaw (amrex::Real density)
-    {
-        rho = density;
-        eta = rho / eos_rp::eos_rho_0;
-        const amrex::Real mu = (rho - eos_rp::eos_rho_0) / eos_rp::eos_rho_0;
-        scale = eos_rp::eos_e_0 * eta * eta;
-        // Avoid cancellation of A and B at low density for A = B.
-        compressed = {mu * ((eos_rp::eos_A - eos_rp::eos_B) + eos_rp::eos_B * eta), eos_rp::eos_lb};
-        dc = (eos_rp::eos_A + 2.0_rt * eos_rp::eos_B * mu) / eos_rp::eos_rho_0;
-        if (eta < 1.0_rt) {
-            // For B > A the polynomial becomes positive again at low
-            // density. Continue the separated state with zero cold stress
-            // instead. This extrapolation is outside the material model.
-            if (compressed.offset > 0.0_rt) {
-                compressed.offset = 0.0_rt;
-                dc = 0.0_rt;
-            }
-            const amrex::Real z = -mu / eta;
-            const amrex::Real damp = std::exp(-eos_rp::eos_beta * z * z);
-            const amrex::Real h = damp * std::exp(-eos_rp::eos_alpha * z);
-            expanded = {eos_rp::eos_A * mu * h, eos_rp::eos_lb * damp};
-            dexpanded = eos_rp::eos_A / eos_rp::eos_rho_0 *
-                (h + mu * h * (eos_rp::eos_alpha + 2.0_rt * eos_rp::eos_beta * z) / eta / eta);
-            db = 2.0_rt * expanded.b * eos_rp::eos_beta * z / eta;
-        }
+// Pressure inversion at fixed density. Each pure branch reduces to
+// a quadratic in e after multiplying by (scale + e).
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+amrex::Real branch_energy (amrex::Real rho, amrex::Real target, amrex::Real scale,
+                           amrex::Real offset, amrex::Real b)
+{
+    const amrex::Real a = eos_rp::eos_la;
+    const amrex::Real q = (target - offset) / rho;
+    if (q <= 0.0_rt) {
+        return 0.0_rt;
     }
-
-    AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    Pressure branch (const Branch& law, amrex::Real doffset, amrex::Real rho_db, amrex::Real e) const
-    {
-        const amrex::Real w = scale / (scale + e);
-        const amrex::Real g = eos_rp::eos_la + law.b * w;
-        const amrex::Real p = law.offset + rho * e * g;
-        if (p <= EOSData::minp) {
-            return {EOSData::minp, 0.0_rt, 0.0_rt};
-        }
-        return {p, doffset + e * (g + w * (rho_db + 2.0_rt * law.b * (1.0_rt-w))),
-                rho * (eos_rp::eos_la + law.b * w * w)};
-    }
-
-    AMREX_GPU_HOST_DEVICE AMREX_INLINE
-    Pressure operator() (amrex::Real e) const
-    {
-        if (eta >= 1.0_rt || e < eos_rp::eos_e_s) {
-            return branch(compressed, dc, 0.0_rt, e);
-        }
-        if (e > eos_rp::eos_e_s_prime) {
-            return branch(expanded, dexpanded, db, e);
-        }
-        const auto c = branch(compressed, dc, 0.0_rt, e);
-        const auto x = branch(expanded, dexpanded, db, e);
-        const amrex::Real width = eos_rp::eos_e_s_prime - eos_rp::eos_e_s;
-        const amrex::Real w = (e - eos_rp::eos_e_s) / width;
-        return {EOSData::minp + (1.0_rt-w)*(c.p-EOSData::minp) + w*(x.p-EOSData::minp),
-                (1.0_rt-w)*c.dpdr_e + w*x.dpdr_e,
-                (1.0_rt-w)*c.dpde + w*x.dpde + (x.p-c.p)/width};
-    }
-
-    AMREX_GPU_HOST_DEVICE
-    bool invert (amrex::Real target, amrex::Real emin, amrex::Real& e) const;
-};
+    const amrex::Real linear = (a + b) * scale - q;
+    const amrex::Real disc = std::hypot(linear, 2.0_rt * std::sqrt(a * scale) * std::sqrt(q));
+    return linear > 0.0_rt ? q * (2.0_rt * scale / (disc + linear)) :
+                             (disc - linear) / (2.0_rt * a);
+}
 
 constexpr amrex::Real tol = 128.0_rt * std::numeric_limits<amrex::Real>::epsilon();
 
@@ -278,131 +221,139 @@ struct Roots {
     AMREX_GPU_HOST_DEVICE AMREX_INLINE
     void add (amrex::Real e)
     {
-        if (count == 0 || std::abs(e-energy) > tol * amrex::max(e, energy)) {
+        if (count == 0 || std::abs(e - energy) > tol * amrex::max(e, energy)) {
             energy = count == 0 ? e : amrex::min(energy, e);
             ++count;
         }
     }
 };
 
-// On each mixed interval with fixed clipping, (scale+e)*(p-target)
-// is at most cubic. Split it at stationary points before bracketing.
+// On each interval of fixed clipping, F = (scale + e) (p - target)
+// is at most cubic. Split at its stationary points to bracket all roots,
+// including tangencies. Recover the cubic about the midpoint from its
+// endpoint values, midpoint value and midpoint slope.
+template <typename Evaluate>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void mixed_roots (const PressureLaw& law, amrex::Real target, amrex::Real lo, amrex::Real hi, Roots& roots)
+void mixed_roots (const Evaluate& evaluate, amrex::Real target, amrex::Real scale,
+                  amrex::Real lo, amrex::Real hi, Roots& roots)
 {
-    const amrex::Real width = hi-lo;
-    if (width <= 0.0_rt) {
+    if (hi <= lo) {
         return;
     }
-    const amrex::Real mid = lo + width/2;
-    // Select the clipped or analytic expression throughout this piece.
-    const auto c = law.branch(law.compressed, law.dc, 0.0_rt, mid);
-    const auto x = law.branch(law.expanded, law.dexpanded, law.db, mid);
-    auto coefficients = [&] (const Branch& b, bool clipped) {
-        const amrex::Real p0 = (clipped ? EOSData::minp : b.offset) - target;
-        const amrex::Real a = clipped ? 0.0_rt : law.rho * eos_rp::eos_la;
-        const amrex::Real linear = p0 + law.scale * (a + (clipped ? 0.0_rt : law.rho*b.b));
-        return amrex::GpuArray<amrex::Real,3>{{p0 * law.scale + lo * (linear + lo*a),
-                                         width * (linear + 2.0_rt*lo*a), width*width*a}};
-    };
-    const auto C = coefficients(law.compressed, c.p == EOSData::minp);
-    const auto X = coefficients(law.expanded, x.p == EOSData::minp);
-    const amrex::Real range = eos_rp::eos_e_s_prime - eos_rp::eos_e_s;
-    const amrex::Real w = (lo-eos_rp::eos_e_s)/range;
-    const amrex::Real dw = width/range;
-    // Derivative with respect to t = (e-lo)/width.
-    const amrex::Real a = 3.0_rt*dw*(X[2]-C[2]);
-    const amrex::Real b = 2.0_rt*(C[2]+w*(X[2]-C[2])+dw*(X[1]-C[1]));
-    const amrex::Real d = C[1]+w*(X[1]-C[1])+dw*(X[0]-C[0]);
+
+    const amrex::Real half_width = (hi - lo) / 2.0_rt;
+    const amrex::Real mid = lo + half_width;
+    const auto center = evaluate(mid);
+
+    // In t = (e - mid) / half_width, F = f0 + f1*t + f2*t^2 + f3*t^3.
+    const amrex::Real left_value = (scale + lo) * (evaluate(lo).p - target);
+    const amrex::Real right_value = (scale + hi) * (evaluate(hi).p - target);
+    const amrex::Real f0 = (scale + mid) * (center.p - target);
+    const amrex::Real f1 = half_width * (center.p - target + (scale + mid) * center.dpde);
+    const amrex::Real f2 = (left_value + right_value) / 2.0_rt - f0;
+    const amrex::Real f3 = (right_value - left_value) / 2.0_rt - f1;
+
+    // Solve dF/dt = a*t^2 + b*t + d.
+    const amrex::Real a = 3.0_rt * f3;
+    const amrex::Real b = 2.0_rt * f2;
+    const amrex::Real d = f1;
     amrex::Real cuts[4] = {lo};
     int n = 1;
     auto split = [&] (amrex::Real t) {
-        if (t > 0.0_rt && t < 1.0_rt) {
-            cuts[n++] = lo + width*t;
+        if (t > -1.0_rt && t < 1.0_rt) {
+            cuts[n++] = mid + half_width * t;
         }
     };
-    const amrex::Real disc = b*b-4.0_rt*a*d;
+    const amrex::Real disc = b * b - 4.0_rt * a * d;
     if (a == 0.0_rt) {
         if (b != 0.0_rt) {
             split(-d/b);
         }
     } else if (disc > 0.0_rt) {
-        const amrex::Real q = -0.5_rt*(b+std::copysign(std::sqrt(disc), b));
-        split(amrex::min(q/a, d/q));
-        split(amrex::max(q/a, d/q));
+        const amrex::Real q = -0.5_rt * (b + std::copysign(std::sqrt(disc), b));
+        split(amrex::min(q / a, d / q));
+        split(amrex::max(q / a, d / q));
     }
     cuts[n++] = hi;
 
     for (int j = 1; j < n; ++j) {
         amrex::Real left = cuts[j-1];
         amrex::Real right = cuts[j];
-        const amrex::Real fl = law(left).p-target;
-        const amrex::Real fr = law(right).p-target;
-        if (std::abs(fl) <= tol*target) {
+        const amrex::Real fl = evaluate(left).p - target;
+        const amrex::Real fr = evaluate(right).p - target;
+        if (std::abs(fl) <= tol * target) {
             roots.add(left);
         }
-        if (std::abs(fr) <= tol*target) {
+        if (std::abs(fr) <= tol * target) {
             roots.add(right);
         }
-        if ((fl < 0) == (fr < 0) || std::abs(fl) <= tol*target || std::abs(fr) <= tol*target) {
+        if ((fl < 0) == (fr < 0) || std::abs(fl) <= tol * target || std::abs(fr) <= tol * target) {
             continue;
         }
         for (int k = 0; k < 64; ++k) {
-            const amrex::Real e = left + (right-left)/2;
+            const amrex::Real e = left + (right - left)/2;
             if (e == left || e == right) {
                 break;
             }
-            if ((law(e).p < target) == (fl < 0)) {
+            if ((evaluate(e).p < target) == (fl < 0)) {
                 left = e;
             } else {
                 right = e;
             }
         }
-        roots.add(left + (right-left)/2);
+        roots.add(left + (right - left)/2);
     }
 }
 
+template <typename T, typename Evaluate>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-bool PressureLaw::invert (amrex::Real target, amrex::Real emin, amrex::Real& e) const
+bool invert_pressure (T& state, const Evaluate& evaluate, amrex::Real emin,
+                      amrex::Real offset_c, amrex::Real offset_e, amrex::Real b_e)
 {
+    const amrex::Real target = state.p;
+    const amrex::Real rho = state.rho;
+    const amrex::Real eta = rho / eos_rp::eos_rho_0;
+    const amrex::Real scale = eos_rp::eos_e_0 * eta * eta;
+
     if (target == EOSData::minp) {
         // The coldest admissible plateau starts at emin or the upper
         // vaporization endpoint (where the compressed weight vanishes).
-        e = emin;
-        if ((*this)(e).p != target && eta < 1.0_rt && emin < eos_rp::eos_e_s_prime &&
-            (*this)(eos_rp::eos_e_s_prime).p == target) {
-            e = eos_rp::eos_e_s_prime;
+        state.e = emin;
+        if (evaluate(emin).p != target && eta < 1.0_rt && emin < eos_rp::eos_e_s_prime &&
+            evaluate(eos_rp::eos_e_s_prime).p == target) {
+            state.e = eos_rp::eos_e_s_prime;
         }
-        return (*this)(e).p == target;
+        return evaluate(state.e).p == target;
     }
     Roots roots;
-    const amrex::Real ec = (eta >= 1.0_rt || emin <= eos_rp::eos_e_s) && (*this)(emin).p == target ?
-                    emin : compressed.inverse(target, rho, scale);
-    if (ec >= emin*(1.0_rt-tol) && (eta >= 1.0_rt || ec <= eos_rp::eos_e_s)) {
+    const amrex::Real ec = (eta >= 1.0_rt || emin <= eos_rp::eos_e_s) && evaluate(emin).p == target ?
+                    emin : branch_energy(rho, target, scale, offset_c, eos_rp::eos_lb);
+    if (ec >= emin*(1.0_rt - tol) && (eta >= 1.0_rt || ec <= eos_rp::eos_e_s)) {
         roots.add(amrex::max(ec, emin));
     }
     if (eta < 1.0_rt) {
         const amrex::Real lo = amrex::max(emin, eos_rp::eos_e_s);
         const amrex::Real hi = eos_rp::eos_e_s_prime;
         if (lo < hi) {
-            const amrex::Real u = compressed.inverse(EOSData::minp, rho, scale);
-            const amrex::Real v = expanded.inverse(EOSData::minp, rho, scale);
-            const amrex::Real l = amrex::max(lo, amrex::min(hi, amrex::min(u,v)));
-            const amrex::Real r = amrex::max(lo, amrex::min(hi, amrex::max(u,v)));
-            mixed_roots(*this, target, lo, l, roots);
-            mixed_roots(*this, target, l, r, roots);
-            mixed_roots(*this, target, r, hi, roots);
+            // A branch can enter or leave its pressure floor inside the mixture.
+            const amrex::Real u = branch_energy(rho, EOSData::minp, scale, offset_c, eos_rp::eos_lb);
+            const amrex::Real v = branch_energy(rho, EOSData::minp, scale, offset_e, b_e);
+            const amrex::Real l = amrex::max(lo, amrex::min(hi, amrex::min(u, v)));
+            const amrex::Real r = amrex::max(lo, amrex::min(hi, amrex::max(u, v)));
+            mixed_roots(evaluate, target, scale, lo, l, roots);
+            mixed_roots(evaluate, target, scale, l, r, roots);
+            mixed_roots(evaluate, target, scale, r, hi, roots);
         }
-        const amrex::Real ex = expanded.inverse(target, rho, scale);
-        if (ex >= hi && ex >= emin*(1.0_rt-tol)) {
+        const amrex::Real ex = branch_energy(rho, target, scale, offset_e, b_e);
+        if (ex >= hi && ex >= emin*(1.0_rt - tol)) {
             roots.add(amrex::max(ex, emin));
         }
     }
     // Use the coldest matching root if several exist. For unreachable
     // targets return the local floor state, never a stale input guess.
     const bool matched = roots.count > 0 && std::isfinite(roots.energy) &&
-                         std::abs((*this)(roots.energy).p-target) <= tol*target;
-    e = matched ? roots.energy : emin;
+                         std::abs(evaluate(roots.energy).p - target) <= tol * target;
+    state.e = matched ? roots.energy : emin;
     return matched && roots.count == 1;
 }
 
@@ -449,62 +400,128 @@ void actual_eos (I input, T& state)
     bool valid = rho == state.rho && tillotson::intervals > 0;
     state.rho = rho;
 
-    const auto cold = tillotson::cold_curve(rho);
-    const amrex::Real emin = cold.e + eos_rp::eos_c_v * EOSData::mintemp;
-    const tillotson::PressureLaw pressure(rho);
-    // Extrapolations are usable numerical states, not validated material data.
-    valid = valid && pressure.eta <= eos_rp::tillotson_cold_curve_max_eta &&
-            (eos_rp::eos_B <= eos_rp::eos_A || pressure.eta >= 1.0_rt - eos_rp::eos_A / eos_rp::eos_B);
-
-    // Reserve headroom for p ~ rho*e and dh/drho ~ e/rho.
-    const amrex::Real emax = amrex::min(EOSData::maxe,
-        (std::numeric_limits<amrex::Real>::max() / 64.0_rt) * amrex::min(rho, 1.0_rt/rho));
-    if (input == eos_input_rt && std::isfinite(state.T)) {
-        const amrex::Real tmax = amrex::min(EOSData::maxtemp, (emax - cold.e) / eos_rp::eos_c_v);
-        const amrex::Real temp = amrex::max(EOSData::mintemp, amrex::min(tmax, state.T));
-        valid = valid && temp == state.T;
-        state.T = temp;
-        state.e = cold.e + eos_rp::eos_c_v * temp;
-    } else {
-        // Always finish the forward evaluation, even if inversion cannot
-        // match the target. Unsupported pairs and nonfinite inputs use Tmin.
-        amrex::Real energy = emin;
-        if (input == eos_input_re && std::isfinite(state.e)) {
-            energy = state.e;
-        } else if constexpr (has_pressure<T>) {
-            if (input == eos_input_rp && std::isfinite(state.p) &&
-                state.p >= EOSData::minp && state.p <= EOSData::maxp) {
-                const bool unique = pressure.invert(state.p, emin, energy);
-                valid = valid && unique;
-            } else {
-                valid = false;
-            }
-        } else {
-            valid = false;
-        }
-        valid = valid && emin - energy <= tillotson::tol * emin && energy <= emax;
-        state.e = amrex::max(emin, amrex::min(energy, emax));
-        state.T = state.e == emin ? EOSData::mintemp :
-                  amrex::max(EOSData::mintemp, (state.e - cold.e) / eos_rp::eos_c_v);
-    }
-
+    // Separate cold compression energy from thermal energy.
+    eos_re_t cold{};
+    cold.rho = rho;
+    tillotson::cold_curve(cold);
     state.cv = eos_rp::eos_c_v;
     state.dedT = state.cv;
     state.dedr = cold.dedr;
+    const amrex::Real emin = cold.e + state.cv * EOSData::mintemp;
+
+    // Density-dependent terms in the compressed and expanded pressures.
+    const amrex::Real eta = rho / eos_rp::eos_rho_0;
+    const amrex::Real mu = (rho - eos_rp::eos_rho_0) / eos_rp::eos_rho_0;
+    const amrex::Real scale = eos_rp::eos_e_0 * eta * eta;
+
+    // Write A*mu + B*mu^2 this way to avoid cancellation when A = B.
+    amrex::Real offset_c = mu * ((eos_rp::eos_A - eos_rp::eos_B) + eos_rp::eos_B * eta);
+    amrex::Real doffset_c = (eos_rp::eos_A + 2.0_rt * eos_rp::eos_B * mu) / eos_rp::eos_rho_0;
+    amrex::Real offset_e = 0.0_rt;
+    amrex::Real doffset_e = 0.0_rt;
+    amrex::Real b_e = 0.0_rt;
+    amrex::Real rho_db_e = 0.0_rt;
+
+    valid = valid && eta <= eos_rp::tillotson_cold_curve_max_eta;
+    if (eta < 1.0_rt) {
+        // For B > A the polynomial becomes positive again at low density.
+        // Extrapolate the separated state with zero cold stress.
+        if (offset_c > 0.0_rt) {
+            offset_c = 0.0_rt;
+            doffset_c = 0.0_rt;
+            valid = false;
+        }
+        const amrex::Real z = -mu / eta;
+        const amrex::Real damp = std::exp(-eos_rp::eos_beta * z * z);
+        const amrex::Real h = damp * std::exp(-eos_rp::eos_alpha * z);
+        offset_e = eos_rp::eos_A * mu * h;
+        doffset_e = eos_rp::eos_A / eos_rp::eos_rho_0 *
+            (h + mu * h * (eos_rp::eos_alpha + 2.0_rt * eos_rp::eos_beta * z) / eta / eta);
+        b_e = eos_rp::eos_lb * damp;
+        rho_db_e = 2.0_rt * b_e * eos_rp::eos_beta * z / eta;
+    }
+
+    // Use the same pressure and partials for trial energies and the final state.
+    auto pressure = [&] (amrex::Real e) {
+        eos_rep_t compressed{};
+        compressed.rho = rho;
+        compressed.e = e;
+        tillotson::branch_pressure(compressed, scale, offset_c, doffset_c, eos_rp::eos_lb, 0.0_rt);
+        if (eta >= 1.0_rt || e < eos_rp::eos_e_s) {
+            return compressed;
+        }
+
+        eos_rep_t expanded{};
+        expanded.rho = rho;
+        expanded.e = e;
+        tillotson::branch_pressure(expanded, scale, offset_e, doffset_e, b_e, rho_db_e);
+        if (e > eos_rp::eos_e_s_prime) {
+            return expanded;
+        }
+
+        // Partial vaporization. The energy derivative also differentiates
+        // the interpolation weights. Both pressures include the floor.
+        const amrex::Real width = eos_rp::eos_e_s_prime - eos_rp::eos_e_s;
+        const amrex::Real w = (e - eos_rp::eos_e_s) / width;
+        eos_rep_t mixed{};
+        mixed.rho = rho;
+        mixed.e = e;
+        mixed.p = EOSData::minp + (1.0_rt - w) * (compressed.p - EOSData::minp)
+                               + w * (expanded.p - EOSData::minp);
+        mixed.dpdr_e = (1.0_rt - w) * compressed.dpdr_e + w * expanded.dpdr_e;
+        mixed.dpde = (1.0_rt - w) * compressed.dpde + w * expanded.dpde
+                   + (expanded.p - compressed.p) / width;
+        return mixed;
+    };
+
+    // A pressure input first determines the energy. In all other modes
+    // the temperature and energy are related directly by e = e_cold + cv T.
+    if (input == eos_input_rp) {
+        state.e = emin;
+        if constexpr (has_pressure<T>) {
+            const bool unique = state.p >= EOSData::minp && state.p <= EOSData::maxp &&
+                tillotson::invert_pressure(state, pressure, emin, offset_c, offset_e, b_e);
+            valid = valid && unique;
+        } else {
+            valid = false;
+        }
+    }
+
+    // Reserve headroom for p ~ rho*e and dh/drho ~ e/rho.
+    const amrex::Real emax = amrex::min(EOSData::maxe,
+        (std::numeric_limits<amrex::Real>::max() / 64.0_rt) * amrex::min(rho, 1.0_rt / rho));
+
+    if (input == eos_input_rt && std::isfinite(state.T)) {
+        const amrex::Real tmax = amrex::min(EOSData::maxtemp, (emax - cold.e) / state.cv);
+        const amrex::Real temp = amrex::max(EOSData::mintemp, amrex::min(tmax, state.T));
+        valid = valid && temp == state.T;
+        state.T = temp;
+        state.e = cold.e + state.cv * state.T;
+    } else if ((input == eos_input_re || input == eos_input_rp) && std::isfinite(state.e)) {
+        valid = valid && emin - state.e <= tillotson::tol * emin && state.e <= emax;
+        state.e = amrex::max(emin, amrex::min(state.e, emax));
+        state.T = state.e == emin ? EOSData::mintemp :
+                  amrex::max(EOSData::mintemp, (state.e - cold.e) / state.cv);
+    } else {
+        // Unsupported input pairs and nonfinite values use the floor state.
+        state.e = emin;
+        state.T = EOSData::mintemp;
+        valid = false;
+    }
 
     if constexpr (has_pressure<T>) {
-        const auto [pres, dpdr_e, dpde] = pressure(state.e);
-        state.p = pres;
-        state.dpdr_e = dpdr_e;
-        state.dpde = dpde;
-        state.dpdr = dpdr_e + dpde * state.dedr;
-        state.dpdT = dpde * state.dedT;
+        const auto result = pressure(state.e);
+        state.p = result.p;
+        state.dpdr_e = result.dpdr_e;
+        state.dpde = result.dpde;
+        state.dpdr = state.dpdr_e + state.dpde * state.dedr;
+        state.dpdT = state.dpde * state.dedT;
 
         // Along an adiabat de/drho = p/rho^2. Apply the numerical
         // acoustic floor only after computing the full derivative.
-        const amrex::Real p_over_rho = pres / state.rho;
+        const amrex::Real p_over_rho = state.p / state.rho;
         const amrex::Real work = p_over_rho / state.rho;
-        const amrex::Real adiabatic = dpdr_e + work * dpde;
+        const amrex::Real adiabatic = state.dpdr_e + work * state.dpde;
         // A nonpositive stiffness has no physical acoustic speed. Keep
         // the numerical floor consistent with gamma_1 for the hydro solver.
         const bool stable = std::isfinite(adiabatic) && adiabatic >= 0.0_rt;
