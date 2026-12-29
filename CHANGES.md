@@ -11,8 +11,9 @@
 
   * integrators
 
-    * fix the Rosenbrock 5th order convergence with SDC (#2127)
-    * fix minor issues in Rosenbrock enforcing timestep cap (#2147)
+    * fix the `Rosenbrock` 5th order convergence with SDC (#2127)
+    * fix minor issues in `Rosenbrock` enforcing timestep cap (#2147)
+    * use a better timestep prediction for `BackwardEuler` (#2155)
     * set `integrator.scale_system=1` by default for Rosenbrock
       (#2156)
     * remove the `integrate_energy` option (#2161)
@@ -29,6 +30,7 @@
     * remove some stray changes by codex (#2149)
     * dd a plot of Γ₁ to the helmholtz EOS docs (#2160)
     * remove incorrect changelog entries (#2163)
+    * include API links to github sources (#2165)
 
   * infrastructure
 
