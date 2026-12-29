@@ -21,9 +21,11 @@ import re
 import shlex
 import subprocess
 import sys
-
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath('.'))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
+
 
 def get_version():
     prog = shlex.split("git describe --tags --abbrev=0")
@@ -56,7 +58,8 @@ extensions = ['sphinx.ext.autodoc',
               'sphinx_prompt',
               'sphinx_mdinclude',
               'sphinx_rtd_theme',
-              'breathe']
+              'breathe',
+              'cpp_source']
 
 breathe_projects = {
     "microphysics": "../doxy_files/xml",
