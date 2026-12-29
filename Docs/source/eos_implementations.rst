@@ -340,24 +340,18 @@ and its density derivative to zero while retaining the thermal contribution.
 This numerical continuation has no physical validity there. The pressure
 is continuous at the cutoff but its slope can jump.
 
-At initialization the EOS integrates the compressed cold curve with
-fourth-order Runge--Kutta and tabulates :math:`e_c/(e_0 x^2)` and its
-slope on a uniform grid in :math:`x=\rho/\rho_0-1`. Cubic Hermite
-interpolation supplies the energy and its density derivative. The grid
-starts at 64 intervals and doubles up to 1024 until samples agree with
-a finer integration. If the tolerances are still unmet at 1024 intervals,
-the EOS warns and uses the finest table.
+At initialization the EOS integrates the compressed cold curve on a
+uniform grid in :math:`x=\rho/\rho_0-1` with 512 intervals. Each interval
+uses one fourth-order Runge--Kutta step. The table stores
+:math:`e_c/(e_0 x^2)` and its slope to preserve accuracy near
+:math:`x=0`. Cubic Hermite interpolation supplies the cold energy and
+its density derivative.
 
-* ``eos.tillotson_cold_curve_max_eta`` (default 4) sets the largest
-  tabulated density ratio. Above the table the EOS extends the cold
-  energy linearly using the endpoint slope. Energy and slope remain
-  continuous, but this extrapolation no longer follows the cold isentrope.
-  Include the largest expected shock compression in the table.
-* ``eos.tillotson_cold_curve_rtol`` (default :math:`10^{-6}`) limits
-  sampled relative error in cold energy and its slope.
-* ``eos.tillotson_cold_curve_temp_atol`` (default 0.1 K) limits sampled
-  temperature error from cold energy interpolation at fixed total specific
-  internal energy.
+Set ``eos.tillotson_cold_curve_max_eta`` (default 4) to cover the largest
+expected shock compression :math:`\rho/\rho_0`. Increasing this limit
+coarsens the grid. Above the table the EOS extends the cold energy
+linearly using the endpoint slope. Energy and slope remain continuous,
+but this extrapolation no longer follows the cold isentrope.
 
 Tillotson uses the shared EOS Newton solver. For density and energy
 inputs it starts with the analytical estimate
@@ -382,8 +376,9 @@ the numerical sound-speed floor.
 .. warning::
 
    Check initialization warnings before interpreting a simulation.
-   Invalid material coefficients trigger a switch to the complete
-   granite defaults. Invalid table controls revert to their defaults.
+   Each invalid coefficient reverts to its default. The vaporization
+   energies revert together if either is invalid or they are out of
+   order. The maximum density ratio must exceed one or it reverts to 4.
    If the table integration produces nonfinite nodes, the EOS uses
    zero cold energy at all densities. Results from a substituted
    material or missing cold curve do not represent the requested model.

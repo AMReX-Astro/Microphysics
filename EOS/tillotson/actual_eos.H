@@ -29,9 +29,8 @@ struct Node {
     amrex::Real dg;
 };
 
-constexpr int max_intervals = 1024;
-inline AMREX_GPU_MANAGED Node nodes[max_intervals+1];
-inline AMREX_GPU_MANAGED int intervals;
+constexpr int intervals = 512;
+inline AMREX_GPU_MANAGED Node nodes[intervals + 1];
 inline AMREX_GPU_MANAGED amrex::Real dx;
 
 template <typename T>
@@ -39,7 +38,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void cold_curve (T& state)
 {
     const amrex::Real rho = state.rho;
-    if (rho <= eos_rp::eos_rho_0 || intervals == 0) {
+    if (rho <= eos_rp::eos_rho_0 || dx == 0.0_rt) {
         state.e = 0.0_rt;
         state.dedr = 0.0_rt;
         return;
@@ -72,104 +71,6 @@ void cold_curve (T& state)
     state.dedr = eos_rp::eos_e_0 * x * (2.0_rt * g + x * dg) / eos_rp::eos_rho_0;
 }
 
-// Integrate de_cold/drho = P/rho^2 using the unfloored compressed law.
-// Only initialization uses the integrator.
-inline
-void init_cold_curve ()
-{
-    const eos_param_t defaults{};
-    auto positive = [] (amrex::Real v) { return std::isfinite(v) && v > 0; };
-    auto nonnegative = [] (amrex::Real v) { return std::isfinite(v) && v >= 0; };
-    if (!(positive(eos_rp::eos_rho_0) && positive(eos_rp::eos_e_0) && positive(eos_rp::eos_c_v) &&
-          positive(eos_rp::eos_A) && nonnegative(eos_rp::eos_B) &&
-          positive(eos_rp::eos_la) && nonnegative(eos_rp::eos_lb) &&
-          nonnegative(eos_rp::eos_alpha) && nonnegative(eos_rp::eos_beta) && positive(eos_rp::eos_e_s) &&
-          positive(eos_rp::eos_e_s_prime) && eos_rp::eos_e_s_prime > eos_rp::eos_e_s)) {
-        // Invalid material data have no physical extrapolation. Avoid mixing
-        // coefficients from different materials to repair a singular law.
-        amrex::Print() << "WARNING: invalid Tillotson material. Using granite defaults.\n";
-        eos_rp::eos_rho_0 = defaults.eos_rho_0;
-        eos_rp::eos_e_0 = defaults.eos_e_0;
-        eos_rp::eos_c_v = defaults.eos_c_v;
-        eos_rp::eos_A = defaults.eos_A;
-        eos_rp::eos_B = defaults.eos_B;
-        eos_rp::eos_la = defaults.eos_la;
-        eos_rp::eos_lb = defaults.eos_lb;
-        eos_rp::eos_alpha = defaults.eos_alpha;
-        eos_rp::eos_beta = defaults.eos_beta;
-        eos_rp::eos_e_s = defaults.eos_e_s;
-        eos_rp::eos_e_s_prime = defaults.eos_e_s_prime;
-    }
-    if (!positive(eos_rp::tillotson_cold_curve_max_eta - 1.0_rt) ||
-        !positive(eos_rp::tillotson_cold_curve_rtol) || !positive(eos_rp::tillotson_cold_curve_temp_atol)) {
-        amrex::Print() << "WARNING: invalid Tillotson table controls. Using defaults.\n";
-        eos_rp::tillotson_cold_curve_max_eta = defaults.tillotson_cold_curve_max_eta;
-        eos_rp::tillotson_cold_curve_rtol = defaults.tillotson_cold_curve_rtol;
-        eos_rp::tillotson_cold_curve_temp_atol = defaults.tillotson_cold_curve_temp_atol;
-    }
-
-    const amrex::Real C = eos_rp::eos_A / (eos_rp::eos_rho_0 * eos_rp::eos_e_0);
-    const amrex::Real D = eos_rp::eos_B / (eos_rp::eos_rho_0 * eos_rp::eos_e_0);
-    auto slope = [=] (amrex::Real x, amrex::Real E) {
-        const amrex::Real eta = 1.0_rt + x;
-        return (eos_rp::eos_la + eos_rp::eos_lb / (1.0_rt + E / (eta * eta))) * E / eta
-             + x * (C + D * x) / (eta * eta);
-    };
-
-    nodes[0] = {C / 2.0_rt, ((eos_rp::eos_la + eos_rp::eos_lb) * C / 2.0_rt + D - 2.0_rt * C) / 3.0_rt};
-
-    for (intervals = 64; intervals <= max_intervals; intervals *= 2) {
-        dx = (eos_rp::tillotson_cold_curve_max_eta - 1.0_rt) / intervals;
-
-        // Build the table, then check energy and slope against a finer
-        // integration at the quarter points and endpoints of each cell.
-        bool accurate = true;
-        for (int pass = 0; pass < 2; ++pass) {
-            const int steps = pass == 0 ? 64 : 128;
-            const amrex::Real h = dx / steps;
-            amrex::Real E = 0.0_rt;
-            for (int j = 1; j <= intervals * steps; ++j) {
-                const amrex::Real x = j * h;
-                const amrex::Real k1 = slope(x-h, E);
-                const amrex::Real k2 = slope(x-h/2, E+h*k1/2);
-                const amrex::Real k3 = slope(x-h/2, E+h*k2/2);
-                const amrex::Real k4 = slope(x, E+h*k3);
-                E += h * (k1 + 2*k2 + 2*k3 + k4) / 6;
-                if (pass == 0 && j % steps == 0) {
-                    const Node node{E / (x*x), (slope(x, E) - 2*E/x) / (x*x)};
-                    if (!std::isfinite(node.g) || !std::isfinite(node.dg)) {
-                        // No usable endpoint for extrapolation. Retain the
-                        // thermal energy only, with no claim to accuracy.
-                        intervals = 0;
-                        amrex::Print() << "WARNING: nonfinite Tillotson table. Using zero cold energy.\n";
-                        return;
-                    }
-                    nodes[j/steps] = node;
-                } else if (pass == 1 && j % (steps/4) == 0) {
-                    eos_re_t approx{};
-                    approx.rho = eos_rp::eos_rho_0 * (1.0_rt + x);
-                    cold_curve(approx);
-                    const amrex::Real energy = eos_rp::eos_e_0 * E;
-                    const amrex::Real derivative = eos_rp::eos_e_0 * slope(x, E) / eos_rp::eos_rho_0;
-                    const amrex::Real error = std::abs(approx.e - energy);
-                    accurate = accurate && error <= eos_rp::tillotson_cold_curve_rtol * energy &&
-                        error <= eos_rp::eos_c_v * eos_rp::tillotson_cold_curve_temp_atol &&
-                        std::abs(approx.dedr - derivative) <= eos_rp::tillotson_cold_curve_rtol * derivative;
-                }
-            }
-        }
-        if (intervals == max_intervals && !accurate) {
-            amrex::Print() << "WARNING: Tillotson cold curve missed tolerance. Keeping finest table.\n";
-        }
-        if (accurate || intervals == max_intervals) {
-            amrex::Print() << "Tillotson cold curve: " << intervals << " intervals through rho/rho_0 = "
-                           << eos_rp::tillotson_cold_curve_max_eta << "\n";
-            return;
-        }
-    }
-}
-
-
 // Both pressure branches have the form
 // p = offset + rho e (a + b / omega), with omega = 1 + e / scale.
 // The expanded branch has a density-dependent b.
@@ -200,8 +101,74 @@ void branch_pressure (T& state, amrex::Real scale, amrex::Real offset,
 inline
 void actual_eos_init ()
 {
-    tillotson::init_cold_curve();
+    using namespace tillotson;
+
+    const eos_param_t defaults{};
+    // Repair invalid coefficients individually, preserving the rest of
+    // the requested material. A repaired model is only a numerical fallback.
+    auto check = [] (amrex::Real& value, amrex::Real fallback, bool valid, const char* name) {
+        if (!std::isfinite(value) || !valid) {
+            amrex::Print() << "WARNING: invalid Tillotson " << name << ", using " << fallback << "\n";
+            value = fallback;
+        }
+    };
+    check(eos_rp::eos_rho_0, defaults.eos_rho_0, eos_rp::eos_rho_0 > 0, "rho_0");
+    check(eos_rp::eos_e_0, defaults.eos_e_0, eos_rp::eos_e_0 > 0, "e_0");
+    check(eos_rp::eos_c_v, defaults.eos_c_v, eos_rp::eos_c_v > 0, "c_v");
+    check(eos_rp::eos_la, defaults.eos_la, eos_rp::eos_la > 0, "a");
+    check(eos_rp::eos_lb, defaults.eos_lb, eos_rp::eos_lb >= 0, "b");
+    check(eos_rp::eos_A, defaults.eos_A, eos_rp::eos_A > 0, "A");
+    check(eos_rp::eos_B, defaults.eos_B, eos_rp::eos_B >= 0, "B");
+    check(eos_rp::eos_alpha, defaults.eos_alpha, eos_rp::eos_alpha >= 0, "alpha");
+    check(eos_rp::eos_beta, defaults.eos_beta, eos_rp::eos_beta >= 0, "beta");
+    check(eos_rp::tillotson_cold_curve_max_eta, defaults.tillotson_cold_curve_max_eta,
+          eos_rp::tillotson_cold_curve_max_eta > 1, "maximum compression");
+    if (!(eos_rp::eos_e_s > 0 && eos_rp::eos_e_s_prime > eos_rp::eos_e_s &&
+          std::isfinite(eos_rp::eos_e_s_prime))) {
+        amrex::Print() << "WARNING: using default Tillotson vaporization energies\n";
+        eos_rp::eos_e_s = defaults.eos_e_s;
+        eos_rp::eos_e_s_prime = defaults.eos_e_s_prime;
+    }
+
+    // Leave room for rho^2 and 1/rho^2 in the pressure and enthalpy
+    // derivatives. Set the numerical bounds once, before EOS initialization
+    // incorporates the application's density and temperature floors.
+    const amrex::Real limit = std::sqrt(std::numeric_limits<amrex::Real>::max());
+    EOSData::mindens = eos_rp::eos_rho_0 / limit;
+    EOSData::maxdens = eos_rp::eos_rho_0 * std::sqrt(limit);
+    EOSData::maxtemp = limit / eos_rp::eos_c_v;
     EOSData::mine = 0.0_rt;
+
+    // Integrate de_cold/drho = P/rho^2 using the unfloored compressed law.
+    const amrex::Real C = eos_rp::eos_A / (eos_rp::eos_rho_0 * eos_rp::eos_e_0);
+    const amrex::Real D = eos_rp::eos_B / (eos_rp::eos_rho_0 * eos_rp::eos_e_0);
+    auto slope = [=] (amrex::Real x, amrex::Real E) {
+        const amrex::Real eta = 1.0_rt + x;
+        return (eos_rp::eos_la + eos_rp::eos_lb / (1.0_rt + E / (eta * eta))) * E / eta
+             + x * (C + D * x) / (eta * eta);
+    };
+
+    nodes[0] = {C / 2.0_rt, ((eos_rp::eos_la + eos_rp::eos_lb) * C / 2.0_rt + D - 2.0_rt * C) / 3.0_rt};
+
+    // One fourth-order Runge-Kutta step per interval.
+    dx = (eos_rp::tillotson_cold_curve_max_eta - 1.0_rt) / intervals;
+    amrex::Real E = 0.0_rt;
+    for (int i = 1; i <= intervals; ++i) {
+        const amrex::Real x = i * dx;
+        const amrex::Real k1 = slope(x - dx, E);
+        const amrex::Real k2 = slope(x - dx/2, E + dx*k1/2);
+        const amrex::Real k3 = slope(x - dx/2, E + dx*k2/2);
+        const amrex::Real k4 = slope(x, E + dx*k3);
+        E += dx * (k1 + 2*k2 + 2*k3 + k4) / 6;
+
+        nodes[i].g = E / (x*x);
+        nodes[i].dg = (slope(x, E) - 2*E/x) / (x*x);
+        if (!std::isfinite(nodes[i].g) || !std::isfinite(nodes[i].dg)) {
+            amrex::Print() << "WARNING: nonfinite Tillotson table. Using zero cold energy.\n";
+            dx = 0.0_rt;
+            return;
+        }
+    }
 }
 
 
@@ -221,12 +188,8 @@ template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_inputs (eos_input_t input, T& state, bool& has_been_reset)
 {
-    // Leave room for squared density and inverse density factors.
-    const amrex::Real limit = std::sqrt(std::sqrt(std::numeric_limits<amrex::Real>::max()));
-    const amrex::Real min_rho = amrex::max(EOSData::mindens, eos_rp::eos_rho_0 / (limit * limit));
-    const amrex::Real max_rho = amrex::min(EOSData::maxdens, eos_rp::eos_rho_0 * limit);
     state.rho = std::isfinite(state.rho) ?
-        amrex::Clamp(state.rho, min_rho, max_rho) : min_rho;
+        amrex::Clamp(state.rho, EOSData::mindens, EOSData::maxdens) : EOSData::mindens;
 
     if (input == eos_input_rt && std::isfinite(state.T)) {
         return;
@@ -271,10 +234,7 @@ void actual_eos (T& state)
     const amrex::Real rho = state.rho;
     tillotson::cold_curve(state);
     state.dedT = eos_rp::eos_c_v;
-    const amrex::Real emax = amrex::min(EOSData::maxe,
-        (std::numeric_limits<amrex::Real>::max() / 64.0_rt) * amrex::min(rho, 1.0_rt / rho));
-    const amrex::Real tmax = amrex::min(EOSData::maxtemp, (emax - state.e) / state.dedT);
-    state.T = amrex::Clamp(state.T, EOSData::mintemp, tmax);
+    state.T = amrex::Clamp(state.T, EOSData::mintemp, EOSData::maxtemp);
     state.e += state.dedT * state.T;
 
     if constexpr (has_pressure<T>) {
@@ -305,23 +265,19 @@ void actual_eos (T& state)
             doffset = eos_rp::eos_A / eos_rp::eos_rho_0 *
                 (h + mu * h * (eos_rp::eos_alpha + 2.0_rt * eos_rp::eos_beta * z) / eta / eta);
 
-            if (state.e > eos_rp::eos_e_s_prime) {
-                tillotson::branch_pressure(state, scale, offset, doffset, b, rho_db);
-            } else {
+            const auto compressed = state;
+            tillotson::branch_pressure(state, scale, offset, doffset, b, rho_db);
+
+            if (state.e <= eos_rp::eos_e_s_prime) {
                 // Partial vaporization. Differentiate the weights as well
                 // as the two pressures when computing dp/de.
-                eos_rep_t expanded{};
-                expanded.rho = rho;
-                expanded.e = state.e;
-                tillotson::branch_pressure(expanded, scale, offset, doffset, b, rho_db);
-
                 const amrex::Real width = eos_rp::eos_e_s_prime - eos_rp::eos_e_s;
                 const amrex::Real w = (state.e - eos_rp::eos_e_s) / width;
-                state.dpde = (1.0_rt - w) * state.dpde + w * expanded.dpde
-                           + (expanded.p - state.p) / width;
-                state.dpdr_e = (1.0_rt - w) * state.dpdr_e + w * expanded.dpdr_e;
-                state.p = EOSData::minp + (1.0_rt - w) * (state.p - EOSData::minp)
-                        + w * (expanded.p - EOSData::minp);
+                state.dpde = (1.0_rt - w) * compressed.dpde + w * state.dpde
+                           + (state.p - compressed.p) / width;
+                state.dpdr_e = (1.0_rt - w) * compressed.dpdr_e + w * state.dpdr_e;
+                state.p = EOSData::minp + (1.0_rt - w) * (compressed.p - EOSData::minp)
+                        + w * (state.p - EOSData::minp);
             }
         }
 

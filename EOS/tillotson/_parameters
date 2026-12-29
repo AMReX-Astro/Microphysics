@@ -26,7 +26,5 @@ eos_beta             real     5.0
 # specific heat
 eos_c_v              real     7.9e6
 
-# Maximum compression ratio and cold curve interpolation tolerances
+# Upper density ratio of the fixed cold-curve table
 tillotson_cold_curve_max_eta       real  4.0
-tillotson_cold_curve_rtol          real  1.e-6
-tillotson_cold_curve_temp_atol     real  0.1
