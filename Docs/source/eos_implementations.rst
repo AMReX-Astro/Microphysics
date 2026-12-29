@@ -326,7 +326,9 @@ auxiliary measure of the energy above the cold compression curve,
    \frac{d e_c}{d\rho} = \frac{p(\rho,e_c)}{\rho^2}
    \quad (\rho > \rho_0), \qquad e_c(\rho_0)=0.
 
-For a pure material both modes evaluate the EOS directly. With ``eos_input_rt``, the
+Pure materials use the same equations as mixtures. With one material,
+the volume fraction is unity and pressure equilibrium requires no Newton
+updates. With ``eos_input_rt``, the
 EOS computes the specific energy from the supplied temperature. With
 ``eos_input_re``, the EOS uses the supplied energy in the pressure law
 and returns :math:`T=(e-e_c)/c_v`. No initial temperature guess is needed

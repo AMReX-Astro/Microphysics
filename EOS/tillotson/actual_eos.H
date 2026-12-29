@@ -204,6 +204,14 @@ struct component_t {
     amrex::Real ec, dec;       // cold energy and its derivative w.r.t. ln(rho)
     amrex::Real bulk, dpdT;    // isothermal bulk modulus and thermal pressure slope
     amrex::Real dv_over_v;
+
+    // Regularize only the volume solve. Keep the physical slope for
+    // derivatives at fixed volume fractions.
+    AMREX_GPU_HOST_DEVICE AMREX_INLINE
+    amrex::Real solver_bulk () const
+    {
+        return bulk > 0 ? bulk : amrex::max(materials[id].A, 1.0_rt);
+    }
 };
 
 // Redistribute volume to equalize pressure. Return the new sum so that
@@ -217,7 +225,7 @@ amrex::Real update_volumes (component_t* part, int nactive, amrex::Real pressure
     Real damping = 1.0_rt;
     for (int i = 0; i < nactive; ++i) {
         auto& c = part[i];
-        c.dv_over_v = (c.p - pressure_eq + (c.dpdT - dpdT) * dT) / c.bulk;
+        c.dv_over_v = (c.p - pressure_eq + (c.dpdT - dpdT) * dT) / c.solver_bulk();
         if (c.dv_over_v < -0.5_rt) {
             damping = amrex::min(damping, -0.5_rt / c.dv_over_v);
         }
@@ -290,9 +298,8 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
             if (c.bulk <= 0) {
                 // A pressure plateau has no unique volume split.
                 stable = false;
-                c.bulk = amrex::max(mat.A, 1.0_rt);
             }
-            const Real w = c.v / c.bulk;
+            const Real w = c.v / c.solver_bulk();
             compliance += w;
             pressure_eq += w * c.p;
             dpdT += w * c.dpdT;
@@ -310,10 +317,10 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
             // Test each material against its own pressure resolution.
             // A dilute component can resolve pressures far below the
             // cancellation error in a stiff condensed component.
-            if (std::abs(c.p - pressure_eq) > tol * std::abs(pressure_eq) + roundoff * c.bulk) {
+            if (std::abs(c.p - pressure_eq) > tol * std::abs(pressure_eq) + roundoff * c.solver_bulk()) {
                 balanced = false;
             }
-            const Real w = c.x * c.dec / c.bulk;
+            const Real w = c.x * c.dec / c.solver_bulk();
             dedp += w;
             dedT += w * (dpdT - c.dpdT);
             residual += w * (c.p - pressure_eq);
@@ -325,7 +332,11 @@ void mixture (eos_input_t input, T& state, const amrex::Real (&x)[count])
             continue;
         }
 
-        state.e = cold + cv * state.T;
+        if (input == eos_input_rt) {
+            state.e = cold + cv * state.T;
+        } else {
+            state.e = amrex::max(state.e, cold + cv * EOSData::mintemp);
+        }
         Real dpdr = 0.0_rt;
         if (balanced && stable && pressure_eq > EOSData::minp && dedT > 0) {
             dpdr = 1.0_rt / (state.rho * compliance);
@@ -476,44 +487,20 @@ void actual_eos (I input, T& state)
     Real x[tillotson::count]{};
     Real sum = 0.0_rt;
     // Ignore trace abundances and combine species sharing a material.
-    int single = tillotson::granite;
-    int nactive = 0;
     for (int n = 0; n < NumSpec; ++n) {
-        const int i = tillotson::material_index[n];
         const Real fraction = amrex::Clamp(state.xn[n], 0.0_rt, 1.0_rt);
         if (fraction > 1.e-14_rt) {
-            if (x[i] == 0) {
-                single = i;
-                ++nactive;
-            }
-            x[i] += fraction;
+            x[tillotson::material_index[n]] += fraction;
             sum += fraction;
         }
     }
-    if (nactive <= 1) {
-        const auto& mat = tillotson::materials[single];
-        const auto cold = tillotson::cold_energy(mat, state.rho);
-        const Real ec = autodiff::val(cold);
-        state.dedr = autodiff::derivative(cold);
-        state.dedT = mat.c_v;
-        if (input == eos_input_rt) {
-            state.e = ec + state.dedT * state.T;
-        } else {
-            state.T = amrex::max(EOSData::mintemp, (state.e - ec) / state.dedT);
-            state.e = amrex::max(state.e, ec + state.dedT * EOSData::mintemp);
-        }
-        if constexpr (has_pressure<T>) {
-            const auto p = tillotson::pressure(mat, state.rho, state.e);
-            state.p = autodiff::val(p);
-            state.dpdr_e = p.grad(1);
-            state.dpde = p.grad(2);
-            state.dpdr = state.dpdr_e + state.dpde * state.dedr;
-            state.dpdT = state.dpde * state.dedT;
-        }
-    } else {
+    if (sum > 0) {
         for (auto& fraction : x) { fraction /= sum; }
-        tillotson::mixture(input, state, x);
+    } else {
+        x[tillotson::granite] = 1.0_rt;
     }
+
+    tillotson::mixture(input, state, x);
     state.cv = state.dedT;
 
     if constexpr (has_pressure<T>) {
