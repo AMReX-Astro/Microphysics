@@ -1,0 +1,5 @@
+CEXE_headers += actual_eos.H
+CEXE_headers += inversion.H
+CEXE_headers += mixture.H
+include $(EOS_PATH)/analytic/Make.package
+VPATH_LOCATIONS += $(EOS_PATH)/analytic

@@ -63,6 +63,12 @@ jobs:
           make -j 4
           ./main3d.gnu.ex --audit
 
+      - name: Check rocky through the Microphysics EOS interface
+        working-directory: unit_test/test_rocky_eos
+        run: |
+          make -j 4
+          ./main3d.gnu.ex inputs amrex.fpe_trap_{invalid,zero,overflow}=1
+
       - name: Print backtrace
         if: ${{ failure() && hashFiles('unit_test/eos_cell/Backtrace.0') != '' }}
         run: cat unit_test/eos_cell/Backtrace.0

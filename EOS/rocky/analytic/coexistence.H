@@ -131,7 +131,9 @@ inline Real melt_crossing(const material_t& m, Real T)
     if (discriminant <= 0) {
         throw std::domain_error("no real melting density");
     }
-    return std::pow(-2 * m.melt_low / (m.melt_high + std::sqrt(discriminant)), 10);
+    // Keep speculative square roots safe above the melt interval.
+    // The domain check still rejects a nonpositive discriminant.
+    return std::pow(-2 * m.melt_low / (m.melt_high + std::sqrt(std::abs(discriminant))), 10);
 }
 
 inline tie_line_t melt_boundary(const material_t& m, Real T, Real crossing)

@@ -1,0 +1,79 @@
+#ifndef ROCKY_MIXTURE_H
+#define ROCKY_MIXTURE_H
+
+#include "analytic/rocky.H"
+
+namespace rocky {
+
+struct mixture_state : phase_energy_t {
+    Real mantle_rho{}, core_rho{};
+    Real dpdx{}, dedx{};
+};
+
+// Immiscible materials at common pressure and temperature. At fixed
+// specific volume v minimize x f1(v1,T) + y f2(v2,T) subject to
+// x v1 + y v2 = v. No configurational entropy or chemical exchange.
+struct mixture {
+    Real x, y; // mantle and core mass fractions
+
+    mixture_state evaluate(Real rho, Real T) const
+    {
+        if (x == 0 || y == 0) {
+            const auto id = x == 0 ? Material::Fe85Si15 : Material::forsterite;
+            return {Analytic(id).isotherm(T).helmholtz_free_energy(rho)};
+        }
+        const auto mantle = Analytic(Material::forsterite).isotherm(T);
+        const auto core = Analytic(Material::Fe85Si15).isotherm(T);
+
+        // u = log(rho1/rho2). Both densities remain well resolved
+        // even when one volume fraction is below machine epsilon.
+        // Bound trial component densities, not the bulk density.
+        // This numerical bracket extends well past the audited bulk range.
+        constexpr Real max_trial_density = 128;
+        Real lo = std::log(x)-std::log(max_trial_density/rho-y);
+        Real hi = std::log(max_trial_density/rho-x)-std::log(y);
+        Real u = std::log(data::mantle_fit.rho_ref/data::core_fit.rho_ref);
+        for (int iter = 0; iter < 100; ++iter) {
+            const Real ratio = std::exp(u);
+            const Real r = rho*(x+y*ratio);
+            const Real s = rho*(y+x/ratio);
+            const auto a = mantle.evaluate(r);
+            const auto b = core.evaluate(s);
+            const Real residual = a.p-b.p;
+            const Real A = r*r*a.dpdr;
+            const Real B = s*s*b.dpdr;
+            const Real D = y*A+x*B;
+            // Dense phases resolve pressure to roundoff in their bulk
+            // modulus. Across two distinct plateaus keep bracketing.
+            const Real noise = 256*std::numeric_limits<Real>::epsilon()*
+                (std::abs(a.p)+std::abs(b.p)+r*a.dpdr+s*b.dpdr);
+            if (D > 0 && std::abs(residual) <= noise) {
+                // Eliminate the volume response from the Hessian.
+                // These expressions remain regular with one flat phase.
+                const Real k = A*B/D;
+                const Real pt = (x*B*a.dpdT+y*A*b.dpdT)/D;
+                const Real delta = a.dpdT-b.dpdT;
+                const Real cv = x*a.cv+y*b.cv+T*x*y*delta*delta/D;
+                const Real p = r*a.dpdr < s*b.dpdr ? a.p : b.p;
+                const Real f = x*a.helmholtz_free_energy(T)+y*b.helmholtz_free_energy(T);
+                const Real entropy = x*a.s+y*b.s;
+                const Real dv = 1/r-1/s;
+                return {{potential(rho,T,f,entropy,p,cv,k/(rho*rho),pt), Phase::undetermined, k == 0},
+                        r, s, k*dv, a.e-b.e+(p-T*pt)*dv};
+            }
+            if (residual > 0) { hi = u; } else { lo = u; }
+            const Real slope = rho*D/(r*s);
+            const Real mid = (lo+hi)/2;
+            Real next = mid;
+            if (iter%4 != 3 && std::abs(residual) < slope*(hi-lo)) {
+                const Real trial = u-residual/slope;
+                if (trial > lo && trial < hi) { next = trial; }
+            }
+            u = next;
+        }
+        throw std::domain_error("rocky: no resolved pressure-balanced volume split");
+    }
+};
+
+} // namespace rocky
+#endif

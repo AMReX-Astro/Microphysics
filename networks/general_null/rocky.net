@@ -1,0 +1,4 @@
+# Nonreacting material tracers. A and Z are mean values per atom.
+# name        short name    aion        zion
+forsterite    Fo            20.103009   10.002
+fe85si15      FeSi          51.676464   24.2

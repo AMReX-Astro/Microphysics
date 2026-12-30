@@ -37,14 +37,16 @@ inline tie_line_t vapor_boundary(const material_t& m, const phase_limits_t& limi
         // As the endpoints merge the Newton Jacobian becomes singular.
         // Use the local common-tangent expansion rho_c + a dT +/- b sqrt(dT)
         // where the next term is smaller than the iteration tolerance.
-        const Real delta = limits.critical_T - T;
+        // Optimized builds can hoist the square roots above the
+        // subcritical branch when floating-point traps are enabled.
+        const Real delta = std::max(Real(0), limits.critical_T - T);
         if (delta < 1.e-9) {
             const Real center = limits.critical_rho + limits.diameter * delta;
             const Real half = limits.amplitude * std::sqrt(delta);
             return {endpoint(m, center - half, T, Phase::fluid),
                     endpoint(m, center + half, T, Phase::fluid)};
         }
-        const Real fraction = std::sqrt((limits.critical_T - T) / (limits.critical_T - cold->T));
+        const Real fraction = std::sqrt(delta / (limits.critical_T - cold->T));
         rd = limits.critical_rho + (cold->condensed - limits.critical_rho) * fraction;
         rv = limits.critical_rho + (cold->vapor - limits.critical_rho) * fraction;
     } else {

@@ -1,0 +1,86 @@
+#ifndef ROCKY_INVERSION_H
+#define ROCKY_INVERSION_H
+
+#include <eos_type.H>
+#include "mixture.H"
+
+namespace rocky {
+
+// The equilibrium potential has a corner in T at invariant phase transitions.
+// At fixed volume, interpolate entropy between the two limiting phase
+// combinations, preserving f and p while absorbing latent heat.
+struct solution_t {
+    Real T;
+    mixture_state state;
+    bool latent = false;
+};
+
+inline solution_t invert(const mixture& model, eos_input_t input, Real rho, Real target,
+                         Real guess, Real Tmin, Real Tmax, Real tolerance)
+{
+    if (!(std::isfinite(target) && Tmin > 0 && Tmin <= Tmax && tolerance > 0)) {
+        throw std::invalid_argument("rocky: invalid inversion inputs");
+    }
+    const auto at = [&](Real t) {
+        return solution_t{t, model.evaluate(rho,t)};
+    };
+    const auto energy = [](const solution_t& q) {
+        return q.state.energy.f - q.T*q.state.energy.dfdT;
+    };
+    Real lo = Tmin;
+    Real hi = Tmax;
+    Real t = guess >= lo && guess <= hi ? guess : (lo+hi)/2;
+    const bool pressure = input == eos_input_rp;
+    for (int iter = 0; iter < 160; ++iter) {
+        auto q = at(t);
+        const auto& a = q.state.energy;
+        const Real cv = -t*a.d2fdT2;
+        const Real slope = pressure ? rho*rho*a.d2fdrdT : cv;
+        const Real residual = (pressure ? rho*rho*a.dfdr : energy(q))-target;
+        if (!(cv > 0 && slope > 0 && std::isfinite(slope) && std::isfinite(residual))) {
+            throw std::domain_error("rocky: invalid thermal state during inversion");
+        }
+        if (std::abs(residual) <= tolerance*t*slope) { return q; }
+        if (residual > 0) {
+            if (t == Tmin) { return q; }
+            hi = t;
+        } else {
+            if (t == Tmax) { return q; }
+            lo = t;
+        }
+
+        // At a pure triple point or crossing of two material tie
+        // lines, the equilibrium energy jumps at fixed volume. Resolve
+        // the one-sided limits of the bracket rather than assuming
+        // that only the two pure triple temperatures can occur.
+        if (!pressure && hi-lo <= 1.e-12*t && lo < hi) {
+            auto cold = at(lo);
+            const auto hot = at(hi);
+            if (cold.state.flat && hot.state.flat &&
+                energy(cold) < target && target < energy(hot) &&
+                energy(hot)-energy(cold) > 16*(hi-lo)*cv) {
+                cold.T = (lo+hi)/2;
+                auto& f = cold.state.energy;
+                f.f += (cold.T-lo)*f.dfdT;
+                f.dfdT = (f.f-target)/cold.T;
+                cold.latent = true;
+                return cold;
+            }
+        }
+        // A Newton step outside the bracket is unsafe across a phase
+        // transition. Periodic bisection also bounds progress on kinks.
+        // Cold saturation pressures can be exponentially small. Avoid
+        // dividing by a tiny slope when the step cannot fit anyway.
+        Real next = (lo+hi)/2;
+        if (std::abs(residual) < (hi-lo)*slope) { next = t-residual/slope; }
+        t = next > lo && next < hi && iter%3 != 2 ? next : (lo+hi)/2;
+        if (t == lo || t == hi) {
+            if (t == Tmin || t == Tmax) { return at(t); }
+            break;
+        }
+    }
+    throw std::domain_error("rocky: temperature inversion did not converge");
+}
+
+} // namespace rocky
+#endif

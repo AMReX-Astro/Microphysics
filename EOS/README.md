@@ -21,10 +21,9 @@ The following equations of state are provided:
 
 * `ztwd`: a zero-temperature white dwarf equation of state
 
-## Experimental impact EOS
-
-[`rocky`](rocky/analytic/README.md) evaluates phase equilibrium for
-forsterite and Fe85Si15 from Helmholtz free energy. The standalone
-CPU evaluator accepts density and temperature. See
-[`unit_test/test_rocky`](../unit_test/test_rocky) for examples.
-Integration with the production `eos()` interface is pending.
+* [`rocky`](rocky/analytic/README.md) computes phase equilibrium for
+  giant impacts from Helmholtz free energy. Use `EOS_DIR=rocky`,
+  `NETWORK_DIR=general_null` and `NETWORK_INPUTS=rocky.net`. The two
+  mass fractions represent forsterite and Fe85Si15. The double-precision
+  CPU implementation accepts density with temperature, specific internal
+  energy or pressure. See [`unit_test/test_rocky_eos`](../unit_test/test_rocky_eos).

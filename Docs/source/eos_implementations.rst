@@ -337,21 +337,66 @@ solution for the density in terms of the pressure, if we call the EOS
 with pressure as a primary input then we do Newton-Raphson iteration
 to find the density that matches this pressure.
 
-Rocky analytic evaluator
-========================
+``rocky``
+=========
 
-The experimental header-only C++ evaluator in ``EOS/rocky/analytic`` supports
-forsterite and Fe85Si15 on the CPU in double precision. It is available
-through ``rocky::Analytic`` in ``rocky.H`` for standalone tests only.
-See ``unit_test/test_rocky`` for a comparison with M-ANEOS.
+For giant impacts, use the double-precision CPU equilibrium model with
+the nonreacting material network.
 
-.. warning::
+.. code:: make
 
-   The Tillotson EOS has been removed. Existing applications using
-   ``EOS_DIR=tillotson`` cannot switch to ``EOS_DIR=rocky`` yet.
-   The standalone evaluator accepts density and temperature for a
-   single material. Integration with ``eos()``, density–energy inversion
-   and mixtures of different materials are pending.
+   EOS_DIR := rocky
+   NETWORK_DIR := general_null
+   NETWORK_INPUTS := rocky.net
+
+The two mass fractions in ``state.xn`` are forsterite and Fe85Si15.
+The EOS identifies the tracers by their full names ``forsterite`` and
+``fe85si15``. Use nonnegative fractions summing to one. A pure cell
+evaluates only the active material. The network uses mean atomic masses
+and charges for the material tracers. Electron and positron diagnostic
+fields are unused.
+
+Mixed cells contain immiscible materials at common temperature and
+pressure. For mantle mass fraction :math:`x`, specific volume
+:math:`v=1/\rho` and specific Helmholtz energies :math:`f_i`, minimize
+
+.. math::
+
+   f = x f_1(v_1,T) + (1-x) f_2(v_2,T), \qquad
+   x v_1 + (1-x) v_2 = v.
+
+Stationarity gives equal pressures. A bracketed solve determines the
+density ratio. The derivatives include redistribution of volume as the
+state changes. No chemical reactions or entropy of mixing are included.
+In mixed cells the two tracers provide one independent composition
+coordinate, represented through ``abar``. The pure-material path sets
+composition derivatives to zero and does not evaluate a one-sided
+trace-material response.
+
+The ``eos()`` interface accepts ``eos_input_rt``, ``eos_input_re`` and
+``eos_input_rp``. The tested domain is :math:`10^{-6}` to 15 g/cm³ and
+250 to 45000 K. Use application density and temperature floors within
+these bounds. The usual Microphysics input bounds apply first. At
+fixed density, a bracketed Newton iteration uses the supplied temperature
+as a guess and ``eos.eos_ttol`` as the relative temperature tolerance.
+A target outside the attainable energy or pressure interval returns the
+state at the corresponding temperature bound. Check the returned energy
+before using it to update conserved quantities.
+
+At two-phase coexistence the isothermal stiffness vanishes and
+:math:`c_p` diverges. At a triple point or an intersection of material coexistence
+curves, a range of energies at fixed volume shares one temperature
+and pressure. For an energy inside this
+interval, the EOS recovers entropy from :math:`s=(e-f)/T`. The adiabatic
+sound speed and pressure derivatives in density–energy coordinates
+vanish. Heat capacities are infinite and undefined density–temperature
+derivatives are reported as NaN. Temperature or pressure alone cannot
+recover the phase fractions. Use density and energy for such states.
+
+The EOS evaluates the analytic equilibrium model directly. See
+``unit_test/test_rocky_eos`` for interface and inversion checks and
+``unit_test/test_rocky`` for comparisons with M-ANEOS. The former
+Tillotson runtime parameters do not apply.
 
 The default ``rocky::Model::equilibrium`` constructs the single-phase
 Helmholtz potential and solves for coexisting phases at equal pressure

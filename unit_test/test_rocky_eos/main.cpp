@@ -1,0 +1,199 @@
+#include <AMReX_Print.H>
+#include <eos.H>
+#include <unit_test.H>
+
+using amrex::Real;
+
+struct diagnostic_state : eos_extra_t {
+    Real g{};
+    bool converged{};
+};
+
+template <class State>
+void check_reduced(int index, Real rho, Real T)
+{
+    State q{};
+    q.xn[index] = 1;
+    q.rho = rho;
+    q.T = T;
+    eos(eos_input_rt, q);
+    const Real e = q.e;
+    q.T = 0;
+    eos(eos_input_re, q);
+    AMREX_ALWAYS_ASSERT(std::abs(q.T/T-1) < 2.e-8 && std::abs(q.e-e) <= 2.e-8*T*q.cv);
+}
+
+void check_material(rocky::Material id)
+{
+    const rocky::Analytic model(id);
+    const int index = id == rocky::Material::forsterite ? rocky::mantle_index : rocky::core_index;
+    AMREX_ALWAYS_ASSERT(is_input_valid(eos_input_rt) && is_input_valid(eos_input_re) && is_input_valid(eos_input_rp));
+    AMREX_ALWAYS_ASSERT(!is_input_valid(eos_input_tp) && !is_input_valid(eos_input_sh));
+    check_reduced<eos_re_t>(index, 3, 800);
+    check_reduced<eos_rep_t>(index, 1, 9000);
+    check_reduced<eos_rh_t>(index, 8, 2500);
+    check_reduced<eos_re_extra_t>(index, 2, 4000);
+    check_reduced<eos_rep_extra_t>(index, 0.001, 20000);
+    const auto& limits = id == rocky::Material::forsterite ? rocky::mantle_limits : rocky::core_limits;
+    const Real triple = limits.triple_T*rocky::kelvin_per_ev;
+    Real worst = 0;
+    int count = 0;
+    for (const Real t : {250., 298., 500., triple-0.01, triple+0.01, 3000., 6000.,
+                         7500., 11000., 17500., 30000., 45000.}) {
+        const auto row = model.isotherm(t);
+        for (const Real r : {1.e-6, 0.001, 0.1, 0.8, 2.8, 3.22, 4., 7., 7.51, 10., 15.}) {
+            const auto ref = row.evaluate(r);
+            diagnostic_state q{};
+            q.xn[index] = 1;
+            q.rho = r;
+            q.T = t;
+            eos(eos_input_rt, q);
+            AMREX_ALWAYS_ASSERT(q.converged && q.p == ref.p && q.e == ref.e && q.s == ref.s);
+            AMREX_ALWAYS_ASSERT(q.cs == ref.cs && q.cv == ref.cv && q.dpdr == ref.dpdr);
+            AMREX_ALWAYS_ASSERT(q.dpdT == ref.dpdT && q.dpde == q.dpdT/q.cv);
+            AMREX_ALWAYS_ASSERT(std::abs(q.g-(q.h-t*q.s)) < 1.e-12*(std::abs(q.h)+t*q.cv));
+            AMREX_ALWAYS_ASSERT(q.dpdA == 0 && q.dedZ == 0);
+            if (ref.dpdr == 0) { AMREX_ALWAYS_ASSERT(std::isinf(q.cp)); }
+            for (const auto input : {eos_input_re, eos_input_rp}) {
+                for (const Real guess : {250., 45000.}) {
+                    q.T = guess;
+                    q.e = ref.e;
+                    q.p = ref.p;
+                    eos(input, q);
+                    const Real err = std::abs(q.T/t-1);
+                    if (!(q.converged && err < 2.e-8)) {
+                        amrex::Print() << "rho " << r << " T " << t << " guess " << guess << " err " << err << "\n";
+                        amrex::Abort("rocky temperature round trip failed");
+                    }
+                    worst = std::max(worst, err);
+                    ++count;
+                }
+            }
+        }
+    }
+    diagnostic_state q{};
+    q.xn[index] = 1;
+    q.rho = 1;
+    const auto cold = model.evaluate(q.rho, triple-1.e-7);
+    const auto hot = model.evaluate(q.rho, triple+1.e-7);
+    AMREX_ALWAYS_ASSERT(hot.e > cold.e);
+    for (const Real fraction : {0.1, 0.5, 0.9}) {
+        const Real e = std::lerp(cold.e, hot.e, fraction);
+        q.e = e;
+        q.T = 300;
+        eos(eos_input_re, q);
+        AMREX_ALWAYS_ASSERT(std::abs(q.T/triple-1) < 1.e-12 && q.cs == 0 && q.dpde == 0 && q.dpdr_e == 0);
+        AMREX_ALWAYS_ASSERT(std::abs(q.e-e) < 1.e-12*std::abs(e));
+        AMREX_ALWAYS_ASSERT(std::abs(q.s/std::lerp(cold.s, hot.s, fraction)-1) < 1.e-8);
+    }
+    for (const Real sign : {-1., 1.}) {
+        q.e = sign*1.e30;
+        q.T = 4000;
+        eos(eos_input_re, q);
+        AMREX_ALWAYS_ASSERT(q.T == (sign < 0 ? EOSData::mintemp : EOSData::maxtemp));
+        AMREX_ALWAYS_ASSERT(q.e == model.evaluate(q.rho, q.T).e);
+    }
+    amrex::Print() << spec_names_cxx[index] << " " << count
+                   << " energy and pressure round trips, max relative temperature error " << worst << "\n";
+}
+
+diagnostic_state mixed(Real rho, Real t, Real x)
+{
+    diagnostic_state q{};
+    q.xn[rocky::mantle_index] = x;
+    q.xn[rocky::core_index] = 1-x;
+    q.rho = rho;
+    q.T = t;
+    eos(eos_input_rt,q);
+    return q;
+}
+
+void check_mixtures()
+{
+    const rocky::Analytic mantle(rocky::Material::forsterite);
+    const rocky::Analytic core(rocky::Material::Fe85Si15);
+    Real worst = 0;
+    int count = 0;
+    for (const Real x : {1.e-14, 0.1, 0.5, 0.9, 1-1.e-14}) {
+        for (const Real t : {250., 800., 1800., 2200., 4000., 7000., 15000., 45000.}) {
+            for (const Real r : {1.e-6, 0.001, 1., 3.22, 5., 8., 15.}) {
+                const auto q = mixed(r,t,x);
+                const auto z = rocky::mixture{x,1-x}.evaluate(r,t);
+                const auto a = mantle.evaluate(z.mantle_rho,t);
+                const auto b = core.evaluate(z.core_rho,t);
+                const Real noise = 1.e-12*(a.p+b.p+z.mantle_rho*a.dpdr+z.core_rho*b.dpdr);
+                AMREX_ALWAYS_ASSERT(std::abs(a.p-b.p) <= noise);
+                AMREX_ALWAYS_ASSERT(std::abs(r*(x/z.mantle_rho+(1-x)/z.core_rho)-1) < 1.e-12);
+                AMREX_ALWAYS_ASSERT(std::abs(q.e-x*a.e-(1-x)*b.e) < 1.e-11*(std::abs(q.e)+t*q.cv));
+                AMREX_ALWAYS_ASSERT(q.cv > 0 && q.dpdr >= 0 && q.cs > 0);
+                for (const auto mode : {eos_input_re, eos_input_rp}) {
+                    auto trial = q;
+                    trial.T = t < 4000 ? 30000 : 300;
+                    eos(mode, trial);
+                    const Real err = std::abs(trial.T/t-1);
+                    if (!(err < 2.e-8)) {
+                        amrex::Print() << "mixed error " << err << " x " << x << " T " << t
+                                       << " rho " << r << " mode " << mode << "\n";
+                        amrex::Abort("rocky mixture round trip failed");
+                    }
+                    worst = std::max(worst,err);
+                    ++count;
+                }
+            }
+        }
+    }
+    // At these intersections two separate tie lines share a
+    // pressure. Both materials can exchange volume at constant T,p.
+    for (const auto& [r,t] : {std::pair{3.,2162.999996928369},
+                              std::pair{9.2,5893.130061849948}}) {
+        const auto cold = mixed(r,t-1.e-7,0.5);
+        const auto hot = mixed(r,t+1.e-7,0.5);
+        AMREX_ALWAYS_ASSERT(hot.e-cold.e > 1.e4);
+        auto q = cold;
+        q.e = (cold.e+hot.e)/2;
+        q.T = 9000;
+        eos(eos_input_re,q);
+        AMREX_ALWAYS_ASSERT(std::abs(q.T-t) < 1.e-7 && q.cs == 0);
+        AMREX_ALWAYS_ASSERT(std::abs(q.s-(cold.s+hot.s)/2) < 1.e-8*std::abs(q.s));
+    }
+    // Differentiate equilibrated states so these tests include the
+    // response of the component volumes, including on a tie line.
+    constexpr Real h = 1.e-5;
+    constexpr Real x = 0.4;
+    for (Real r : {0.1, 5., 9.}) {
+        for (Real t : {1200., 4000., 18000.}) {
+            const auto q = mixed(r,t,x);
+            const auto rm = mixed(r*(1-h),t,x);
+            const auto rp = mixed(r*(1+h),t,x);
+            const auto tm = mixed(r,t*(1-h),x);
+            const auto tp = mixed(r,t*(1+h),x);
+            const auto xm = mixed(r,t,x-h);
+            const auto xp = mixed(r,t,x+h);
+            const auto dx = composition_derivatives(q);
+            const Real scale = q.cs*q.cs+t*q.cv;
+            const auto check = [](Real a, Real b, Real unit) {
+                AMREX_ALWAYS_ASSERT(std::abs(a-b) < 2.e-6*(unit+std::abs(b)));
+            };
+            check((rp.p-rm.p)/(2*h*r), q.dpdr, scale);
+            check((tp.p-tm.p)/(2*h*t), q.dpdT, r*scale/t);
+            check((rp.e-rm.e)/(2*h*r), q.dedr, scale/r);
+            check((tp.e-tm.e)/(2*h*t), q.cv, q.cv);
+            check((rp.s-rm.s)/(2*h*r), -q.dpdT/(r*r), scale/(r*t));
+            check((xp.p-xm.p)/(2*h), dx.dpdX[rocky::mantle_index]-dx.dpdX[rocky::core_index], r*scale);
+            check((xp.e-xm.e)/(2*h), dx.dedX[rocky::mantle_index]-dx.dedX[rocky::core_index], scale);
+        }
+    }
+    amrex::Print() << count << " mixed inversions, max relative temperature error " << worst << "\n";
+}
+
+int main(int argc, char** argv)
+{
+    amrex::Initialize(argc, argv);
+    init_unit_test();
+    eos_init();
+    check_material(rocky::Material::forsterite);
+    check_material(rocky::Material::Fe85Si15);
+    check_mixtures();
+    eos_finalize();
+    amrex::Finalize();
+}
