@@ -463,6 +463,15 @@ Both materials approach an ideal atomic gas plus the electronic
 contribution at low density. The continuation outside the fit affects
 low-temperature saturation pressures.
 
+For a finite-volume cell, sum the species masses and internal energies
+of stationary parcels before dividing by the total mass to obtain
+composition and specific energy. Use the cell mass divided by the
+cell volume for density. For parcels at a common pressure and temperature
+in mutual equilibrium, the density-energy inversion should recover
+that pressure and temperature. The surface tests in
+``unit_test/test_rocky_eos`` exercise this property for a cold forsterite
+tie line and for coexisting forsterite in contact with alloy gas.
+
 .. warning::
 
    In a cold, partially filled cell, rocky can interpret the cell-average
@@ -470,6 +479,12 @@ low-temperature saturation pressures.
    The resulting pressure and adiabatic sound speed can be nearly zero,
    even when almost all the mass is solid. This response can cause
    hydrodynamic methods that divide by the sound speed to fail.
+   Even initially hot material can enter the triple-point interval
+   during expansion. There the equilibrium sound speed is exactly zero
+   because the phase fractions can change at constant pressure and
+   temperature. Raising the temperature floor above the triple point
+   excludes those states and can inject energy into the flow.
+
    The model does not track empty volume or the elastic response of a
    connected solid. See the cold coexistence discussion in
    ``EOS/rocky/analytic/README.md`` before using rocky at a free surface.

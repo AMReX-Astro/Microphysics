@@ -12,6 +12,8 @@
 
     * add an offline JANAF comparison for the forsterite vapor pressure (#2172)
 
+    * test finite-volume averaging of equilibrium contacts at rocky material surfaces (#2172)
+
     * recover narrow melting intervals from energy in dilute rocky mixtures (#2172)
 
     * bound rocky trial densities to prevent overflow for trace material abundances (#2172)

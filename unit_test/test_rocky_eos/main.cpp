@@ -111,6 +111,54 @@ diagnostic_state mixed(Real rho, Real t, Real x)
     return q;
 }
 
+// Restrict a stationary contact to one finite-volume cell. Equal
+// pressure and temperature should survive averaging mass, species
+// densities and internal energy density, even across a phase boundary.
+void check_contact(const diagnostic_state& left, const diagnostic_state& right)
+{
+    AMREX_ALWAYS_ASSERT(std::abs(right.p/left.p - 1) < 1.e-10);
+    for (const Real weight : {0.001, 0.1, 0.5, 0.999}) {
+        const Real ml = (1-weight)*left.rho;
+        const Real mr = weight*right.rho;
+        diagnostic_state q{};
+        q.rho = ml + mr;
+        for (int n = 0; n < NumSpec; ++n) {
+            q.xn[n] = (ml*left.xn[n] + mr*right.xn[n])/q.rho;
+        }
+        const Real energy = (ml*left.e + mr*right.e)/q.rho;
+        const Real entropy = (ml*left.s + mr*right.s)/q.rho;
+        q.e = energy;
+        q.T = 8000;
+        eos(eos_input_re, q);
+        AMREX_ALWAYS_ASSERT(std::abs(q.T/left.T - 1) < 2.e-8);
+        AMREX_ALWAYS_ASSERT(std::abs(q.e-energy) < 2.e-8*q.cv*q.T);
+        AMREX_ALWAYS_ASSERT(std::abs(q.s-entropy) < 2.e-8*q.cv);
+        AMREX_ALWAYS_ASSERT(std::abs(q.p/left.p - 1) < 5.e-6);
+        AMREX_ALWAYS_ASSERT(q.cs > 0 && q.dpdr == 0);
+    }
+}
+
+void check_surface_cells()
+{
+    // Both densities lie on the cold solid-vapor tie line.
+    check_contact(mixed(3.2, 300, 1), mixed(2.e-6, 300, 1));
+
+    // Match the pressure of coexisting liquid and vapor forsterite
+    // with a pure alloy gas. The averaged cell needs both tracers.
+    const auto mantle = mixed(2, 3000, 1);
+    Real lo = 1.e-6;
+    Real hi = 1.e-4;
+    for (int i = 0; i < 48; ++i) {
+        const Real rho = (lo+hi)/2;
+        if (mixed(rho, mantle.T, 0).p < mantle.p) {
+            lo = rho;
+        } else {
+            hi = rho;
+        }
+    }
+    check_contact(mantle, mixed(hi, mantle.T, 0));
+}
+
 template <typename Backend>
 void check_mixtures(const Backend& mantle, const Backend& core)
 {
@@ -340,6 +388,7 @@ int main(int argc, char** argv)
     } else {
         check(analytic);
     }
+    check_surface_cells();
     check_parallel();
     eos_finalize();
     // Reinitialization must replace both views, including clearing
