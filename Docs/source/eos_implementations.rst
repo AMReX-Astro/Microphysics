@@ -416,6 +416,8 @@ floating-point increment in temperature. In this case the energy
 inversion interpolates the component specific volumes across the
 bracket using the target energy. It checks pressure balance and energy
 and evaluates the mixture derivatives at the recovered densities.
+The energy check allows for roundoff in :math:`e = f - T f_T` when
+the energy difference across the bracket becomes very small.
 
 .. index:: eos.rocky_use_tables, eos.rocky_table_file
 

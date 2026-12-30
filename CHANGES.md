@@ -10,6 +10,8 @@
 
   * eos
 
+    * account for roundoff when recovering rocky melt fractions from energy (#2172)
+
     * add an offline JANAF comparison for the forsterite vapor pressure (#2172)
 
     * test finite-volume averaging of equilibrium contacts at rocky material surfaces (#2172)

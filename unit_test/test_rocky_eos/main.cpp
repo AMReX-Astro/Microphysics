@@ -244,6 +244,21 @@ void check_mixtures(const Backend& mantle, const Backend& core)
     check_melt(1.3836836868505981e-5, 0.00086349295551394996, 30668226878.160686);
     check_melt(1.e-3, 0.001, 2.95e10);
 
+    // A trace of alloy gas puts the silicate melt within a few ulps
+    // of the initial temperature. Check recovery at this impact state.
+    {
+        diagnostic_state q{};
+        q.rho = 2.6950467484945952;
+        q.xn[rocky::core_index] = 1.2016410487189012e-8;
+        q.xn[rocky::mantle_index] = 1 - q.xn[rocky::core_index];
+        q.e = 37154109534.477394;
+        const Real target = q.e;
+        q.T = 2162.9999898352839;
+        eos(eos_input_re, q);
+        AMREX_ALWAYS_ASSERT(std::abs(q.e/target - 1) < 1.e-8);
+        AMREX_ALWAYS_ASSERT(q.cs > 0 && std::isfinite(q.cv));
+    }
+
     // At these intersections two separate tie lines share a
     // pressure. Both materials can exchange volume at constant T,p.
     for (const auto& [r,t] : {std::pair{3.,2162.999996928369},

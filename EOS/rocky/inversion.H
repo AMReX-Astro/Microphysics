@@ -1,6 +1,7 @@
 #ifndef ROCKY_INVERSION_H
 #define ROCKY_INVERSION_H
 
+#include <limits>
 #include <eos_type.H>
 #include "mixture.H"
 
@@ -69,8 +70,12 @@ AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eo
                 // though the other material is still compressible.
                 const Real fraction = (target-energy(cold))/jump;
                 solution_t melt{lo + fraction*(hi-lo), {}};
+                // The bracket can be so narrow that the allowed fraction
+                // error corresponds to less than roundoff in e = f - T f_T.
+                const Real noise = 32*std::numeric_limits<Real>::epsilon()*
+                    (std::abs(a.f) + std::abs(t*a.dfdT));
                 if (model.resolve_melt(rho, melt.T, hi-lo, fraction, cold.state, hot.state, melt.state) &&
-                    std::abs(energy(melt)-target) <= tolerance*jump) {
+                    std::abs(energy(melt)-target) <= tolerance*jump + noise) {
                     return melt;
                 }
 
