@@ -56,8 +56,7 @@ class Isotherm
         if (state.flat) {
             q.dpdr = 0;
         }
-        const Real slope = q.dpdT / rho;
-        const Real cs2 = q.dpdr + T * slope * slope / q.cv;
+        const Real cs2 = free_energy::sound_speed_squared(rho, T, q);
         if (equilibrium) {
             // ROCKY_PHYSICS_CHANGE ANEOSV — a floor on the sound speed can
             // conceal a spinodal or negative heat capacity. Reject such states.

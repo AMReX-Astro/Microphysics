@@ -34,15 +34,10 @@ inline free_energy_t potential(Real rho, Real T, Real f, Real s, Real p, Real cv
 
 inline Result properties(const free_energy_t& a, Real rho, Real T, Phase phase)
 {
-    const Real rho2 = rho * rho;
-    return {.p = rho2 * a.dfdr,
-            .e = a.f - T * a.dfdT,
-            .s = -a.dfdT,
-            .cv = -T * a.d2fdT2,
-            .dpdT = rho2 * a.d2fdrdT,
-            .dpdr = rho2 * a.d2fdr2 + 2 * rho * a.dfdr,
-            .cs = 0,
-            .phase = phase};
+    Result state{};
+    state.phase = phase;
+    free_energy::thermodynamics(a, rho, T, state);
+    return state;
 }
 
 } // namespace rocky
