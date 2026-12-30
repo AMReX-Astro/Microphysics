@@ -393,26 +393,28 @@ vanish. Heat capacities are infinite and undefined density–temperature
 derivatives are reported as NaN. Temperature or pressure alone cannot
 recover the phase fractions. Use density and energy for such states.
 
-.. index:: eos.rocky_use_tables, eos.rocky_nrho, eos.rocky_ntemp
+.. index:: eos.rocky_use_tables, eos.rocky_table_file
 
-The default path evaluates the analytic equilibrium model. Set
-``eos.rocky_use_tables = 1`` to build both material tables at
-``eos_init()`` and release them at ``eos_finalize()``. The logarithmic
-grid covers the full EOS domain. The node counts ``eos.rocky_nrho``
-(default 385) and ``eos.rocky_ntemp`` (default 257) include both
-endpoints and must each be at least five. The two default tables use
-about 83 MiB per process. Both implementations use the same volume
-equilibration and temperature inversion routines.
+By default, rocky interpolates the electronic Helmholtz contribution
+and uses tabulated densities to start phase equilibrium solves. It
+enforces equality of pressure and Gibbs energy using the analytic
+potential. Cold compression, lattice vibrations, thermal crossover,
+gas and fusion are analytic. Each contribution supplies its own
+energy, gradient and Hessian before summation. The electronic lookup
+falls back to the charge solve outside its grid, near phase endpoints
+and the critical point, and in cells that fail resolution or stability
+checks. Small mismatches can occur where interpolation switches to
+direct evaluation. Set ``eos.rocky_use_tables = 0`` for fully analytic
+evaluation without file access. Both modes use the same mixture
+equilibration and temperature inversions.
 
-Cold compression, lattice vibrations, the thermal crossover, gas,
-fusion and electronic contributions each supply a Helmholtz energy,
-gradient and Hessian. The table interpolates each contribution
-separately before summing derivatives. The cold contribution depends
-only on density. Coexistence uses the full equilibrium potential.
-The analytic model handles table misses, including detected phase
-boundaries and cells that fail stability or resolution checks.
-The transition between interpolation and direct evaluation can
-introduce small mismatches. Check resolution for the intended problem.
+The build links ``rocky_tables.dat`` from ``EOS/rocky/tabular``.
+Set ``eos.rocky_table_file`` to override this path at run time.
+At initialization the I/O rank generates a missing file in a writable
+directory and broadcasts the data. A stale physics fingerprint,
+incompatible format or damaged payload stops initialization. To
+regenerate after a physics change, rebuild and specify a new filename.
+See ``EOS/rocky/tabular/README.md`` for the update procedure.
 
 See
 ``unit_test/test_rocky_eos`` for interface and inversion checks and

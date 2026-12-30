@@ -31,7 +31,7 @@ inline Result equilibrium_result(const phase_energy_t& state, Real rho, Real T)
 class Isotherm
 {
   public:
-    Isotherm(Material id, Real temperature, Model model)
+    Isotherm(Material id, Real temperature, Model model, const boundary_seeds& seeds = {})
         : material(id == Material::forsterite ? data::mantle_fit : data::core_fit), T(temperature)
     {
         if ((id != Material::forsterite && id != Material::Fe85Si15) ||
@@ -43,11 +43,19 @@ class Isotherm
         }
         if (model == Model::equilibrium) {
             const auto& limits = id == Material::forsterite ? mantle_limits : core_limits;
-            equilibrium.emplace(material, limits, T / kelvin_per_ev);
+            equilibrium.emplace(material, limits, T / kelvin_per_ev, seeds);
         }
     }
 
     [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const
+    {
+        return evaluate_terms(rho, terms, [](const isotherm_t& row, Real r) {
+            return electronic(row.material, r, row.T, Model::equilibrium);
+        });
+    }
+
+    template <typename Electrons>
+    [[nodiscard]] phase_energy_t evaluate_terms(Real rho, contributions_t* terms, const Electrons& electrons) const
     {
         if (!(rho > 0 && std::isfinite(rho))) {
             throw std::invalid_argument("rocky requires a positive, finite density");
@@ -60,7 +68,7 @@ class Isotherm
                               q.cv / driver_kelvin_per_ev, q.dpdr, q.dpdT / driver_kelvin_per_ev),
                     q.phase, q.dpdr == 0};
         }
-        auto state = equilibrium->free_energy(rho, terms);
+        auto state = equilibrium->free_energy(rho, terms, electrons);
         if (terms && !state.flat) {
             for (auto& a : terms->term) {
                 a.dfdT /= kelvin_per_ev;

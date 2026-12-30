@@ -26,4 +26,6 @@ The following equations of state are provided:
   `NETWORK_DIR=general_null` and `NETWORK_INPUTS=rocky.net`. The two
   mass fractions represent forsterite and Fe85Si15. The double-precision
   CPU implementation accepts density with temperature, specific internal
-  energy or pressure. See [`unit_test/test_rocky_eos`](../unit_test/test_rocky_eos).
+  energy or pressure. The default [hybrid solver](rocky/tabular/README.md)
+  uses tables for ionization and phase boundary estimates. Set
+  `eos.rocky_use_tables = 0` to run fully analytically. See [`unit_test/test_rocky_eos`](../unit_test/test_rocky_eos).

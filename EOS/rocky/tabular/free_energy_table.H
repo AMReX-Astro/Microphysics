@@ -52,6 +52,49 @@ struct basis {
         b[2][2] = v*(1-8*u+10*u*u);
     }
 };
+// One contribution, four corners. Keep this fixed-size calculation
+// independent of the storage layout of the surrounding table.
+using derivatives = Real[3][3];
+
+AMREX_GPU_HOST_DEVICE inline free_energy_t
+interpolate(const derivatives& ll, const derivatives& lr,
+            const derivatives& ul, const derivatives& ur,
+            bool cold, Real x, Real y, Real dx, Real dy, Real rho, Real T)
+{
+    const derivatives* data[] = {&ll, &lr, &ul, &ur};
+    const Real origin = ll[0][0];
+    Real a[3][3]{};
+    for (int iy = 0; iy < (cold ? 1 : 2); ++iy) {
+        const detail::basis by(y, iy);
+        for (int ix = 0; ix < 2; ++ix) {
+            const auto& n = *data[2*iy+ix];
+            const detail::basis bx(x, ix);
+            for (int p = 0; p <= 2; ++p) {
+                for (int l = 0; l <= (cold ? 0 : 2); ++l) {
+                    Real row = 0;
+                    for (int m = 0; m <= 2; ++m) {
+                        row += bx.b[p][m]*(n[m][l] - (m == 0 && l == 0 ? origin : 0));
+                    }
+                    if (cold) {
+                        a[p][0] += row;
+                        continue;
+                    }
+                    for (int q = 0; q <= 2-p; ++q) {
+                        a[p][q] += row*by.b[q][l];
+                    }
+                }
+            }
+        }
+    }
+    // x = log(rho), y = log(T). Undo the grid scaling before
+    // transforming the gradient and Hessian to physical units.
+    const Real fx = a[1][0]/dx;
+    const Real fy = a[0][1]/dy;
+    const Real fxx = a[2][0]/(dx*dx);
+    const Real fyy = a[0][2]/(dy*dy);
+    return {origin+a[0][0], fx/rho, fy/T, (fxx-fx)/rho/rho,
+                          a[1][1]/dx/dy/rho/T, (fyy-fy)/T/T};
+}
 } // namespace detail
 
 // Non-owning. A miss leaves the output untouched, allowing the caller
@@ -76,45 +119,21 @@ struct table_view {
         const auto k = static_cast<std::size_t>(j)*g.nrho+i;
         if (!nodes[k].cell_ok) { return false; }
         const int phase = nodes[k].phase;
+        for (int iy = 0; iy < 2; ++iy) {
+            for (int ix = 0; ix < 2; ++ix) {
+                const auto& n = nodes[k+iy*g.nrho+ix];
+                if (!n.usable || n.phase != phase) { return false; }
+            }
+        }
         contributions_t parts{};
         for (int c = 0; c < contributions_t::count; ++c) {
             // The cold curve depends only on density. Interpolating it
             // in T would introduce spurious heat capacities. Subtract
             // the local energy zero before differentiating each patch.
             const bool cold = c == contributions_t::cold;
-            const Real origin = nodes[k].d[c][0][0];
-            Real a[3][3]{};
-            for (int iy = 0; iy < (cold ? 1 : 2); ++iy) {
-                const detail::basis by(y-j, iy);
-                for (int ix = 0; ix < 2; ++ix) {
-                    const auto& n = nodes[k+iy*g.nrho+ix];
-                    if (!n.usable || n.phase != phase) { return false; }
-                    const detail::basis bx(x-i, ix);
-                    for (int p = 0; p <= 2; ++p) {
-                        for (int l = 0; l <= (cold ? 0 : 2); ++l) {
-                            Real row = 0;
-                            for (int m = 0; m <= 2; ++m) {
-                                row += bx.b[p][m]*(n.d[c][m][l] - (m == 0 && l == 0 ? origin : 0));
-                            }
-                            if (cold) {
-                                a[p][0] += row;
-                                continue;
-                            }
-                            for (int q = 0; q <= 2-p; ++q) {
-                                a[p][q] += row*by.b[q][l];
-                            }
-                        }
-                    }
-                }
-            }
-            // x = log(rho), y = log(T). Undo the grid scaling before
-            // transforming the gradient and Hessian to physical units.
-            const Real fx = a[1][0]/dx;
-            const Real fy = a[0][1]/dy;
-            const Real fxx = a[2][0]/(dx*dx);
-            const Real fyy = a[0][2]/(dy*dy);
-            parts.term[c] = {origin+a[0][0], fx/rho, fy/T, (fxx-fx)/rho/rho,
-                                  a[1][1]/dx/dy/rho/T, (fyy-fy)/T/T};
+            parts.term[c] = detail::interpolate(nodes[k].d[c], nodes[k+1].d[c],
+                                        nodes[k+g.nrho].d[c], nodes[k+g.nrho+1].d[c],
+                                        cold, x-i, y-j, dx, dy, rho, T);
         }
         const auto f = parts.total();
         if (!(2*f.dfdr+rho*f.d2fdr2 > 0 && f.d2fdT2 < 0 && std::isfinite(f.f) &&

@@ -1,2 +1,21 @@
 CEXE_headers += free_energy_table.H
 CEXE_headers += tabulated.H
+CEXE_headers += hybrid.H
+CEXE_headers += table_io.H
+
+ifneq ($(MICROPHYSICS_AUTO_SOURCE_DIR),)
+rocky_tabular_dir := $(EOS_PATH)/tabular
+rocky_id_header := $(MICROPHYSICS_AUTO_SOURCE_DIR)/rocky_physics_id.H
+AUTO_BUILD_SOURCES += $(rocky_id_header)
+$(rocky_id_header): $(rocky_tabular_dir)/physics_hash.py $(wildcard $(EOS_PATH)/analytic/*.H) \
+                    $(EOS_PATH)/free_energy.H $(rocky_tabular_dir)/free_energy_table.H $(rocky_tabular_dir)/hybrid.H
+	python3 $< $@
+
+# As with helm_table.dat, preserve a local copy if one already exists.
+.PHONY: rocky_table_link
+all: rocky_table_link
+rocky_table_link:
+	@if test -f "$(rocky_tabular_dir)/rocky_tables.dat" && ! test -e rocky_tables.dat && ! test -L rocky_tables.dat; then \
+	    ln -s "$(abspath $(rocky_tabular_dir))/rocky_tables.dat" rocky_tables.dat; \
+	fi
+endif

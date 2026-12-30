@@ -61,6 +61,11 @@ inline tie_line_t vapor_boundary(const material_t& m, const phase_limits_t& limi
     return common_tangent(m, T, rv, rd, solid ? Transition::sublimation : Transition::vaporization);
 }
 
+struct boundary_seeds {
+    struct pair { Real low, high; };
+    std::optional<pair> vapor, melt;
+};
+
 // An isotherm owns its coexistence endpoints. It can be reused for a whole
 // row of a table in arbitrary density order without mutable global state.
 struct isotherm_t {
@@ -70,23 +75,29 @@ struct isotherm_t {
     std::optional<tie_line_t> vapor;
     std::optional<tie_line_t> melt;
 
-    isotherm_t(const material_t& m, const phase_limits_t& limits, Real temperature)
+    isotherm_t(const material_t& m, const phase_limits_t& limits, Real temperature,
+               const boundary_seeds& seeds = {})
         : material(m), T(temperature), bounds(limits)
     {
         if (T < limits.critical_T - 1.e-14) {
-            vapor = vapor_boundary(m, limits, T);
+            const auto kind = T < limits.triple_T ? Transition::sublimation : Transition::vaporization;
+            vapor = seeds.vapor ? common_tangent(m, T, seeds.vapor->low, seeds.vapor->high, kind)
+                                : vapor_boundary(m, limits, T);
         }
         if (T >= limits.triple_T && T < m.melt_max_T) {
-            melt = melt_boundary(m, T, melt_crossing(m, T));
+            melt = seeds.melt ? common_tangent(m, T, seeds.melt->low, seeds.melt->high, Transition::melting)
+                              : melt_boundary(m, T, melt_crossing(m, T));
         }
     }
 
     // Select the lower convex envelope in specific volume. The saturated
     // vapor coexists with solid below the triple point and liquid above it.
-    phase_energy_t free_energy(Real rho, contributions_t* terms = nullptr) const
+    template <typename Electrons>
+    phase_energy_t free_energy(Real rho, contributions_t* terms, const Electrons& electrons) const
     {
         const auto single = [&](Phase phase) -> phase_energy_t {
-            const auto parts = single_terms(material, rho, T, Model::equilibrium, phase == Phase::solid);
+            auto parts = nuclear_terms(material, rho, T, Model::equilibrium, phase == Phase::solid);
+            parts.term[contributions_t::electronic] = electrons(*this, rho);
             if (terms) { *terms = parts; }
             return {parts.total(), phase};
         };

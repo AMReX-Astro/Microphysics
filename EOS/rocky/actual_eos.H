@@ -6,7 +6,7 @@
 #include <extern_parameters.H>
 #include <network.H>
 #include "inversion.H"
-#include "tabular/tabulated.H"
+#include "tabular/table_io.H"
 #include <optional>
 #include <string_view>
 
@@ -26,7 +26,7 @@ struct materials {
 };
 
 inline const materials<Analytic> analytic{Analytic(Material::forsterite), Analytic(Material::Fe85Si15)};
-inline std::optional<materials<Tabulated>> tables;
+inline std::optional<materials<Hybrid>> tables;
 
 // Both backends return the same specific potential and derivatives.
 // Apply the phase constraints before deriving the hydro response.
@@ -116,10 +116,9 @@ inline void actual_eos_init()
     EOSData::minh = -EOSData::maxh;
     rocky::tables.reset();
     if (eos_rp::rocky_use_tables) {
-        const rocky::free_energy::grid grid{EOSData::mindens, EOSData::maxdens,
-            EOSData::mintemp, EOSData::maxtemp, eos_rp::rocky_nrho, eos_rp::rocky_ntemp};
-        rocky::tables.emplace(rocky::Tabulated(rocky::Material::forsterite, grid),
-                              rocky::Tabulated(rocky::Material::Fe85Si15, grid));
+        rocky::tables.emplace(rocky::Hybrid(rocky::Material::forsterite),
+                              rocky::Hybrid(rocky::Material::Fe85Si15));
+        rocky::table_io::load(eos_rp::rocky_table_file, rocky::tables->mantle, rocky::tables->core);
     }
 }
 

@@ -1,8 +1,7 @@
 @namespace: eos
 
-# Build per-material Helmholtz tables at initialization.
-rocky_use_tables bool 0
+# Use tabulated phase boundaries and electronic free energy.
+rocky_use_tables bool 1
 
-# Logarithmic grid node counts, including endpoints.
-rocky_nrho int 385
-rocky_ntemp int 257
+# Generate only when absent. Existing files must match this build.
+rocky_table_file string "rocky_tables.dat"

@@ -1,15 +1,61 @@
-# Equilibrium tables
+# Rocky hybrid EOS
 
-The cold, lattice, crossover, gas, fusion and electronic terms each carry
-their own value, gradient and Hessian. The cold curve uses density only.
-The remaining terms use two-dimensional interpolation. The interpolator
-subtracts a local energy zero per term before evaluating the polynomial
-and sums the derivatives only after converting to physical coordinates.
-Phase coexistence is solved analytically from the complete potentials.
+The default Microphysics driver reads `rocky_tables.dat` (3.49 MiB for
+both materials). Set `eos.rocky_table_file` to select a different file
+or `eos.rocky_use_tables = 0` to bypass it entirely.
 
-For the Microphysics driver set `eos.rocky_use_tables = 1`. The defaults
-are `eos.rocky_nrho = 385` and `eos.rocky_ntemp = 257`. The driver
-constructs both tables at initialization and retains them until finalization.
+* Charge equilibrium requires a variable number of iterations and
+  charge-state branches. These can cause divergent execution on GPUs.
+  A hit reads four nodes of a 129 × 193 logarithmic grid spanning
+  1e-6 to 20 g/cm³ and 1000 to 45000 K. Each node stores nine scaled
+  derivatives including the value of electronic Helmholtz free energy.
+  Biquintic Hermite interpolation gives the value, gradient and Hessian
+  from one polynomial. Failed cell checks, nonpositive electronic heat
+  capacity or stiffness, and out-of-grid queries use the analytic solve.
+* Three 257-point curves in log temperature store log densities for
+  sublimation, vaporization and melting. They seed the common tangent
+  iterations. The solver still enforces equal pressure and Gibbs energy
+  analytically. It uses the original initial guesses outside the curves,
+  including near the critical point. The single-phase evaluation also
+  uses analytic electrons near coexistence endpoints and criticality.
+* The remaining contributions are analytic. Each term is differentiated
+  separately before summation. This limits table traffic. The full
+  driver currently requires a double-precision CPU build.
+
+## Updating the checked-in file
+
+The build computes a SHA-256 fingerprint from the analytic headers,
+free energy definitions, grid, generator and interpolation code.
+Even comment changes in those files require regeneration. The binary
+format uses the eight-byte `ROCKY01\n` marker, the 64-character fingerprint,
+little-endian binary64 data with byte masks for mantle then core, and
+a trailing FNV-1a checksum. Bump the format marker for layout changes.
+
+The I/O rank publishes a missing file via a temporary sibling and a
+hard link. Use a writable filesystem that supports hard links for
+generation. Existing files are validated and never overwritten by the
+solver. From `unit_test/test_rocky_eos`, after changing physics, run
+
+```sh
+make -j4
+dir=$(mktemp -d)
+./main3d.gnu.ex inputs eos.rocky_table_file="$dir/rocky_tables.dat" &&
+    cp "$dir/rocky_tables.dat" ../../EOS/rocky/tabular/rocky_tables.dat
+make -j4
+./main3d.gnu.ex inputs
+./main3d.gnu.ex inputs eos.rocky_use_tables=0
+python3 check_table.py
+```
+
+Commit the verified data file with the physics changes. The interface
+test compares 59,940 off-grid states per material to analytic results.
+Sampling cannot guarantee accuracy or continuity at fallback interfaces.
+
+## Standalone full-table comparison
+
+The standalone audit also exercises a separate six-contribution table.
+It interpolates cold compression in density only and the other terms
+in density and temperature. Each polynomial uses a local energy zero.
 
 Include `tabular/tabulated.H` for an optional host table at fixed material.
 The last two grid arguments are the density and temperature node counts.

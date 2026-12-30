@@ -185,6 +185,31 @@ void check_mixtures(const Backend& mantle, const Backend& core)
     amrex::Print() << count << " mixed inversions, max relative temperature error " << worst << "\n";
 }
 
+void compare_hybrid(const rocky::Hybrid& hybrid, const rocky::Analytic& analytic)
+{
+    Real worst = 0;
+    int hits = 0;
+    for (int j = 0; j < 333; ++j) {
+        const Real t = 250*std::pow(180., (j+0.23)/333);
+        const auto a = analytic.isotherm(t);
+        const auto h = hybrid.isotherm(t);
+        for (int i = 0; i < 180; ++i) {
+            const Real r = 1.e-6*std::pow(1.5e7, (i+0.73)/180);
+            const auto ref = a.evaluate(r);
+            const auto q = rocky::equilibrium_result(h.helmholtz_free_energy(r),r,t);
+            AMREX_ALWAYS_ASSERT(q.phase == ref.phase);
+            const Real scale = ref.cs*ref.cs + t*ref.cv;
+            worst = std::max({worst, std::abs(q.cv/ref.cv-1), std::abs(q.cs/ref.cs-1),
+                              std::abs(q.p-ref.p)/(r*scale), std::abs(q.e-ref.e)/scale,
+                              std::abs(q.dpdr-ref.dpdr)/scale, std::abs(q.dpdT-ref.dpdT)*t/(r*scale)});
+            rocky::free_energy_t f{};
+            if (h.view.lookup(r,t/rocky::kelvin_per_ev,f)) { ++hits; }
+        }
+    }
+    amrex::Print() << hits << " electronic lookup hits, worst scaled hybrid error " << worst << "\n";
+    AMREX_ALWAYS_ASSERT(hits > 30000 && worst < 1.e-3);
+}
+
 int main(int argc, char** argv)
 {
     amrex::Initialize(argc, argv);
@@ -196,7 +221,11 @@ int main(int argc, char** argv)
         check_mixtures(backend.mantle, backend.core);
     };
     AMREX_ALWAYS_ASSERT(rocky::tables.has_value() == eos_rp::rocky_use_tables);
-    if (rocky::tables) { check(*rocky::tables); }
+    if (rocky::tables) {
+        compare_hybrid(rocky::tables->mantle, rocky::analytic.mantle);
+        compare_hybrid(rocky::tables->core, rocky::analytic.core);
+        check(*rocky::tables);
+    }
     else { check(rocky::analytic); }
     eos_finalize();
     AMREX_ALWAYS_ASSERT(!rocky::tables);
