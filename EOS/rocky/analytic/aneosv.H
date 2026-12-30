@@ -1,9 +1,11 @@
+#ifndef ROCKY_ANEOSV_H
+#define ROCKY_ANEOSV_H
 // Scalar ANEOSV for the two type-4 material definitions. See license.txt.
-#include "engine.H"
+
 
 namespace rocky {
 
-Result Engine::aneosv(Real rho, Real temp)
+inline Result Engine::aneosv(Real rho, Real temp)
 {
     int index = 1;
     int loc = state.anes.locsv[0];
@@ -53,3 +55,4 @@ Result Engine::aneosv(Real rho, Real temp)
     return q;
 }
 }
+#endif

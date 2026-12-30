@@ -1,8 +1,8 @@
-#include "engine.H"
-
+#ifndef ROCKY_EVALUATE_H
+#define ROCKY_EVALUATE_H
 namespace rocky {
 
-Engine::Engine(Material id) : material(id)
+inline Engine::Engine(Material id) : material(id)
 {
     if (id != Material::forsterite && id != Material::Fe85Si15) {
         throw std::invalid_argument("unknown rocky material");
@@ -11,7 +11,7 @@ Engine::Engine(Material id) : material(id)
     aneos2(&mode, &count, &requested);
 }
 
-Result Engine::evaluate(Real rho, Real temperature)
+inline Result Engine::evaluate(Real rho, Real temperature)
 {
     if (!(rho > 0 && temperature > 0 && std::isfinite(rho) && std::isfinite(temperature))) {
         throw std::invalid_argument("rocky requires positive, finite density and temperature");
@@ -26,12 +26,5 @@ Result Engine::evaluate(Real rho, Real temperature)
     return q;
 }
 
-Analytic::Analytic(Material id) : engine(std::make_unique<Engine>(id)) {}
-Analytic::~Analytic() = default;
-
-Result Analytic::evaluate(Real rho, Real temperature)
-{
-    return engine->evaluate(rho, temperature);
 }
-
-}
+#endif

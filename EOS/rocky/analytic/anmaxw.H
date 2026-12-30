@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANMAXW_H
+#define ROCKY_ANMAXW_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::anmaxw(Real *t, Real *rl, Real *rv, int *l, int *mat, int *ierr)
+
+namespace rocky {
+inline void Engine::anmaxw(Real *t, Real *rl, Real *rv, int *l, int *mat, int *ierr)
 {
     constexpr Real constant_3 = 1.5;
     Real d_tmp1{}, d_tmp2{};
@@ -218,3 +219,4 @@ L300:
     return;
 }
 } // namespace rocky
+#endif

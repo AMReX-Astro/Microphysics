@@ -1,7 +1,8 @@
 // M-ANEOS mechanical port. See license.txt and README.md.
 #ifndef ROCKY_ENGINE_H
 #define ROCKY_ENGINE_H
-#include "rocky.H"
+#include "rocky_types.H"
+#include "special_functions.H"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -93,8 +94,6 @@ struct Engine {
     void aneos2(int *igk, int *num, int *izetl);
     Result aneosv(Real rho, Real temp);
     void aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Real *dpdt, Real *dpdr, int *l);
-    void andeby(Real *theta, Real *tk, Real *d__, Real *d2, Real *ds);
-    void anei3(Real *arg, Real *exparg, Real *ans);
     void anelsm(Real *t, Real *rho, Real *rl, Real *rs, int *l, int *ierr);
     void ane2ph(Real *t, Real *r__, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
                 Real *dpdr, int *loc, int *kpa);
@@ -108,4 +107,17 @@ struct Engine {
     void anphtr(Real *c__, Real *tgam);
 };
 } // namespace rocky
+
+#include "ane2ph.H"
+#include "anelsm.H"
+#include "aneos1.H"
+#include "aneos2.H"
+#include "aneosv.H"
+#include "anion2.H"
+#include "anmaxw.H"
+#include "anndpr.H"
+#include "anphas.H"
+#include "anphtr.H"
+#include "materials.H"
+#include "evaluate.H"
 #endif

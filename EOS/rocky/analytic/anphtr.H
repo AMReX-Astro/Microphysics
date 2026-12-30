@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANPHTR_H
+#define ROCKY_ANPHTR_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::anphtr(Real *c, Real *tgam)
+
+namespace rocky {
+inline void Engine::anphtr(Real *c, Real *tgam)
 {
     constexpr Real constant_5 = .33333333333333331;
     Real d_tmp1{}, d_tmp2{};
@@ -76,7 +77,7 @@ L70:
     c37 = c[37 - 1] - c[34 - 1] + c34 - (c[35 - 1] - c35) * 1.5 - (c[36 - 1] - c36) * 3.;
     s1 = c[33 - 1] / s7;
     s2 = exp(-s1);
-    anei3(&s1, &s2, &s4);
+    s4 = exponential_integral_e3(s1, s2);
     d_tmp1 = s7;
     c8 = (c[32 - 1] * 3. * s4 * (d_tmp1 * d_tmp1) + c34 / eta1 + c35 * 1.5 * s7 / eta1 + c36 * 3. / s7 -
           c37) /
@@ -132,7 +133,7 @@ L150:
     c38 = c[32 - 1] * (d_tmp1 * d_tmp1) * eta2 * s2 - ptr - (c39 + c40 * s1) * s1;
     en2 = c8 + ptr * (eta2 - eta1) / (c[19 - 1] * eta1 * eta2);
     s4 = c[33 - 1] / s1;
-    anei3(&s4, &s2, &s5);
+    s5 = exponential_integral_e3(s4, s2);
     d_tmp1 = s1;
     c9 = en2 - (c[32 - 1] * 3. * s5 * (d_tmp1 * d_tmp1) + c38 / eta2 + (c39 * 1.5 / s1 + c40 * 3.) / s1) /
                    c[19 - 1];
@@ -171,3 +172,4 @@ L175:
     return;
 }
 } // namespace rocky
+#endif

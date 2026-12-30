@@ -1,6 +1,6 @@
 # Rocky analytic reference
 
-This directory implements the type 4 paths used by two planetary materials.
+This header-only directory implements the type 4 paths used by two planetary materials.
 It builds independently of the production EOS dispatch. It has no Fortran
 runtime dependency, input parser, general material support or table file
 dependency.
@@ -11,7 +11,7 @@ Construction builds phase boundaries. Calls reuse mutable scratch storage.
 ```cpp
 rocky::Analytic mantle(rocky::Material::forsterite);
 auto state = mantle.evaluate(rho, T);
-auto f = state.helmholtz_free_energy(T);
+auto energy = mantle.helmholtz_free_energy(rho, T);
 ```
 
 Use density in g/cm³ and temperature in K. The public interface converts
@@ -34,10 +34,10 @@ the original ionization and coexistence prescriptions.
 
 The translation used f2c as an intermediate step. Routine names, labels
 and coefficient indices are retained for comparison. The C++ engine owns
-the original COMMON data. materials.cpp supplies the input coefficients,
-aneos2.cpp initializes the model, and aneosv.cpp performs scalar phase
-selection. Follow aneos1.cpp for the single-phase calculation, anion2.cpp
-for ionization and ane2ph.cpp for coexistence. Diagnostic output and
+the original COMMON data. materials.H supplies the input coefficients,
+aneos2.H initializes the model, and aneosv.H performs scalar phase
+selection. Follow aneos1.H for the single-phase calculation, anion2.H
+for ionization and ane2ph.H for coexistence. Diagnostic output and
 unrelated models are omitted.
 
 ## Regression

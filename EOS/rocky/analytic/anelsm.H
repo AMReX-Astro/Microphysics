@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANELSM_H
+#define ROCKY_ANELSM_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::anelsm(Real *t, Real *rho, Real *rl, Real *rs, int *l, int *ierr)
+
+namespace rocky {
+inline void Engine::anelsm(Real *t, Real *rho, Real *rl, Real *rs, int *l, int *ierr)
 {
 
     Real d_tmp1{}, d_tmp2{};
@@ -195,3 +196,4 @@ L290:
     return;
 }
 } // namespace rocky
+#endif

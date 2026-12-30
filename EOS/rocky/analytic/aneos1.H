@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANEOS1_H
+#define ROCKY_ANEOS1_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Real *dpdt, Real *dpdr,
+
+namespace rocky {
+inline void Engine::aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Real *dpdt, Real *dpdr,
                     int *l)
 {
     constexpr Real constant_3 = .33333333333333331;
@@ -251,7 +252,7 @@ void Engine::aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Rea
             *dpdr = (x7 * x3 * (x3 * 5. + state.anes.ack[*l + 32]) -
                      x6 * (state.anes.ack[*l + 34] * x6 + state.anes.ack[*l + 35] * 2.)) /
                     (rhooo * 3.);
-            anei3(&x8, &x5, &x9);
+            x9 = exponential_integral_e3(x8, x5);
             state.angelx.ec = (state.anes.ack[*l + 31] * 3. * x4 * x9 +
                                (state.anes.ack[*l + 33] + state.anes.ack[*l + 34] * 1.5 * x3 +
                                 state.anes.ack[*l + 35] * 3. * x4) /
@@ -271,7 +272,7 @@ void Engine::aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Rea
             *dpdr = (x7 * x3 * (x3 * 5. + state.anes.ack[*l + 32]) -
                      x6 * (state.anes.ack[*l + 38] * x6 + state.anes.ack[*l + 39] * 2.)) /
                     (rhooo * 3.);
-            anei3(&x8, &x5, &x9);
+            x9 = exponential_integral_e3(x8, x5);
             state.angelx.ec =
                 state.anes.ack[*l + 8] + (state.anes.ack[*l + 31] * 3. * x4 * x9 +
                                           (state.anes.ack[*l + 37] + state.anes.ack[*l + 38] * 1.5 * x3 +
@@ -320,7 +321,7 @@ void Engine::aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Rea
                     ftt * *rho * x3 * 3. * gamp + bb * 2. * ftt * x6 * x6 * x3 * (1. - x3) / 3.;
         } else {
             d_tmp1 = -state.anedis.theta;
-            andeby(&d_tmp1, t, &dfunc, &d2, &ds);
+            debye(d_tmp1 / *t, dfunc, d2, ds);
             state.angelx.pn = fcv * 3. * *rho * ftt * state.anedis.gamma * dfunc +
                               ftt * *rho * x3 * (1. - state.anedis.gamma * 3.);
             state.angelx.en = fcv * 3. * ftt * dfunc - ftt * 1.5 * x3;
@@ -479,3 +480,4 @@ L270:
     return;
 }
 } // namespace rocky
+#endif

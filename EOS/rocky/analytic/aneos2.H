@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANEOS2_H
+#define ROCKY_ANEOS2_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::aneos2(int *igk, int *num, int *izetl)
+
+namespace rocky {
+inline void Engine::aneos2(int *igk, int *num, int *izetl)
 {
     constexpr Real constant_42 = .1;
     constexpr Real constant_44 = 1.5;
@@ -620,7 +621,7 @@ L10:
         d_tmp1 = din[32];
         din[35] = s * (din[32] * 4. + 10. + d_tmp1 * d_tmp1 * .5) - din[2] * 3. * (gamhat * 3. + 1.);
         s1 = exp(-s2);
-        anei3(&s2, &s1, &s);
+        s = exponential_integral_e3(s2, s1);
         din[36] = din[31] * 3. * s + din[33] + din[34] * 1.5 + din[35] * 3.;
     L410:
         for (i = 1; i <= 40; ++i) {
@@ -843,7 +844,7 @@ L10:
         d_tmp1 = din[32];
         din[35] = s * (din[32] * 4. + 10. + d_tmp1 * d_tmp1 * .5) - din[2] * 3. * (gamhat * 3. + 1.);
         s1 = exp(-s2);
-        anei3(&s2, &s1, &s);
+        s = exponential_integral_e3(s2, s1);
         din[36] = din[31] * 3. * s + din[33] + din[34] * 1.5 + din[35] * 3.;
     L550:
         anphtr(din, &tgam);
@@ -1246,3 +1247,4 @@ L2323:
     return;
 }
 } // namespace rocky
+#endif

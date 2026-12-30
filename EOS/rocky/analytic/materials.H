@@ -1,8 +1,9 @@
+#ifndef ROCKY_MATERIALS_H
+#define ROCKY_MATERIALS_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::load_material(Real *ui, Real *z, Real *x)
+
+namespace rocky {
+inline void Engine::load_material(Real *ui, Real *z, Real *x)
 {
     state.anes.bolts = 1.60207e-12;
     // Atomic weight and successive ionization energies for Z=8.
@@ -53,3 +54,4 @@ void Engine::load_material(Real *ui, Real *z, Real *x)
     }
 }
 } // namespace rocky
+#endif

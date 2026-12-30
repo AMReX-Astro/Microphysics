@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANE2PH_H
+#define ROCKY_ANE2PH_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::ane2ph(Real *t, Real *r, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
+
+namespace rocky {
+inline void Engine::ane2ph(Real *t, Real *r, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
                     Real *dpdr, int *loc, int *kpa)
 {
     constexpr Real constant_4 = .33333333333333331;
@@ -163,7 +164,7 @@ L170:
 L180:
     return;
 }
-void Engine::ane2ph_melt(Real *t, Real *rho, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
+inline void Engine::ane2ph_melt(Real *t, Real *rho, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
                          Real *dpdr, int *loc, int *kpa)
 {
 
@@ -254,3 +255,4 @@ void Engine::ane2ph_melt(Real *t, Real *rho, int *mat, Real *p, Real *e, Real *s
     return;
 }
 } // namespace rocky
+#endif

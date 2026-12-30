@@ -520,7 +520,7 @@ to find the density that matches this pressure.
 Rocky reference evaluator
 ==========================
 
-The experimental C++ evaluator in ``EOS/rocky/analytic`` supports
+The experimental header-only C++ evaluator in ``EOS/rocky/analytic`` supports
 forsterite and Fe85Si15 on the CPU in double precision. It is available
 through ``rocky::Analytic`` in ``rocky.H`` for standalone tests only.
 The production ``eos()`` interface and Tillotson implementation are

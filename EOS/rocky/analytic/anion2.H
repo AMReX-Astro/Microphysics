@@ -1,8 +1,9 @@
+#ifndef ROCKY_ANION2_H
+#define ROCKY_ANION2_H
 // M-ANEOS mechanical port. See license.txt and README.md.
-#include "engine.H"
-namespace rocky
-{
-void Engine::anion2()
+
+namespace rocky {
+inline void Engine::anion2()
 {
 
     int i_tmp1{}, i_tmp2{};
@@ -208,3 +209,4 @@ L380:
     return;
 }
 } // namespace rocky
+#endif

@@ -1,35 +1,33 @@
 #ifndef ROCKY_ANALYTIC_H
 #define ROCKY_ANALYTIC_H
 
-#include <AMReX_REAL.H>
+#include "engine.H"
+#include <free_energy.H>
 #include <memory>
 
 namespace rocky {
-
-enum class Material { forsterite, Fe85Si15 };
-
-// CGS, with temperature derivatives per kelvin. Phase numbers follow ANEOSV.
-// 2 = condensed material and vapor, 4 = solid, 5 = melting, 6 = fluid.
-struct Result {
-    amrex::Real p, e, s, cv, dpdT, dpdr, cs;
-    int phase;
-
-    [[nodiscard]] amrex::Real helmholtz_free_energy(amrex::Real temperature) const
-    {
-        return e - temperature * s;
-    }
-};
-
-struct Engine;
 
 // Host reference evaluator. Each instance owns its phase tables and scratch
 // storage. Reuse it across calls, with one instance per concurrent worker.
 class Analytic {
 public:
-    explicit Analytic(Material material);
-    ~Analytic();
+    explicit Analytic(Material material) : engine(std::make_unique<Engine>(material)) {}
 
-    [[nodiscard]] Result evaluate(amrex::Real rho, amrex::Real temperature);
+    [[nodiscard]] Result evaluate(amrex::Real rho, amrex::Real T)
+    {
+        return engine->evaluate(rho, T);
+    }
+
+    // At fixed composition, dF = p/rho^2 drho - s dT. These are the
+    // model's thermodynamic derivatives, which can be checked against
+    // finite differences of F away from phase boundaries.
+    [[nodiscard]] free_energy_t helmholtz_free_energy(amrex::Real rho, amrex::Real T)
+    {
+        const auto q = evaluate(rho, T);
+        const auto rho2 = rho * rho;
+        return {q.helmholtz_free_energy(T), q.p / rho2, -q.s,
+                (q.dpdr - 2 * q.p / rho) / rho2, q.dpdT / rho2, -q.cv / T};
+    }
 
 private:
     std::unique_ptr<Engine> engine;
