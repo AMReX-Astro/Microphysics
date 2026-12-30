@@ -1,4 +1,5 @@
 CEXE_sources += main.cpp
 CEXE_headers += hugoniot.H
+CEXE_headers += release.H
 CEXE_headers += stability.H
 CEXE_headers += test_free_energy.H

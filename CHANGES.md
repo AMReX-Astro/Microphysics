@@ -10,6 +10,8 @@
 
   * eos
 
+    * check isentropic expansion from four rocky shock states through phase coexistence (#2172)
+
     * build rocky table initialization in applications using Make.Microphysics_extern (#2172)
 
     * reduce rocky GPU stack usage by reusing phase boundary data during the volume solve (#2172)

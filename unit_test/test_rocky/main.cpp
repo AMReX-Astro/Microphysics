@@ -1,6 +1,7 @@
 #include <rocky.H>
 #include <tabulated.H>
 #include "hugoniot.H"
+#include "release.H"
 #include "stability.H"
 #include "test_free_energy.H"
 #include <algorithm>
@@ -577,6 +578,7 @@ int main(int argc, char** argv)
     std::mt19937_64 rng(2172);
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
         if (!check_table(id)) { return 1; }
+        if (audit && !release::check_paths(id)) { return 1; }
         if (audit && !stability::check_off_grid(id, rng)) { return 1; }
         if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
             return 1;

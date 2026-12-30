@@ -214,6 +214,22 @@ fractional differences in the equilibrium model are
 These differences do not propagate measurement uncertainties or
 constrain the low-pressure vapor or the release adiabat.
 
+## Isentropic release
+
+The standalone `--audit` checks release from principal Hugoniot states at
+200 and 500 GPa for forsterite and 220 and 500 GPa for Fe85Si15. It
+verifies the initial shock jump, then solves for constant entropy by
+temperature bisection over four decades of decreasing density. The weaker
+shocks sample melting on release. All four paths reach condensed–vapor
+coexistence. Across the entropy jump at a triple point the test uses the
+lever rule for energy and zero adiabatic stiffness.
+
+The trapezoidal integrals of pressure over specific volume and squared
+sound speed over density must reproduce the energy and pressure drops to
+relative tolerances of 1e-4 and 1e-3, respectively. These are numerical
+consistency checks. They do not establish agreement with measured vapor
+fractions or release temperatures.
+
 ## MIT license notices
 
 The following terms apply to the M-ANEOS code and the Fe85Si15 material
