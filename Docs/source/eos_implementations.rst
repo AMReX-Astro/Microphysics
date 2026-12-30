@@ -36,7 +36,7 @@ network inputs.
 ``gamma_law``
 =============
 
-.. index:: eos.eos_gamma, eos.assume_neutral
+.. index:: eos.eos_gamma, eos.eos_assume_neutral
 
 ``gamma_law`` represents a gamma law gas, with
 equation of state:
@@ -51,18 +51,39 @@ assumed to be ideal, with the pressure given by
 
 where :math:`k` is Boltzmann’s constant and :math:`\mu` is the mean molecular
 weight, calculated from the composition, :math:`X_k`. This EOS assumes
-the gas is either completely neutral (``eos.assume_neutral = 1``),
+the gas is either completely neutral (``eos.eos_assume_neutral = 1``),
 giving:
 
 .. math:: \mu^{-1} = \sum_k \frac{X_k}{A_k}
 
-or completely ionized (``eos.assume_neutral = 0``), giving:
+or completely ionized (``eos.eos_assume_neutral = 0``), giving:
 
 .. math:: \mu^{-1} = \sum_k \left ( 1 + Z_k \right ) \frac{X_k}{A_k}
 
-The entropy comes from the Sackur-Tetrode equation. Because of the
-complex way that composition enters into the entropy, the entropy
-formulation here is only correct for a :math:`\gamma = 5/3` gas.
+At fixed composition define :math:`R=k/(\mu m_u)` and
+:math:`c_v=R/(\gamma-1)`, with finite :math:`\gamma>1`. The specific
+Helmholtz free energy is :math:`f=c_v T-Ts`, where
+
+.. math::
+
+   s(\rho,T) = s_{\rm ST}(\rho,T_{\rm ref})
+               + c_v \ln(T/T_{\rm ref}).
+
+Here :math:`s_{\rm ST}` is the Sackur–Tetrode entropy of a single
+effective species of mass :math:`\mu m_u`. This convention omits
+species mixing and internal partition functions. For :math:`\gamma=5/3`
+it recovers the original monatomic expression at every temperature.
+
+.. index:: eos.eos_entropy_reference_temp
+
+For other values of :math:`\gamma`, the finite positive parameter
+``eos.eos_entropy_reference_temp`` (default 1 K) sets the entropy
+reference. Changing it shifts entropy and Gibbs free energy while
+preserving pressure, energy, heat capacities and sound speed. Use the
+same reference when exchanging entropy or Gibbs inputs. The EOS accepts
+signed entropy. A negative value alone does not imply instability.
+For a monatomic gas, negative Sackur–Tetrode entropy indicates that
+the classical dilute gas approximation has broken down.
 
 
 ``helmholtz``

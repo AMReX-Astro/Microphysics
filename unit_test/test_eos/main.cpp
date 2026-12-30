@@ -10,6 +10,10 @@
 using namespace amrex;
 
 #include <test_eos.H>
+#include <test_free_energy.H>
+#ifdef TEST_GAMMA_LAW
+#include <test_gamma_law.H>
+#endif
 #include <AMReX_buildInfo.H>
 
 #include <network.H>
@@ -26,6 +30,7 @@ int main (int argc, char* argv[])
 {
     amrex::Initialize(argc, argv);
 
+    test_free_energy::check();
     main_main();
 
     amrex::Finalize();
@@ -95,6 +100,9 @@ void main_main ()
     init_unit_test();
 
     eos_init(small_temp, small_dens);
+#ifdef TEST_GAMMA_LAW
+    check_gamma_law();
+#endif
 
     // for C++
     plot_t vars;
@@ -157,7 +165,7 @@ void main_main ()
         AMREX_ALWAYS_ASSERT(state_check.converged);
 
         // A fallback evaluation of rho,T must clear the previous success.
-        state_check.s = -1.0_rt;
+        state_check.h = -1.0_rt;
         eos(eos_input_sh, state_check);
         AMREX_ALWAYS_ASSERT(!state_check.converged);
     }
@@ -171,6 +179,10 @@ void main_main ()
             amrex::Abort(names[n] + " exceeded unit_test.inversion_tol");
         }
     };
+    if (is_input_valid(eos_input_ps)) {
+        check_error(vars.ierr_rho_eos_ps);
+        check_error(vars.ierr_T_eos_ps);
+    }
     if (is_input_valid(eos_input_tg)) {
         check_error(vars.ierr_rho_eos_tg);
     }

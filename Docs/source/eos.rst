@@ -80,7 +80,7 @@ Gibbs and entropy inversions
 -----------------------------
 
 Check ``is_input_valid(mode)`` for the selected EOS.  Helmholtz and the
-monatomic gamma-law EOS (:math:`\gamma = 5/3`) support both modes.
+gamma-law EOS (:math:`\gamma > 1`) support both modes.
 The Potekhin--Chabrier EOS supports ``eos_input_tg`` only.
 
 At fixed composition, the specific Gibbs free energy is
@@ -95,7 +95,8 @@ On an isentrope, the same integral is a difference in :math:`h`.
   compute ``g``.
 * For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
   both ``rho`` and ``T``.  This mode works with ``eos_t`` or ``eos_extra_t``
-  directly.  The usual entropy and enthalpy floors apply.
+  directly.  The EOS sets the valid entropy and enthalpy ranges.
+  The gamma-law EOS accepts zero and negative entropy.
 
 To inspect convergence, define an application state with a
 ``bool converged`` member.  The ``has_converged`` concept detects it at
@@ -244,3 +245,76 @@ rest of Microphysics.
 * ``actual_eos()`` : this is the main evaluation routine.  It should
   accept an :cpp-source:`eos_input_t` specifying the thermodynamic inputs and a
   struct (like :cpp-source:`eos_t`) that stores the thermodynamic quantities.
+
+Fixed-composition Helmholtz models
+==================================
+
+For a differentiable model, store composition and parameters in the model
+and implement one device-callable member function.
+
+.. code:: c++
+
+   template <typename Number>
+   AMREX_GPU_HOST_DEVICE
+   Number specific_free_energy (const Number& rho, const Number& T) const;
+
+Return the specific Helmholtz free energy in erg/g for density in
+g/cm³ and temperature in K. Use the input scalar type for intermediate
+values and return by value. See ``EOS/gamma_law/model.H`` for an example
+using ``admath::log``.
+
+Include ``free_energy_autodiff.H`` and call
+``free_energy::evaluate(model, rho, T)`` to obtain the value, gradient
+and Hessian in one pass. A model with specialized derivatives can
+instead return a ``free_energy_t`` for two ``amrex::Real`` inputs.
+Derivatives are with respect to density and temperature at fixed
+composition, even if the model uses logarithmic coordinates internally.
+
+Use ``free_energy::thermodynamics(a, rho, T, state)`` to evaluate the
+thermal fields from the resulting potential. After selecting the physical
+branch, call ``free_energy::finalize(state)`` with the same density and
+temperature in the state. This computes the sound speed without dividing
+by the isothermal stiffness, which vanishes on a coexistence tie line.
+Composition derivatives and inversion remain separate.
+
+Tabulating a model
+------------------
+
+For a fixed composition, include ``free_energy_autodiff.H`` and supply
+the inclusive bounds and node counts in density and temperature.
+
+.. code:: c++
+
+   const free_energy::grid bounds{1.e2, 1.e6, 1.e5, 1.e9, 129, 257};
+   const auto tab = free_energy::make_table(bounds, model);
+   free_energy::sample result{};
+   if (!tab.view().lookup(rho, T, result)) {
+       result.energy = free_energy::evaluate(model, rho, T);
+   }
+   free_energy::thermodynamics(result.energy, rho, T, state);
+
+Build once on the host and retain the table while using its view.
+The view points to host memory. Use a separate table whenever the
+composition or model parameters change. The standard gamma-law EOS
+continues to evaluate the potential directly.
+
+The grid is uniform in log density and log temperature with at least
+five nodes per axis. A tensor product of quintic Hermite polynomials
+matches the value, gradient and Hessian at nodes. Five-point differences
+of the Hessian supply the three higher mixed derivatives. Interpolated
+cells share derivatives through second order. Transitions to direct
+evaluation can have small interpolation mismatches.
+
+For models with phase information, the ``free_energy::table`` constructor
+accepts a function of temperature returning a callable that maps density
+to a ``free_energy::sample``. Set its integer phase and mark tie lines
+with ``flat = true``. Lookup declines stencils with mixed phase labels,
+flat states, nonpositive heat capacity or nonpositive isothermal stiffness.
+It also checks stability at the requested point and declines extrapolation.
+
+At construction, four interior points per candidate cell are checked
+against the model. The optional third argument (default :math:`10^{-4}`)
+controls the scaled error threshold on the potential and derivatives.
+This sampling cannot guarantee a uniform error bound or detect every
+unresolved phase boundary. Check the resolution against independent
+states before using a table in an application.

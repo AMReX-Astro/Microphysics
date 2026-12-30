@@ -159,7 +159,8 @@ void eos_test_C(const Box& bx,
 
       // some EOSes don't have physically valid treatments
       // of entropy throughout the entire rho-T plane
-      if ( ! is_input_valid(eos_input_ps) || eos_state.s <= 0.0) {
+      const bool valid_s = eos_state.s >= EOSData::mins && eos_state.s <= EOSData::maxs;
+      if (!is_input_valid(eos_input_ps) || !valid_s) {
           sp(i, j, k, vars.ierr_T_eos_ps) = 0.0;
           sp(i, j, k, vars.ierr_rho_eos_ps) = 0.0;
       } else {
@@ -219,7 +220,7 @@ void eos_test_C(const Box& bx,
               std::abs(eos_state.rho / dens_zone - 1.0_rt) : 1.0_rt;
       }
 
-      if (is_input_valid(eos_input_sh) && eos_state_reference.s > 0.0_rt) {
+      if (is_input_valid(eos_input_sh) && valid_s) {
           eos_state = eos_state_reference;
           eos_state.rho = 0.9_rt * dens_zone;
           eos_state.T = 1.1_rt * temp_zone;
