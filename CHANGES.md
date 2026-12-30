@@ -10,6 +10,8 @@
 
   * eos
 
+    * prevent underflow in rocky mixture pressure derivatives at dilute partial densities (#2172)
+
     * use parameter getters and explicit device storage for rocky material data and tables (#2172, #2173)
 
     * enforce saturation pressure bounds in cold rocky mixtures and check pressure residuals during inversion (#2172)

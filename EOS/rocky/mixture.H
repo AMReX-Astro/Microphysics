@@ -30,8 +30,10 @@ struct mixture {
         const Real D = y*A+x*B;
         // Eliminate the volume response from the Hessian.
         // These expressions remain regular with one flat phase.
-        const Real k = A*B/D;
-        const Real pt = (x*B*a.dpdT+y*A*b.dpdT)/D;
+        // In dilute vapor A*B and B*dpdT can underflow even when
+        // each stiffness and its normalized weight are well resolved.
+        const Real k = A < B ? (A/D)*B : (B/D)*A;
+        const Real pt = ((x*B)/D)*a.dpdT + ((y*A)/D)*b.dpdT;
         const Real delta = a.dpdT-b.dpdT;
         const Real cv = x*a.cv+y*b.cv+T*x*y*delta*delta/D;
         const Real f = x*fa.energy.f+y*fb.energy.f;

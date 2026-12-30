@@ -165,6 +165,28 @@ template <typename Backend>
 void check_mixtures(const Backend& mantle, const Backend& core)
 {
     const auto& data = rocky::model_data_view();
+    // A trace rock subsystem can have a partial density far below
+    // the bulk density floor. Check the internal solver directly.
+    {
+        constexpr Real rho = 1.e-114;
+        constexpr Real T = 2000;
+        const auto z = rocky::mixture<rocky::Hybrid::View>{
+            0.5, 0.5, data.models.mantle, data.models.core}.evaluate(rho, T);
+        const auto a = mantle.evaluate(z.mantle_rho, T);
+        const auto b = core.evaluate(z.core_rho, T);
+        // Differentiate the additive specific volume at fixed composition.
+        const Real ra = rho/z.mantle_rho;
+        const Real rb = rho/z.core_rho;
+        const Real wa = 0.5*ra*ra/a.dpdr;
+        const Real wb = 0.5*rb*rb/b.dpdr;
+        const Real dpdr = 1/(wa+wb);
+        const Real dpdT = (wa*a.dpdT+wb*b.dpdT)*dpdr;
+        const auto q = rocky::equilibrium_result(z, rho, T);
+        AMREX_ALWAYS_ASSERT(!z.flat && q.cs > 0);
+        AMREX_ALWAYS_ASSERT(std::abs(q.dpdr/dpdr-1) < 1.e-12);
+        AMREX_ALWAYS_ASSERT(std::abs(q.dpdT/dpdT-1) < 1.e-12);
+    }
+
     Real worst = 0;
     int count = 0;
     for (const Real x : {1.e-14, 0.1, 0.5, 0.9, 1-1.e-14}) {
