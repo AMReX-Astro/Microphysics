@@ -104,6 +104,19 @@ struct mixture {
             const auto fb = core.helmholtz_free_energy(s);
             const auto a = equilibrium_result(fa, r, T);
             const auto b = equilibrium_result(fb, s, T);
+            // At low T the difference between saturation pressures can
+            // be much smaller than roundoff in a condensed pressure.
+            // A dense phase cannot equilibrate below its vapor pressure.
+            if (fa.phase == Phase::condensed_vapor && a.p < core.dense_pressure_floor(s)) {
+                lo = u;
+                u = (lo+hi)/2;
+                continue;
+            }
+            if (fb.phase == Phase::condensed_vapor && b.p < mantle.dense_pressure_floor(r)) {
+                hi = u;
+                u = (lo+hi)/2;
+                continue;
+            }
             const Real residual = a.p-b.p;
             const Real A = r*r*a.dpdr;
             const Real B = s*s*b.dpdr;

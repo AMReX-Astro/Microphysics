@@ -126,6 +126,12 @@ public:
         isotherm_t row;
         electronic_view view;
 
+        AMREX_GPU_HOST_DEVICE
+        Real dense_pressure_floor(Real rho) const
+        {
+            return row.dense_pressure_floor(rho);
+        }
+
         // Keep the full phase calculation out of each volume iteration call site.
         AMREX_GPU_HOST_DEVICE AMREX_NO_INLINE
         phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const

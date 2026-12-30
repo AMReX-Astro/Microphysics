@@ -381,7 +381,13 @@ pressure. For mantle mass fraction :math:`x`, specific volume
 Stationarity gives equal pressures. A bracketed solve determines the
 density ratio. At each temperature the solver computes the phase
 boundaries and their thermal response once per material and reuses them
-throughout the volume solve. The derivatives account for how the two
+throughout the volume solve. When one material coexists with its vapor,
+its saturation pressure must be high enough to keep the other material
+on the proposed condensed branch. The solver checks this condition
+explicitly because roundoff in the pressure of a dense phase can exceed
+both saturation pressures in cold cells.
+
+The derivatives account for how the two
 materials redistribute volume as the state changes. The model omits
 chemical reactions and entropy of mixing.
 In mixed cells the two tracers provide one independent composition
@@ -395,6 +401,11 @@ The ``eos()`` interface accepts ``eos_input_rt``, ``eos_input_re`` and
 these bounds. The usual Microphysics input bounds apply first. At
 fixed density, a bracketed Newton iteration uses the supplied temperature
 as a guess and ``eos.eos_ttol`` as the relative temperature tolerance.
+For ``eos_input_rp``, the solver also checks the relative pressure
+residual. This prevents a small Newton step on a stiff branch from
+ending the search prematurely. Once the temperature bracket spans
+only a few floating-point increments, the local pressure derivative
+sets the achievable pressure resolution.
 A target outside the attainable energy or pressure interval returns the
 state at the corresponding temperature bound. Check the returned energy
 before using it to update conserved quantities.

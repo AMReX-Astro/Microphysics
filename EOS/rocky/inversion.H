@@ -45,10 +45,18 @@ AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eo
         // A very large cv during melting can hide an order-unity
         // energy residual behind a tiny Newton temperature step.
         Real scale = t*slope;
-        if (!pressure && q.state.flat) {
+        if (pressure) {
+            // A stiff branch can give a tiny Newton step even when the
+            // pressure target lies far away on a vapor branch.
+            scale = std::min(scale, std::abs(target));
+        } else if (q.state.flat) {
             scale = std::min(scale, std::abs(a.f) + std::abs(t*a.dfdT));
         }
         if (std::abs(residual) <= tolerance*scale) { return q; }
+        // Once the bracket spans only a few representable temperatures,
+        // pressure resolution is limited by the local slope.
+        if (pressure && hi-lo <= 8*std::numeric_limits<Real>::epsilon()*t &&
+            std::abs(residual) <= tolerance*t*slope) { return q; }
         if (residual > 0) {
             if (t == Tmin) { return q; }
             hi = t;

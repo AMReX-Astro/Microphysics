@@ -47,6 +47,11 @@ class Isotherm
         }
     }
 
+    [[nodiscard]] Real dense_pressure_floor(Real rho) const
+    {
+        return equilibrium ? equilibrium->dense_pressure_floor(rho) : 0;
+    }
+
     [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const
     {
         return evaluate_terms(rho, terms, [](const isotherm_t& row, Real r) {

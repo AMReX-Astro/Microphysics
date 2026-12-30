@@ -193,6 +193,25 @@ void check_mixtures(const Backend& mantle, const Backend& core)
             }
         }
     }
+    // Both components are too abundant to be entirely vapor. The
+    // component with higher saturation pressure sets the common pressure.
+    for (Real t : {674., 680., 690., 700.}) {
+        const auto q = mixed(3.4687326110301941, t, 0.84635697928660547);
+        const auto psat = std::max(mantle.evaluate(1., t).p, core.evaluate(1., t).p);
+        AMREX_ALWAYS_ASSERT(std::abs(q.p/psat - 1) < 1.e-9);
+    }
+
+    // A Newton step on a stiff branch can be tiny while the target
+    // pressure is still far away on the vapor coexistence curve.
+    const auto vapor = mixed(3.2576495854805398, 1724.9590014101746, 0.88557790867833974);
+    for (Real guess : {300., 2500., 10000.}) {
+        auto q = vapor;
+        q.T = guess;
+        eos(eos_input_rp, q);
+        AMREX_ALWAYS_ASSERT(std::abs(q.T/vapor.T - 1) < 2.e-8);
+        AMREX_ALWAYS_ASSERT(std::abs(q.p/vapor.p - 1) < 2.e-8);
+    }
+
     // Advection without a species floor can leave a nonzero trace
     // whose mass fraction is much smaller than the vapor density ratio.
     for (int trace : {rocky::mantle_index, rocky::core_index}) {
