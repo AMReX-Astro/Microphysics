@@ -49,7 +49,7 @@ the classical crossover at low temperature and a continuation into
 dilute gas for each material. These are modeling choices.
 Numerical stability and derivative consistency alone do not establish
 their experimental accuracy. Evaluation throws on unstable equilibrium
-states. The test grid spans 250 to 30000 K and 1e-6 to 15 g/cm³.
+states. The test grid spans 250 to 45000 K and 1e-6 to 15 g/cm³.
 
 ### Cold condensed matter
 
@@ -141,6 +141,38 @@ epsilon. The critical-point test starts at the first upstream saturation
 knot and solves for a stationary zero of the fluid pressure derivative
 before comparing with the stored limits. Run `./main3d.gnu.ex --audit` for an 800 × 500 grid
 per material.
+
+## Principal shock Hugoniot
+
+From `unit_test/test_rocky`, pipe shock pressures in GPa into the
+standalone test. For example, run
+`echo '260 500 950' | ./main3d.gnu.ex --hugoniot forsterite`.
+The other material name is `Fe85Si15`. Starting at the deck density
+and 298 K, the diagnostic solves for density at each trial temperature
+and then bisects in temperature to satisfy the energy jump
+
+    e - e0 = (p + p0) (1/rho0 - 1/rho) / 2.
+
+Both residuals must be below 1e-10 relative to the target pressure
+and shock work, respectively, with positive entropy production.
+Unresolved states give NaNs and a nonzero exit status. The search
+ends at 15 g/cm³ and 45000 K.
+
+For comparison at the reported central pressures, the mean absolute
+fractional differences in the equilibrium model are
+
+* 2.29% for 41 forsterite densities and 5.23% for 11 temperatures.
+  Use columns 11 and 9 of `Root-2018-ForsteriteHugoniotData-03Nov2017.txt`
+  and columns 1 and 3 of `Root-2018-Davies-2019-Forsterite_PT_hugDat.csv`
+  in the [Stewart data directory](https://github.com/ststewart/aneos-forsterite-2019/tree/24a19e22b413fa2fe488d9197ff696cfa8ac6aa2/data).
+  The largest temperature difference is 12.32% at 955.76 GPa.
+  These data informed model development, so this is a check on the fit.
+* 1.01% for 11 densities from [Table 1 of the Fe–8.6 wt% Si shock study](https://doi.org/10.1029/2019JB017983).
+  This is an approximate comparison because the starting densities
+  and silicon abundance differ from those of the model.
+
+These differences do not propagate measurement uncertainties or
+constrain the low-pressure vapor or the release adiabat.
 
 ## MIT license notices
 

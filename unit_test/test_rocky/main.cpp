@@ -1,4 +1,5 @@
 #include <rocky.H>
+#include "hugoniot.H"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -188,7 +189,7 @@ bool check_equilibrium(rocky::Material id, int nr, int nt)
     constexpr Real h = 1.e-5;
     int refined = 0;
     for (int j = 0; j < nt; ++j) {
-        const Real T = 250 * std::pow(120., Real(j) / (nt - 1));
+        const Real T = 250 * std::pow(180., Real(j) / (nt - 1));
         const auto row = model.isotherm(T);
         const auto cooler = model.isotherm(T * (1 - h));
         const auto hotter = model.isotherm(T * (1 + h));
@@ -389,6 +390,17 @@ bool check_boundaries(rocky::Material id)
 
 int main(int argc, char** argv)
 {
+    if (argc == 3 && std::string_view(argv[1]) == "--hugoniot") {
+        const std::string_view material(argv[2]);
+        if (material == "forsterite") { return shock_curve(rocky::Material::forsterite); }
+        if (material == "Fe85Si15") { return shock_curve(rocky::Material::Fe85Si15); }
+        return 1;
+    }
+    const bool audit = argc == 2 && std::string_view(argv[1]) == "--audit";
+    if (argc != 1 && !audit) {
+        std::cerr << "Usage: test_rocky [--audit | --hugoniot forsterite|Fe85Si15]\n";
+        return 1;
+    }
     rocky::Analytic mantle(rocky::Material::forsterite, rocky::Model::upstream);
     rocky::Analytic core(rocky::Material::Fe85Si15, rocky::Model::upstream);
     std::ifstream data("reference.dat");
@@ -419,7 +431,6 @@ int main(int argc, char** argv)
     if (!data.eof() || counts[0] < 8 || counts[1] < 8) { return 1; }
     if (!check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
-    const bool audit = argc == 2 && std::string_view(argv[1]) == "--audit";
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
         if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
             return 1;
