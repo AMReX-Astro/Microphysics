@@ -4,6 +4,8 @@
 
   * runtime parameters
 
+    * reject missing parentheses on parameter and EOS limit getters and setters (#2173)
+
     * use getters and host setters for parameters and EOS limits, and
       publish initialized tables to GPU storage (b1c42b08)
 

@@ -67,11 +67,23 @@ publishes the updated group to the GPU before the setter returns. Keep
 setters outside parallel loops. When a routine takes a writable reference,
 pass a local copy and use the setter to publish the result.
 
+Numeric getters return values. Even a local reference such as
+``const auto& floor = network_rp::small_x();`` keeps the value from that
+call. Call the getter again after a setter to read the new value.
+Store the result of ``std::min`` or ``std::max`` by value, for example
+``auto floor = std::max(EOSData::mindens(), rho);``. A reference to
+the result can dangle when it refers to a temporary getter value.
+
 Read EOS limits with functions such as ``EOSData::mintemp()`` and change them
 with ``EOSData::set_mintemp(value)``. For tables, initialization routines
 populate host storage and publish the finished table once. Accessors such
 as ``nse_table::get()`` return a const reference. Compile-time network arrays
 retain the indexing syntax ``aion[n]`` and are read-only.
+
+Always include parentheses when calling a getter or setter. Runtime
+parameters and EOS limits have deleted overloads so the compiler rejects
+accidental function pointer conversions, including ``if (use_tables)``
+after ``using network_rp::use_tables;``.
 
 The make target ``check_microphysics_access`` runs before compilation.
 It diagnoses qualified parameter names missing parentheses, including

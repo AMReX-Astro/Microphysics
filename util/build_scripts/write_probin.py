@@ -162,6 +162,14 @@ def write_accessors(header, source, nm, fields):
     for out in (header, source):
         out.write(f"\nnamespace {nm}_rp {{\n")
 
+    # A single function can silently decay to a pointer in a condition.
+    # Overloads require a target signature, even after a using declaration.
+    for p in fields:
+        name = p.cpp_var_name
+        qualifier = "" if p.dtype == "string" else "AMREX_GPU_HOST_DEVICE "
+        header.write(f"{qualifier}void {name} (int) = delete;\n"
+                     f"void set_{name} () = delete;\n")
+
     if numeric:
         header.write("namespace detail {\nstruct Values {\n")
         for p in numeric:
