@@ -35,6 +35,20 @@ struct free_energy_t {
     }
 };
 
+// Each homogeneous contribution carries its own gradient and Hessian.
+// The molecular partition function enters the gas and crossover terms.
+struct contributions_t {
+    enum index { cold, lattice, crossover, gas, fusion, electronic, count };
+    free_energy_t term[count]{};
+
+    AMREX_GPU_HOST_DEVICE
+    free_energy_t total() const {
+        free_energy_t sum{};
+        for (const auto& a : term) { sum = sum + a; }
+        return sum;
+    }
+};
+
 namespace free_energy {
 
 // Fixed-composition identities from df = p d(rho)/rho^2 - s dT.

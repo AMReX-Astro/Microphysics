@@ -1,0 +1,2 @@
+CEXE_headers += free_energy_table.H
+CEXE_headers += tabulated.H

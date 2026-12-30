@@ -83,10 +83,12 @@ struct isotherm_t {
 
     // Select the lower convex envelope in specific volume. The saturated
     // vapor coexists with solid below the triple point and liquid above it.
-    phase_energy_t free_energy(Real rho) const
+    phase_energy_t free_energy(Real rho, contributions_t* terms = nullptr) const
     {
         const auto single = [&](Phase phase) -> phase_energy_t {
-            return {single_energy(material, rho, T, Model::equilibrium, phase == Phase::solid), phase};
+            const auto parts = single_terms(material, rho, T, Model::equilibrium, phase == Phase::solid);
+            if (terms) { *terms = parts; }
+            return {parts.total(), phase};
         };
         if (vapor) {
             if (rho <= vapor->low.rho) {

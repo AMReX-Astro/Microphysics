@@ -240,7 +240,7 @@ SOFTWARE.
 ## Local Helmholtz interface
 
 The headers here belong to `rocky::free_energy`. Include
-`free_energy_autodiff.H` to differentiate a model with a templated
+`../free_energy_autodiff.H` to differentiate a model with a templated
 `Number specific_free_energy(const Number& rho, const Number& T) const`
 member. Return the scalar by value. The local `evaluate(model, rho, T)`
 helper computes the gradient and Hessian using nested forward derivatives.
@@ -248,35 +248,4 @@ An explicit model can return `rocky::free_energy_t` from two real inputs.
 The `make_table(grid, model)` helper accepts either form. See
 `unit_test/test_rocky/test_free_energy.H` for both examples.
 
-## Equilibrium tables
-
-Include `tabulated.H` for an optional host table at fixed material.
-The last two grid arguments are the density and temperature node counts.
-
-```cpp
-const rocky::Tabulated mantle(rocky::Material::forsterite,
-                              {0.01, 20, 1000, 30000, 257, 193});
-const auto state = mantle.evaluate(rho, T);
-```
-
-Use at least five nodes per axis. The table interpolates one potential
-in log density and log temperature using biquintic Hermite patches.
-Adjacent patches share nodal derivatives through second order in each
-coordinate. Five-point differences of the Hessian supply the three
-higher mixed derivatives. At construction four interior probes per
-candidate cell check scaled errors against the model (default 1e-4).
-
-Construction reuses the analytic isotherm at each sampling temperature.
-The rocky interpolator rejects detected phase changes, tie lines and
-poorly resolved cells. A miss, including a query outside the grid, calls
-the equilibrium model directly. Use `mantle.view().lookup(rho, T, sample)`
-to check for a hit without invoking the fallback. The view borrows the
-table's host storage. The analytic model remains the reference for phase
-boundaries and inversions. The sampling checks cannot rule out narrow
-features between samples or guarantee continuity at fallback interfaces.
-
-The test compares 9,600 independent queries per material against the
-analytic EOS. It scales pressure errors by density times
-`cs² + T cv`, energy and stiffness errors by `cs² + T cv`, and checks
-relative heat capacity and sound speed errors. Flat states must always
-use the analytic solution in this sample.
+See the [tabular implementation](../tabular/README.md) for equilibrium tables.

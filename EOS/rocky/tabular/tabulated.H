@@ -1,7 +1,7 @@
 #ifndef ROCKY_TABULATED_H
 #define ROCKY_TABULATED_H
 
-#include "rocky.H"
+#include "../analytic/rocky.H"
 #include "free_energy_table.H"
 
 namespace rocky {
@@ -16,8 +16,9 @@ public:
     Tabulated(Material id, free_energy::grid bounds)
         : model(id), data(bounds, [this](Real T) {
             return [row = model.isotherm(T)](Real rho) {
-                const auto s = row.helmholtz_free_energy(rho);
-                return free_energy::sample{s.energy, s.phase, s.flat};
+                contributions_t parts{};
+                const auto s = row.helmholtz_free_energy(rho, &parts);
+                return free_energy::sample{parts, s.phase, s.flat};
             };
         }) {}
 
@@ -28,7 +29,7 @@ public:
     {
         free_energy::sample s{};
         if (view().lookup(rho, T, s)) {
-            return {s.energy, static_cast<Phase>(s.phase)};
+            return {s.parts.total(), static_cast<Phase>(s.phase)};
         }
         return model.isotherm(T).helmholtz_free_energy(rho);
     }

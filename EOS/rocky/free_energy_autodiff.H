@@ -1,7 +1,7 @@
 #ifndef ROCKY_FREE_ENERGY_AUTODIFF_H
 #define ROCKY_FREE_ENERGY_AUTODIFF_H
 
-#include "free_energy_table.H"
+#include "tabular/free_energy_table.H"
 #include <microphysics_autodiff.H>
 #include <type_traits>
 
@@ -41,7 +41,11 @@ template <typename Model>
 table make_table(grid bounds, const Model& model, amrex::Real tolerance = amrex::Real(1.e-4))
 {
     return table(bounds, [&](amrex::Real T) {
-        return [&, T](amrex::Real rho) { return sample{evaluate(model, rho, T)}; };
+        return [&, T](amrex::Real rho) {
+            sample s{};
+            s.parts.term[contributions_t::lattice] = evaluate(model, rho, T);
+            return s;
+        };
     }, tolerance);
 }
 

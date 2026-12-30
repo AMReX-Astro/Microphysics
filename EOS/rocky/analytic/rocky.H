@@ -47,11 +47,12 @@ class Isotherm
         }
     }
 
-    [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho) const
+    [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const
     {
         if (!(rho > 0 && std::isfinite(rho))) {
             throw std::invalid_argument("rocky requires a positive, finite density");
         }
+        if (terms) { *terms = {}; }
         if (!equilibrium) {
             const auto q = reference::evaluate(material, rho, T / driver_kelvin_per_ev);
             const Real f = q.helmholtz_free_energy(T / driver_kelvin_per_ev);
@@ -59,7 +60,14 @@ class Isotherm
                               q.cv / driver_kelvin_per_ev, q.dpdr, q.dpdT / driver_kelvin_per_ev),
                     q.phase, q.dpdr == 0};
         }
-        auto state = equilibrium->free_energy(rho);
+        auto state = equilibrium->free_energy(rho, terms);
+        if (terms && !state.flat) {
+            for (auto& a : terms->term) {
+                a.dfdT /= kelvin_per_ev;
+                a.d2fdrdT /= kelvin_per_ev;
+                a.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;
+            }
+        }
         state.energy.dfdT /= kelvin_per_ev;
         state.energy.d2fdrdT /= kelvin_per_ev;
         state.energy.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;

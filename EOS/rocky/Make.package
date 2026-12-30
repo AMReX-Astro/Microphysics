@@ -3,3 +3,7 @@ CEXE_headers += inversion.H
 CEXE_headers += mixture.H
 include $(EOS_PATH)/analytic/Make.package
 VPATH_LOCATIONS += $(EOS_PATH)/analytic
+CEXE_headers += free_energy.H
+CEXE_headers += free_energy_autodiff.H
+include $(EOS_PATH)/tabular/Make.package
+VPATH_LOCATIONS += $(EOS_PATH)/tabular

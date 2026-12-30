@@ -29,6 +29,16 @@ struct explicit_model {
 
 inline bool check ()
 {
+    // F rounds to the cold offset at every node. Differentiating a
+    // table of totals would lose the thermal signal entirely.
+    const free_energy::table shifted({2, 4, 1, 3, 33, 49}, [](amrex::Real t) {
+        return [t](amrex::Real r) {
+            free_energy::sample s{};
+            s.parts.term[rocky::contributions_t::cold].f = 1.e30;
+            s.parts.term[rocky::contributions_t::lattice] = free_energy::evaluate(scalar_model{}, r, t);
+            return s;
+        };
+    });
     const auto a = free_energy::evaluate(scalar_model{}, 3, 5);
     const auto b = free_energy::evaluate(explicit_model{}, 3, 5);
     auto matches = [](amrex::Real x, amrex::Real y) {
@@ -42,8 +52,15 @@ inline bool check ()
     for (const amrex::Real r : {2., 2.37, 3.19, 4.}) {
         for (const amrex::Real t : {1., 1.47, 2.83, 3.}) {
             if (!tab.view().lookup(r, t, point)) { return false; }
+            free_energy::sample offset{};
+            if (!shifted.view().lookup(r,t,offset)) { return false; }
+            const auto shifted_f = offset.parts.total();
+            const auto unshifted_f = point.parts.total();
+            if (shifted_f.dfdr != unshifted_f.dfdr || shifted_f.dfdT != unshifted_f.dfdT ||
+                shifted_f.d2fdr2 != unshifted_f.d2fdr2 || shifted_f.d2fdrdT != unshifted_f.d2fdrdT ||
+                shifted_f.d2fdT2 != unshifted_f.d2fdT2) { return false; }
             rocky::Result state{};
-            free_energy::thermodynamics(point.energy, r, t, state);
+            free_energy::thermodynamics(point.parts.total(), r, t, state);
             if (!(std::abs(state.p/(2*r*r*r*t-r*t*t)-1) < 1.e-6 &&
                   std::abs(state.cv/(2*t*std::log(r))-1) < 1.e-5 &&
                   std::abs(state.dpdr/(6*r*r*t-t*t)-1) < 1.e-5 &&

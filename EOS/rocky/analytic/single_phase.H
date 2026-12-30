@@ -45,43 +45,33 @@ inline free_energy_t quantum_weight(const lattice_t& lat, Real rho, Real T)
             -g * dd / (rho * T), (dd - d) / (T * T)};
 }
 
-inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
+inline contributions_t nuclear_terms(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
+    using C = contributions_t;
+    contributions_t terms{};
+    auto& a = terms.term;
     const bool reference = model == Model::upstream;
     const auto mol = dissociation(m, rho, T, reference);
-    // ROCKY_PHYSICS_CHANGE ANEOS1 — in the dilute limit the lattice
-    // contribution must disappear. The Fe85Si15 fit alone would retain
-    // cv = 3 * heat_factor * R. Forsterite also needs dissociation.
-    const auto vapor = [&]() {
-        auto gas = ideal_gas(m, rho, T, mol);
-        gas.f += m.cohesive_energy;
-        return gas;
-    };
-    if (!reference && rho <= m.gas_density) {
-        return vapor();
+    // ROCKY_PHYSICS_CHANGE ANEOS1 — the lattice must disappear in
+    // dilute vapor. Keep the cohesive offset out of the gas derivatives.
+    if (rho <= (reference ? m.dilute_limit : m.gas_density)) {
+        a[C::cold].f = m.cohesive_energy;
+        a[C::gas] = ideal_gas(m, rho, T, mol);
+        if (reference && !solid) { a[C::fusion] = fusion(m, rho, T); }
+        return terms;
     }
     const auto lat = lattice(m, rho);
     const Real ratio = std::pow(rho, 1.0 / 3) / lat.theta;
     const Real psi = m.thermal_scale * T * (ratio * ratio) * mol.Z;
-    free_energy_t energy{};
-    // ROCKY_PHYSICS_CHANGE ANEOS1 — avoid switching abruptly to an ideal
-    // gas at a fixed value of psi. The original branches need not agree in
-    // value or slope, particularly when the lattice heat factor exceeds one.
-    if (reference && rho <= m.dilute_limit) {
-        energy = vapor();
+    a[C::cold] = cold_energy(m, rho, reference);
+    if (reference && psi > 1.e5 && T >= lat.theta * 1.e-5) {
+        a[C::gas] = ideal_gas(m, rho, T, mol);
     } else {
-        energy = cold_energy(m, rho, reference);
-        if (reference && psi > 1.e5 && T >= lat.theta * 1.e-5) {
-            energy = energy + ideal_gas(m, rho, T, mol);
-        } else {
-            const auto transition = crossover(m, rho, T, lat, mol, psi);
-            energy = energy + vibrations(m, rho, T, lat, reference);
-            energy = energy + (reference ? transition : quantum_weight(lat, rho, T) * transition);
-        }
+        a[C::lattice] = vibrations(m, rho, T, lat, reference);
+        const auto transition = crossover(m, rho, T, lat, mol, psi);
+        a[C::crossover] = reference ? transition : quantum_weight(lat, rho, T) * transition;
     }
-    if (!solid) {
-        energy = energy + fusion(m, rho, T);
-    }
+    if (!solid) { a[C::fusion] = fusion(m, rho, T); }
     // Interpolate F in log density with a quintic whose first two
     // derivatives vanish at both endpoints. The product rule contributes
     // to the pressure and stiffness throughout the transition.
@@ -92,14 +82,33 @@ inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model
         const Real dw = -30 * u * u * (1 - u) * (1 - u) / width;
         const Real d2w = 60 * u * (1 - u) * (1 - 2 * u) / (width * width);
         const free_energy_t weight{w, dw / rho, 0, (d2w - dw) / (rho * rho), 0, 0};
-        energy = energy + weight * (vapor() + (-1 * energy));
+        free_energy_t offset{};
+        offset.f = m.cohesive_energy;
+        a[C::cold] = a[C::cold] + weight * (offset + (-1 * a[C::cold]));
+        const auto dense = free_energy_t{1,0,0,0,0,0} + (-1 * weight);
+        a[C::lattice] = dense * a[C::lattice];
+        a[C::crossover] = dense * a[C::crossover];
+        a[C::fusion] = dense * a[C::fusion];
+        a[C::gas] = weight * ideal_gas(m, rho, T, mol);
     }
-    return energy;
+    return terms;
+}
+
+inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
+{
+    return nuclear_terms(m, rho, T, model, solid).total();
+}
+
+inline contributions_t single_terms(const material_t& m, Real rho, Real T, Model model, bool solid)
+{
+    auto terms = nuclear_terms(m, rho, T, model, solid);
+    terms.term[contributions_t::electronic] = electronic(m, rho, T, model);
+    return terms;
 }
 
 inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
-    return nuclear_energy(m, rho, T, model, solid) + electronic(m, rho, T, model);
+    return single_terms(m, rho, T, model, solid).total();
 }
 
 } // namespace rocky

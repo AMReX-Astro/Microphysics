@@ -1,7 +1,7 @@
 #ifndef ROCKY_FREE_ENERGY_TABLE_H
 #define ROCKY_FREE_ENERGY_TABLE_H
 
-#include "free_energy.H"
+#include "../free_energy.H"
 #include <algorithm>
 #include <stdexcept>
 #include <vector>
@@ -14,7 +14,7 @@ struct grid {
 };
 
 struct sample {
-    free_energy_t energy;
+    contributions_t parts;
     int phase = 0;
     bool flat = false;
 };
@@ -25,7 +25,7 @@ using amrex::Real;
 // Derivatives with respect to unit cell coordinates, through order
 // two in each variable. Adjacent patches share all nine entries.
 struct node {
-    Real d[3][3]{};
+    Real d[contributions_t::count][3][3]{};
     int phase = 0;
     bool usable = false;
     bool cell_ok = true; // cell with this node as its lower left corner
@@ -76,38 +76,51 @@ struct table_view {
         const auto k = static_cast<std::size_t>(j)*g.nrho+i;
         if (!nodes[k].cell_ok) { return false; }
         const int phase = nodes[k].phase;
-        Real a[3][3]{};
-        for (int iy = 0; iy < 2; ++iy) {
-            const detail::basis by(y-j, iy);
-            for (int ix = 0; ix < 2; ++ix) {
-                const auto& n = nodes[k+iy*g.nrho+ix];
-                if (!n.usable || n.phase != phase) { return false; }
-                const detail::basis bx(x-i, ix);
-                for (int p = 0; p <= 2; ++p) {
-                    for (int l = 0; l <= 2; ++l) {
-                        Real row = 0;
-                        for (int m = 0; m <= 2; ++m) {
-                            row += bx.b[p][m]*n.d[m][l];
-                        }
-                        for (int q = 0; q <= 2-p; ++q) {
-                            a[p][q] += row*by.b[q][l];
+        contributions_t parts{};
+        for (int c = 0; c < contributions_t::count; ++c) {
+            // The cold curve depends only on density. Interpolating it
+            // in T would introduce spurious heat capacities. Subtract
+            // the local energy zero before differentiating each patch.
+            const bool cold = c == contributions_t::cold;
+            const Real origin = nodes[k].d[c][0][0];
+            Real a[3][3]{};
+            for (int iy = 0; iy < (cold ? 1 : 2); ++iy) {
+                const detail::basis by(y-j, iy);
+                for (int ix = 0; ix < 2; ++ix) {
+                    const auto& n = nodes[k+iy*g.nrho+ix];
+                    if (!n.usable || n.phase != phase) { return false; }
+                    const detail::basis bx(x-i, ix);
+                    for (int p = 0; p <= 2; ++p) {
+                        for (int l = 0; l <= (cold ? 0 : 2); ++l) {
+                            Real row = 0;
+                            for (int m = 0; m <= 2; ++m) {
+                                row += bx.b[p][m]*(n.d[c][m][l] - (m == 0 && l == 0 ? origin : 0));
+                            }
+                            if (cold) {
+                                a[p][0] += row;
+                                continue;
+                            }
+                            for (int q = 0; q <= 2-p; ++q) {
+                                a[p][q] += row*by.b[q][l];
+                            }
                         }
                     }
                 }
             }
+            // x = log(rho), y = log(T). Undo the grid scaling before
+            // transforming the gradient and Hessian to physical units.
+            const Real fx = a[1][0]/dx;
+            const Real fy = a[0][1]/dy;
+            const Real fxx = a[2][0]/(dx*dx);
+            const Real fyy = a[0][2]/(dy*dy);
+            parts.term[c] = {origin+a[0][0], fx/rho, fy/T, (fxx-fx)/rho/rho,
+                                  a[1][1]/dx/dy/rho/T, (fyy-fy)/T/T};
         }
-        // x = log(rho), y = log(T). Undo the grid scaling before
-        // transforming the gradient and Hessian to physical units.
-        const Real fx = a[1][0]/dx;
-        const Real fy = a[0][1]/dy;
-        const Real fxx = a[2][0]/(dx*dx);
-        const Real fyy = a[0][2]/(dy*dy);
-        const free_energy_t f{a[0][0], fx/rho, fy/T, (fxx-fx)/rho/rho,
-                              a[1][1]/dx/dy/rho/T, (fyy-fy)/T/T};
-        if (!(fxx+fx > 0 && fy-fyy > 0 && std::isfinite(f.f) &&
+        const auto f = parts.total();
+        if (!(2*f.dfdr+rho*f.d2fdr2 > 0 && f.d2fdT2 < 0 && std::isfinite(f.f) &&
               std::isfinite(f.dfdr) && std::isfinite(f.dfdT) && std::isfinite(f.d2fdr2) &&
               std::isfinite(f.d2fdrdT) && std::isfinite(f.d2fdT2))) { return false; }
-        out = {f, phase};
+        out = {parts, phase};
         return true;
     }
 };
@@ -123,8 +136,8 @@ class table {
     static bool accurate(const sample& s, const sample& ref, Real r, Real t, Real tol)
     {
         if (ref.flat || ref.phase != s.phase) { return false; }
-        const auto& a = s.energy;
-        const auto& b = ref.energy;
+        const auto a = s.parts.total();
+        const auto b = ref.parts.total();
         const Real thermal = -t*t*b.d2fdT2;
         const Real stiffness = r*(2*b.dfdr+r*b.d2fdr2);
         if (!(thermal > 0 && stiffness > 0)) { return false; }
@@ -171,16 +184,19 @@ public:
             for (int i = 0; i < g.nrho; ++i) {
                 const Real r = coord(g.rho_min, g.rho_max, dx, i, g.nrho);
                 const sample s = row(r);
-                const auto& a = s.energy;
+                const auto a = s.parts.total();
                 auto& n = at(i,j);
                 n.phase = s.phase;
                 n.usable = !s.flat && a.d2fdT2 < 0 && 2*a.dfdr+r*a.d2fdr2 > 0;
-                n.d[0][0] = a.f;
-                n.d[1][0] = dx*r*a.dfdr;
-                n.d[0][1] = dy*T*a.dfdT;
-                n.d[2][0] = dx*dx*r*(a.dfdr+r*a.d2fdr2);
-                n.d[1][1] = dx*dy*r*T*a.d2fdrdT;
-                n.d[0][2] = dy*dy*T*(a.dfdT+T*a.d2fdT2);
+                for (int c = 0; c < contributions_t::count; ++c) {
+                    const auto& term = s.parts.term[c];
+                    n.d[c][0][0] = term.f;
+                    n.d[c][1][0] = dx*r*term.dfdr;
+                    n.d[c][0][1] = dy*T*term.dfdT;
+                    n.d[c][2][0] = dx*dx*r*(term.dfdr+r*term.d2fdr2);
+                    n.d[c][1][1] = dx*dy*r*T*term.d2fdrdT;
+                    n.d[c][0][2] = dy*dy*T*(term.dfdT+T*term.d2fdT2);
+                }
             }
         }
         // Complete the three missing mixed derivatives using only
@@ -194,12 +210,16 @@ public:
                 bool ok = true;
                 for (int l = 0; l < 5; ++l) {
                     const Real wy = weights[j-y][l]/Real(12);
-                    n.d[2][1] += wy*at(i,y+l).d[2][0];
-                    n.d[1][2] += weights[i-x][l]/Real(12)*at(x+l,j).d[0][2];
+                    for (int c = 1; c < contributions_t::count; ++c) {
+                        n.d[c][2][1] += wy*at(i,y+l).d[c][2][0];
+                        n.d[c][1][2] += weights[i-x][l]/Real(12)*at(x+l,j).d[c][0][2];
+                    }
                     for (int m = 0; m < 5; ++m) {
                         const auto& other = at(x+m,y+l);
                         ok = ok && other.usable && other.phase == n.phase;
-                        n.d[2][2] += wy*weights[i-x][m]/12*other.d[1][1];
+                        for (int c = 1; c < contributions_t::count; ++c) {
+                            n.d[c][2][2] += wy*weights[i-x][m]/12*other.d[c][1][1];
+                        }
                     }
                 }
                 valid[static_cast<std::size_t>(j)*g.nrho+i] = ok;
