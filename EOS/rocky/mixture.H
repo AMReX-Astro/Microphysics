@@ -38,8 +38,14 @@ struct mixture {
         // Bound trial component densities, not the bulk density.
         // This numerical bracket extends well past the audited bulk range.
         constexpr Real max_trial_density = 128;
-        Real lo = std::log(x)-std::log(max_trial_density/rho-y);
-        Real hi = std::log(max_trial_density/rho-x)-std::log(y);
+        // Tiny tracer abundances can send a bisection trial far below
+        // either saturated vapor density. The ideal gas Hessian scales
+        // as 1/rho^2 there. Bound the search, preserving both abundances.
+        // At 250 K even the more dilute vapor exceeds 1.e-111 g/cm^3.
+        constexpr Real min_trial_density = 1.e-120;
+        const Real limit = std::log(rho/min_trial_density);
+        Real lo = std::max(-limit, std::log(x)-std::log(max_trial_density/rho-y));
+        Real hi = std::min( limit, std::log(max_trial_density/rho-x)-std::log(y));
         Real u = std::log(data::mantle_fit.rho_ref/data::core_fit.rho_ref);
         for (int iter = 0; iter < 100; ++iter) {
             const Real ratio = std::exp(u);

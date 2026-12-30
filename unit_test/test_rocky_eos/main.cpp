@@ -145,6 +145,25 @@ void check_mixtures(const Backend& mantle, const Backend& core)
             }
         }
     }
+    // Advection without a species floor can leave a nonzero trace
+    // whose mass fraction is much smaller than the vapor density ratio.
+    for (int trace : {rocky::mantle_index, rocky::core_index}) {
+        diagnostic_state q{};
+        q.xn[rocky::mantle_index] = 1;
+        q.xn[rocky::core_index] = 1;
+        q.xn[trace] = 1.e-290;
+        q.rho = 1.e-6;
+        q.T = 300;
+        eos(eos_input_rt, q);
+        const auto ref = trace == rocky::mantle_index ? core.evaluate(q.rho, q.T)
+                                                       : mantle.evaluate(q.rho, q.T);
+        AMREX_ALWAYS_ASSERT(std::abs(q.p/ref.p - 1) < 1.e-9);
+        AMREX_ALWAYS_ASSERT(std::abs(q.cs/ref.cs - 1) < 1.e-9);
+        AMREX_ALWAYS_ASSERT(std::isfinite(q.dedA) && std::isfinite(q.dpdA));
+        q.T = 3000;
+        eos(eos_input_re, q);
+        AMREX_ALWAYS_ASSERT(std::abs(q.T/300 - 1) < 2.e-8);
+    }
     // At these intersections two separate tie lines share a
     // pressure. Both materials can exchange volume at constant T,p.
     for (const auto& [r,t] : {std::pair{3.,2162.999996928369},

@@ -10,6 +10,8 @@
 
   * eos
 
+    * bound rocky trial densities to prevent overflow for trace material abundances (#2172)
+
     * test the cold solid–vapor limit of rocky and document its free-surface limitations (#2172)
 
     * check isentropic expansion from four rocky shock states through phase coexistence (#2172)
