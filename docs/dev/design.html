@@ -144,8 +144,8 @@ choose an EOS and a network. These two components work together. The
 design philosophy is that the EOS depends on the network, but not the
 other way around. The decision was made for the network to act as the
 core module, and lots of code depends on it. This avoids circular
-dependencies by having the main EOS datatype, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>, and the
-main reaction network datatype, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/cd9f18ec9eb0579872775d2f15c5cb0dc12af1e2/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>, be built on top of the
+dependencies by having the main EOS datatype, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/34fbbbcf439a2633a7aabe79d61040b9d295007a/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>, and the
+main reaction network datatype, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/34fbbbcf439a2633a7aabe79d61040b9d295007a/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>, be built on top of the
 network.</p>
 <p>The network is meant to store the properties of the species (typically
 nuclear isotopes) including their atomic weights and numbers, and also

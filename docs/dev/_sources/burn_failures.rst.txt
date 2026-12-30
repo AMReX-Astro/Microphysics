@@ -158,7 +158,8 @@ Some tips for helping the integrator:
   values leading to an underflow in computing the timestep.
 
   In such cases, reducing ``integrator.SMALL_X_SAFE`` and/or
-  ``network.small_x`` can help.
+  ``network.small_x`` can help. To avoid errors at start up, the initial
+  model should be prepared with the same small x as ``network.small_x``.
 
 Things we no longer recommend:
 
