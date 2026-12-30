@@ -26,7 +26,7 @@ The EOS is called as:
 
    eos(mode, eos_type)
 
-where *mode* (:cpp-source:`eos_input_t`) determines which thermodynamic quantities are inputs,
+where *mode* determines which thermodynamic quantities are inputs,
 and is one of:
 
 * ``eos_input_rt`` : density and temperature are inputs
@@ -51,15 +51,15 @@ and is one of:
 
 The *eos_type* passed in is one of
 
-* :cpp-source:`eos_t` : provides the standard thermodynamic quantities,
+* ``eos_t`` : provides the standard thermodynamic quantities,
   including derivatives.
 
-* :cpp-source:`eos_re_t` : only provides the energy-based thermodynamic information, including
+* ``eos_re_t`` : only provides the energy-based thermodynamic information, including
   energy derivatives.
 
-* :cpp-source:`eos_rep_t` : expands on :cpp-source:`eos_re_t` to include pressure information
+* ``eos_rep_t`` : expands on ``eos_re_t`` to include pressure information
 
-* :cpp-source:`eos_rh_t` : expands on :cpp-source:`eos_rep_t` to include enthalpy information
+* ``eos_rh_t`` : expands on ``eos_rep_t`` to include enthalpy information
 
 .. tip::
 
@@ -67,12 +67,12 @@ The *eos_type* passed in is one of
    "compile-out" the thermodynamic quantities that are not needed
    (depending on the input type).  This can greatly increase
    performance.  As such, you should pick the smallest EOS structure
-   (:cpp-source:`eos_re_t`, :cpp-source:`eos_rep_t`, ...) that contains the thermodynamic
+   (``eos_re_t``, ``eos_rep_t``, ...) that contains the thermodynamic
    information you need.
 
 .. tip::
 
-   You can also pass a :cpp-source:`burn_t` struct into the EOS, although this
+   You can also pass a ``burn_t`` struct into the EOS, although this
    will give you access to a much smaller range of data.
 
 
@@ -127,9 +127,9 @@ Composition
 ===========
 
 All input modes for ``eos()`` require a composition.  Usually this is
-via the ``xn[]`` mass fractions in :cpp-source:`eos_t`, but if ``USE_AUX_THERMO``
+via the set of mass fractions, ``eos_t xn[]``, but if ``USE_AUX_THERMO``
 is set to ``TRUE``, then we instead use the auxiliary quantities
-stored in its ``aux[]`` array.
+stored in ``eos_t.aux[]``.
 
 .. _aux_eos_comp:
 
@@ -144,7 +144,7 @@ Auxiliary composition
    network together with the tabulated NSE state---see :ref:`tabulated_nse`.
 
 With ``USE_AUX_THERMO=TRUE``, we interpret the composition from the auxiliary variables.
-For an :cpp-source:`eos_t` named ``eos_state``, the auxiliary variables are
+For ``eos_t eos_state``, the auxiliary variables are
 
 
 * ``eos_state.aux[AuxZero::iye]`` : electron fraction, defined as
@@ -194,11 +194,11 @@ Composition derivatives
 
 The derivatives $\partial p/\partial A$, $\partial p/\partial Z$,
 and $\partial e/\partial A$, $\partial e/\partial Z$ are available via
-the :cpp-source:`eos_extra_t`, :cpp-source:`eos_re_extra_t`, :cpp-source:`eos_rep_extra_t`, which
+the ``eos_extra_t``, ``eos_re_extra_t``, ``eos_rep_extra_t``, which
 extends the non-"extra" variants with these additional fields.
 
 The composition derivatives can be used via the ``composition_derivatives()`` function
-in :cpp-source:`eos_composition.H <EOS/eos_composition.H>`
+in ``eos_composition.H``
 to compute :math:`\partial p/\partial X_k |_{\rho, T, X_j}`, :math:`\partial e/\partial X_k |_{\rho, T, X_j}`, and :math:`\partial h/\partial X_k |_{\rho, T, X_j}`.  This has the interface:
 
 .. code:: c++
@@ -242,5 +242,36 @@ rest of Microphysics.
   and initialize the memory they are stored in.
 
 * ``actual_eos()`` : this is the main evaluation routine.  It should
-  accept an :cpp-source:`eos_input_t` specifying the thermodynamic inputs and a
-  struct (like :cpp-source:`eos_t`) that stores the thermodynamic quantities.
+  accept an ``eos_input_t`` specifying the thermodynamic inputs and a
+  struct (like ``eos_t``) that stores the thermodynamic quantities.
+
+Fixed-composition Helmholtz models
+==================================
+
+For a differentiable model, store composition and parameters in the model
+and implement one device-callable member function.
+
+.. code:: c++
+
+   template <typename Number>
+   AMREX_GPU_HOST_DEVICE
+   Number specific_free_energy (const Number& rho, const Number& T) const;
+
+Return the specific Helmholtz free energy in erg/g for density in
+g/cm³ and temperature in K. Use the input scalar type for intermediate
+values and return by value. See ``EOS/gamma_law/model.H`` for an example
+using ``admath::log``.
+
+Include ``free_energy_autodiff.H`` and call
+``free_energy::evaluate(model, rho, T)`` to obtain the value, gradient
+and Hessian in one pass. A model with specialized derivatives can
+instead return a ``free_energy_t`` for two ``amrex::Real`` inputs.
+Derivatives are with respect to density and temperature at fixed
+composition, even if the model uses logarithmic coordinates internally.
+
+Use ``free_energy::thermodynamics(a, rho, T, state)`` to evaluate the
+thermal fields from the resulting potential. After selecting the physical
+branch, call ``free_energy::finalize(state)`` with the same density and
+temperature in the state. This computes the sound speed without dividing
+by the isothermal stiffness, which vanishes on a coexistence tie line.
+Composition derivatives and inversion remain separate.

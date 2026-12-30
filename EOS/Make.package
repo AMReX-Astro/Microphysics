@@ -1,3 +1,4 @@
 CEXE_headers += eos_composition.H
 CEXE_headers += eos_inversion.H
 CEXE_headers += free_energy.H
+CEXE_headers += free_energy_autodiff.H

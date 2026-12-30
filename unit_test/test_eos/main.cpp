@@ -10,6 +10,7 @@
 using namespace amrex;
 
 #include <test_eos.H>
+#include <test_free_energy.H>
 #include <AMReX_buildInfo.H>
 
 #include <network.H>
@@ -24,6 +25,7 @@ int main (int argc, char* argv[])
 {
     amrex::Initialize(argc, argv);
 
+    test_free_energy::check();
     main_main();
 
     amrex::Finalize();

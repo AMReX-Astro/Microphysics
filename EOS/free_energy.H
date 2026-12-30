@@ -3,6 +3,8 @@
 
 #include <AMReX_REAL.H>
 #include <AMReX_GpuQualifiers.H>
+#include <cmath>
+#include <limits>
 
 // Specific Helmholtz free energy in erg/g and derivatives at fixed composition.
 struct free_energy_t {
@@ -77,6 +79,25 @@ amrex::Real sound_speed_squared (amrex::Real rho, amrex::Real T, const State& st
 {
     const auto slope = state.dpdT / rho;
     return state.dpdr + T * slope * slope / state.cv;
+}
+
+// Complete a stable state after inversion. At zero isothermal stiffness
+// cp is singular. Gamma_1 is undefined at zero pressure. Neither is
+// needed to obtain the adiabatic sound speed.
+template <typename State>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void finalize (State& state)
+{
+    if constexpr (requires { state.p; }) {
+        const auto cs2 = sound_speed_squared(state.rho, state.T, state);
+        state.cs = std::sqrt(cs2);
+        state.dpde = state.dpdT / state.cv;
+        state.dpdr_e = state.dpdr - state.dpde * state.dedr;
+        using limits = std::numeric_limits<amrex::Real>;
+        state.gam1 = state.p != 0 ? state.rho * cs2 / state.p : limits::quiet_NaN();
+        state.cp = state.dpdr != 0 ? state.cv * cs2 / state.dpdr :
+                   (state.dpdT != 0 ? limits::infinity() : limits::quiet_NaN());
+    }
 }
 
 } // namespace free_energy
