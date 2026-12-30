@@ -11,3 +11,4 @@ CEXE_headers += single_phase.H
 CEXE_headers += special_functions.H
 CEXE_headers += thermal.H
 CEXE_headers += thermodynamics.H
+CEXE_headers += tabulated.H

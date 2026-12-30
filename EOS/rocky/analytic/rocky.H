@@ -9,6 +9,23 @@ namespace rocky
 
 static_assert(sizeof(Real) == 8, "The rocky analytic implementation requires double precision");
 
+inline Result equilibrium_result(const phase_energy_t& state, Real rho, Real T)
+{
+    auto q = properties(state.energy, rho, T, state.phase);
+    if (state.flat) {
+        q.dpdr = 0;
+    }
+    const Real cs2 = free_energy::sound_speed_squared(rho, T, q);
+    // ROCKY_PHYSICS_CHANGE ANEOSV — a floor on the sound speed can
+    // conceal a spinodal or negative heat capacity. Reject such states.
+    if (!(q.cv > 0 && q.dpdr >= 0 && cs2 >= 0 && std::isfinite(cs2) && std::isfinite(q.cv) &&
+          std::isfinite(q.e) && std::isfinite(q.s) && std::isfinite(q.p))) {
+        throw std::domain_error("unstable rocky equilibrium state");
+    }
+    q.cs = std::sqrt(cs2);
+    return q;
+}
+
 // Immutable at fixed temperature. Reuse an isotherm when generating a
 // table so each common tangent is solved just once per temperature.
 class Isotherm
@@ -52,22 +69,13 @@ class Isotherm
     [[nodiscard]] Result evaluate(Real rho) const
     {
         const auto state = helmholtz_free_energy(rho);
+        if (equilibrium) { return equilibrium_result(state, rho, T); }
         auto q = properties(state.energy, rho, T, state.phase);
         if (state.flat) {
             q.dpdr = 0;
         }
         const Real cs2 = free_energy::sound_speed_squared(rho, T, q);
-        if (equilibrium) {
-            // ROCKY_PHYSICS_CHANGE ANEOSV — a floor on the sound speed can
-            // conceal a spinodal or negative heat capacity. Reject such states.
-            if (!(q.cv > 0 && q.dpdr >= 0 && cs2 >= 0 && std::isfinite(cs2) && std::isfinite(q.cv) &&
-                  std::isfinite(q.e) && std::isfinite(q.s) && std::isfinite(q.p))) {
-                throw std::domain_error("unstable rocky equilibrium state");
-            }
-            q.cs = std::sqrt(cs2);
-        } else {
-            q.cs = std::sqrt(std::max(Real(1.e-20), cs2));
-        }
+        q.cs = std::sqrt(std::max(Real(1.e-20), cs2));
         return q;
     }
 

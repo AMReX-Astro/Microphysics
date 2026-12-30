@@ -1,4 +1,5 @@
 #include <rocky.H>
+#include <tabulated.H>
 #include "hugoniot.H"
 #include "stability.H"
 #include <algorithm>
@@ -470,6 +471,44 @@ bool check_boundaries(rocky::Material id)
     return true;
 }
 
+bool check_table(rocky::Material id)
+{
+    const rocky::Analytic direct(id);
+    const rocky::Tabulated tab(id, {0.01, 20, 1000, 30000, 257, 193});
+    int hits = 0;
+    int flat = 0;
+    Real worst = 0;
+    for (int j = 0; j < 80; ++j) {
+        const Real T = 1000*std::pow(30., (j+0.37)/80);
+        const auto row = direct.isotherm(T);
+        for (int i = 0; i < 120; ++i) {
+            const Real r = 0.01*std::pow(2000., (i+0.61)/120);
+            const auto ref = row.evaluate(r);
+            free_energy::sample s{};
+            if (!tab.view().lookup(r,T,s)) {
+                if (ref.dpdr == 0) { ++flat; }
+                if (i % 13 == 0) {
+                    const auto q = tab.evaluate(r,T);
+                    if (q.phase != ref.phase || q.dpdr != ref.dpdr || q.e != ref.e) { return false; }
+                }
+                continue;
+            }
+            ++hits;
+            const auto q = tab.evaluate(r,T);
+            if (q.phase != ref.phase || ref.dpdr == 0) { return false; }
+            // The pressure and internal energy may pass through zero.
+            const Real scale = ref.cs*ref.cs + T*ref.cv;
+            const Real error = std::max({std::abs(q.p-ref.p)/(r*scale),
+                std::abs(q.e-ref.e)/scale, std::abs(q.s-ref.s)*T/scale,
+                std::abs(q.dpdr-ref.dpdr)/scale, std::abs(q.dpdT-ref.dpdT)*T/(r*scale),
+                std::abs(q.cv/ref.cv-1), std::abs(q.cs/ref.cs-1)});
+            worst = std::max(worst, error);
+        }
+    }
+    std::cout << hits << " table hits, " << flat << " flat states, max scaled error " << worst << "\n";
+    return hits > 4000 && flat > 0 && worst < 0.0003;
+}
+
 int main(int argc, char** argv)
 {
     if (argc == 3 && std::string_view(argv[1]) == "--hugoniot") {
@@ -516,6 +555,7 @@ int main(int argc, char** argv)
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
     std::mt19937_64 rng(2172);
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
+        if (!check_table(id)) { return 1; }
         if (audit && !stability::check_off_grid(id, rng)) { return 1; }
         if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
             return 1;
