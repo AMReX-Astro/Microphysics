@@ -3,6 +3,7 @@
 #include "stability.H"
 #include <algorithm>
 #include <array>
+#include <cfenv>
 #include <cmath>
 #include <fstream>
 #include <iostream>
@@ -498,12 +499,20 @@ int main(int argc, char** argv)
         }
     }
     if (!data.eof() || counts[0] < 8 || counts[1] < 8) { return 1; }
+    std::feclearexcept(FE_ALL_EXCEPT);
     if (!check_one_electron() || !check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
         if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
             return 1;
         }
+    }
+    // Decaying Boltzmann factors can underflow harmlessly. Overflow,
+    // invalid operations and zero divisors must not be hidden by a
+    // subsequently finite result.
+    if (std::fetestexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW)) {
+        std::cerr << "Floating-point exception in rocky equilibrium audit\n";
+        return 1;
     }
     try {
         (void) mantle.evaluate(0, 300);

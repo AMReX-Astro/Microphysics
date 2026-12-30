@@ -85,8 +85,12 @@ inline free_energy_t vibrations(const material_t& m, Real rho, Real T, const lat
         debye(x, D, log_term, dD);
     } else {
         D = debye_integral(x);
-        log_term = std::log(-std::expm1(-x));
-        dD = 3 * (D - x / std::expm1(x));
+        // The occupation x/(exp(x)-1) vanishes in the cold limit.
+        // Use only negative exponents so exp(x) cannot overflow.
+        const Real decay = std::exp(-x);
+        const Real denominator = -std::expm1(-x);
+        log_term = x < 1 ? std::log(denominator) : std::log1p(-decay);
+        dD = 3 * (D - x * decay / denominator);
     }
     const Real scale = erg_per_ev * m.atoms_per_gram * m.heat_factor;
     const Real f = scale * T * (3 * log_term - D);
