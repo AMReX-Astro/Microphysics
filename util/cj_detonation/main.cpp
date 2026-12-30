@@ -92,9 +92,9 @@ int main(int argc, char *argv[]) {
 
   // store the shock adiabat and the detonation adiabat
 
-  Real unit_test_rp::set_rho_min(rho_min_fac * eos_state_fuel.rho);
-  Real unit_test_rp::set_rho_max(rho_max_fac * eos_state_fuel.rho);
-  Real dlogrho = (std::log10(unit_test_rp::rho_max()) - std::log10(unit_test_rp::rho_min())) / static_cast<Real>(npts_ad-1);
+  const Real rho_min = rho_min_fac * eos_state_fuel.rho;
+  const Real rho_max = rho_max_fac * eos_state_fuel.rho;
+  Real dlogrho = (std::log10(rho_max) - std::log10(rho_min)) / static_cast<Real>(npts_ad-1);
 
   // initial guess
 
@@ -133,7 +133,7 @@ int main(int argc, char *argv[]) {
 
   for (int n = 0; n < npts_ad; n++) {
 
-      eos_state_ash.rho = std::pow(10.0_rt, std::log10(unit_test_rp::rho_min()) + static_cast<Real>(n) * dlogrho);
+      eos_state_ash.rho = std::pow(10.0_rt, std::log10(rho_min) + static_cast<Real>(n) * dlogrho);
 
       int istatus;
       adiabat(eos_state_fuel, eos_state_ash, 0.0_rt, istatus);
