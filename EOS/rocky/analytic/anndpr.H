@@ -1,6 +1,6 @@
 #ifndef ROCKY_ANNDPR_H
 #define ROCKY_ANNDPR_H
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 
 namespace rocky {
 inline void Engine::anndpr(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Real *dpt, Real *dpr,

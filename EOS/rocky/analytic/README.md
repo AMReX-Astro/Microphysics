@@ -32,16 +32,18 @@ does not establish consistency of the other EOS contributions or across
 phase boundaries. Select `Ionization::upstream` as the second constructor
 argument to reproduce the original model, including phase initialization.
 
-## Source map
+## Source code and material data
 
 * [M-ANEOS](https://github.com/isale-code/M-ANEOS/tree/58d75bc499a371c98de28d5bd7f772b43f97037f)
-  provides the routines and ANDATA atomic data. See license.txt.
+  provides the reference algorithms. The atomic weights and successive
+  ionization energies for O, Mg, Si and Fe in `materials.H` come from
+  [ANDATA.f](https://github.com/isale-code/M-ANEOS/blob/58d75bc499a371c98de28d5bd7f772b43f97037f/src/ANDATA.f).
 * [Forsterite SLVTv1.0G1](https://github.com/ststewart/aneos-forsterite-2019/tree/24a19e22b413fa2fe488d9197ff696cfa8ac6aa2)
-  supplies the mantle parameters. The input repository lacks an explicit
+  supplies the mantle composition and EOS coefficients in `materials.H`. The input repository lacks an explicit
   license. Permissive use of the numerical parameters is assumed pending
   confirmation before redistribution.
 * [Fe85Si15 SLVTv0.2G1](https://github.com/ststewart/aneos-Fe85Si15-2020/tree/1e7222746aabed9bb17fe9db1dba6222a0084d98)
-  supplies the core parameters. See license.txt.
+  supplies the core composition and EOS coefficients in `materials.H`.
 
 The translation used f2c as an intermediate step. Routine names, labels
 and coefficient indices are retained for comparison. The C++ engine owns
@@ -65,3 +67,33 @@ and scales each absolute difference by max(1, |reference|).
 The reference rows exercise upstream mode. For the default model the test
 also differences F and its gradient at eight smooth ionized states to
 check the gradient, Hessian and both mixed derivative identities.
+
+## MIT license notices
+
+The following terms apply to the M-ANEOS code and the Fe85Si15 material
+parameters, respectively credited to the two copyright holders below.
+
+```text
+MIT License
+
+Copyright (c) 2019 M-ANEOS Developers
+Copyright (c) 2020 Sarah T. Stewart
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

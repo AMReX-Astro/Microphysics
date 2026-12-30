@@ -1,6 +1,6 @@
 #ifndef ROCKY_IONIZATION_H
 #define ROCKY_IONIZATION_H
-// Adapted from M-ANEOS ANION2. See license.txt and README.md.
+// Adapted from M-ANEOS ANION2. See README.md.
 
 namespace rocky {
 // ROCKY_PHYSICS_CHANGE ANION2 — charge-state free energy.

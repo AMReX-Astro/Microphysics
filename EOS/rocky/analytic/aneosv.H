@@ -1,6 +1,6 @@
 #ifndef ROCKY_ANEOSV_H
 #define ROCKY_ANEOSV_H
-// Scalar ANEOSV for the two type-4 material definitions. See license.txt.
+// Scalar ANEOSV for the two type-4 material definitions. See README.md.
 
 
 namespace rocky {

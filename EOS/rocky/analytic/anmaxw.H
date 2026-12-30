@@ -1,6 +1,6 @@
 #ifndef ROCKY_ANMAXW_H
 #define ROCKY_ANMAXW_H
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 
 namespace rocky {
 inline void Engine::anmaxw(Real *t, Real *rl, Real *rv, int *l, int *mat, int *ierr)

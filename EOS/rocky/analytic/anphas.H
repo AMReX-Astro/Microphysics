@@ -1,6 +1,6 @@
 #ifndef ROCKY_ANPHAS_H
 #define ROCKY_ANPHAS_H
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 
 namespace rocky {
 inline void Engine::anphas(int *mat, int *it, int *ikpn)

@@ -1,7 +1,7 @@
 #ifndef ROCKY_SPECIAL_FUNCTIONS_H
 #define ROCKY_SPECIAL_FUNCTIONS_H
 
-// Approximations from ANEI3 and ANDEBY. See license.txt.
+// Approximations from ANEI3 and ANDEBY. See README.md.
 #include <AMReX_REAL.H>
 #include <cmath>
 

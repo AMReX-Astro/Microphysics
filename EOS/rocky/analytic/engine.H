@@ -1,4 +1,4 @@
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 #ifndef ROCKY_ENGINE_H
 #define ROCKY_ENGINE_H
 #include "rocky_types.H"

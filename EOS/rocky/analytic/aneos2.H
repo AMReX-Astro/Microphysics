@@ -1,6 +1,6 @@
 #ifndef ROCKY_ANEOS2_H
 #define ROCKY_ANEOS2_H
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 
 namespace rocky {
 inline void Engine::aneos2(int *igk, int *num, int *izetl)

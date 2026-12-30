@@ -1,6 +1,6 @@
 #ifndef ROCKY_MATERIALS_H
 #define ROCKY_MATERIALS_H
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 
 namespace rocky {
 inline void Engine::load_material(Real *ui, Real *z, Real *x)

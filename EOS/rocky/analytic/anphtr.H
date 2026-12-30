@@ -1,6 +1,6 @@
 #ifndef ROCKY_ANPHTR_H
 #define ROCKY_ANPHTR_H
-// M-ANEOS mechanical port. See license.txt and README.md.
+// M-ANEOS mechanical port. See README.md.
 
 namespace rocky {
 inline void Engine::anphtr(Real *c, Real *tgam)
