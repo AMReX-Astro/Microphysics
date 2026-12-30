@@ -10,6 +10,8 @@
 
   * eos
 
+    * add optional per-contribution Helmholtz tables for the rocky EOS (#2172)
+
     * remove the Tillotson EOS and introduce rocky, a Helmholtz free-energy EOS for forsterite, Fe85Si15 and their pressure-balanced mixtures (#2172)
 
     * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)

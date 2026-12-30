@@ -393,7 +393,28 @@ vanish. Heat capacities are infinite and undefined density–temperature
 derivatives are reported as NaN. Temperature or pressure alone cannot
 recover the phase fractions. Use density and energy for such states.
 
-The EOS evaluates the analytic equilibrium model directly. See
+.. index:: eos.rocky_use_tables, eos.rocky_nrho, eos.rocky_ntemp
+
+The default path evaluates the analytic equilibrium model. Set
+``eos.rocky_use_tables = 1`` to build both material tables at
+``eos_init()`` and release them at ``eos_finalize()``. The logarithmic
+grid covers the full EOS domain. The node counts ``eos.rocky_nrho``
+(default 385) and ``eos.rocky_ntemp`` (default 257) include both
+endpoints and must each be at least five. The two default tables use
+about 83 MiB per process. Both implementations use the same volume
+equilibration and temperature inversion routines.
+
+Cold compression, lattice vibrations, the thermal crossover, gas,
+fusion and electronic contributions each supply a Helmholtz energy,
+gradient and Hessian. The table interpolates each contribution
+separately before summing derivatives. The cold contribution depends
+only on density. Coexistence uses the full equilibrium potential.
+The analytic model handles table misses, including detected phase
+boundaries and cells that fail stability or resolution checks.
+The transition between interpolation and direct evaluation can
+introduce small mismatches. Check resolution for the intended problem.
+
+See
 ``unit_test/test_rocky_eos`` for interface and inversion checks and
 ``unit_test/test_rocky`` for comparisons with M-ANEOS. The former
 Tillotson runtime parameters do not apply.
@@ -407,13 +428,10 @@ returns specific free energy in erg/g and its gradient and Hessian in
 density (g/cm³) and temperature (K). Reuse ``isotherm(T)`` to evaluate
 multiple densities at the same temperature.
 
-For an optional fixed-material host table, construct
-``rocky::Tabulated`` from ``tabulated.H`` with a material and a
-``rocky::free_energy::grid``. The table interpolates the potential
-on a logarithmic density and temperature grid. It falls back to
-analytic equilibrium outside the grid, near detected phase boundaries
-and in cells that fail stability or resolution checks. The table and
-differentiation interfaces are local to rocky.
+For standalone use, construct ``rocky::Analytic`` from
+``analytic/rocky.H`` or ``rocky::Tabulated`` from
+``tabular/tabulated.H``. The latter also takes a
+``rocky::free_energy::grid``.
 
 Both materials approach an ideal atomic gas plus the electronic
 contribution at low density. The continuation outside the fit affects

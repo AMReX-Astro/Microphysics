@@ -239,7 +239,17 @@ SOFTWARE.
 
 ## Local Helmholtz interface
 
-The headers here belong to `rocky::free_energy`. Include
+For a homogeneous equilibrium state, pass a pointer to a
+`rocky::contributions_t` as the second argument to
+`row.helmholtz_free_energy(rho, &parts)`. Each entry of `parts.term`
+contains the value, gradient and Hessian in CGS and kelvin.
+Dissociation enters through the molecular partition function in the
+gas and crossover terms. On a tie line the equilibrium derivatives
+include the motion of both phase endpoints. Use the returned total
+when `flat` is set, since the individual homogeneous terms do not
+describe that response.
+
+Include
 `../free_energy_autodiff.H` to differentiate a model with a templated
 `Number specific_free_energy(const Number& rho, const Number& T) const`
 member. Return the scalar by value. The local `evaluate(model, rho, T)`

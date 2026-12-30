@@ -25,18 +25,36 @@ public:
     [[nodiscard]] free_energy::table_view view() const & { return data.view(); }
     free_energy::table_view view() const && = delete;
 
-    [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho, Real T) const
-    {
-        free_energy::sample s{};
-        if (view().lookup(rho, T, s)) {
-            return {s.parts.total(), static_cast<Phase>(s.phase)};
+    // A volume solve visits many densities at fixed T. Only construct
+    // an analytic isotherm on the first miss and then reuse its tangents.
+    struct Row {
+        const Tabulated& table;
+        Real T;
+        std::optional<Isotherm> fallback;
+
+        [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr)
+        {
+            free_energy::sample s{};
+            if (table.view().lookup(rho, T, s)) {
+                if (terms) { *terms = s.parts; }
+                return {s.parts.total(), static_cast<Phase>(s.phase)};
+            }
+            if (!fallback) { fallback.emplace(table.model.isotherm(T)); }
+            return fallback->helmholtz_free_energy(rho, terms);
         }
-        return model.isotherm(T).helmholtz_free_energy(rho);
+    };
+
+    [[nodiscard]] Row isotherm(Real T) const & { return {*this, T, {}}; }
+    Row isotherm(Real) const && = delete;
+
+    [[nodiscard]] free_energy_t helmholtz_free_energy(Real rho, Real T) const
+    {
+        return isotherm(T).helmholtz_free_energy(rho).energy;
     }
 
     [[nodiscard]] Result evaluate(Real rho, Real T) const
     {
-        const auto a = helmholtz_free_energy(rho, T);
+        const auto a = isotherm(T).helmholtz_free_energy(rho);
         return equilibrium_result(a, rho, T);
     }
 };

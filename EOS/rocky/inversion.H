@@ -15,7 +15,8 @@ struct solution_t {
     bool latent = false;
 };
 
-inline solution_t invert(const mixture& model, eos_input_t input, Real rho, Real target,
+template <typename Backend>
+inline solution_t invert(const mixture<Backend>& model, eos_input_t input, Real rho, Real target,
                          Real guess, Real Tmin, Real Tmax, Real tolerance)
 {
     if (!(std::isfinite(target) && Tmin > 0 && Tmin <= Tmax && tolerance > 0)) {

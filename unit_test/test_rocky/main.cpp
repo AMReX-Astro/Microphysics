@@ -477,6 +477,7 @@ bool check_table(rocky::Material id)
     const rocky::Analytic direct(id);
     const rocky::Tabulated tab(id, {0.01, 20, 1000, 30000, 257, 193});
     int hits = 0;
+    Real worst_term = 0;
     int flat = 0;
     Real worst = 0;
     for (int j = 0; j < 80; ++j) {
@@ -499,6 +500,22 @@ bool check_table(rocky::Material id)
             if (q.phase != ref.phase || ref.dpdr == 0) { return false; }
             // The pressure and internal energy may pass through zero.
             const Real scale = ref.cs*ref.cs + T*ref.cv;
+            rocky::contributions_t terms{};
+            const auto direct_state = row.helmholtz_free_energy(r, &terms);
+            if (direct_state.flat) { return false; }
+            for (int c = 0; c < rocky::contributions_t::count; ++c) {
+                const auto& a = s.parts.term[c];
+                const auto& b = terms.term[c];
+                if (c == rocky::contributions_t::cold &&
+                    (a.dfdT != 0 || a.d2fdrdT != 0 || a.d2fdT2 != 0)) { return false; }
+                // Scale the individual errors by the same local energy
+                // scale, including terms which vanish on this branch.
+                const Real err = std::max({std::abs(a.f-b.f), r*std::abs(a.dfdr-b.dfdr),
+                    T*std::abs(a.dfdT-b.dfdT), r*r*std::abs(a.d2fdr2-b.d2fdr2),
+                    r*T*std::abs(a.d2fdrdT-b.d2fdrdT), T*T*std::abs(a.d2fdT2-b.d2fdT2)})/scale;
+                if (!std::isfinite(err)) { return false; }
+                worst_term = std::max(worst_term,err);
+            }
             const Real error = std::max({std::abs(q.p-ref.p)/(r*scale),
                 std::abs(q.e-ref.e)/scale, std::abs(q.s-ref.s)*T/scale,
                 std::abs(q.dpdr-ref.dpdr)/scale, std::abs(q.dpdT-ref.dpdT)*T/(r*scale),
@@ -507,7 +524,8 @@ bool check_table(rocky::Material id)
         }
     }
     std::cout << hits << " table hits, " << flat << " flat states, max scaled error " << worst << "\n";
-    return hits > 4000 && flat > 0 && worst < 0.0003;
+    std::cout << "max scaled contribution error " << worst_term << "\n";
+    return worst_term < 3.e-4 && hits > 4000 && flat > 0 && worst < 0.0003;
 }
 
 int main(int argc, char** argv)

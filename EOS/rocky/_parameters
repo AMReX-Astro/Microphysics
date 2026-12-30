@@ -1,1 +1,8 @@
 @namespace: eos
+
+# Build per-material Helmholtz tables at initialization.
+rocky_use_tables bool 0
+
+# Logarithmic grid node counts, including endpoints.
+rocky_nrho int 385
+rocky_ntemp int 257

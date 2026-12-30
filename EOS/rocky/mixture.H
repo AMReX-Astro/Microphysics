@@ -13,17 +13,21 @@ struct mixture_state : phase_energy_t {
 // Immiscible materials at common pressure and temperature. At fixed
 // specific volume v minimize x f1(v1,T) + y f2(v2,T) subject to
 // x v1 + y v2 = v. No configurational entropy or chemical exchange.
+template <typename Backend>
 struct mixture {
     Real x, y; // mantle and core mass fractions
+
+    const Backend& mantle_model;
+    const Backend& core_model;
 
     mixture_state evaluate(Real rho, Real T) const
     {
         if (x == 0 || y == 0) {
-            const auto id = x == 0 ? Material::Fe85Si15 : Material::forsterite;
-            return {Analytic(id).isotherm(T).helmholtz_free_energy(rho)};
+            const auto& model = x == 0 ? core_model : mantle_model;
+            return {model.isotherm(T).helmholtz_free_energy(rho)};
         }
-        const auto mantle = Analytic(Material::forsterite).isotherm(T);
-        const auto core = Analytic(Material::Fe85Si15).isotherm(T);
+        auto mantle = mantle_model.isotherm(T);
+        auto core = core_model.isotherm(T);
 
         // u = log(rho1/rho2). Both densities remain well resolved
         // even when one volume fraction is below machine epsilon.
@@ -37,8 +41,10 @@ struct mixture {
             const Real ratio = std::exp(u);
             const Real r = rho*(x+y*ratio);
             const Real s = rho*(y+x/ratio);
-            const auto a = mantle.evaluate(r);
-            const auto b = core.evaluate(s);
+            const auto fa = mantle.helmholtz_free_energy(r);
+            const auto fb = core.helmholtz_free_energy(s);
+            const auto a = equilibrium_result(fa, r, T);
+            const auto b = equilibrium_result(fb, s, T);
             const Real residual = a.p-b.p;
             const Real A = r*r*a.dpdr;
             const Real B = s*s*b.dpdr;
@@ -55,7 +61,7 @@ struct mixture {
                 const Real delta = a.dpdT-b.dpdT;
                 const Real cv = x*a.cv+y*b.cv+T*x*y*delta*delta/D;
                 const Real p = r*a.dpdr < s*b.dpdr ? a.p : b.p;
-                const Real f = x*a.helmholtz_free_energy(T)+y*b.helmholtz_free_energy(T);
+                const Real f = x*fa.energy.f+y*fb.energy.f;
                 const Real entropy = x*a.s+y*b.s;
                 const Real dv = 1/r-1/s;
                 return {{potential(rho,T,f,entropy,p,cv,k/(rho*rho),pt), Phase::undetermined, k == 0},

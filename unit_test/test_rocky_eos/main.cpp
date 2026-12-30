@@ -23,9 +23,9 @@ void check_reduced(int index, Real rho, Real T)
     AMREX_ALWAYS_ASSERT(std::abs(q.T/T-1) < 2.e-8 && std::abs(q.e-e) <= 2.e-8*T*q.cv);
 }
 
-void check_material(rocky::Material id)
+template <typename Backend>
+void check_material(rocky::Material id, const Backend& model)
 {
-    const rocky::Analytic model(id);
     const int index = id == rocky::Material::forsterite ? rocky::mantle_index : rocky::core_index;
     AMREX_ALWAYS_ASSERT(is_input_valid(eos_input_rt) && is_input_valid(eos_input_re) && is_input_valid(eos_input_rp));
     AMREX_ALWAYS_ASSERT(!is_input_valid(eos_input_tp) && !is_input_valid(eos_input_sh));
@@ -40,9 +40,9 @@ void check_material(rocky::Material id)
     int count = 0;
     for (const Real t : {250., 298., 500., triple-0.01, triple+0.01, 3000., 6000.,
                          7500., 11000., 17500., 30000., 45000.}) {
-        const auto row = model.isotherm(t);
+
         for (const Real r : {1.e-6, 0.001, 0.1, 0.8, 2.8, 3.22, 4., 7., 7.51, 10., 15.}) {
-            const auto ref = row.evaluate(r);
+            const auto ref = model.evaluate(r,t);
             diagnostic_state q{};
             q.xn[index] = 1;
             q.rho = r;
@@ -108,17 +108,16 @@ diagnostic_state mixed(Real rho, Real t, Real x)
     return q;
 }
 
-void check_mixtures()
+template <typename Backend>
+void check_mixtures(const Backend& mantle, const Backend& core)
 {
-    const rocky::Analytic mantle(rocky::Material::forsterite);
-    const rocky::Analytic core(rocky::Material::Fe85Si15);
     Real worst = 0;
     int count = 0;
     for (const Real x : {1.e-14, 0.1, 0.5, 0.9, 1-1.e-14}) {
         for (const Real t : {250., 800., 1800., 2200., 4000., 7000., 15000., 45000.}) {
             for (const Real r : {1.e-6, 0.001, 1., 3.22, 5., 8., 15.}) {
                 const auto q = mixed(r,t,x);
-                const auto z = rocky::mixture{x,1-x}.evaluate(r,t);
+                const auto z = rocky::mixture{x,1-x,mantle,core}.evaluate(r,t);
                 const auto a = mantle.evaluate(z.mantle_rho,t);
                 const auto b = core.evaluate(z.core_rho,t);
                 const Real noise = 1.e-12*(a.p+b.p+z.mantle_rho*a.dpdr+z.core_rho*b.dpdr);
@@ -191,9 +190,15 @@ int main(int argc, char** argv)
     amrex::Initialize(argc, argv);
     init_unit_test();
     eos_init();
-    check_material(rocky::Material::forsterite);
-    check_material(rocky::Material::Fe85Si15);
-    check_mixtures();
+    auto check = [](const auto& backend) {
+        check_material(rocky::Material::forsterite, backend.mantle);
+        check_material(rocky::Material::Fe85Si15, backend.core);
+        check_mixtures(backend.mantle, backend.core);
+    };
+    AMREX_ALWAYS_ASSERT(rocky::tables.has_value() == eos_rp::rocky_use_tables);
+    if (rocky::tables) { check(*rocky::tables); }
+    else { check(rocky::analytic); }
     eos_finalize();
+    AMREX_ALWAYS_ASSERT(!rocky::tables);
     amrex::Finalize();
 }

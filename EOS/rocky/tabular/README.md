@@ -7,6 +7,10 @@ subtracts a local energy zero per term before evaluating the polynomial
 and sums the derivatives only after converting to physical coordinates.
 Phase coexistence is solved analytically from the complete potentials.
 
+For the Microphysics driver set `eos.rocky_use_tables = 1`. The defaults
+are `eos.rocky_nrho = 385` and `eos.rocky_ntemp = 257`. The driver
+constructs both tables at initialization and retains them until finalization.
+
 Include `tabular/tabulated.H` for an optional host table at fixed material.
 The last two grid arguments are the density and temperature node counts.
 
@@ -28,8 +32,8 @@ The rocky interpolator rejects detected phase changes, tie lines and
 poorly resolved cells. A miss, including a query outside the grid, calls
 the equilibrium model directly. Use `mantle.view().lookup(rho, T, sample)`
 to check for a hit without invoking the fallback. The view borrows the
-table's host storage. The analytic model remains the reference for phase
-boundaries and inversions. The sampling checks cannot rule out narrow
+table's host storage. The same lookup serves forward evaluations, pressure
+equilibration and temperature inversion. The sampling checks cannot rule out narrow
 features between samples or guarantee continuity at fallback interfaces.
 
 The test compares 9,600 independent queries per material against the
