@@ -84,7 +84,12 @@ The reference rows exercise upstream mode. For the equilibrium model,
 the test differences the potential and gradient in the ideal-gas limit
 and at partially ionized states. It checks common tangents, behavior
 near the critical point, pressure monotonicity, stability and derivatives
-within each phase. Run `./main3d.gnu.ex --audit` for an 800 × 500 grid
+within each phase. At the triple point both tangents must recover the
+same liquid density and agree on pressure and Gibbs energy. Pressure
+resolution in a dense phase scales with its bulk modulus times machine
+epsilon. The critical-point test starts at the first upstream saturation
+knot and solves for a stationary zero of the fluid pressure derivative
+before comparing with the stored limits. Run `./main3d.gnu.ex --audit` for an 800 × 500 grid
 per material.
 
 ## MIT license notices

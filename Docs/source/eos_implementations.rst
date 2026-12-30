@@ -528,7 +528,9 @@ unchanged. See ``unit_test/test_rocky`` for a comparison with M-ANEOS.
 
 The default ``rocky::Model::equilibrium`` constructs the single-phase
 Helmholtz potential and solves for coexisting phases at equal pressure
-and specific Gibbs energy. The method ``helmholtz_free_energy(rho, T)``
+and specific Gibbs energy. Below the triple point, vapor coexists with
+solid. Above it, the vapor and melting boundaries are solved separately
+where they exist. The method ``helmholtz_free_energy(rho, T)``
 returns specific free energy in erg/g and its gradient and Hessian in
 density (g/cm³) and temperature (K). Reuse ``isotherm(T)`` to evaluate
 multiple densities at the same temperature.

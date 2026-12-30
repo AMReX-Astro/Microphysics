@@ -141,11 +141,84 @@ bool check_equilibrium(rocky::Material id, int nr, int nt)
     return counts[2] && counts[4] && counts[5] && counts[6];
 }
 
+// Both coexistence solves must find the same liquid at the triple point.
+// The ordinary boundary test scales pressure errors for compressed matter,
+// which would hide a mismatch larger than the entire saturation pressure.
+bool check_triple_point(const rocky::material_t& m, const rocky::phase_limits_t& limits)
+{
+    const rocky::isotherm_t row(m, limits, limits.triple_T);
+    if (!row.vapor || !row.melt || row.vapor->high.q.phase != rocky::Phase::fluid) {
+        return false;
+    }
+    const auto& vapor = row.vapor->low;
+    const auto& liquid = row.vapor->high;
+    const auto& melt = row.melt->low;
+    const auto& solid = row.melt->high;
+    // The pressure resolution at each dense endpoint scales with its
+    // bulk modulus. Allow for rounding in the cold and thermal terms.
+    constexpr Real tolerance = 64 * std::numeric_limits<Real>::epsilon();
+    for (const auto& state : {melt, solid, liquid}) {
+        const Real dp = state.q.p - vapor.q.p;
+        const Real dg = state.gibbs() - vapor.gibbs();
+        if (!(state.q.p > 0 && std::abs(dp) < tolerance * state.rho * state.q.dpdr &&
+              std::abs(dg) < tolerance * state.q.dpdr)) {
+            std::cerr << "Triple point mismatch at " << row.T << " eV, dp = " << dp
+                      << ", dg = " << dg << "\n";
+            return false;
+        }
+    }
+    // On either side of the triple point the stable tie lines change.
+    // Above it, a liquid interval must separate the two coexistence regions.
+    constexpr Real offset = 1.e-10; // eV
+    const rocky::isotherm_t below(m, limits, limits.triple_T - offset);
+    const rocky::isotherm_t above(m, limits, limits.triple_T + offset);
+    return below.vapor && below.vapor->high.q.phase == rocky::Phase::solid && !below.melt &&
+           above.vapor && above.melt && above.vapor->high.rho < above.melt->low.rho &&
+           vapor.rho < liquid.rho && liquid.rho < solid.rho &&
+           std::abs(liquid.rho - melt.rho) < tolerance * liquid.rho;
+}
+
+// Recover the critical point from the unmodified fluid potential. Starting
+// at the upstream knot avoids feeding the calibrated solution to the test.
+// For K = dp/drho, solve K = K_rho = 0. The first Newton equation decouples
+// at the root because K_rho vanishes there.
+bool check_critical_point(const rocky::material_t& m, const rocky::phase_limits_t& limits)
+{
+    Real rho = m.saturation.front().condensed;
+    Real T = m.saturation.front().T;
+    const auto stiffness = [&](Real r, Real t) {
+        return rocky::endpoint(m, r, t, rocky::Phase::fluid).q.dpdr;
+    };
+    for (int i = 0; i < 5; ++i) {
+        const Real dt = T * 1.e-5;
+        const Real dT = -2 * dt * stiffness(rho, T) /
+                        (stiffness(rho, T + dt) - stiffness(rho, T - dt));
+        T += dT;
+        const Real h = rho * 1.e-4;
+        const Real left = stiffness(rho - h, T);
+        const Real right = stiffness(rho + h, T);
+        const Real slope = (8 * (right - left) - stiffness(rho + 2 * h, T) +
+                            stiffness(rho - 2 * h, T)) / (12 * h);
+        const Real curvature = (left - 2 * stiffness(rho, T) + right) / (h * h);
+        const Real dr = -slope / curvature;
+        rho += dr;
+        if (curvature > 0 && std::abs(dT) < 1.e-14 && std::abs(dr) < 1.e-9) {
+            return std::abs(T - limits.critical_T) < 1.e-14 &&
+                   std::abs(rho - limits.critical_rho) < 1.e-9;
+        }
+    }
+    return false;
+}
+
 bool check_boundaries(rocky::Material id)
 {
     const auto& m = id == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
     const auto& limits = id == rocky::Material::forsterite ? rocky::mantle_limits : rocky::core_limits;
     const rocky::Analytic model(id);
+    if (!check_triple_point(m, limits) || !check_critical_point(m, limits)) {
+        std::cerr << "Phase limits failed for material " << static_cast<int>(id) << "\n";
+        return false;
+    }
     for (Real T : {250., 1500., 2500., 4000., 5500., 7000., 9000.}) {
         const auto row = model.isotherm(T);
         const Real theta = T / rocky::kelvin_per_ev;

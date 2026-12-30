@@ -72,12 +72,15 @@ inline std::pair<Real, Real> critical_residual(const material_t& m, Real T, Real
     return {half_width * low, half_width * high};
 }
 
+enum class Transition { sublimation, vaporization, melting };
+
 // Newton iteration in ln(rho). At fixed T, dg/d ln(rho) = dp/drho.
 // Eliminate the pressure increment before dividing by the density gap,
 // so the dilute endpoint never needs to resolve the dense pressure to
 // relative accuracy at the exponentially small saturation pressure.
-inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, Phase dense)
+inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, Transition transition)
 {
+    const Phase dense = transition == Transition::vaporization ? Phase::fluid : Phase::solid;
     for (int iteration = 0; iteration < 60; ++iteration) {
         const auto low = endpoint(m, rl, T, Phase::fluid);
         const auto high = endpoint(m, rh, T, dense);
@@ -86,21 +89,29 @@ inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, 
         }
         const Real dp = low.q.p - high.q.p;
         const Real dg = low.gibbs() - high.gibbs();
-        const auto [left, right] = dense == Phase::fluid && rh - rl < 0.15
+        const bool near_critical = dense == Phase::fluid && rh - rl < 0.15;
+        const auto [left, right] = near_critical
                                        ? critical_residual(m, T, rl, rh)
                                        : std::pair{dp - rh * dg, dp - rl * dg};
         const Real dl = left / ((rh - rl) * low.q.dpdr);
         const Real dh = right / ((rh - rl) * high.q.dpdr);
         if (std::max(std::abs(dl), std::abs(dh)) < 2.e-10) {
-            // At low temperatures the saturation pressure can be smaller
-            // than the change in solid pressure over one density ulp.
-            // Round the dense endpoint outward to bracket saturation.
-            if (dense == Phase::solid && low.q.p < 1.e-8 * rh * high.q.dpdr) {
-                const Real correction = dp / high.q.dpdr;
-                const Real guard = 8 * std::numeric_limits<Real>::epsilon() * rh;
-                return {low, endpoint(m, rh + correction + guard, T, dense)};
+            // Near criticality, the density updates are limited by noise
+            // in the stiffness integral as the two endpoints merge.
+            if (near_critical) {
+                return {low, high};
             }
-            return {low, high};
+            // A tiny relative density update can still change the pressure
+            // by more than the entire saturation pressure near the triple
+            // point. Apply the final Newton correction before returning.
+            const auto corrected_low = endpoint(m, rl + rl * dl, T, Phase::fluid);
+            Real corrected_rh = rh + rh * dh;
+            if (transition == Transition::sublimation && low.q.p < 1.e-8 * rh * high.q.dpdr) {
+                // Saturation pressure can be smaller than the change in
+                // solid pressure over one density ulp. Bracket it from above.
+                corrected_rh += 8 * std::numeric_limits<Real>::epsilon() * rh;
+            }
+            return {corrected_low, endpoint(m, corrected_rh, T, dense)};
         }
         rl *= std::exp(std::clamp(dl, -10.0, 1.0));
         rh *= std::exp(std::clamp(dh, -0.1, 0.1));
@@ -125,7 +136,7 @@ inline tie_line_t melt_boundary(const material_t& m, Real T, Real crossing)
     const auto solid = endpoint(m, crossing, T, Phase::solid);
     const auto liquid = endpoint(m, crossing, T, Phase::fluid);
     const Real width = (liquid.q.p - solid.q.p) / (liquid.q.dpdr + solid.q.dpdr);
-    return common_tangent(m, T, crossing - width, crossing + width, Phase::solid);
+    return common_tangent(m, T, crossing - width, crossing + width, Transition::melting);
 }
 
 } // namespace rocky

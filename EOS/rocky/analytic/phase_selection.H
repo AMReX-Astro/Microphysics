@@ -56,7 +56,7 @@ inline tie_line_t vapor_boundary(const material_t& m, const phase_limits_t& limi
         rv = T < 0.11 ? std::pow(10., 2 - 25000 / (kelvin_per_ev * T))
                       : std::exp(std::lerp(std::log(cold->vapor), std::log(hot->vapor), fraction));
     }
-    return common_tangent(m, T, rv, rd, solid ? Phase::solid : Phase::fluid);
+    return common_tangent(m, T, rv, rd, solid ? Transition::sublimation : Transition::vaporization);
 }
 
 // An isotherm owns its coexistence endpoints. It can be reused for a whole
