@@ -58,7 +58,8 @@ struct electronic_node {
 
 struct electronic_view {
     const electronic_node* nodes;
-    free_energy::grid grid;
+    // T is in eV here, before the common conversion to kelvin.
+    static constexpr free_energy::grid grid{1.e-6, 20, 1000/kelvin_per_ev, 45000/kelvin_per_ev, 129, 193};
     Real dx, dy;
 
     AMREX_GPU_HOST_DEVICE
@@ -83,8 +84,7 @@ class Hybrid {
     Material id;
 
 public:
-    // T is in eV here, before the common conversion to kelvin.
-    static constexpr free_energy::grid grid{1.e-6, 20, 1000/kelvin_per_ev, 45000/kelvin_per_ev, 129, 193};
+    static constexpr auto grid = electronic_view::grid;
     boundary_curve sublimation, vaporization, melting;
     std::vector<electronic_node> nodes;
 
@@ -118,7 +118,7 @@ public:
 
     electronic_view electrons() const
     {
-        return {nodes.data(), grid, std::log(grid.rho_max/grid.rho_min)/(grid.nrho-1),
+        return {nodes.data(), std::log(grid.rho_max/grid.rho_min)/(grid.nrho-1),
                 std::log(grid.T_max/grid.T_min)/(grid.nT-1)};
     }
 
@@ -126,7 +126,8 @@ public:
         isotherm_t row;
         electronic_view view;
 
-        AMREX_GPU_HOST_DEVICE
+        // Keep the full phase calculation out of each volume iteration call site.
+        AMREX_GPU_HOST_DEVICE AMREX_NO_INLINE
         phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const
         {
             if (!(rho > 0 && std::isfinite(rho))) {

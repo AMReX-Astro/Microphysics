@@ -379,8 +379,11 @@ pressure. For mantle mass fraction :math:`x`, specific volume
    x v_1 + (1-x) v_2 = v.
 
 Stationarity gives equal pressures. A bracketed solve determines the
-density ratio. The derivatives include redistribution of volume as the
-state changes. No chemical reactions or entropy of mixing are included.
+density ratio. At each temperature the solver computes the phase
+boundaries and their thermal response once per material and reuses them
+throughout the volume solve. The derivatives account for how the two
+materials redistribute volume as the state changes. The model omits
+chemical reactions and entropy of mixing.
 In mixed cells the two tracers provide one independent composition
 coordinate, represented through ``abar``. The pure-material path sets
 composition derivatives to zero and does not evaluate a one-sided

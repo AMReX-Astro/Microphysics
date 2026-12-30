@@ -18,33 +18,55 @@ struct endpoint_t {
 
 struct tie_line_t {
     endpoint_t low, high;
+};
+
+// At fixed T the pressure, Clapeyron slope and endpoint responses are
+// constant along a tie line. Compute them once for the volume solve.
+struct coexistence_t {
+    struct branch_t {
+        Real rho, entropy, capacity;
+    };
+    branch_t low, high;
+    Real pressure, dpdT, dense_f;
+    Phase dense_phase;
+
+    AMREX_GPU_HOST_DEVICE
+    coexistence_t(const tie_line_t& line, Real T)
+    {
+        const auto& a = line.low;
+        const auto& b = line.high;
+        pressure = a.q.p;
+        dense_f = b.f;
+        dense_phase = b.q.phase;
+        dpdT = (a.q.s - b.q.s) * a.rho * (b.rho / (b.rho - a.rho));
+
+        // Differentiate the lever rule at fixed specific volume. Combining
+        // the latent heat with ds_i/drho = -p_T/rho^2 leaves a square.
+        // This avoids cancellation for exponentially small vapor densities.
+        const auto branch = [&](const endpoint_t& point) {
+            const auto& q = point.q;
+            const Real shift = (dpdT - q.dpdT) / point.rho;
+            return branch_t{point.rho, q.s, q.cv + T * shift * shift / q.dpdr};
+        };
+        low = branch(a);
+        high = branch(b);
+    }
 
     // ROCKY_PHYSICS_CHANGE ANE2PH — the common tangent is affine in
     // specific volume. Its pressure is constant across the tie line.
-    // A pressure ramp would imply curvature absent from the free energy.
     AMREX_GPU_HOST_DEVICE
     phase_energy_t mixture(Real rho, Real T, Phase phase) const
     {
         const Real gap = high.rho - low.rho;
         const Real x = high.rho * (rho - low.rho) / (rho * gap);
         const Real y = low.rho * (high.rho - rho) / (rho * gap);
-        const Real slope = (low.q.s - high.q.s) * low.rho * (high.rho / gap);
-
-        // Differentiate the lever rule at fixed specific volume. Combining
-        // the latent heat with ds_i/drho = -p_T/rho^2 leaves a square.
-        // This form avoids cancellation for exponentially small vapor densities.
-        const auto capacity = [=](const endpoint_t& endpoint) {
-            const auto& q = endpoint.q;
-            const Real shift = (slope - q.dpdT) / endpoint.rho;
-            return q.cv + T * shift * shift / q.dpdr;
-        };
-        const Real entropy = x * high.q.s + y * low.q.s;
-        const Real cv = x * capacity(high) + y * capacity(low);
+        const Real entropy = x * high.entropy + y * low.entropy;
+        const Real cv = x * high.capacity + y * low.capacity;
         // Anchor the tangent at the dense phase and use the same pressure
         // as df/dv = -p. Interpolating the two rounded endpoint energies
         // instead can give a different slope on narrow melting intervals.
-        const Real f = high.f - (low.q.p / rho) * ((high.rho - rho) / high.rho);
-        return {potential(rho, T, f, entropy, low.q.p, cv, 0, slope), phase, true};
+        const Real f = dense_f - (pressure / rho) * ((high.rho - rho) / high.rho);
+        return {potential(rho, T, f, entropy, pressure, cv, 0, dpdT), phase, true};
     }
 };
 

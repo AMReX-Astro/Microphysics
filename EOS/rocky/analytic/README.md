@@ -136,7 +136,10 @@ agree with finite differences of that potential.
 * `materials.H` and `calibration.H` define the fits and saturation knots.
 * `single_phase.H` combines `cold.H`, `thermal.H` and `ionization.H`.
 * `phase_selection.H` uses the saturation knots to seed the common
-  tangent solves in `coexistence.H`.
+  tangent solves in `coexistence.H`. At fixed temperature the isotherm
+  keeps each tie line’s pressure, Clapeyron slope, dense-phase free
+  energy and endpoint data for the lever rule. The mixture solver
+  reuses them as the trial densities change.
 * `thermodynamics.H` derives observables from the potential and its
   derivatives. `rocky.H` converts units and evaluates the sound speed.
 * `reference.H` contains the upstream phase and interpolation rules.

@@ -10,6 +10,8 @@
 
   * eos
 
+    * reduce rocky GPU stack usage by reusing phase boundary data during the volume solve (#2172)
+
     * add experimental GPU kernels for rocky phase equilibrium, mixtures and temperature inversions using fixed-size managed arrays (#2172)
 
     * use versioned electronic Helmholtz tables and phase boundary estimates by default in rocky (#2172)

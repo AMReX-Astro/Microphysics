@@ -298,13 +298,15 @@ bool check_equilibrium(rocky::Material id, int nr, int nt)
 bool check_triple_point(const rocky::material_t& m, const rocky::phase_limits_t& limits)
 {
     const rocky::isotherm_t row(m, limits, limits.triple_T);
-    if (!row.vapor || !row.melt || row.vapor->high.q.phase != rocky::Phase::fluid) {
+    if (!row.vapor || !row.melt || row.vapor->dense_phase != rocky::Phase::fluid) {
         return false;
     }
-    const auto& vapor = row.vapor->low;
-    const auto& liquid = row.vapor->high;
-    const auto& melt = row.melt->low;
-    const auto& solid = row.melt->high;
+    // Reevaluate the homogeneous branches independently of the stored
+    // tangent so the pressure and Gibbs comparisons probe the actual fit.
+    const auto vapor = rocky::endpoint(m, row.vapor->low.rho, row.T, rocky::Phase::fluid);
+    const auto liquid = rocky::endpoint(m, row.vapor->high.rho, row.T, rocky::Phase::fluid);
+    const auto melt = rocky::endpoint(m, row.melt->low.rho, row.T, rocky::Phase::fluid);
+    const auto solid = rocky::endpoint(m, row.melt->high.rho, row.T, rocky::Phase::solid);
     // The pressure resolution at each dense endpoint scales with its
     // bulk modulus. Allow for rounding in the cold and thermal terms.
     constexpr Real tolerance = 64 * std::numeric_limits<Real>::epsilon();
@@ -323,7 +325,7 @@ bool check_triple_point(const rocky::material_t& m, const rocky::phase_limits_t&
     constexpr Real offset = 1.e-10; // eV
     const rocky::isotherm_t below(m, limits, limits.triple_T - offset);
     const rocky::isotherm_t above(m, limits, limits.triple_T + offset);
-    return below.vapor && below.vapor->high.q.phase == rocky::Phase::solid && !below.melt &&
+    return below.vapor && below.vapor->dense_phase == rocky::Phase::solid && !below.melt &&
            above.vapor && above.melt && above.vapor->high.rho < above.melt->low.rho &&
            vapor.rho < liquid.rho && liquid.rho < solid.rho &&
            std::abs(liquid.rho - melt.rho) < tolerance * liquid.rho;
@@ -424,8 +426,8 @@ bool check_boundaries(rocky::Material id)
         const rocky::isotherm_t line(m, limits, theta);
         for (const auto& pair : {line.vapor, line.melt}) {
             if (!pair || pair->high.rho > 15) { continue; }
-            const auto& lo = pair->low;
-            const auto& hi = pair->high;
+            const auto lo = rocky::endpoint(m, pair->low.rho, theta, rocky::Phase::fluid);
+            const auto hi = rocky::endpoint(m, pair->high.rho, theta, pair->dense_phase);
             const Real midpoint = (lo.rho + hi.rho) / 2;
             const auto mid = row.evaluate(midpoint);
             if (T == 4000 && !stability::check_isentrope(model, midpoint, T,

@@ -72,8 +72,8 @@ struct isotherm_t {
     const material_t& material;
     Real T;
     const phase_limits_t& bounds;
-    std::optional<tie_line_t> vapor;
-    std::optional<tie_line_t> melt;
+    std::optional<coexistence_t> vapor;
+    std::optional<coexistence_t> melt;
 
     AMREX_GPU_HOST_DEVICE
     isotherm_t(const material_t& m, const phase_limits_t& limits, Real temperature,
@@ -82,12 +82,14 @@ struct isotherm_t {
     {
         if (T < limits.critical_T - 1.e-14) {
             const auto kind = T < limits.triple_T ? Transition::sublimation : Transition::vaporization;
-            vapor = seeds.vapor ? common_tangent(m, T, seeds.vapor->low, seeds.vapor->high, kind)
-                                : vapor_boundary(m, limits, T);
+            const auto line = seeds.vapor ? common_tangent(m, T, seeds.vapor->low, seeds.vapor->high, kind)
+                                          : vapor_boundary(m, limits, T);
+            vapor.emplace(line, T);
         }
         if (T >= limits.triple_T && T < m.melt_max_T) {
-            melt = seeds.melt ? common_tangent(m, T, seeds.melt->low, seeds.melt->high, Transition::melting)
-                              : melt_boundary(m, T, melt_crossing(m, T));
+            const auto line = seeds.melt ? common_tangent(m, T, seeds.melt->low, seeds.melt->high, Transition::melting)
+                                         : melt_boundary(m, T, melt_crossing(m, T));
+            melt.emplace(line, T);
         }
     }
 
@@ -130,7 +132,7 @@ struct isotherm_t {
             if (rho < vapor->high.rho) {
                 return vapor->mixture(rho, T, Phase::condensed_vapor);
             }
-            if (vapor->high.q.phase == Phase::solid) {
+            if (vapor->dense_phase == Phase::solid) {
                 return single(Phase::solid);
             }
         }

@@ -20,15 +20,18 @@ struct mixture {
     const Backend& mantle_model;
     const Backend& core_model;
 
-    AMREX_GPU_HOST_DEVICE
+    // Reuse one volume solver across the temperature inversion call sites.
+    AMREX_GPU_HOST_DEVICE AMREX_NO_INLINE
     mixture_state evaluate(Real rho, Real T) const
     {
+        // Build only the active isotherm in a pure cell. For a mixture
+        // the first isotherm is always the mantle.
+        const auto first = (x == 0 ? core_model : mantle_model).isotherm(T);
         if (x == 0 || y == 0) {
-            const auto& model = x == 0 ? core_model : mantle_model;
-            return {model.isotherm(T).helmholtz_free_energy(rho)};
+            return {first.helmholtz_free_energy(rho)};
         }
-        auto mantle = mantle_model.isotherm(T);
-        auto core = core_model.isotherm(T);
+        const auto& mantle = first;
+        const auto core = core_model.isotherm(T);
 
         // u = log(rho1/rho2). Both densities remain well resolved
         // even when one volume fraction is below machine epsilon.
