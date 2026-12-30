@@ -70,7 +70,7 @@ inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model
     if (reference && rho <= m.dilute_limit) {
         energy = vapor();
     } else {
-        energy = rho <= m.rho_cold ? expansion(m, rho) : compression(m, rho, reference);
+        energy = cold_energy(m, rho, reference);
         if (reference && psi > 1.e5 && T >= lat.theta * 1.e-5) {
             energy = energy + ideal_gas(m, rho, T, mol);
         } else {

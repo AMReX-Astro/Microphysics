@@ -59,5 +59,61 @@ inline free_energy_t compression(const material_t& m, Real rho, bool reference)
     return cold_potential(rho, f, p, dpdr);
 }
 
+// Near the cold minimum, subtracting large primitives loses the
+// quadratic strain energy and can even reverse the sign of pressure.
+// Expand H = (1-y)^2 p in y = 1 - (rho_cold/rho)^(1/3), so that
+// df/dy = 3 H / rho_cold. H(0) vanishes by the zero-pressure fit.
+inline free_energy_t cold_minimum(const material_t& m, Real rho, Real relative_density)
+{
+    const Real y = -std::expm1(-std::log1p(relative_density) / 3);
+    const Real a = m.repulsive_power;
+    const Real b = m.attractive_power;
+    const Real s = m.screening;
+    const bool compressed = relative_density > 0;
+    Real repulsion = compressed ? m.compression_scale * std::exp(-s) : m.tension_scale;
+    Real attraction = m.tension_scale;
+    Real previous = 0;
+    Real integral = 0;
+    Real H = 0;
+    Real derivative = 0;
+    Real power = 1;
+    // |y| < 0.011 here. Retain terms through y^12 for both fits.
+    for (int n = 1; n <= 12; ++n) {
+        Real coefficient;
+        if (compressed) {
+            // Repulsion B = B(0) exp(s y)/(1-y)^3 satisfies
+            // (1-y) B' = (s + 3 - s y) B. Attraction is quadratic.
+            const Real next = ((s + 2 + n) * repulsion - s * previous) / n;
+            previous = repulsion;
+            repulsion = next;
+            coefficient = next;
+            if (n == 1) { coefficient += 2 * m.compression_0 + m.compression_1; }
+            if (n == 2) { coefficient -= m.compression_0; }
+        } else {
+            // Binomial coefficients of (1-y)^(2-3a) or Taylor
+            // coefficients of exp(a y), and likewise for b.
+            repulsion *= (m.power_law ? 3 * a + n - 3 : a) / n;
+            attraction *= (m.power_law ? 3 * b + n - 3 : b) / n;
+            coefficient = repulsion - attraction;
+        }
+        derivative += n * coefficient * power;
+        power *= y;
+        H += coefficient * power;
+        integral += coefficient * power * y / (n + 1);
+    }
+    const Real z = 1 - y;
+    const Real dpdr = z * (z * derivative + 2 * H) / (3 * m.rho_cold);
+    return cold_potential(rho, 3 * integral / m.rho_cold, H / (z * z), dpdr);
+}
+
+inline free_energy_t cold_energy(const material_t& m, Real rho, bool reference)
+{
+    const Real delta = (rho - m.rho_cold) / m.rho_cold;
+    if (!reference && std::abs(delta) <= 0.03) {
+        return cold_minimum(m, rho, delta);
+    }
+    return rho <= m.rho_cold ? expansion(m, rho) : compression(m, rho, reference);
+}
+
 } // namespace rocky
 #endif

@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <numbers>
 #include <stdexcept>
 #include <string_view>
 
@@ -87,6 +88,72 @@ bool check_dilute_limit(const rocky::material_t& m)
         }
         for (Real r : {m.gas_density, std::sqrt(m.gas_density * m.fit_density), m.fit_density}) {
             if (!check_gradient_and_hessian(nuclear, r, T)) { return false; }
+        }
+    }
+    return true;
+}
+
+bool check_cold_curve(const rocky::material_t& m)
+{
+    const Real r0 = m.rho_cold;
+    const auto origin = rocky::cold_energy(m, r0, false);
+    if (origin.f != 0 || origin.dfdr != 0 || !(origin.d2fdr2 > 0)) { return false; }
+    for (Real side : {0., 2 * r0}) {
+        // At one representable density step the minimum is quadratic.
+        const Real rho = std::nextafter(r0, side);
+        const Real dr = rho - r0;
+        const auto a = rocky::cold_energy(m, rho, false);
+        if (!(std::abs(a.dfdr / (origin.d2fdr2 * dr) - 1) < 1.e-11 &&
+              std::abs(a.f / (0.5 * origin.d2fdr2 * dr * dr) - 1) < 1.e-11)) {
+            std::cerr << "Cold minimum lost at " << r0 << " g/cm^3\n";
+            return false;
+        }
+    }
+
+    // Integrate the original pressure law independently of the local
+    // series and the antiderivative used on the compressed branch.
+    for (Real ratio : {0.5, 0.969, 0.971, 0.999, 1.001, 1.029, 1.031, 1.5, 2.0}) {
+        const Real rho = ratio * r0;
+        constexpr int n = 512;
+        const Real h = (rho - r0) / n;
+        Real sum = 0;
+        for (int j = 0; j <= n; ++j) {
+            const Real r = r0 + j * h;
+            const auto state = r <= r0 ? rocky::expansion(m, r) : rocky::compression(m, r, false);
+            const int weight = j == 0 || j == n ? 1 : (j % 2 == 0 ? 2 : 4);
+            sum += weight * state.dfdr;
+        }
+        const Real work = sum * h / 3;
+        const auto cold = rocky::cold_energy(m, rho, false);
+        if (!(std::abs(cold.f - work) < 1.e-9 * std::abs(work))) {
+            std::cerr << "Cold work mismatch at density ratio " << ratio << "\n";
+            return false;
+        }
+    }
+    return true;
+}
+
+// Probe the compressed solid separately from phase selection. At low T
+// the leading Debye term gives cv = 3 s = (12 pi^4/5) R heat_factor (T/theta)^3.
+bool check_cold_solid(const rocky::material_t& m)
+{
+    const Real scale = (12 * std::pow(std::numbers::pi_v<Real>, 4) / 5) *
+                       rocky::erg_per_ev * m.atoms_per_gram * m.heat_factor;
+    for (Real rho : {m.rho_cold, 1.5 * m.rho_cold, 15.}) {
+        const Real theta = rocky::lattice(m, rho).theta;
+        for (int i = 0; i <= 300; ++i) {
+            const Real ratio = std::pow(10., -6 + i / 50.);
+            const Real T = theta * ratio;
+            const auto q = rocky::endpoint(m, rho, T, rocky::Phase::solid).q;
+            if (!(q.s > 0 && q.cv > 0 && q.dpdr > 0)) { return false; }
+            if (i == 0) {
+                const Real leading = scale * ratio * ratio * ratio;
+                if (!(std::abs(q.cv / leading - 1) < 2.e-4 &&
+                      std::abs(3 * q.s / leading - 1) < 2.e-4)) {
+                    std::cerr << "Debye limit failed at " << rho << " g/cm^3\n";
+                    return false;
+                }
+            }
         }
     }
     return true;
@@ -245,7 +312,7 @@ bool check_boundaries(rocky::Material id)
     const auto& m = id == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
     const auto& limits = id == rocky::Material::forsterite ? rocky::mantle_limits : rocky::core_limits;
     const rocky::Analytic model(id);
-    if (!check_dilute_limit(m)) { return false; }
+    if (!check_cold_curve(m) || !check_cold_solid(m) || !check_dilute_limit(m)) { return false; }
     if (!check_triple_point(m, limits) || !check_critical_point(m, limits)) {
         std::cerr << "Phase limits failed for material " << static_cast<int>(id) << "\n";
         return false;

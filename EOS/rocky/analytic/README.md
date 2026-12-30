@@ -40,6 +40,23 @@ Numerical stability and derivative consistency alone do not establish
 their experimental accuracy. Evaluation throws on unstable equilibrium
 states. The test grid spans 250 to 30000 K and 1e-6 to 15 g/cm³.
 
+### Cold condensed matter
+
+The cold energy is the work integral from the zero-pressure density.
+Within 3% of that density, a series in inverse linear compression avoids
+subtracting nearly equal primitives. The test checks the quadratic minimum
+at the nearest representable densities and integrates the pressure law
+independently across the switch to the analytic primitives.
+
+In a compressed solid the Debye free energy relative to the cold curve
+is proportional to −T⁴ at low temperature. The positive classical
+crossover term would dominate it. The weight in `single_phase.H` is
+unity up to θ/T = 4.5 and falls as (T/θ)³ at large θ/T. This makes the
+weighted contribution higher order than T⁴. The onset and width are
+empirical. The test checks the limiting coefficients of entropy and
+heat capacity on the solid branch. This branch test does not extend
+the temperature range of the equilibrium solver.
+
 ### Dilute vapor
 
 The lattice fit extrapolated to zero density would retain a heat capacity
