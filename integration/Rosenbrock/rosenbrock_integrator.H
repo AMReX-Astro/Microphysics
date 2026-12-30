@@ -447,6 +447,9 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     bool last = false;
     int nsing = 0;
     int n_reject = 0;
+#ifdef NSE
+    int n_accept = 0;
+#endif
     amrex::Real facold = 1.0_rt;
     amrex::Real errold = 1.0_rt;
     amrex::Real hopt = h;
@@ -466,18 +469,6 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     // is rstate.y().
 
     while (true) {
-
-        if (rstate.n_step > integrator_rp::ode_max_steps) {
-            rstate.t = x;
-            rstate.dt = h;
-            return IERR_TOO_MANY_STEPS;
-        }
-
-        if (0.1_rt * std::abs(h) <= std::abs(x) * std::numeric_limits<amrex::Real>::epsilon()) {
-            rstate.t = x;
-            rstate.dt = h;
-            return IERR_DT_UNDERFLOW;
-        }
 
         if (last) {
             rstate.t = x;
@@ -501,13 +492,13 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
         // check if, during the course of integration, we hit NSE, and
         // if so, bail out.
 
-        // we only do this after MIN_NSE_BAILOUT_STEPS to prevent us
-        // from hitting this right at the start when the integrator
-        // might do so wild exploration.  Also ensure we are not
-        // working > tmax, so we don't need to worry about
+        // we only do this after MIN_NSE_BAILOUT_STEPS accepted steps
+        // to prevent us from hitting this right at the start when the
+        // integrator might do some wild exploration.  Also ensure we
+        // are not working > tmax, so we don't need to worry about
         // extrapolating back in time.
 
-        if (rstate.n_step > MIN_NSE_BAILOUT_STEPS && x <= rstate.tout) {
+        if (n_accept > MIN_NSE_BAILOUT_STEPS && x <= rstate.tout) {
             // first we need to make the burn_t in sync
 
             int_to_burn(x, rstate, state);
@@ -526,11 +517,19 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
         while (true) {
             rstate.dt = h;
 
+            if (rstate.n_step >= integrator_rp::ode_max_steps) {
+                rstate.t = x;
+                return IERR_TOO_MANY_STEPS;
+            }
+
             if (0.1_rt * std::abs(h) <= std::abs(x) * std::numeric_limits<amrex::Real>::epsilon()) {
                 rstate.t = x;
-                rstate.dt = h;
                 return IERR_DT_UNDERFLOW;
             }
+
+            // rstate.n_step counts attempted steps, including retries from
+            // LU decomposition failures, invalid stages, and error rejections.
+            ++rstate.n_step;
 
             const amrex::Real fac = 1.0_rt / (h * C::gamma);
             rosenbrock::evaluate_jacobian(state, rstate, x);
@@ -620,8 +619,6 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
                 rstate.work(n) = err;
             }
 
-            rstate.n_step += 1;
-
             amrex::Real _time = x + h;
             const bool valid_state = rosenbrock::valid_integrator_state(_time, state, rstate.ynew);
             if (! valid_state) {
@@ -653,6 +650,9 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
                     rstate.y(n) = rstate.ynew(n);
                 }
                 x += h;
+#ifdef NSE
+                ++n_accept;
+#endif
 
                 if (std::abs(hnew) > hmax) {
                     hnew = posneg * hmax;
