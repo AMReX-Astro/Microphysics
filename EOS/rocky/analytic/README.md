@@ -35,10 +35,32 @@ includes the thermal response of the coexistence curve.
 Search for `ROCKY_PHYSICS_CHANGE` for departures from M-ANEOS. They
 include charge-state entropy, revised energy integrals, suppression of
 the classical crossover at low temperature and a continuation into
-dilute forsterite gas below 1e-6 g/cm³. These are modeling choices.
+dilute gas for each material. These are modeling choices.
 Numerical stability and derivative consistency alone do not establish
 their experimental accuracy. Evaluation throws on unstable equilibrium
 states. The test grid spans 250 to 30000 K and 1e-6 to 15 g/cm³.
+
+### Dilute vapor
+
+The lattice fit extrapolated to zero density would retain a heat capacity
+of 3.99 R in Fe85Si15. Forsterite can develop negative heat capacity in
+cold molecular vapor. We join the fitted potential to the ideal vapor
+potential with a quintic in log density, matching the value, gradient
+and Hessian at each end. Forsterite transitions between 1e-6 and 1e-12
+g/cm³. Fe85Si15 retains the fit down to its upstream dilute cutoff of
+1e-20 g/cm³ and reaches the ideal limit at 1e-40 g/cm³. The broad interval
+reduces the pressure correction from differentiating the weight. These
+intervals are extrapolation choices, not measured material parameters.
+Saturation pressures below the fitted domain are sensitive to this choice
+even for bulk densities inside the grid.
+
+At fixed positive temperature as density tends to zero the nuclear
+contribution gives p = ρRT and cv = 3R/2. Here R is the gas constant per
+unit mass of atoms in the temperature coordinate used. The energy
+includes cohesion and, for dissociated forsterite, half the molecular
+bond energy per atom. The electronic potential is added separately.
+
+### Reference calculations
 
 Pass `rocky::Model::upstream` as the second constructor argument to
 compare against the original prescriptions. Only this compatibility

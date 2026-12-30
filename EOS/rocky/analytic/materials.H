@@ -74,6 +74,10 @@ struct material_t {
     Real solid_slope;
     Real solid_limit_T;
     Real dilute_limit;
+
+    // Density interval for the equilibrium vapor continuation (g/cm^3).
+    Real gas_density;
+    Real fit_density;
 };
 
 namespace data

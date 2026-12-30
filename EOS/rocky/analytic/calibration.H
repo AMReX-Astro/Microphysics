@@ -153,6 +153,8 @@ inline constexpr material_t mantle_fit{
     .solid_slope = 0.05241219669269717,
     .solid_limit_T = 0.791042765746754,
     .dilute_limit = 1e-30,
+    .gas_density = 1.e-12,
+    .fit_density = 1.e-6,
 };
 
 inline constexpr saturation_t core_curve[] = {
@@ -291,6 +293,8 @@ inline constexpr material_t core_fit{
     .solid_slope = 0.052496781356036755,
     .solid_limit_T = 0.7875279982830574,
     .dilute_limit = 1e-20,
+    .gas_density = 1.e-40,
+    .fit_density = 1.e-20,
 };
 
 }

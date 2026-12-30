@@ -62,6 +62,36 @@ bool check_derivatives(rocky::Material material)
     return true;
 }
 
+// At fixed T and vanishing density the atoms dissociate. Check the
+// translational contribution separately because the electron gas has
+// its own charge-dependent pressure and heat capacity.
+bool check_dilute_limit(const rocky::material_t& m)
+{
+    const auto nuclear = [&](Real rho, Real T) {
+        return rocky::nuclear_energy(m, rho, T, rocky::Model::equilibrium, false);
+    };
+    const Real R = rocky::erg_per_ev * m.atoms_per_gram;
+    for (Real T : {0.2, 0.5, 2.0}) {
+        constexpr Real rho = 1.e-50;
+        // With w -> 1, ln Z -> bond_energy / (3 T). Dissociation
+        // costs half a molecular bond per atom.
+        const Real binding = m.cohesive_energy + 0.5 * R * m.bond_energy;
+        const auto q = rocky::properties(nuclear(rho, T), rho, T, rocky::Phase::fluid);
+        if (!(std::abs(q.p / (rho * R * T) - 1) < 1.e-11 &&
+              std::abs(q.dpdr / (R * T) - 1) < 1.e-11 &&
+              std::abs(q.dpdT / (rho * R) - 1) < 1.e-11 &&
+              std::abs(q.cv / R - 1.5) < 1.e-11 &&
+              std::abs((q.e - binding) / (R * T) - 1.5) < 1.e-11)) {
+            std::cerr << "Incorrect atomic gas limit at " << T << " eV\n";
+            return false;
+        }
+        for (Real r : {m.gas_density, std::sqrt(m.gas_density * m.fit_density), m.fit_density}) {
+            if (!check_gradient_and_hessian(nuclear, r, T)) { return false; }
+        }
+    }
+    return true;
+}
+
 bool consistent(const rocky::Result& q, const rocky::Result& l, const rocky::Result& r,
                 const rocky::Result& b, const rocky::Result& a, Real rho, Real T, Real h)
 {
@@ -215,6 +245,7 @@ bool check_boundaries(rocky::Material id)
     const auto& m = id == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
     const auto& limits = id == rocky::Material::forsterite ? rocky::mantle_limits : rocky::core_limits;
     const rocky::Analytic model(id);
+    if (!check_dilute_limit(m)) { return false; }
     if (!check_triple_point(m, limits) || !check_critical_point(m, limits)) {
         std::cerr << "Phase limits failed for material " << static_cast<int>(id) << "\n";
         return false;

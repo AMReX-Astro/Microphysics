@@ -535,6 +535,10 @@ returns specific free energy in erg/g and its gradient and Hessian in
 density (g/cm³) and temperature (K). Reuse ``isotherm(T)`` to evaluate
 multiple densities at the same temperature.
 
+Both materials approach an ideal atomic gas plus the electronic
+contribution at low density. The continuation outside the fit affects
+low-temperature saturation pressures.
+
 Pass ``rocky::Model::upstream`` as the second constructor argument for
 comparison with the original M-ANEOS prescriptions. See the analytic
 directory's README for the model changes and tested domain.

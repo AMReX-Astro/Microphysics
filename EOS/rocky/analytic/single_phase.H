@@ -45,10 +45,21 @@ inline free_energy_t quantum_weight(const lattice_t& lat, Real rho, Real T)
             -g * dd / (rho * T), (dd - d) / (T * T)};
 }
 
-inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
+inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
     const bool reference = model == Model::upstream;
     const auto mol = dissociation(m, rho, T, reference);
+    // ROCKY_PHYSICS_CHANGE ANEOS1 — in the dilute limit the lattice
+    // contribution must disappear. The Fe85Si15 fit alone would retain
+    // cv = 3 * heat_factor * R. Forsterite also needs dissociation.
+    const auto vapor = [&]() {
+        auto gas = ideal_gas(m, rho, T, mol);
+        gas.f += m.cohesive_energy;
+        return gas;
+    };
+    if (!reference && rho <= m.gas_density) {
+        return vapor();
+    }
     const auto lat = lattice(m, rho);
     const Real ratio = std::pow(rho, 1.0 / 3) / lat.theta;
     const Real psi = m.thermal_scale * T * (ratio * ratio) * mol.Z;
@@ -57,8 +68,7 @@ inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model 
     // gas at a fixed value of psi. The original branches need not agree in
     // value or slope, particularly when the lattice heat factor exceeds one.
     if (reference && rho <= m.dilute_limit) {
-        energy = ideal_gas(m, rho, T, mol);
-        energy.f += m.cohesive_energy;
+        energy = vapor();
     } else {
         energy = rho <= m.rho_cold ? expansion(m, rho) : compression(m, rho, reference);
         if (reference && psi > 1.e5 && T >= lat.theta * 1.e-5) {
@@ -72,25 +82,24 @@ inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model 
     if (!solid) {
         energy = energy + fusion(m, rho, T);
     }
-    // ROCKY_PHYSICS_CHANGE ANEOS1 — the fitted molecular crossover can
-    // give negative cv in cold, rarefied forsterite vapor. Continue F to
-    // the dissociating ideal gas with the same dissociation and cohesive
-    // energies. The transition is an extrapolation below the impact grid.
-    // A quintic in log density matches both derivatives at each end.
-    constexpr Real gas_density = 1.e-12;
-    constexpr Real fit_density = 1.e-6;
-    if (!reference && m.dissociation > 0 && rho < fit_density) {
-        auto gas = ideal_gas(m, rho, T, mol);
-        gas.f += m.cohesive_energy;
-        const Real width = std::log(fit_density / gas_density);
-        const Real u = std::min(1.0, std::log(fit_density / rho) / width);
+    // Interpolate F in log density with a quintic whose first two
+    // derivatives vanish at both endpoints. The product rule contributes
+    // to the pressure and stiffness throughout the transition.
+    if (!reference && rho < m.fit_density) {
+        const Real width = std::log(m.fit_density / m.gas_density);
+        const Real u = std::log(m.fit_density / rho) / width;
         const Real w = u * u * u * (10 + u * (6 * u - 15));
         const Real dw = -30 * u * u * (1 - u) * (1 - u) / width;
         const Real d2w = 60 * u * (1 - u) * (1 - 2 * u) / (width * width);
         const free_energy_t weight{w, dw / rho, 0, (d2w - dw) / (rho * rho), 0, 0};
-        energy = energy + weight * (gas + (-1 * energy));
+        energy = energy + weight * (vapor() + (-1 * energy));
     }
-    return energy + electronic(m, rho, T, model);
+    return energy;
+}
+
+inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
+{
+    return nuclear_energy(m, rho, T, model, solid) + electronic(m, rho, T, model);
 }
 
 } // namespace rocky

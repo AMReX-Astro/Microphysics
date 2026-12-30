@@ -10,7 +10,7 @@
 
   * eos
 
-    * correct rocky coexistence pressures near the triple point (#2172)
+    * correct rocky triple-point pressures and the dilute Fe85Si15 gas limit (#2172)
 
     * add a header-only rocky Helmholtz free-energy evaluator with phase equilibrium and an M-ANEOS reference mode for forsterite and Fe85Si15 (#2172)
 
