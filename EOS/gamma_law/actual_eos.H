@@ -6,49 +6,36 @@
 #include <extern_parameters.H>
 #include <fundamental_constants.H>
 #include <cmath>
+#include <eos_data.H>
+#include "model.H"
 
 // This is a constant gamma equation of state, using an ideal gas.
 //
 // The gas may either be completely ionized or completely neutral.
 //
-// The ratio of specific heats (gamma) is allowed to vary.  NOTE: the
-// expression for entropy is only valid for an ideal MONATOMIC gas
-// (gamma = 5/3).
-
 constexpr std::string_view eos_name = "gamma_law";
 constexpr bool EOS_NEEDS_INVERSION{};
 
 inline
 void actual_eos_init() {
 
-  // constant ratio of specific heats
-  if (eos_rp::eos_gamma() <= 0.0) {
-    amrex::Error("gamma_const cannot be < 0");
-  }
-
+    if (!(eos_rp::eos_gamma > 1.0_rt && std::isfinite(eos_rp::eos_gamma))) {
+        amrex::Error("gamma_law requires a finite eos_gamma greater than one");
+    }
+    if (!(eos_rp::eos_entropy_reference_temp > 0.0_rt && std::isfinite(eos_rp::eos_entropy_reference_temp))) {
+        amrex::Error("gamma_law requires a finite positive eos_entropy_reference_temp");
+    }
+    // Relative entropy can have either sign.
+    EOSData::mins = -EOSData::maxs;
 }
-
-
 
 template <typename I>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool is_input_valid (I input)
 {
-  static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
-
-  bool valid = true;
-
-  if (input == eos_input_tg || input == eos_input_sh) {
-    return eos_rp::eos_gamma() == 5.0_rt / 3.0_rt;
-  }
-
-  if (input == eos_input_th) {
-    valid = false;
-  }
-
-  return valid;
+    static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
+    return input != eos_input_th;
 }
-
 
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -60,7 +47,7 @@ void actual_eos (I input, T& state)
     const amrex::Real m_nucleon = C::m_u;
 
     if constexpr (has_xn<T>) {
-        if (eos_rp::eos_assume_neutral()) {
+        if (eos_rp::eos_assume_neutral) {
             state.mu = state.abar;
         } else {
             amrex::Real sum = 0.0;
@@ -71,8 +58,11 @@ void actual_eos (I input, T& state)
         }
     }
 
-    // For all EOS input modes EXCEPT eos_input_rt, first compute dens
-    // and temp as needed from the inputs.
+    const gamma_law::ideal_gas gas(state.mu * m_nucleon, eos_rp::eos_gamma,
+                                   eos_rp::eos_entropy_reference_temp);
+    const auto cp_over_R = gas.cv_over_R + 1.0_rt;
+    // Retain the exact inverses for the ideal gas. The common evaluation
+    // below derives all thermal outputs from the same potential.
 
     switch (input)
     {
@@ -85,108 +75,56 @@ void actual_eos (I input, T& state)
           break;
 
       case eos_input_rh:
-
-        // dens, enthalpy, and xmass are inputs
-
-        // Solve for the temperature:
-        // h = e + p/rho = (p/rho)*[1 + 1/(gamma-1)] = (p/rho)*gamma/(gamma-1)
-
           if constexpr (has_enthalpy<T>) {
-              state.T = (state.h * state.mu * m_nucleon / C::k_B)*(eos_rp::eos_gamma() - 1.0)/eos_rp::eos_gamma();
+              state.T = state.h / (gas.R * cp_over_R);
           }
-
           break;
 
       case eos_input_tp:
-
-          // temp, pres, and xmass are inputs
-
-          // Solve for the density:
-          // p = rho k T / (mu m_nucleon)
-
           if constexpr (has_pressure<T>) {
-              state.rho =  state.p * state.mu * m_nucleon / (C::k_B * state.T);
+              state.rho = state.p / (gas.R * state.T);
           }
-
           break;
 
       case eos_input_rp:
-
-          // dens, pres, and xmass are inputs
-
-          // Solve for the temperature:
-          // p = rho k T / (mu m_nucleon)
-
           if constexpr (has_pressure<T>) {
-              state.T = state.p * state.mu * m_nucleon / (C::k_B * state.rho);
+              state.T = state.p / (gas.R * state.rho);
           }
-
           break;
 
       case eos_input_re:
-
-          // dens, energy, and xmass are inputs
-
-          // Solve for the temperature
-          // e = k T / [(mu m_nucleon)*(gamma-1)]
-
           if constexpr (has_energy<T>) {
-              state.T = state.e * state.mu * m_nucleon * (eos_rp::eos_gamma() - 1.0) / C::k_B;
+              state.T = state.e / (gas.R * gas.cv_over_R);
           }
-
           break;
 
       case eos_input_ps:
-
-          // pressure, entropy, and xmass are inputs
-
-          // Solve for the temperature
-          // Invert Sackur-Tetrode eqn (below) using
-          // rho = p mu m_nucleon / (k T)
-
           if constexpr (has_pressure<T> && has_entropy<T>) {
-              state.T = std::pow(state.p, 2.0/5.0) *
-                        std::pow(2.0 * M_PI * C::hbar * C::hbar / (state.mu * m_nucleon), 3.0/5.0) *
-                        std::exp(2.0 * state.mu * m_nucleon * state.s / (5.0 * C::k_B) - 1.0) / C::k_B;
+              // Eliminate rho from s/R = offset + (cv/R) log(T) - log(rho).
+              state.T = std::exp((state.s / gas.R - gas.entropy_offset +
+                                  std::log(state.p / gas.R)) / cp_over_R);
+              state.rho = state.p / (gas.R * state.T);
           }
-
-          // Solve for the density
-          // rho = p mu m_nucleon / (k T)
-
-          if constexpr (has_pressure<T>) {
-              state.rho = state.p * state.mu * m_nucleon / (C::k_B * state.T);
-          }
-
           break;
 
       case eos_input_ph:
-
-          // pressure, enthalpy and xmass are inputs
-
-          // Solve for temperature and density
-
           if constexpr (has_pressure<T> && has_enthalpy<T>) {
-              state.rho = state.p / state.h * eos_rp::eos_gamma() / (eos_rp::eos_gamma() - 1.0);
-              state.T = state.p * state.mu * m_nucleon / (C::k_B * state.rho);
+              state.T = state.h / (gas.R * cp_over_R);
+              state.rho = state.p / (gas.R * state.T);
           }
-
           break;
 
       case eos_input_tg:
+          if constexpr (has_gibbs<T>) {
+              const auto s_over_R = cp_over_R - state.g / (gas.R * state.T);
+              state.rho = std::exp(gas.entropy_offset + gas.cv_over_R * std::log(state.T) - s_over_R);
+          }
+          break;
+
       case eos_input_sh:
-          // For a monatomic gas h = 5 R T / 2. Recover the missing
-          // temperature or entropy, then invert Sackur-Tetrode for rho.
-          if constexpr (has_gibbs<T> && has_entropy<T> && has_enthalpy<T>) {
-              const auto mass = state.mu * m_nucleon;
-              const auto R = C::k_B / mass;
-              if (input == eos_input_sh) {
-                  state.T = state.h / (2.5_rt * R);
-              } else {
-                  state.s = 2.5_rt * R - state.g / state.T;
-              }
-              state.rho = mass * std::pow(mass * C::k_B * state.T /
-                          (2.0_rt * M_PI * C::hbar * C::hbar), 1.5_rt) *
-                          std::exp(2.5_rt - state.s / R);
+          if constexpr (has_entropy<T> && has_enthalpy<T>) {
+              state.T = state.h / (gas.R * cp_over_R);
+              state.rho = std::exp(gas.entropy_offset + gas.cv_over_R * std::log(state.T) - state.s / gas.R);
           }
           break;
 
@@ -212,59 +150,9 @@ void actual_eos (I input, T& state)
 
     }
 
-    // Now we have the density and temperature (and mass fractions /
-    // mu), regardless of the inputs.
-
-    amrex::Real Tinv = 1.0 / state.T;
-    amrex::Real rhoinv = 1.0 / state.rho;
-
-    // Compute the pressure simply from the ideal gas law, and the
-    // specific internal energy using the gamma-law EOS relation.
-    amrex::Real pressure = state.rho * state.T * C::k_B / (state.mu * m_nucleon);
-    amrex::Real energy = pressure / (eos_rp::eos_gamma() - 1.0) * rhoinv;
-    if constexpr (has_pressure<T>) {
-        state.p = pressure;
-    }
-    if constexpr (has_energy<T>) {
-        state.e = energy;
-    }
-
-    // enthalpy is h = e + p/rho
-    if constexpr (has_enthalpy<T>) {
-        state.h = energy + pressure * rhoinv;
-    }
-
-    // entropy (per gram) of an ideal monoatomic gas (the Sackur-Tetrode equation)
-    // NOTE: this expression is only valid for gamma = 5/3.
-    if constexpr (has_entropy<T>) {
-        const amrex::Real fac = 1.0 / std::pow(2.0 * M_PI * C::hbar * C::hbar, 1.5);
-
-        state.s = (C::k_B / (state.mu * m_nucleon)) *
-                  (2.5 + std::log((std::pow(state.mu * m_nucleon, 2.5) * rhoinv) *
-                                  std::pow(C::k_B * state.T, 1.5) * fac));
-    }
-
-    if constexpr (has_gibbs<T>) {
-        state.g = state.h - state.T * state.s;
-    }
-
-    // Compute the thermodynamic derivatives and specific heats
-    if constexpr (has_pressure<T>) {
-        state.dpdT = state.p * Tinv;
-        state.dpdr = state.p * rhoinv;
-    }
-    if constexpr (has_energy<T>) {
-        state.dedT = state.e * Tinv;
-        state.dedr = 0.0;
-    }
-    if constexpr (has_entropy<T>) {
-        state.dsdT = 1.5 * (C::k_B / (state.mu * m_nucleon)) * Tinv;
-        state.dsdr = - (C::k_B / (state.mu * m_nucleon)) * rhoinv;
-    }
-    if constexpr (has_enthalpy<T>) {
-        state.dhdT = state.dedT + state.dpdT * rhoinv;
-        state.dhdr = 0.0;
-    }
+    const auto energy = free_energy::evaluate(gas, state.rho, state.T);
+    free_energy::thermodynamics(energy, state.rho, state.T, state);
+    free_energy::finalize(state);
 
     if constexpr (has_xne_xnp<T>) {
         state.xne = 0.0;
@@ -278,22 +166,6 @@ void actual_eos (I input, T& state)
         state.ppos = 0.0;
     }
 
-    if constexpr (has_energy<T>) {
-        state.cv = state.dedT;
-
-        if constexpr (has_pressure<T>) {
-            state.cp = eos_rp::eos_gamma() * state.cv;
-
-            state.gam1 = eos_rp::eos_gamma();
-
-            state.dpdr_e = state.dpdr - state.dpdT * state.dedr * (1.0 / state.dedT);
-            state.dpde = state.dpdT * (1.0 / state.dedT);
-
-            // sound speed
-            state.cs = std::sqrt(eos_rp::eos_gamma() * state.p * rhoinv);
-        }
-    }
-
     if constexpr (has_dpdA<T>) {
         state.dpdA = - state.p * (1.0 / state.abar);
     }
@@ -301,7 +173,7 @@ void actual_eos (I input, T& state)
         state.dedA = - state.e * (1.0 / state.abar);
     }
 
-    if (eos_rp::eos_assume_neutral()) {
+    if (eos_rp::eos_assume_neutral) {
         if constexpr (has_dpdZ<T>) {
             state.dpdZ = 0.0;
         }

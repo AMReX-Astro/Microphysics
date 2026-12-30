@@ -10,6 +10,8 @@
 
   * eos
 
+    * derive gamma_law from a shared Helmholtz interface with consistent entropy and inversions for gamma > 1 (#2172)
+
     * preserve the neutral limit of rocky ionization without a Boltzmann floor (#2172)
 
     * use the ANEOS2 calibration temperature scale for rocky equilibrium (#2172)

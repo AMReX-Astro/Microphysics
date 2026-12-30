@@ -7,3 +7,4 @@ CEXE_headers += test_free_energy.H
 CEXE_sources += variables.cpp
 CEXE_headers += variables.H
 
+CEXE_headers += test_gamma_law.H

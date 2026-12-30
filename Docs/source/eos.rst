@@ -80,7 +80,7 @@ Gibbs and entropy inversions
 -----------------------------
 
 Check ``is_input_valid(mode)`` for the selected EOS.  Helmholtz and the
-monatomic gamma-law EOS (:math:`\gamma = 5/3`) support both modes.
+gamma-law EOS (:math:`\gamma > 1`) support both modes.
 The Potekhin--Chabrier EOS supports ``eos_input_tg`` only.
 
 At fixed composition, the specific Gibbs free energy is
@@ -95,7 +95,8 @@ On an isentrope, the same integral is a difference in :math:`h`.
   compute ``g``.
 * For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
   both ``rho`` and ``T``.  This mode works with ``eos_t`` or ``eos_extra_t``
-  directly.  The usual entropy and enthalpy floors apply.
+  directly.  The EOS sets the valid entropy and enthalpy ranges.
+  The gamma-law EOS accepts zero and negative entropy.
 
 To inspect convergence, define an application state with a
 ``bool converged`` member.  The ``has_converged`` concept detects it at
