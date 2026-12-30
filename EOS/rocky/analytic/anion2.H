@@ -3,6 +3,38 @@
 // M-ANEOS mechanical port. See license.txt and README.md.
 
 namespace rocky {
+// ROCKY_PHYSICS_CHANGE ANION2 — charge-state free energy.
+// The electron translation term alone omits the entropy of partially
+// occupied charge states. Require stationarity of F at the charge q
+// returned by the existing solver. With temperature in eV this gives
+// U'(q) - T H'(q) = L, where L = T log(A / mean_charge).
+// Keep the charge law (hence pressure) fixed. Add the missing terms to
+// energy, entropy and heat capacity together, including during phase setup.
+inline void add_charge_state_terms(Workspace& w, int species, Real q, int nuclear_charge,
+                                   const Real* levels, Real L, Real dq_dT)
+{
+    const Real scale = w.anes.bolts * w.anes.fni[species];
+    const Real x = std::min(q, nuclear_charge - q);
+    if (x <= 0.5) {
+        // At either endpoint the charge law is a two-state population.
+        // The existing linear ionization energy is already correct here.
+        if (x > 0) {
+            w.aneel.se -= scale * (x * std::log(x) + (1 - x) * std::log1p(-x));
+        }
+        return;
+    }
+
+    // Between half-integers L is linear in q with no explicit T dependence.
+    // H is constant by stationarity and matches the endpoint value log(2).
+    // Integrating L rounds the piecewise-linear U near each integer charge.
+    const int j = static_cast<int>(q + 0.5);
+    const Real gap = levels[j] - levels[j - 1];
+    const Real distance = 0.5 - std::abs(q - j);
+    w.aneel.se += scale * std::log(2.0);
+    w.aneel.ee += 0.5 * scale * gap * distance * distance;
+    w.aneel.cve += scale * (L - levels[static_cast<int>(q)]) * dq_dT;
+}
+
 inline void Engine::anion2()
 {
 
@@ -12,6 +44,7 @@ inline void Engine::anion2()
     Real bi[92]{}, ai[92]{};
     int kk{};
     Real zc[6]{};
+    Real dz_dT{};
     int it{}, iz{}, kz[92]{};
     Real rt{}, xx{};
     int ki1[92]{};
@@ -173,11 +206,11 @@ L90:
         zc[4] += ai[jki - 1] * state.anes.fni[isk + jki - 1] * state.anes.eip[i1 - 1];
         zc[5] += bi[jki - 1] * state.anes.fni[isk + jki - 1] * state.anes.eip[i1 - 1];
     }
-    state.aneel.ee = zc[2] / (1. - zc[1]);
+    dz_dT = zc[2] / (1. - zc[1]);
     zc1 = state.aneel.fnx * state.anes.bolts;
     state.aneel.pe = zc1 * state.ane2.zbar * state.aneel.rhox * state.aneel.tevx;
-    state.aneel.dpte = zc1 * (state.ane2.zbar + state.aneel.tevx * state.aneel.ee);
-    state.aneel.cve = state.aneel.dpte * 1.5 + (zc[4] + state.aneel.ee * zc[5]) * state.anes.bolts;
+    state.aneel.dpte = zc1 * (state.ane2.zbar + state.aneel.tevx * dz_dT);
+    state.aneel.cve = state.aneel.dpte * 1.5 + (zc[4] + dz_dT * zc[5]) * state.anes.bolts;
     state.aneel.dpte = state.aneel.rhox * state.aneel.dpte;
     state.aneel.dpre = zc1 * state.aneel.tevx * (state.ane2.zbar + zc[3] / (1. - zc[1]));
     state.aneel.ee = 0.;
@@ -196,7 +229,13 @@ L90:
     }
     state.aneel.ee = state.ane2.zbar * 1.5 * zc1 * state.aneel.tevx + state.aneel.ee * state.anes.bolts;
     state.aneel.se = state.ane2.zbar * zc1 * (flxx * rt + 2.5);
-    goto L380;
+    if (ionization == Ionization::free_energy) {
+        for (int k = 0; k < state.aneel.nmatsx; ++k) {
+            add_charge_state_terms(state, isk + k, state.anzb.zb[k], kz[k],
+                                   &state.anes.eip[ki1[k] - 1], flxx, ai[k] + bi[k] * dz_dT);
+        }
+    }
+    return;
 L40:
     state.ane2.zbar = 0.;
     state.aneel.pe = state.aneel.ee = state.aneel.se = state.aneel.cve = state.aneel.dpte =
@@ -205,7 +244,6 @@ L40:
     for (i = 1; i <= i_tmp1; ++i) {
         state.anzb.zb[i - 1] = 0.;
     }
-L380:
     return;
 }
 } // namespace rocky

@@ -11,7 +11,8 @@ namespace rocky {
 // storage. Reuse it across calls, with one instance per concurrent worker.
 class Analytic {
 public:
-    explicit Analytic(Material material) : engine(std::make_unique<Engine>(material)) {}
+    explicit Analytic(Material material, Ionization model = Ionization::free_energy)
+        : engine(std::make_unique<Engine>(material, model)) {}
 
     [[nodiscard]] Result evaluate(amrex::Real rho, amrex::Real T)
     {

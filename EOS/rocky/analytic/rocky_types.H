@@ -6,6 +6,8 @@
 
 namespace rocky {
 
+enum class Ionization { upstream, free_energy };
+
 enum class Material { forsterite, Fe85Si15 };
 
 // CGS, with temperature derivatives per kelvin. Phase numbers follow ANEOSV.

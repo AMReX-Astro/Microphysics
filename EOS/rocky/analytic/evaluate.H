@@ -2,7 +2,7 @@
 #define ROCKY_EVALUATE_H
 namespace rocky {
 
-inline Engine::Engine(Material id) : material(id)
+inline Engine::Engine(Material id, Ionization model) : material(id), ionization(model)
 {
     if (id != Material::forsterite && id != Material::Fe85Si15) {
         throw std::invalid_argument("unknown rocky material");

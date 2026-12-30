@@ -18,8 +18,19 @@ Use density in g/cm³ and temperature in K. The public interface converts
 the internal eV coordinate with 11604.5 K/eV to match the source driver.
 The specific Helmholtz energy is e − Ts in erg/g. This is a reconstruction
 from the reference outputs. Consistency of its derivatives with the returned
-pressure and entropy is a separate physics test. This baseline preserves
-the original ionization and coexistence prescriptions.
+pressure and entropy is a separate physics test.
+
+## Physics changes
+
+Search the headers for `ROCKY_PHYSICS_CHANGE`. Each entry names the source
+routine, the assumption being changed and the physical reason.
+
+The default `Ionization::free_energy` preserves the ANION2 mean charge law
+and completes its specific free energy with charge-state entropy and
+the integral of the inverse charge law. This is a model assumption. It
+does not establish consistency of the other EOS contributions or across
+phase boundaries. Select `Ionization::upstream` as the second constructor
+argument to reproduce the original model, including phase initialization.
 
 ## Source map
 
@@ -50,3 +61,7 @@ pressure derivatives at fixed density and fixed temperature respectively,
 sound speed and phase from the original double precision Fortran driver.
 All quantities use CGS and kelvin. The test checks exact phase agreement
 and scales each absolute difference by max(1, |reference|).
+
+The reference rows exercise upstream mode. For the default model the test
+also differences F and its gradient at eight smooth ionized states to
+check the gradient, Hessian and both mixed derivative identities.

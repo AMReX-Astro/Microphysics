@@ -88,7 +88,8 @@ struct Workspace {
 struct Engine {
     Workspace state{};
     Material material;
-    explicit Engine(Material id);
+    const Ionization ionization;
+    explicit Engine(Material id, Ionization model);
     Result evaluate(Real rho, Real temperature);
     void load_material(Real *ui, Real *z, Real *x);
     void aneos2(int *igk, int *num, int *izetl);

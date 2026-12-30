@@ -525,3 +525,10 @@ forsterite and Fe85Si15 on the CPU in double precision. It is available
 through ``rocky::Analytic`` in ``rocky.H`` for standalone tests only.
 The production ``eos()`` interface and Tillotson implementation are
 unchanged. See ``unit_test/test_rocky`` for a comparison with M-ANEOS.
+
+The default model adds charge-state entropy and the corresponding
+ionization energy and heat capacity terms. Use
+``rocky::Ionization::upstream`` as the second constructor argument for
+the original prescription. The method ``helmholtz_free_energy(rho, T)``
+returns the specific energy :math:`F = e - Ts` and its first and second
+thermodynamic derivatives in density and temperature at fixed composition.
