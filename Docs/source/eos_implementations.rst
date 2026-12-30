@@ -409,6 +409,14 @@ vanish. Heat capacities are infinite and undefined density–temperature
 derivatives are reported as NaN. Temperature or pressure alone cannot
 recover the phase fractions. Use density and energy for such states.
 
+When one material melts while the other remains a compressible gas,
+the mixture can retain a finite adiabatic sound speed. In dilute cells,
+the entire melting interval at fixed density can span less than one
+floating-point increment in temperature. In this case the energy
+inversion interpolates the component specific volumes across the
+bracket using the target energy. It checks pressure balance and energy
+and evaluates the mixture derivatives at the recovered densities.
+
 .. index:: eos.rocky_use_tables, eos.rocky_table_file
 
 By default, rocky interpolates the electronic Helmholtz contribution

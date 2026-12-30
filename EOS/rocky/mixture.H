@@ -20,6 +20,55 @@ struct mixture {
     const Backend& mantle_model;
     const Backend& core_model;
 
+    AMREX_GPU_HOST_DEVICE AMREX_INLINE
+    mixture_state combine(Real rho, Real T, Real r, Real s,
+                          const phase_energy_t& fa, const phase_energy_t& fb,
+                          const Result& a, const Result& b, Real p) const
+    {
+        const Real A = r*r*a.dpdr;
+        const Real B = s*s*b.dpdr;
+        const Real D = y*A+x*B;
+        // Eliminate the volume response from the Hessian.
+        // These expressions remain regular with one flat phase.
+        const Real k = A*B/D;
+        const Real pt = (x*B*a.dpdT+y*A*b.dpdT)/D;
+        const Real delta = a.dpdT-b.dpdT;
+        const Real cv = x*a.cv+y*b.cv+T*x*y*delta*delta/D;
+        const Real f = x*fa.energy.f+y*fb.energy.f;
+        const Real entropy = x*a.s+y*b.s;
+        const Real dv = 1/r-1/s;
+        return {{potential(rho,T,f,entropy,p,cv,k/(rho*rho),pt), Phase::undetermined, k == 0},
+                r, s, k*dv, a.e-b.e+(p-T*pt)*dv};
+    }
+
+    // At fixed bulk volume a melting component can exchange volume
+    // with a dilute gas over less than one ulp in temperature. Recover
+    // its melt fraction from energy, retaining the gas stiffness.
+    AMREX_GPU_HOST_DEVICE AMREX_NO_INLINE
+    bool resolve_melt(Real rho, Real T, Real dT, Real fraction, const mixture_state& cold,
+                      const mixture_state& hot, mixture_state& state) const
+    {
+        if (x == 0 || y == 0) { return false; }
+        const Real r = 1/((1-fraction)/cold.mantle_rho + fraction/hot.mantle_rho);
+        const Real s = 1/((1-fraction)/cold.core_rho + fraction/hot.core_rho);
+        const auto fa = mantle_model.isotherm(T).helmholtz_free_energy(r);
+        const auto fb = core_model.isotherm(T).helmholtz_free_energy(s);
+        const bool mantle_melt = fa.phase == Phase::melting && !fb.flat;
+        const bool core_melt = fb.phase == Phase::melting && !fa.flat;
+        if (!mantle_melt && !core_melt) { return false; }
+        const auto a = equilibrium_result(fa, r, T);
+        const auto b = equilibrium_result(fb, s, T);
+        // Require pressure balance within the temperature bracket and
+        // roundoff in the dense free energies. Use the gas pressure,
+        // which is well resolved even very near the triple point.
+        const Real noise = 512*std::numeric_limits<Real>::epsilon()*
+            (r*std::abs(fa.energy.f) + s*std::abs(fb.energy.f));
+        if (std::abs(a.p-b.p) > dT*std::abs(a.dpdT-b.dpdT) + noise) { return false; }
+        const Real pressure = mantle_melt ? b.p : a.p;
+        state = combine(rho, T, r, s, fa, fb, a, b, pressure);
+        return true;
+    }
+
     // Reuse one volume solver across the temperature inversion call sites.
     AMREX_GPU_HOST_DEVICE AMREX_NO_INLINE
     mixture_state evaluate(Real rho, Real T) const
@@ -64,18 +113,8 @@ struct mixture {
             const Real noise = 256*std::numeric_limits<Real>::epsilon()*
                 (std::abs(a.p)+std::abs(b.p)+r*a.dpdr+s*b.dpdr);
             if (D > 0 && std::abs(residual) <= noise) {
-                // Eliminate the volume response from the Hessian.
-                // These expressions remain regular with one flat phase.
-                const Real k = A*B/D;
-                const Real pt = (x*B*a.dpdT+y*A*b.dpdT)/D;
-                const Real delta = a.dpdT-b.dpdT;
-                const Real cv = x*a.cv+y*b.cv+T*x*y*delta*delta/D;
                 const Real p = r*a.dpdr < s*b.dpdr ? a.p : b.p;
-                const Real f = x*fa.energy.f+y*fb.energy.f;
-                const Real entropy = x*a.s+y*b.s;
-                const Real dv = 1/r-1/s;
-                return {{potential(rho,T,f,entropy,p,cv,k/(rho*rho),pt), Phase::undetermined, k == 0},
-                        r, s, k*dv, a.e-b.e+(p-T*pt)*dv};
+                return combine(rho, T, r, s, fa, fb, a, b, p);
             }
             if (residual > 0) { hi = u; } else { lo = u; }
             const Real slope = rho*D/(r*s);

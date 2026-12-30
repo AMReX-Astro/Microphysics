@@ -164,6 +164,38 @@ void check_mixtures(const Backend& mantle, const Backend& core)
         eos(eos_input_re, q);
         AMREX_ALWAYS_ASSERT(std::abs(q.T/300 - 1) < 2.e-8);
     }
+    // The first state occurred in a head-on impact. A very narrow
+    // silicate melt interval can defeat both bracketing and a Newton
+    // convergence check based solely on the temperature increment.
+    const auto check_melt = [](Real rho, Real core_fraction, Real target) {
+        const auto solve = [=](Real r, Real guess) {
+            diagnostic_state q{};
+            q.rho = r;
+            q.xn[rocky::mantle_index] = 1 - core_fraction;
+            q.xn[rocky::core_index] = core_fraction;
+            q.e = target;
+            q.T = guess;
+            eos(eos_input_re, q);
+            AMREX_ALWAYS_ASSERT(std::abs(q.e/target - 1) < 1.e-8);
+            AMREX_ALWAYS_ASSERT(std::abs(q.T - 2163) < 1.e-3);
+            AMREX_ALWAYS_ASSERT(q.cs > 0 && std::isfinite(q.cv));
+            return q;
+        };
+
+        // The alloy gas still carries a pressure response. Difference
+        // pressure at fixed energy to test the recovered stiffness.
+        constexpr Real step = 1.e-4;
+        const auto left = solve(rho*(1-step), 300);
+        const auto right = solve(rho*(1+step), 300);
+        const Real stiffness = (right.p-left.p)/(2*step*rho);
+        for (const Real guess : {300., 2163., 30000.}) {
+            const auto q = solve(rho, guess);
+            AMREX_ALWAYS_ASSERT(std::abs(q.dpdr_e/stiffness-1) < 1.e-5);
+        }
+    };
+    check_melt(1.3836836868505981e-5, 0.00086349295551394996, 30668226878.160686);
+    check_melt(1.e-3, 0.001, 2.95e10);
+
     // At these intersections two separate tie lines share a
     // pressure. Both materials can exchange volume at constant T,p.
     for (const auto& [r,t] : {std::pair{3.,2162.999996928369},

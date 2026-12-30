@@ -41,7 +41,13 @@ AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eo
         if (!(cv > 0 && slope > 0 && std::isfinite(slope) && std::isfinite(residual))) {
             fail<std::domain_error>("rocky: invalid thermal state during inversion");
         }
-        if (std::abs(residual) <= tolerance*t*slope) { return q; }
+        // A very large cv during melting can hide an order-unity
+        // energy residual behind a tiny Newton temperature step.
+        Real scale = t*slope;
+        if (!pressure && q.state.flat) {
+            scale = std::min(scale, std::abs(a.f) + std::abs(t*a.dfdT));
+        }
+        if (std::abs(residual) <= tolerance*scale) { return q; }
         if (residual > 0) {
             if (t == Tmin) { return q; }
             hi = t;
@@ -57,15 +63,25 @@ AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eo
         if (!pressure && hi-lo <= 1.e-12*t && lo < hi) {
             auto cold = at(lo);
             const auto hot = at(hi);
-            if (cold.state.flat && hot.state.flat &&
-                energy(cold) < target && target < energy(hot) &&
-                energy(hot)-energy(cold) > 16*(hi-lo)*cv) {
-                cold.T = (lo+hi)/2;
-                auto& f = cold.state.energy;
-                f.f += (cold.T-lo)*f.dfdT;
-                f.dfdT = (f.f-target)/cold.T;
-                cold.latent = true;
-                return cold;
+            const Real jump = energy(hot)-energy(cold);
+            if (energy(cold) < target && target < energy(hot)) {
+                // An unresolved melt interval can look like a jump even
+                // though the other material is still compressible.
+                const Real fraction = (target-energy(cold))/jump;
+                solution_t melt{lo + fraction*(hi-lo), {}};
+                if (model.resolve_melt(rho, melt.T, hi-lo, fraction, cold.state, hot.state, melt.state) &&
+                    std::abs(energy(melt)-target) <= tolerance*jump) {
+                    return melt;
+                }
+
+                if (cold.state.flat && hot.state.flat && jump > 16*(hi-lo)*cv) {
+                    cold.T = (lo+hi)/2;
+                    auto& f = cold.state.energy;
+                    f.f += (cold.T-lo)*f.dfdT;
+                    f.dfdT = (f.f-target)/cold.T;
+                    cold.latent = true;
+                    return cold;
+                }
             }
         }
         // A Newton step outside the bracket is unsafe across a phase
