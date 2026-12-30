@@ -3,9 +3,9 @@ CEXE_headers += tabulated.H
 CEXE_headers += hybrid.H
 CEXE_headers += table_io.H
 
-ifneq ($(MICROPHYSICS_AUTO_SOURCE_DIR),)
+ifneq ($(NETWORK_OUTPUT_PATH),)
 rocky_tabular_dir := $(EOS_PATH)/tabular
-rocky_id_header := $(MICROPHYSICS_AUTO_SOURCE_DIR)/rocky_physics_id.H
+rocky_id_header := $(NETWORK_OUTPUT_PATH)/rocky_physics_id.H
 AUTO_BUILD_SOURCES += $(rocky_id_header)
 $(rocky_id_header): $(rocky_tabular_dir)/physics_hash.py $(wildcard $(EOS_PATH)/analytic/*.H) \
                     $(EOS_PATH)/free_energy.H $(rocky_tabular_dir)/free_energy_table.H $(rocky_tabular_dir)/hybrid.H

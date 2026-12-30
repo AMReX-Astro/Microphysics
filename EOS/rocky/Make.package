@@ -1,4 +1,6 @@
-ifneq ($(MICROPHYSICS_AUTO_SOURCE_DIR),)
+# Both Microphysics and external applications generate network headers here.
+# The standalone physics audit builds without an application network.
+ifneq ($(NETWORK_OUTPUT_PATH),)
 CEXE_sources += actual_eos_data.cpp
 endif
 CEXE_headers += actual_eos.H
