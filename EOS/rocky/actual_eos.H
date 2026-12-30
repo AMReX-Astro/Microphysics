@@ -64,7 +64,8 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void fill_state(const solution_t& q, bool mix
         // 1/abar = x/A1 + (1-x)/A2 at normalized composition.
         amrex::Real dxdA = 0;
         if (mixed) {
-            dxdA = -1/(state.abar*state.abar*(aion_inv[rocky::mantle_index]-aion_inv[rocky::core_index]));
+            const auto& data = rocky::model_data_view();
+            dxdA = -1/(state.abar*state.abar*(aion_inv[data.mantle_index]-aion_inv[data.core_index]));
         }
         if constexpr (has_dpdA<State>) { state.dpdA = q.state.dpdx*dxdA; }
         if constexpr (has_dedA<State>) { state.dedA = q.latent ? std::numeric_limits<amrex::Real>::quiet_NaN() : q.state.dedx*dxdA; }
@@ -80,13 +81,13 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void fill_state(const solution_t& q, bool mix
 
 AMREX_INLINE void actual_eos_init()
 {
-    rocky::mantle_index = network_spec_index("forsterite");
-    rocky::core_index = network_spec_index("fe85si15");
-    if (rocky::mantle_index >= 0 && rocky::core_index >= 0 &&
-        aion[rocky::mantle_index] == aion[rocky::core_index]) {
+    const int mantle_index = network_spec_index("forsterite");
+    const int core_index = network_spec_index("fe85si15");
+    if (mantle_index >= 0 && core_index >= 0 &&
+        aion[mantle_index] == aion[core_index]) {
         amrex::Error("rocky requires distinct mean atomic masses for the two tracers");
     }
-    if (NumSpec != (rocky::mantle_index >= 0) + (rocky::core_index >= 0)) {
+    if (NumSpec != (mantle_index >= 0) + (core_index >= 0)) {
         amrex::Error("rocky requires forsterite and/or fe85si15 material tracers");
     }
     if (!(eos_rp::eos_ttol() > 0 && std::isfinite(eos_rp::eos_ttol()))) {
@@ -100,7 +101,7 @@ AMREX_INLINE void actual_eos_init()
     EOSData::set_mine(-EOSData::maxe());
     EOSData::set_mins(-EOSData::maxs());
     EOSData::set_minh(-EOSData::maxh());
-    rocky::initialize_models();
+    rocky::initialize_models(mantle_index, core_index);
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_INLINE bool is_input_valid(eos_input_t input)
@@ -115,8 +116,9 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void actual_eos(eos_input_t input, State& sta
     if (EOSData::mintemp() > EOSData::maxtemp() || EOSData::mindens() > EOSData::maxdens()) {
         rocky::fail<std::invalid_argument>("rocky: application floors exceed the material domain");
     }
-    const auto x = rocky::mantle_index >= 0 ? state.xn[rocky::mantle_index] : 0;
-    const auto y = rocky::core_index >= 0 ? state.xn[rocky::core_index] : 0;
+    const auto& data = rocky::model_data_view();
+    const auto x = data.mantle_index >= 0 ? state.xn[data.mantle_index] : 0;
+    const auto y = data.core_index >= 0 ? state.xn[data.core_index] : 0;
     if (!(x >= 0 && y >= 0 && x+y > 0 && std::isfinite(x+y))) {
         rocky::fail<std::invalid_argument>("rocky: invalid material mass fractions");
     }
@@ -129,7 +131,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void actual_eos(eos_input_t input, State& sta
             rocky::fail<std::invalid_argument>("rocky requires pressure storage for rho,p");
         }
     }
-    const auto& backend = rocky::models;
+    const auto& backend = data.models;
     const rocky::mixture<rocky::Hybrid::View> model{x/(x+y), y/(x+y), backend.mantle, backend.core};
     const auto q = input == eos_input_rt ?
         rocky::solution_t{state.T, model.evaluate(rho, state.T)} :

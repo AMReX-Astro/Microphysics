@@ -24,13 +24,13 @@ or `eos.rocky_use_tables = 0` to bypass it entirely.
 
 ## GPU validation
 
-The host validates the file and copies the selected data to managed
-memory at initialization. Both analytic and hybrid kernels borrow
-read-only views. The analytic path still requires device-accessible
-saturation knots and ionization levels. As in Helmholtz, fixed-size
-managed arrays remain allocated for the life of the process. Analytic
-mode leaves the table arrays unused and skips file access. Complete
-all outstanding kernels before reinitializing the EOS.
+The host validates the file and builds separate read-only views for
+CPU and GPU evaluation. Each view points into its own material arrays,
+including the saturation knots and ionization levels needed in analytic
+mode. Initialization copies the arrays to device memory once per material.
+Analytic mode skips file access and leaves table pointers null.
+Complete outstanding kernels before reinitializing the EOS. AMReX
+releases the device arrays at finalization.
 
 For example, from `unit_test/test_rocky_eos` on an RTX 3080, run
 

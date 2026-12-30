@@ -352,9 +352,10 @@ the nonreacting material network.
 The public driver can be called inside an AMReX GPU kernel. GPU support
 is experimental. Initialize the EOS on the host before launching kernels.
 Initialization copies the material fits, saturation curves, ionization
-levels and any enabled tables into fixed-size managed arrays, following
-the Helmholtz EOS. Storage lasts for the life of the process. Finish
-outstanding kernels before reinitializing the EOS. A failed device solve
+levels and any enabled tables into separate host and device arrays.
+Each view references the arrays in its own address space. AMReX releases
+the device arrays at finalization. Finish outstanding kernels before
+reinitializing the EOS. A failed device solve
 traps even in optimized builds.
 
 For GPU validation, build ``unit_test/test_rocky_eos`` with the target

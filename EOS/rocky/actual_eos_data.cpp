@@ -2,11 +2,13 @@
 #include <extern_parameters.H>
 #include "tabular/table_io.H"
 #include <algorithm>
+#include <optional>
+#include <AMReX.H>
+#include <AMReX_GpuContainers.H>
 
 namespace rocky {
 
-AMREX_GPU_MANAGED int mantle_index, core_index;
-AMREX_GPU_MANAGED materials<Hybrid::View> models;
+model_data detail::host{};
 
 namespace {
 
@@ -17,8 +19,7 @@ constexpr std::size_t level_count(const material_t& fit)
     return n;
 }
 
-// As in helmholtz, the dimensions are known at compile time. Keep all
-// storage at fixed addresses and populate it on the host after broadcast.
+// All arrays referenced by a material view live in one contiguous allocation.
 template <const material_t& Fit>
 struct storage {
     material_t material;
@@ -29,56 +30,84 @@ struct storage {
     boundary_curve sublimation, vaporization, melting;
     electronic_node nodes[Hybrid::grid.nrho * Hybrid::grid.nT];
 
-    Hybrid::View initialize(const phase_limits_t& bounds, const Hybrid* table)
+    // Build the nested spans for the destination address space. Only
+    // the host copy is written here, even when dest is on the GPU.
+    Hybrid::View bind(storage* dest, const Hybrid* table)
     {
-        // Replace every span into host constexpr data, including the
-        // ionization energies referenced by individual species.
-        material = Fit;
-        limits = bounds;
-        std::copy(Fit.saturation.begin(), Fit.saturation.end(), saturation);
-        std::copy(Fit.species.begin(), Fit.species.end(), species);
-        auto* next = levels;
+        std::size_t offset = 0;
         for (auto& ion : species) {
-            const auto source = ion.ionization;
-            ion.ionization = {next, source.size()};
-            next = std::copy(source.begin(), source.end(), next);
+            const auto count = ion.ionization.size();
+            ion.ionization = {dest->levels + offset, count};
+            offset += count;
         }
-        material.species = species;
-        material.saturation = saturation;
+        material.species = dest->species;
+        material.saturation = dest->saturation;
 
-        Hybrid::View view{&material, &limits, nullptr, nullptr, nullptr, {}};
+        Hybrid::View view{&dest->material, &dest->limits, nullptr, nullptr, nullptr, {}};
         if (table) {
-            sublimation = table->sublimation;
-            vaporization = table->vaporization;
-            melting = table->melting;
-            std::copy(table->nodes.begin(), table->nodes.end(), nodes);
-            view.sublimation = &sublimation;
-            view.vaporization = &vaporization;
-            view.melting = &melting;
+            view.sublimation = &dest->sublimation;
+            view.vaporization = &dest->vaporization;
+            view.melting = &dest->melting;
             view.electrons = table->electrons();
-            view.electrons.nodes = nodes;
+            view.electrons.nodes = dest->nodes;
         }
         return view;
     }
 };
 
-AMREX_GPU_MANAGED storage<data::mantle_fit> mantle{};
-AMREX_GPU_MANAGED storage<data::core_fit> core{};
+template <const material_t& Fit>
+void initialize_material(const phase_limits_t& limits, const Hybrid* table,
+                         Hybrid::View& host_view, Hybrid::View& device_view)
+{
+    static storage<Fit> host{};
+    host.material = Fit;
+    host.limits = limits;
+    std::copy(Fit.saturation.begin(), Fit.saturation.end(), host.saturation);
+    std::copy(Fit.species.begin(), Fit.species.end(), host.species);
+    auto* next = host.levels;
+    for (const auto& ion : Fit.species) {
+        next = std::copy(ion.ionization.begin(), ion.ionization.end(), next);
+    }
+    if (table) {
+        host.sublimation = table->sublimation;
+        host.vaporization = table->vaporization;
+        host.melting = table->melting;
+        std::copy(table->nodes.begin(), table->nodes.end(), host.nodes);
+    }
+
+#ifdef AMREX_USE_GPU
+    static amrex::Gpu::NonManagedDeviceVector<storage<Fit>> device;
+    if (device.empty()) {
+        device.resize(1);
+        amrex::ExecOnFinalize([] { device.clear(); device.shrink_to_fit(); });
+    }
+    device_view = host.bind(device.data(), table);
+    amrex::Gpu::htod_memcpy(device.data(), &host, sizeof(host));
+#else
+    amrex::ignore_unused(device_view);
+#endif
+    host_view = host.bind(&host, table);
+}
 
 } // namespace
 
-void initialize_models()
+void initialize_models(int mantle_index, int core_index)
 {
+    std::optional<Hybrid> mantle, core;
     if (eos_rp::rocky_use_tables()) {
-        Hybrid mantle_table(Material::forsterite);
-        Hybrid core_table(Material::Fe85Si15);
-        table_io::load(eos_rp::rocky_table_file(), mantle_table, core_table);
-        models.mantle = mantle.initialize(mantle_limits, &mantle_table);
-        models.core = core.initialize(core_limits, &core_table);
-    } else {
-        models.mantle = mantle.initialize(mantle_limits, nullptr);
-        models.core = core.initialize(core_limits, nullptr);
+        mantle.emplace(Material::forsterite);
+        core.emplace(Material::Fe85Si15);
+        table_io::load(eos_rp::rocky_table_file(), *mantle, *core);
     }
+
+    detail::host = {mantle_index, core_index, {}};
+    microphysics::Data<model_data>::initialize([&] (model_data& device) {
+        device = {mantle_index, core_index, {}};
+        initialize_material<data::mantle_fit>(mantle_limits, mantle ? &*mantle : nullptr,
+                                              detail::host.models.mantle, device.models.mantle);
+        initialize_material<data::core_fit>(core_limits, core ? &*core : nullptr,
+                                            detail::host.models.core, device.models.core);
+    });
 }
 
 } // namespace rocky

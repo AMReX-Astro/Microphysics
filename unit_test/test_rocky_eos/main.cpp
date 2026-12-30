@@ -29,7 +29,8 @@ void check_reduced(int index, Real rho, Real T)
 template <typename Backend>
 void check_material(rocky::Material id, const Backend& model)
 {
-    const int index = id == rocky::Material::forsterite ? rocky::mantle_index : rocky::core_index;
+    const auto& data = rocky::model_data_view();
+    const int index = id == rocky::Material::forsterite ? data.mantle_index : data.core_index;
     AMREX_ALWAYS_ASSERT(is_input_valid(eos_input_rt) && is_input_valid(eos_input_re) && is_input_valid(eos_input_rp));
     AMREX_ALWAYS_ASSERT(!is_input_valid(eos_input_tp) && !is_input_valid(eos_input_sh));
     check_reduced<eos_re_t>(index, 3, 800);
@@ -102,9 +103,10 @@ void check_material(rocky::Material id, const Backend& model)
 
 diagnostic_state mixed(Real rho, Real t, Real x)
 {
+    const auto& data = rocky::model_data_view();
     diagnostic_state q{};
-    q.xn[rocky::mantle_index] = x;
-    q.xn[rocky::core_index] = 1-x;
+    q.xn[data.mantle_index] = x;
+    q.xn[data.core_index] = 1-x;
     q.rho = rho;
     q.T = t;
     eos(eos_input_rt,q);
@@ -162,6 +164,7 @@ void check_surface_cells()
 template <typename Backend>
 void check_mixtures(const Backend& mantle, const Backend& core)
 {
+    const auto& data = rocky::model_data_view();
     Real worst = 0;
     int count = 0;
     for (const Real x : {1.e-14, 0.1, 0.5, 0.9, 1-1.e-14}) {
@@ -169,7 +172,7 @@ void check_mixtures(const Backend& mantle, const Backend& core)
             for (const Real r : {1.e-6, 0.001, 1., 3.22, 5., 8., 15.}) {
                 const auto q = mixed(r,t,x);
                 const auto z = rocky::mixture<rocky::Hybrid::View>{
-                    x,1-x,rocky::models.mantle,rocky::models.core}.evaluate(r,t);
+                    x,1-x,data.models.mantle,data.models.core}.evaluate(r,t);
                 const auto a = mantle.evaluate(z.mantle_rho,t);
                 const auto b = core.evaluate(z.core_rho,t);
                 const Real noise = 1.e-12*(a.p+b.p+z.mantle_rho*a.dpdr+z.core_rho*b.dpdr);
@@ -214,15 +217,15 @@ void check_mixtures(const Backend& mantle, const Backend& core)
 
     // Advection without a species floor can leave a nonzero trace
     // whose mass fraction is much smaller than the vapor density ratio.
-    for (int trace : {rocky::mantle_index, rocky::core_index}) {
+    for (int trace : {data.mantle_index, data.core_index}) {
         diagnostic_state q{};
-        q.xn[rocky::mantle_index] = 1;
-        q.xn[rocky::core_index] = 1;
+        q.xn[data.mantle_index] = 1;
+        q.xn[data.core_index] = 1;
         q.xn[trace] = 1.e-290;
         q.rho = 1.e-6;
         q.T = 300;
         eos(eos_input_rt, q);
-        const auto ref = trace == rocky::mantle_index ? core.evaluate(q.rho, q.T)
+        const auto ref = trace == data.mantle_index ? core.evaluate(q.rho, q.T)
                                                        : mantle.evaluate(q.rho, q.T);
         AMREX_ALWAYS_ASSERT(std::abs(q.p/ref.p - 1) < 1.e-9);
         AMREX_ALWAYS_ASSERT(std::abs(q.cs/ref.cs - 1) < 1.e-9);
@@ -234,12 +237,12 @@ void check_mixtures(const Backend& mantle, const Backend& core)
     // The first state occurred in a head-on impact. A very narrow
     // silicate melt interval can defeat both bracketing and a Newton
     // convergence check based solely on the temperature increment.
-    const auto check_melt = [](Real rho, Real core_fraction, Real target) {
-        const auto solve = [=](Real r, Real guess) {
+    const auto check_melt = [&data](Real rho, Real core_fraction, Real target) {
+        const auto solve = [&](Real r, Real guess) {
             diagnostic_state q{};
             q.rho = r;
-            q.xn[rocky::mantle_index] = 1 - core_fraction;
-            q.xn[rocky::core_index] = core_fraction;
+            q.xn[data.mantle_index] = 1 - core_fraction;
+            q.xn[data.core_index] = core_fraction;
             q.e = target;
             q.T = guess;
             eos(eos_input_re, q);
@@ -268,8 +271,8 @@ void check_mixtures(const Backend& mantle, const Backend& core)
     {
         diagnostic_state q{};
         q.rho = 2.6950467484945952;
-        q.xn[rocky::core_index] = 1.2016410487189012e-8;
-        q.xn[rocky::mantle_index] = 1 - q.xn[rocky::core_index];
+        q.xn[data.core_index] = 1.2016410487189012e-8;
+        q.xn[data.mantle_index] = 1 - q.xn[data.core_index];
         q.e = 37154109534.477394;
         const Real target = q.e;
         q.T = 2162.9999898352839;
@@ -315,8 +318,8 @@ void check_mixtures(const Backend& mantle, const Backend& core)
             check((rp.e-rm.e)/(2*h*r), q.dedr, scale/r);
             check((tp.e-tm.e)/(2*h*t), q.cv, q.cv);
             check((rp.s-rm.s)/(2*h*r), -q.dpdT/(r*r), scale/(r*t));
-            check((xp.p-xm.p)/(2*h), dx.dpdX[rocky::mantle_index]-dx.dpdX[rocky::core_index], r*scale);
-            check((xp.e-xm.e)/(2*h), dx.dedX[rocky::mantle_index]-dx.dedX[rocky::core_index], scale);
+            check((xp.p-xm.p)/(2*h), dx.dpdX[data.mantle_index]-dx.dpdX[data.core_index], r*scale);
+            check((xp.e-xm.e)/(2*h), dx.dedX[data.mantle_index]-dx.dedX[data.core_index], scale);
         }
     }
     amrex::Print() << count << " mixed inversions, max relative temperature error " << worst << "\n";
@@ -352,6 +355,7 @@ void compare_hybrid(const rocky::Hybrid& hybrid, const rocky::Analytic& analytic
 // same target values on host and device for the inverse problems.
 void check_parallel()
 {
+    const auto& data = rocky::model_data_view();
     constexpr int count = 384;
     amrex::Gpu::ManagedVector<eos_t> states(count);
     std::vector<eos_t> expected(count);
@@ -359,8 +363,8 @@ void check_parallel()
     for (int i = 0; i < count; ++i) {
         const Real x = Real(i % 5)/4;
         auto& s = expected[i];
-        s.xn[rocky::mantle_index] = x;
-        s.xn[rocky::core_index] = 1-x;
+        s.xn[data.mantle_index] = x;
+        s.xn[data.core_index] = 1-x;
         s.rho = 1.e-5*std::pow(1.4e6, Real((i*37)%97)/96);
         s.T = 350*std::pow(120., Real((i*53)%89)/88);
         eos(eos_input_rt,s);
@@ -370,8 +374,8 @@ void check_parallel()
             const auto& a = expected[i];
             auto& b = q[i];
             b = eos_t{};
-            b.xn[rocky::mantle_index] = a.xn[rocky::mantle_index];
-            b.xn[rocky::core_index] = a.xn[rocky::core_index];
+            b.xn[data.mantle_index] = a.xn[data.mantle_index];
+            b.xn[data.core_index] = a.xn[data.core_index];
             b.rho = a.rho;
             b.T = input == eos_input_rt ? a.T : 5000;
             if (input == eos_input_re) { b.e = a.e; }
@@ -402,6 +406,7 @@ int main(int argc, char** argv)
     amrex::Initialize(argc, argv);
     init_unit_test();
     eos_init();
+    const auto& data = rocky::model_data_view();
     auto check = [](const auto& backend) {
         check_material(rocky::Material::forsterite, backend.mantle);
         check_material(rocky::Material::Fe85Si15, backend.core);
@@ -410,9 +415,9 @@ int main(int argc, char** argv)
     using rocky::Material;
     const rocky::materials<rocky::Analytic> analytic{rocky::Analytic(Material::forsterite),
                                                    rocky::Analytic(Material::Fe85Si15)};
-    AMREX_ALWAYS_ASSERT((rocky::models.mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables());
+    AMREX_ALWAYS_ASSERT((data.models.mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables());
     if (eos_rp::rocky_use_tables()) {
-        // Compare the managed views against independently loaded host storage.
+        // Compare the host views against independently loaded host storage.
         rocky::materials<rocky::Hybrid> tables{rocky::Hybrid(Material::forsterite),
                                                rocky::Hybrid(Material::Fe85Si15)};
         rocky::table_io::load(eos_rp::rocky_table_file(),tables.mantle,tables.core);
@@ -430,8 +435,8 @@ int main(int argc, char** argv)
     if (eos_rp::rocky_use_tables()) {
         eos_rp::set_rocky_use_tables(false);
         eos_init();
-        AMREX_ALWAYS_ASSERT(rocky::models.mantle.electrons.nodes == nullptr);
-        AMREX_ALWAYS_ASSERT(rocky::models.core.electrons.nodes == nullptr);
+        AMREX_ALWAYS_ASSERT(data.models.mantle.electrons.nodes == nullptr);
+        AMREX_ALWAYS_ASSERT(data.models.core.electrons.nodes == nullptr);
         check_parallel();
         eos_finalize();
     }
