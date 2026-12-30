@@ -2,8 +2,10 @@
 #define TEST_ROCKY_STABILITY_H
 
 #include <rocky.H>
+#include <iomanip>
 #include <iostream>
 #include <limits>
+#include <random>
 #include <vector>
 
 namespace stability
@@ -51,6 +53,50 @@ inline bool check_envelope(const rocky::material_t& m, const sample_t& q,
             return false;
         }
     }
+    return true;
+}
+
+// Exercise narrow coexistence intervals missed by a rectangular grid.
+// Sample temperatures on both sides of the critical and triple points.
+inline bool check_off_grid(rocky::Material id, std::mt19937_64& rng)
+{
+    const bool mantle = id == rocky::Material::forsterite;
+    const auto& m = mantle ? rocky::data::mantle_fit : rocky::data::core_fit;
+    const auto& limits = mantle ? rocky::mantle_limits : rocky::core_limits;
+    const rocky::Analytic model(id);
+    std::uniform_real_distribution<Real> uniform(0, 1);
+    int count = 0;
+    for (int i = 0; i < 8000; ++i) {
+        Real T = 250 * std::pow(180., uniform(rng));
+        if (i % 5 == 1 || i % 5 == 2) {
+            const Real center = i % 5 == 1 ? limits.critical_T : limits.triple_T;
+            const Real sign = uniform(rng) < 0.5 ? -1 : 1;
+            const Real offset = std::pow(10., -14 + 11 * uniform(rng));
+            T = (center + sign * offset) * rocky::kelvin_per_ev;
+        }
+        const auto row = model.isotherm(T);
+        const rocky::isotherm_t line(m, limits, T / rocky::kelvin_per_ev);
+        for (int j = 0; j < 128; ++j) {
+            Real rho = 1.e-6 * std::pow(1.5e7, uniform(rng));
+            if (j % 4 == 1 && line.vapor) {
+                rho = std::lerp(line.vapor->low.rho, line.vapor->high.rho, uniform(rng));
+            } else if (j % 4 == 2 && line.melt) {
+                rho = std::lerp(line.melt->low.rho, line.melt->high.rho, uniform(rng));
+            } else if (j % 4 == 3) {
+                const Real sign = uniform(rng) < 0.5 ? -1 : 1;
+                rho = m.rho_cold * (1 + sign * std::pow(10., -15 + 14 * uniform(rng)));
+            }
+            if (rho < 1.e-6 || rho > 15) { continue; }
+            const auto q = row.evaluate(rho);
+            const sample_t point{rho, T, row.helmholtz_free_energy(rho).energy.f, q.p, q.s};
+            if (!(q.p > 0 && q.cs > 0 && check_envelope(m, point, {}, {}))) {
+                std::cerr << "Off-grid failure at " << std::setprecision(17) << rho << " " << T << "\n";
+                return false;
+            }
+            ++count;
+        }
+    }
+    std::cout << count << " off-grid states passed\n";
     return true;
 }
 

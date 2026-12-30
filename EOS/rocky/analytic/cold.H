@@ -3,6 +3,7 @@
 
 #include "thermodynamics.H"
 #include "special_functions.H"
+#include <limits>
 
 namespace rocky
 {
@@ -63,7 +64,7 @@ inline free_energy_t compression(const material_t& m, Real rho, bool reference)
 // quadratic strain energy and can even reverse the sign of pressure.
 // Expand H = (1-y)^2 p in y = 1 - (rho_cold/rho)^(1/3), so that
 // df/dy = 3 H / rho_cold. H(0) vanishes by the zero-pressure fit.
-inline free_energy_t cold_minimum(const material_t& m, Real rho, Real relative_density)
+inline free_energy_t cold_series(const material_t& m, Real rho, Real relative_density)
 {
     const Real y = -std::expm1(-std::log1p(relative_density) / 3);
     const Real a = m.repulsive_power;
@@ -77,8 +78,10 @@ inline free_energy_t cold_minimum(const material_t& m, Real rho, Real relative_d
     Real H = 0;
     Real derivative = 0;
     Real power = 1;
-    // |y| < 0.011 here. Retain terms through y^12 for both fits.
-    for (int n = 1; n <= 12; ++n) {
+    // For expansion |y| < 0.011. For compression y < 0.42 and
+    // the coefficients grow only quadratically at large order.
+    // Stop when even the differentiated term is negligible.
+    for (int n = 1; n <= 64; ++n) {
         Real coefficient;
         if (compressed) {
             // Repulsion B = B(0) exp(s y)/(1-y)^3 satisfies
@@ -96,10 +99,14 @@ inline free_energy_t cold_minimum(const material_t& m, Real rho, Real relative_d
             attraction *= (m.power_law ? 3 * b + n - 3 : b) / n;
             coefficient = repulsion - attraction;
         }
-        derivative += n * coefficient * power;
+        const Real term = n * coefficient * power;
+        derivative += term;
         power *= y;
         H += coefficient * power;
         integral += coefficient * power * y / (n + 1);
+        if (n >= 8 && std::abs(term) <= std::numeric_limits<Real>::epsilon() * std::abs(derivative)) {
+            break;
+        }
     }
     const Real z = 1 - y;
     const Real dpdr = z * (z * derivative + 2 * H) / (3 * m.rho_cold);
@@ -109,8 +116,11 @@ inline free_energy_t cold_minimum(const material_t& m, Real rho, Real relative_d
 inline free_energy_t cold_energy(const material_t& m, Real rho, bool reference)
 {
     const Real delta = (rho - m.rho_cold) / m.rho_cold;
-    if (!reference && std::abs(delta) <= 0.03) {
-        return cold_minimum(m, rho, delta);
+    // Keep a single smooth work integral through the impact grid.
+    // Subtracting the screened primitives also loses precision when
+    // comparing nearby liquid and solid states on a common tangent.
+    if (!reference && delta >= -0.03 && delta <= 4) {
+        return cold_series(m, rho, delta);
     }
     return rho <= m.rho_cold ? expansion(m, rho) : compression(m, rho, reference);
 }

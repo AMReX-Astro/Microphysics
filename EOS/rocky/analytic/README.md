@@ -54,8 +54,9 @@ states. The test grid spans 250 to 45000 K and 1e-6 to 15 g/cm³.
 ### Cold condensed matter
 
 The cold energy is the work integral from the zero-pressure density.
-Within 3% of that density, a series in inverse linear compression avoids
-subtracting nearly equal primitives. The test checks the quadratic minimum
+A series in inverse linear compression avoids subtracting nearly equal
+primitives from 0.97 to 5 times the cold density. This covers the
+compressed states on the entire impact grid. The test checks the quadratic minimum
 at the nearest representable densities and integrates the pressure law
 independently across the switch to the analytic primitives.
 
@@ -157,7 +158,9 @@ resolution in a dense phase scales with its bulk modulus times machine
 epsilon. The critical-point test starts at the first upstream saturation
 knot and solves for a stationary zero of the fluid pressure derivative
 before comparing with the stored limits. Run `./main3d.gnu.ex --audit` for an 800 × 500 grid
-per material.
+per material. The audit also samples roughly two million off-grid
+states with a fixed random seed, emphasizing the cold minimum, melt
+intervals, vapor dome, and both sides of the triple and critical points.
 
 For each pair of neighboring grid states the secant of F must lie
 between its endpoint tangents in specific volume at fixed temperature

@@ -154,9 +154,9 @@ bool check_cold_curve(const rocky::material_t& m)
 
     // Integrate the original pressure law independently of the local
     // series and the antiderivative used on the compressed branch.
-    for (Real ratio : {0.5, 0.969, 0.971, 0.999, 1.001, 1.029, 1.031, 1.5, 2.0}) {
+    for (Real ratio : {0.5, 0.969, 0.971, 0.999, 1.001, 1.029, 1.031, 1.5, 2.0, 3.5, 4.99, 5.01}) {
         const Real rho = ratio * r0;
-        constexpr int n = 512;
+        constexpr int n = 1024;
         const Real h = (rho - r0) / n;
         Real sum = 0;
         for (int j = 0; j <= n; ++j) {
@@ -404,6 +404,18 @@ bool check_boundaries(rocky::Material id)
     }
     if (!stability::check_isentrope(model, 1.3 * m.rho_ref, 1000, rocky::Phase::solid) ||
         !stability::check_isentrope(model, 0.1, 15000, rocky::Phase::fluid)) { return false; }
+    // A near-endpoint sample from the off-grid stress test. Subtracting
+    // two screened cold primitives put the melt above the liquid here.
+    if (id == rocky::Material::forsterite) {
+        constexpr Real rho = 7.2657059322910476;
+        constexpr Real T = 6032.6114187943704;
+        const auto point = model.isotherm(T).helmholtz_free_energy(rho);
+        const auto q = model.evaluate(rho, T);
+        if (point.phase != rocky::Phase::melting ||
+            !stability::check_envelope(m, {rho, T, point.energy.f, q.p, q.s}, {}, {})) {
+            return false;
+        }
+    }
     for (Real T : {250., 1500., 2500., 4000., 5500., 7000., 9000.}) {
         const auto row = model.isotherm(T);
         const Real theta = T / rocky::kelvin_per_ev;
@@ -502,7 +514,9 @@ int main(int argc, char** argv)
     std::feclearexcept(FE_ALL_EXCEPT);
     if (!check_one_electron() || !check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
+    std::mt19937_64 rng(2172);
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
+        if (audit && !stability::check_off_grid(id, rng)) { return 1; }
         if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
             return 1;
         }
