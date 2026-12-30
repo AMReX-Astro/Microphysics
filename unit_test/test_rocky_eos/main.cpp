@@ -121,7 +121,7 @@ void check_mixtures(const Backend& mantle, const Backend& core)
             for (const Real r : {1.e-6, 0.001, 1., 3.22, 5., 8., 15.}) {
                 const auto q = mixed(r,t,x);
                 const auto z = rocky::mixture<rocky::Hybrid::View>{
-                    x,1-x,rocky::models->mantle,rocky::models->core}.evaluate(r,t);
+                    x,1-x,rocky::models.mantle,rocky::models.core}.evaluate(r,t);
                 const auto a = mantle.evaluate(z.mantle_rho,t);
                 const auto b = core.evaluate(z.core_rho,t);
                 const Real noise = 1.e-12*(a.p+b.p+z.mantle_rho*a.dpdr+z.core_rho*b.dpdr);
@@ -277,8 +277,7 @@ int main(int argc, char** argv)
     using rocky::Material;
     const rocky::materials<rocky::Analytic> analytic{rocky::Analytic(Material::forsterite),
                                                    rocky::Analytic(Material::Fe85Si15)};
-    AMREX_ALWAYS_ASSERT(rocky::models != nullptr);
-    AMREX_ALWAYS_ASSERT((rocky::models->mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables);
+    AMREX_ALWAYS_ASSERT((rocky::models.mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables);
     if (eos_rp::rocky_use_tables) {
         // Compare the managed views against independently loaded host storage.
         rocky::materials<rocky::Hybrid> tables{rocky::Hybrid(Material::forsterite),
@@ -292,6 +291,15 @@ int main(int argc, char** argv)
     }
     check_parallel();
     eos_finalize();
-    AMREX_ALWAYS_ASSERT(rocky::models == nullptr);
+    // Reinitialization must replace both views, including clearing
+    // table pointers when switching back to analytic evaluation.
+    if (eos_rp::rocky_use_tables) {
+        eos_rp::rocky_use_tables = false;
+        eos_init();
+        AMREX_ALWAYS_ASSERT(rocky::models.mantle.electrons.nodes == nullptr);
+        AMREX_ALWAYS_ASSERT(rocky::models.core.electrons.nodes == nullptr);
+        check_parallel();
+        eos_finalize();
+    }
     amrex::Finalize();
 }

@@ -27,8 +27,10 @@ or `eos.rocky_use_tables = 0` to bypass it entirely.
 The host validates the file and copies the selected data to managed
 memory at initialization. Both analytic and hybrid kernels borrow
 read-only views. The analytic path still requires device-accessible
-saturation knots and ionization levels. All material and table storage
-is released at EOS finalization.
+saturation knots and ionization levels. As in Helmholtz, fixed-size
+managed arrays remain allocated for the life of the process. Analytic
+mode leaves the table arrays unused and skips file access. Complete
+all outstanding kernels before reinitializing the EOS.
 
 For example, from `unit_test/test_rocky_eos` on an RTX 3080, run
 

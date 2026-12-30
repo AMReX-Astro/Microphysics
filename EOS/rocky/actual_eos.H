@@ -6,30 +6,18 @@
 #include <extern_parameters.H>
 #include <network.H>
 #include "inversion.H"
-#include "tabular/hybrid.H"
+#include <actual_eos_data.H>
 #include <string_view>
 
 constexpr std::string_view eos_name = "rocky";
 constexpr bool EOS_NEEDS_INVERSION = false;
 
 namespace rocky {
-extern AMREX_GPU_MANAGED int mantle_index, core_index;
-
-template <typename Backend>
-struct materials {
-    Backend mantle, core;
-};
-
-// A view is published only once the material data and any tables
-// are resident. The owning storage is confined to the host.
-extern AMREX_GPU_MANAGED const materials<Hybrid::View>* models;
-void initialize_models();
-void release_models();
 
 // Both backends return the same specific potential and derivatives.
 // Apply the phase constraints before deriving the hydro response.
 template <typename State>
-AMREX_GPU_HOST_DEVICE inline void fill_state(const solution_t& q, bool mixed, State& state)
+AMREX_GPU_HOST_DEVICE AMREX_INLINE void fill_state(const solution_t& q, bool mixed, State& state)
 {
     const auto rho = state.rho;
     state.T = q.T;
@@ -90,7 +78,7 @@ AMREX_GPU_HOST_DEVICE inline void fill_state(const solution_t& q, bool mixed, St
 
 }
 
-inline void actual_eos_init()
+AMREX_INLINE void actual_eos_init()
 {
     rocky::mantle_index = network_spec_index("forsterite");
     rocky::core_index = network_spec_index("fe85si15");
@@ -112,17 +100,16 @@ inline void actual_eos_init()
     EOSData::mine = -EOSData::maxe;
     EOSData::mins = -EOSData::maxs;
     EOSData::minh = -EOSData::maxh;
-    rocky::release_models();
     rocky::initialize_models();
 }
 
-AMREX_GPU_HOST_DEVICE inline bool is_input_valid(eos_input_t input)
+AMREX_GPU_HOST_DEVICE AMREX_INLINE bool is_input_valid(eos_input_t input)
 {
     return input == eos_input_rt || input == eos_input_re || input == eos_input_rp;
 }
 
 template <typename State>
-AMREX_GPU_HOST_DEVICE inline void actual_eos(eos_input_t input, State& state)
+AMREX_GPU_HOST_DEVICE AMREX_INLINE void actual_eos(eos_input_t input, State& state)
 {
     if (!is_input_valid(input)) { rocky::fail<std::invalid_argument>("rocky requires rho,T, rho,e or rho,p"); }
     if (EOSData::mintemp > EOSData::maxtemp || EOSData::mindens > EOSData::maxdens) {
@@ -142,7 +129,7 @@ AMREX_GPU_HOST_DEVICE inline void actual_eos(eos_input_t input, State& state)
             rocky::fail<std::invalid_argument>("rocky requires pressure storage for rho,p");
         }
     }
-    const auto& backend = *rocky::models;
+    const auto& backend = rocky::models;
     const rocky::mixture<rocky::Hybrid::View> model{x/(x+y), y/(x+y), backend.mantle, backend.core};
     const auto q = input == eos_input_rt ?
         rocky::solution_t{state.T, model.evaluate(rho, state.T)} :
@@ -151,8 +138,7 @@ AMREX_GPU_HOST_DEVICE inline void actual_eos(eos_input_t input, State& state)
     rocky::fill_state(q, x > 0 && y > 0, state);
 }
 
-inline void actual_eos_finalize()
+AMREX_INLINE void actual_eos_finalize()
 {
-    rocky::release_models();
 }
 #endif

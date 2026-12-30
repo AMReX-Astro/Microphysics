@@ -10,7 +10,7 @@
 
   * eos
 
-    * add experimental GPU kernels for rocky phase equilibrium, mixtures and temperature inversions (#2172)
+    * add experimental GPU kernels for rocky phase equilibrium, mixtures and temperature inversions using fixed-size managed arrays (#2172)
 
     * use versioned electronic Helmholtz tables and phase boundary estimates by default in rocky (#2172)
 
