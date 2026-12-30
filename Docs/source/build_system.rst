@@ -71,9 +71,8 @@ The main files are:
   ``network_properties.options`` file records the selected input and defines.
 
 * :cpp-source:`extern_parameters.H` : this defines all of the runtime parameters that are
-  part of the build.  At the moment, they are treated as global variables
-  (using managed memory on GPUs), but a ``struct`` that carries their values
-  is also available through :cpp-source:`extern_type.H`.  The runtime parameter files
+  part of the build.  Use the generated getters and host setters described in
+  :ref:`parameter-access`.  The runtime parameter files
   (``extern_parameters.cpp``, :cpp-source:`extern_parameters.H`, :cpp-source:`extern_type.H`, and
   :cpp-source:`extern_job_info_tests.H`) are generated together; removing any one of
   them causes the group to be regenerated on the next build.

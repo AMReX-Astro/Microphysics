@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+  * runtime parameters
+
+    * use getters and host setters for parameters and EOS limits, and
+      publish initialized tables to GPU storage (b1c42b08)
+
   * eos
 
     * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)
