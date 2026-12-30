@@ -93,6 +93,58 @@ unit mass of atoms in the temperature coordinate used. The energy
 includes cohesion and, for dissociated forsterite, half the molecular
 bond energy per atom. The electronic potential is added separately.
 
+### Cold material in a partially filled cell
+
+The equilibrium solver treats all available volume as shared by the
+coexisting phases. It has no independent variable for empty volume or
+stress carried by a connected solid. An average density below the solid
+density can therefore place a cold cell on the sublimation curve. This
+also happens in a dilute ambient medium made of the same material.
+
+At 300 K the model predicts a saturated forsterite vapor density of
+3.71e-92 g/cm³ and pressure of 4.60e-83 dyn/cm². Even a cube 50 km on a
+side filled with this vapor would contain about 1.4e-49 atoms on average.
+These figures describe an extrapolation to effectively empty space.
+They have no experimental precision. The dense endpoint is about
+3.22 g/cm³. At a bulk density of 1 g/cm³ nearly all mass is solid but
+about 69% of the volume is on the vapor side of the lever rule.
+
+At fixed temperature the pressure is independent of bulk density
+inside the coexistence interval. The adiabatic sound speed is then
+
+    c = |dp_sat/dT| sqrt(T/cv) / rho.
+
+At 300 K and 1 g/cm³ this gives 2.17e-85 cm/s for pure forsterite.
+This is the response to a volume change with instantaneous redistribution
+between phases. Using it as the elastic wave speed in solid rock would
+be inappropriate. A frozen mass fraction alone would still leave a
+highly compressible void unless the model also specifies how the solid
+carries stress.
+
+The standalone test independently finds the zero-pressure solid by
+bisection. In the neutral, dissociated gas limit, equality of specific
+Gibbs energies gives
+
+    rho_v = (theta / thermal_scale)^(3/2) exp((f_s - binding) / (R theta)).
+
+Here theta is temperature in eV, R is the specific gas constant per eV,
+and binding includes cohesion and half the molecular dissociation energy
+per atom. The test uses the gas enthalpy for the Clapeyron slope and the
+solid isobaric heat capacity for the limiting mixture cv. It checks both
+materials at 250, 300 and 350 K without differencing exponentially small
+changes in the mixture free energy.
+
+There is a separate discrepancy near melting. At approximately 2163 K
+the equilibrium model predicts a forsterite triple pressure of 3.90
+dyn/cm². [Nagahara et al. (1994)](https://doi.org/10.1016/0016-7037(94)90426-X)
+report 52 dyn/cm². The model vapor endpoint lies inside the interpolation
+interval at about 1e-9 g/cm³. As a sensitivity check, changing only the
+forsterite fit and gas densities to 1e-30 and 1e-40 g/cm³ in a local
+material copy and reevaluating the solid–vapor tangent at the original
+triple temperature gives about 31 dyn/cm². That extrapolation also gives
+negative vapor heat capacity at 1000 K. The continuation needs independent
+calibration. Both choices give the same limiting pressure at 300 K.
+
 ### Electronic equilibrium
 
 At fixed density and temperature each charge state satisfies

@@ -455,6 +455,17 @@ Both materials approach an ideal atomic gas plus the electronic
 contribution at low density. The continuation outside the fit affects
 low-temperature saturation pressures.
 
+.. warning::
+
+   In a cold, partially filled cell, rocky can interpret the cell-average
+   density as equilibrium between solid and an extremely dilute vapor.
+   The resulting pressure and adiabatic sound speed can be nearly zero,
+   even when almost all the mass is solid. This response can cause
+   hydrodynamic methods that divide by the sound speed to fail.
+   The model does not track empty volume or the elastic response of a
+   connected solid. See the cold coexistence discussion in
+   ``EOS/rocky/analytic/README.md`` before using rocky at a free surface.
+
 Pass ``rocky::Model::upstream`` as the second constructor argument for
 comparison with the original M-ANEOS prescriptions. The equilibrium
 model uses the material calibration scale (11605.64 K/eV). Upstream

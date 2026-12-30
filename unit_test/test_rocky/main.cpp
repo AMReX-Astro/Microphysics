@@ -208,8 +208,8 @@ bool check_cold_solid(const rocky::material_t& m)
 bool consistent(const rocky::Result& q, const rocky::Result& l, const rocky::Result& r,
                 const rocky::Result& b, const rocky::Result& a, Real rho, Real T, Real h)
 {
-    const auto close = [](Real a, Real b, Real scale) {
-        return std::abs(a - b) <= 1.e-4 * std::max(scale, std::abs(b));
+    const auto close = [](Real estimate, Real exact, Real scale) {
+        return std::abs(estimate - exact) <= 1.e-4 * std::max(scale, std::abs(exact));
     };
     const Real fr = (r.helmholtz_free_energy(T) - l.helmholtz_free_energy(T)) / (2 * rho * h);
     const Real ft = (a.helmholtz_free_energy(T * (1 + h)) -
@@ -291,6 +291,58 @@ bool check_equilibrium(rocky::Material id, int nr, int nt)
     std::cout << nr * nt << " states, derivative stencils in vapor coexistence, solid, melt, fluid "
               << counts[2] << " " << counts[4] << " " << counts[5] << " " << counts[6] << ", refined " << refined << "\n";
     return counts[2] && counts[4] && counts[5] && counts[6];
+}
+
+// At low T a common tangent's change in F across the entire hydro
+// density range is below one ulp. Test pressure and acoustics on their
+// own scales using the neutral, dissociated ideal vapor limit instead.
+bool check_cold_coexistence(rocky::Material id, const rocky::material_t& m)
+{
+    const rocky::Analytic model(id);
+    const Real R = rocky::erg_per_ev * m.atoms_per_gram;  // per eV
+    const Real binding = m.cohesive_energy + 0.5 * R * m.bond_energy;
+
+    for (Real T : {250., 300., 350.}) {
+        const Real theta = T / rocky::kelvin_per_ev;
+        // Saturation pressure is negligible on the scale of the bulk
+        // modulus. Find the zero-pressure solid without the phase solver.
+        Real lo = 0.98 * m.rho_ref;
+        Real hi = 1.02 * m.rho_ref;
+        for (int i = 0; i < 50; ++i) {
+            const Real rho = (lo + hi) / 2;
+            if (rocky::endpoint(m, rho, theta, rocky::Phase::solid).q.p > 0) {
+                hi = rho;
+            } else {
+                lo = rho;
+            }
+        }
+        const auto solid = rocky::endpoint(m, hi, theta, rocky::Phase::solid);
+        const auto& q = solid.q;
+        if (!(std::abs(q.p) < 1.e-12 * hi * q.dpdr)) { return false; }
+
+        // Equate the gas chemical potential to the solid free energy.
+        // The gas enthalpy gives the Clapeyron slope in kelvin. At fixed
+        // bulk volume the vanishing vapor mass leaves the solid's cp.
+        const Real vapor_rho = std::pow(theta / m.thermal_scale, 1.5) *
+                               std::exp((solid.f - binding) / (R * theta));
+        const Real pressure = vapor_rho * R * theta;
+        const Real latent = binding + 2.5 * R * theta - q.e;
+        const Real slope = vapor_rho * latent / T;
+        const Real cp = (q.cv + theta * (q.dpdT / hi) * (q.dpdT / hi) / q.dpdr) / rocky::kelvin_per_ev;
+        for (Real rho : {2.e-6, 1., 0.99 * hi}) {
+            const auto state = model.evaluate(rho, T);
+            const Real cs = slope * std::sqrt(T / cp) / rho;
+            if (!(state.phase == rocky::Phase::condensed_vapor && state.dpdr == 0 &&
+                  std::abs(state.p / pressure - 1) < 1.e-9 &&
+                  std::abs(state.dpdT / slope - 1) < 1.e-9 &&
+                  std::abs(state.cv / cp - 1) < 1.e-9 &&
+                  std::abs(state.cs / cs - 1) < 1.e-9)) {
+                std::cerr << "Cold coexistence mismatch at " << rho << " g/cm^3, " << T << " K\n";
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 // Both coexistence solves must find the same liquid at the triple point.
@@ -403,6 +455,7 @@ bool check_boundaries(rocky::Material id)
     const rocky::Analytic model(id);
     if (!check_material_fit(id, limits)) { return false; }
     if (!check_cold_curve(m) || !check_cold_solid(m) || !check_dilute_limit(m)) { return false; }
+    if (!check_cold_coexistence(id, m)) { return false; }
     if (!check_triple_point(m, limits) || !check_critical_point(m, limits)) {
         std::cerr << "Phase limits failed for material " << static_cast<int>(id) << "\n";
         return false;
