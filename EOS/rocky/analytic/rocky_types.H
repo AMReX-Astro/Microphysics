@@ -3,16 +3,21 @@
 
 #include <AMReX_REAL.H>
 
-namespace rocky {
+namespace rocky
+{
 
-enum class Ionization { upstream, free_energy };
+enum class Model { equilibrium, upstream };
 
 enum class Material { forsterite, Fe85Si15 };
 
 // Phase numbers follow ANEOSV.
 enum Phase : int {
-    undetermined = 0, single = 1, condensed_vapor = 2,
-    solid = 4, melting = 5, fluid = 6
+    undetermined = 0,
+    single = 1,
+    condensed_vapor = 2,
+    solid = 4,
+    melting = 5,
+    fluid = 6
 };
 
 // CGS, with temperature derivatives per kelvin at the public interface.
@@ -26,5 +31,5 @@ struct Result {
     }
 };
 
-}
+} // namespace rocky
 #endif

@@ -1,43 +1,117 @@
 #ifndef ROCKY_PHASE_SELECTION_H
 #define ROCKY_PHASE_SELECTION_H
-// Scalar ANEOSV for the two type-4 material definitions. See README.md.
 
-namespace rocky {
+#include "coexistence.H"
+#include "calibration.H"
+#include <optional>
 
-inline Result Engine::select_phase(Real rho, Real temp)
+namespace rocky
 {
-    const int loc = state.anes.locsv[0];
-    const auto* a = state.anes.ack + loc;
-    state.anesqt.ipsqts = 1;
-    state.anesqt.sqts[0] = std::sqrt(std::max(Real(1.e-10), temp));
-    state.fnes.cmlt7 = a[70];
-    state.fnes.ack46 = a[45];
-    state.ane2.fkros = 1.e10;
-    state.ane2.crhs2p = rho;
-    state.ane2.crls2p = rho;
-    Result q{};
 
-    // Check the vapor dome first. ANE2PH may call the condensed-phase solver.
-    if (rho < a[46] && temp < state.anes.tct[0] &&
-        (temp > a[17] || rho < a[22])) {
-        q = vapor_mixture(rho, temp, loc);
-    }
-    if (q.phase != Phase::condensed_vapor) {
-        q.phase = Phase::single;
-        if (state.melttrans.melt_curve_table == 1) {
-            q = tabulated_melt(rho, temp, loc);
-        } else if (state.fnes.ack46 > 0) {
-            q = solve_melt(rho, temp, loc).state;
+// For the corrected single-phase potential. Solve p_rho = p_rhorho = 0
+// for the critical point and p_melt = p_vapor for the triple temperature.
+// These differ slightly from the reference knots because the lattice and
+// ionization contributions have changed. Units are eV and g/cm^3.
+struct phase_limits_t {
+    Real critical_T, critical_rho, triple_T;
+    Real amplitude, diameter;
+};
+
+inline constexpr phase_limits_t mantle_limits{0.520744952771701, 0.570534828127, 0.18637489883912903,
+                                              5.627669, 20.561};
+inline constexpr phase_limits_t core_limits{0.6272256417423713, 0.857132286639, 0.13786400292298281,
+                                            2.779689, 3.1213};
+
+inline tie_line_t vapor_boundary(const material_t& m, const phase_limits_t& limits, Real T)
+{
+    // ROCKY_PHYSICS_CHANGE ANE2PH — use the tabulated dome only for
+    // starting guesses. Interpolating each density independently generally
+    // violates both equal pressure and equal specific Gibbs energy.
+    const auto curve = m.saturation;
+    const auto cold = std::lower_bound(curve.begin() + 1, curve.end(), T,
+                                       [](const saturation_t& knot, Real t) { return knot.T > t; });
+    const auto hot = cold - 1;
+    const bool solid = T < limits.triple_T;
+    Real rd, rv;
+    if (hot == curve.begin()) {
+        // As the endpoints merge the Newton Jacobian becomes singular.
+        // Use the local common-tangent expansion rho_c + a dT +/- b sqrt(dT)
+        // where the next term is smaller than the iteration tolerance.
+        const Real delta = limits.critical_T - T;
+        if (delta < 1.e-9) {
+            const Real center = limits.critical_rho + limits.diameter * delta;
+            const Real half = limits.amplitude * std::sqrt(delta);
+            return {endpoint(m, center - half, T, Phase::fluid),
+                    endpoint(m, center + half, T, Phase::fluid)};
         }
-        if (q.phase != Phase::melting) {
-            q = single_phase(rho, temp, loc, q.phase);
+        const Real fraction = std::sqrt((limits.critical_T - T) / (limits.critical_T - cold->T));
+        rd = limits.critical_rho + (cold->condensed - limits.critical_rho) * fraction;
+        rv = limits.critical_rho + (cold->vapor - limits.critical_rho) * fraction;
+    } else {
+        const Real fraction = (T - cold->T) / (hot->T - cold->T);
+        const Real upper = solid && hot->T == m.triple_T ? m.solid_ref : hot->condensed;
+        rd = std::lerp(cold->condensed, upper, fraction);
+        // A Clausius-Clapeyron estimate avoids taking log(0) at the cold
+        // end of the curve. The fitted scale is only a Newton seed.
+        rv = T < 0.11 ? std::pow(10., 2 - 25000 / (kelvin_per_ev * T))
+                      : std::exp(std::lerp(std::log(cold->vapor), std::log(hot->vapor), fraction));
+    }
+    return common_tangent(m, T, rv, rd, solid ? Phase::solid : Phase::fluid);
+}
+
+// An isotherm owns its coexistence endpoints. It can be reused for a whole
+// row of a table in arbitrary density order without mutable global state.
+struct isotherm_t {
+    const material_t& material;
+    Real T;
+    const phase_limits_t& bounds;
+    std::optional<tie_line_t> vapor;
+    std::optional<tie_line_t> melt;
+
+    isotherm_t(const material_t& m, const phase_limits_t& limits, Real temperature)
+        : material(m), T(temperature), bounds(limits)
+    {
+        if (T < limits.critical_T - 1.e-14) {
+            vapor = vapor_boundary(m, limits, T);
+        }
+        if (T >= limits.triple_T && T < m.melt_max_T) {
+            melt = melt_boundary(m, T, melt_crossing(m, T));
         }
     }
-    const Real cs2 = q.dpdr + temp * (q.dpdT*q.dpdT) / (q.cv * (rho*rho));
-    q.cs = std::sqrt(std::max(Real(1.e-20), cs2));
-    q.e += a[63];
-    q.s += a[64];
-    return q;
-}
-}
+
+    // Select the lower convex envelope in specific volume. The saturated
+    // vapor coexists with solid below the triple point and liquid above it.
+    phase_energy_t free_energy(Real rho) const
+    {
+        const auto single = [&](Phase phase) -> phase_energy_t {
+            return {single_energy(material, rho, T, Model::equilibrium, phase == Phase::solid), phase};
+        };
+        if (vapor) {
+            if (rho <= vapor->low.rho) {
+                return single(Phase::fluid);
+            }
+            if (rho < vapor->high.rho) {
+                return vapor->mixture(rho, T, Phase::condensed_vapor);
+            }
+            if (vapor->high.q.phase == Phase::solid) {
+                return single(Phase::solid);
+            }
+        }
+        if (melt && rho > melt->low.rho) {
+            if (rho < melt->high.rho) {
+                return melt->mixture(rho, T, Phase::melting);
+            }
+            return single(Phase::solid);
+        }
+        auto fluid = single(Phase::fluid);
+        // The inflection has exactly zero isothermal stiffness. Impose
+        // that limit only within the roundoff neighborhood of the root.
+        if (std::abs(T - bounds.critical_T) <= 1.e-14 && std::abs(rho - bounds.critical_rho) < 1.e-6) {
+            fluid.energy.d2fdr2 = -2 * fluid.energy.dfdr / rho;
+            fluid.flat = true;
+        }
+        return fluid;
+    }
+};
+} // namespace rocky
 #endif

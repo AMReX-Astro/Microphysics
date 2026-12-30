@@ -1,38 +1,106 @@
 #ifndef ROCKY_ANALYTIC_H
 #define ROCKY_ANALYTIC_H
 
-#include "engine.H"
-#include <free_energy.H>
-#include <memory>
+#include "phase_selection.H"
+#include "reference.H"
 
-namespace rocky {
+namespace rocky
+{
 
-// Host reference evaluator. Each instance owns its phase tables and scratch
-// storage. Reuse it across calls, with one instance per concurrent worker.
-class Analytic {
-public:
-    explicit Analytic(Material material, Ionization model = Ionization::free_energy)
-        : engine(std::make_unique<Engine>(material, model)) {}
+static_assert(sizeof(Real) == 8, "The rocky analytic implementation requires double precision");
 
-    [[nodiscard]] Result evaluate(amrex::Real rho, amrex::Real T)
+// Immutable at fixed temperature. Reuse an isotherm when generating a
+// table so each common tangent is solved just once per temperature.
+class Isotherm
+{
+  public:
+    Isotherm(Material id, Real temperature, Model model)
+        : material(id == Material::forsterite ? data::mantle_fit : data::core_fit), T(temperature)
     {
-        return engine->evaluate(rho, T);
+        if ((id != Material::forsterite && id != Material::Fe85Si15) ||
+            (model != Model::upstream && model != Model::equilibrium)) {
+            throw std::invalid_argument("unknown rocky material or model");
+        }
+        if (!(T > 0 && std::isfinite(T))) {
+            throw std::invalid_argument("rocky requires a positive, finite temperature");
+        }
+        if (model == Model::equilibrium) {
+            const auto& limits = id == Material::forsterite ? mantle_limits : core_limits;
+            equilibrium.emplace(material, limits, T / kelvin_per_ev);
+        }
     }
 
-    // At fixed composition, dF = p/rho^2 drho - s dT. These are the
-    // model's thermodynamic derivatives, which can be checked against
-    // finite differences of F away from phase boundaries.
-    [[nodiscard]] free_energy_t helmholtz_free_energy(amrex::Real rho, amrex::Real T)
+    [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho) const
     {
-        const auto q = evaluate(rho, T);
-        const auto rho2 = rho * rho;
-        return {q.helmholtz_free_energy(T), q.p / rho2, -q.s,
-                (q.dpdr - 2 * q.p / rho) / rho2, q.dpdT / rho2, -q.cv / T};
+        if (!(rho > 0 && std::isfinite(rho))) {
+            throw std::invalid_argument("rocky requires a positive, finite density");
+        }
+        if (!equilibrium) {
+            const auto q = reference::evaluate(material, rho, T / kelvin_per_ev);
+            const Real f = q.helmholtz_free_energy(T / kelvin_per_ev);
+            return {potential(rho, T, f, q.s / kelvin_per_ev, q.p, q.cv / kelvin_per_ev, q.dpdr,
+                              q.dpdT / kelvin_per_ev),
+                    q.phase, q.dpdr == 0};
+        }
+        auto state = equilibrium->free_energy(rho);
+        state.energy.dfdT /= kelvin_per_ev;
+        state.energy.d2fdrdT /= kelvin_per_ev;
+        state.energy.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;
+        return state;
     }
 
-private:
-    std::unique_ptr<Engine> engine;
+    [[nodiscard]] Result evaluate(Real rho) const
+    {
+        const auto state = helmholtz_free_energy(rho);
+        auto q = properties(state.energy, rho, T, state.phase);
+        if (state.flat) {
+            q.dpdr = 0;
+        }
+        const Real slope = q.dpdT / rho;
+        const Real cs2 = q.dpdr + T * slope * slope / q.cv;
+        if (equilibrium) {
+            // ROCKY_PHYSICS_CHANGE ANEOSV — a floor on the sound speed can
+            // conceal a spinodal or negative heat capacity. Reject such states.
+            if (!(q.cv > 0 && q.dpdr >= 0 && cs2 >= 0 && std::isfinite(cs2) && std::isfinite(q.cv) &&
+                  std::isfinite(q.e) && std::isfinite(q.s) && std::isfinite(q.p))) {
+                throw std::domain_error("unstable rocky equilibrium state");
+            }
+            q.cs = std::sqrt(cs2);
+        } else {
+            q.cs = std::sqrt(std::max(Real(1.e-20), cs2));
+        }
+        return q;
+    }
+
+  private:
+    const material_t& material;
+    Real T;
+    std::optional<isotherm_t> equilibrium;
 };
 
-}
+class Analytic
+{
+  public:
+    explicit Analytic(Material id, Model model = Model::equilibrium) : material(id), prescription(model)
+    {
+        if (id != Material::forsterite && id != Material::Fe85Si15) {
+            throw std::invalid_argument("unknown rocky material");
+        }
+    }
+
+    [[nodiscard]] Isotherm isotherm(Real T) const { return {material, T, prescription}; }
+
+    [[nodiscard]] free_energy_t helmholtz_free_energy(Real rho, Real T) const
+    {
+        return isotherm(T).helmholtz_free_energy(rho).energy;
+    }
+
+    [[nodiscard]] Result evaluate(Real rho, Real T) const { return isotherm(T).evaluate(rho); }
+
+  private:
+    Material material;
+    Model prescription;
+};
+
+} // namespace rocky
 #endif

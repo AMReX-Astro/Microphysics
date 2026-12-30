@@ -10,7 +10,7 @@
 
   * eos
 
-    * add a header-only rocky reference evaluator for forsterite and Fe85Si15 (#2172)
+    * add a header-only rocky Helmholtz free-energy evaluator with phase equilibrium and an M-ANEOS reference mode for forsterite and Fe85Si15 (#2172)
 
     * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)
 

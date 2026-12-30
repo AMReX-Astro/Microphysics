@@ -5,9 +5,12 @@
 #include <AMReX_REAL.H>
 #include <cmath>
 
-namespace rocky {
+namespace rocky
+{
 
 using amrex::Real;
+
+inline Real accurate_e3(Real x) { return 0.5 * ((1 - x) * std::exp(-x) - x * x * std::expint(-x)); }
 
 // Evaluate E3 by recurrence from E1, reusing exp(-x) from the cold curve.
 inline Real exponential_integral_e3(Real x, Real exp_minus_x)
@@ -56,5 +59,51 @@ inline void debye(Real x, Real& d3, Real& log_term, Real& d3_dlnT)
     d3_dlnT = 3 * (d3 - x * (exp_minus_x / (1 - exp_minus_x)));
 }
 
+// ROCKY_PHYSICS_CHANGE ANDEBY — resolve D3 and its temperature derivative
+// from the same integral. Switching between low-order fits introduced jumps
+// in F that contaminated differences near the switch temperatures.
+inline Real debye_integral(Real x)
+{
+    if (x < 2) {
+        // Bernoulli series, 3 B_n / ((n + 3) n!) for even n >= 2.
+        constexpr Real coeff[] = {
+            0.05,
+            -0.0005952380952380953,
+            1.1022927689594357e-05,
+            -2.2546897546897547e-07,
+            4.8177131510464845e-09,
+            -1.0568380277374986e-10,
+            2.3616240936502374e-12,
+            -5.352126783667236e-14,
+            1.2265802937539779e-15,
+            -2.8367852589887764e-17,
+            6.610803394032275e-19,
+            -1.5504960762013913e-20,
+            3.656593489271863e-22,
+            -8.664694284229884e-24,
+            2.061774956670621e-25,
+        };
+        Real polynomial = 0;
+        for (int i = 14; i >= 0; --i) {
+            polynomial = coeff[i] + x * x * polynomial;
+        }
+        return 1 - 0.375 * x + x * x * polynomial;
+    }
+    constexpr Real integral = 6.493939402266829; // pi^4 / 15
+    const Real decay = std::exp(-x);
+    Real weight = decay;
+    Real tail = 0;
+    for (int n = 1; n <= 32; ++n) {
+        const Real y = n * x;
+        const Real term = weight * (y * (y * (y + 3) + 6) + 6) / (n * n * n * n);
+        tail += term;
+        if (term < 1.e-16) {
+            break;
+        }
+        weight *= decay;
+    }
+    return 3 * (integral - tail) / (x * x * x);
 }
+
+} // namespace rocky
 #endif

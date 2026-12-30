@@ -4,85 +4,189 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
+#include <string_view>
 
 using amrex::Real;
 
-// Smooth, partially ionized states away from phase boundaries. Differentiate
-// the potential and both first derivatives independently of the EOS formulas.
-bool check_derivatives(rocky::Material material)
+// Difference the potential and both first derivatives independently.
+template <typename Potential>
+bool check_gradient_and_hessian(const Potential& energy, Real rho, Real T)
 {
-    rocky::Analytic model(material);
     constexpr Real h = 1.e-5;
     auto close = [](Real estimate, Real exact) {
         return std::abs(estimate - exact) <= 2.e-6 * std::abs(exact);
     };
+    const Real dr = h * rho;
+    const Real dT = h * T;
+    const auto a = energy(rho, T);
+    const auto rp = energy(rho + dr, T);
+    const auto rm = energy(rho - dr, T);
+    const auto tp = energy(rho, T + dT);
+    const auto tm = energy(rho, T - dT);
+    if (!(close((rp.f - rm.f) / (2 * dr), a.dfdr) &&
+          close((tp.f - tm.f) / (2 * dT), a.dfdT) &&
+          close((rp.dfdr - rm.dfdr) / (2 * dr), a.d2fdr2) &&
+          close((tp.dfdT - tm.dfdT) / (2 * dT), a.d2fdT2) &&
+          close((rp.dfdT - rm.dfdT) / (2 * dr), a.d2fdrdT) &&
+          close((tp.dfdr - tm.dfdr) / (2 * dT), a.d2fdrdT))) {
+        std::cerr << "Derivative mismatch at rho = " << rho << ", T = " << T << "\n";
+        return false;
+    }
+    return true;
+}
+
+bool check_derivatives(rocky::Material material)
+{
+    // Exercise the gas contribution directly, including molecular dissociation.
+    // Equilibrium phase selection can hide this branch inside the vapor dome.
+    const auto& m = material == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
+    const auto gas = [&](Real rho, Real T) {
+        return rocky::ideal_gas(m, rho, T, rocky::dissociation(m, rho, T, false));
+    };
+    for (Real rho : {1.e-13, 1.e-9, 1.e-6}) {
+        for (Real T : {0.1, 0.3, 1.0}) { // eV
+            if (!check_gradient_and_hessian(gas, rho, T)) { return false; }
+        }
+    }
+
+    // Smooth, partially ionized states away from phase boundaries.
+    const rocky::Analytic model(material);
+    const auto equilibrium = [&](Real rho, Real T) { return model.helmholtz_free_energy(rho, T); };
     for (Real rho : {0.01, 0.1}) {
-        for (Real T : {1.e5, 1.e6}) {
-            const Real dr = h * rho;
-            const Real dT = h * T;
-            const auto a = model.helmholtz_free_energy(rho, T);
-            const auto rp = model.helmholtz_free_energy(rho + dr, T);
-            const auto rm = model.helmholtz_free_energy(rho - dr, T);
-            const auto tp = model.helmholtz_free_energy(rho, T + dT);
-            const auto tm = model.helmholtz_free_energy(rho, T - dT);
-            if (!(close((rp.f - rm.f) / (2 * dr), a.dfdr) &&
-                  close((tp.f - tm.f) / (2 * dT), a.dfdT) &&
-                  close((rp.dfdr - rm.dfdr) / (2 * dr), a.d2fdr2) &&
-                  close((tp.dfdT - tm.dfdT) / (2 * dT), a.d2fdT2) &&
-                  close((rp.dfdT - rm.dfdT) / (2 * dr), a.d2fdrdT) &&
-                  close((tp.dfdr - tm.dfdr) / (2 * dT), a.d2fdrdT))) {
-                std::cerr << "Derivative mismatch for material " << static_cast<int>(material)
-                          << " at " << rho << " g/cm^3 and " << T << " K\n";
-                return false;
-            }
+        for (Real T : {1.e5, 1.e6}) { // K
+            if (!check_gradient_and_hessian(equilibrium, rho, T)) { return false; }
         }
     }
     return true;
 }
 
-// Neither material loads a melt table. Construct three entries directly from
-// equilibrium solves and compare at the middle knot, including latent heat.
-bool check_melt_table(rocky::Material material, Real rho, Real T)
+bool consistent(const rocky::Result& q, const rocky::Result& l, const rocky::Result& r,
+                const rocky::Result& b, const rocky::Result& a, Real rho, Real T, Real h)
 {
-    auto model = std::make_unique<rocky::Engine>(material, rocky::Ionization::free_energy);
-    auto& table = model->state.melttrans;
-    const int offset = model->state.anes.locsv[0];
-    constexpr Real kelvin_per_ev = 11604.5;
-    table.numtmc[0] = 3;
-    for (int i = 0; i < 3; ++i) {
-        const Real temperature = T + (i - 1);
-        const auto q = model->evaluate(rho, temperature);
-        if (q.phase != rocky::Phase::melting) { return false; }
-        table.tmc[i] = temperature / kelvin_per_ev;
-        const auto melt = model->solve_melt(rho, table.tmc[i], offset);
-        table.rsmc[i] = melt.solid_density;
-        table.rlmc[i] = melt.liquid_density;
-    }
-    const auto direct = model->evaluate(rho, T);
-    // Check the Clapeyron slope and latent heat independently of the
-    // shared mixture formulas, staying inside the two-phase interval.
-    constexpr Real dT = 0.1;
-    const auto minus = model->evaluate(rho, T - dT);
-    const auto plus = model->evaluate(rho, T + dT);
-    if (minus.phase != rocky::Phase::melting || plus.phase != rocky::Phase::melting ||
-        !(std::abs((plus.e - minus.e) / (2 * dT * direct.cv) - 1) < 1.e-6) ||
-        !(std::abs((plus.p - minus.p) / (2 * dT * direct.dpdT) - 1) < 1.e-6)) {
-        std::cerr << "Melt derivatives disagree with finite differences at " << T << " K\n";
-        return false;
-    }
-
-    table.melt_curve_table = 1;
-    const auto interpolated = model->evaluate(rho, T);
-    auto close = [](Real a, Real b) { return std::abs(a - b) <= 1.e-7 * std::abs(b); };
-    return interpolated.phase == rocky::Phase::melting && close(interpolated.dpdT, direct.dpdT) &&
-           close(interpolated.cv, direct.cv) && close(interpolated.e, direct.e);
+    const auto close = [](Real a, Real b, Real scale) {
+        return std::abs(a - b) <= 1.e-4 * std::max(scale, std::abs(b));
+    };
+    const Real fr = (r.helmholtz_free_energy(T) - l.helmholtz_free_energy(T)) / (2 * rho * h);
+    const Real ft = (a.helmholtz_free_energy(T * (1 + h)) -
+             b.helmholtz_free_energy(T * (1 - h))) / (2 * T * h);
+    // Subtracting two cold pressures to recover a small thermal
+    // derivative loses about epsilon * p / (h T) in absolute precision.
+    const Real pt_noise = 8 * std::numeric_limits<Real>::epsilon() * q.p / (h * T);
+    return close(rho * rho * fr, q.p, 1.e7) &&
+          close(-ft, q.s, 1.e5) &&
+          close((a.e - b.e) / (2 * T * h), q.cv, 1.e4) &&
+          std::abs((a.p - b.p) / (2 * T * h) - q.dpdT) <= pt_noise + 1.e-4 * std::max(Real(1.e3), std::abs(q.dpdT)) &&
+          close((l.s - r.s) * rho / (2 * h), q.dpdT, 1.e3) &&
+          close((r.p - l.p) / (2 * rho * h), q.dpdr, 1.e7);
 }
 
-int main()
+// Check the Hessian via thermodynamic observables in each phase. Scaling
+// by a dimensional floor avoids dividing by zero on a flat tie line.
+bool check_equilibrium(rocky::Material id, int nr, int nt)
 {
-    rocky::Analytic mantle(rocky::Material::forsterite, rocky::Ionization::upstream);
-    rocky::Analytic core(rocky::Material::Fe85Si15, rocky::Ionization::upstream);
+    const rocky::Analytic model(id);
+    std::array<int, 7> counts{};
+    constexpr Real h = 1.e-5;
+    int refined = 0;
+    for (int j = 0; j < nt; ++j) {
+        const Real T = 250 * std::pow(120., Real(j) / (nt - 1));
+        const auto row = model.isotherm(T);
+        const auto cooler = model.isotherm(T * (1 - h));
+        const auto hotter = model.isotherm(T * (1 + h));
+        Real last_pressure = 0;
+        for (int i = 0; i < nr; ++i) {
+            const Real rho = 1.e-6 * std::pow(1.5e7, Real(i) / (nr - 1));
+            const auto q = row.evaluate(rho);
+            if (!(q.p > 0 && q.p >= last_pressure * (1 - 1.e-12) && q.cv > 0 &&
+                  q.dpdr >= 0 && q.cs > 0 && std::isfinite(q.cs))) {
+                std::cerr << "Stability failure at " << rho << " " << T << "\n";
+                return false;
+            }
+            last_pressure = q.p;
+            const auto l = row.evaluate(rho * (1 - h));
+            const auto r = row.evaluate(rho * (1 + h));
+            const auto b = cooler.evaluate(rho);
+            const auto a = hotter.evaluate(rho);
+            // At phase changes the two-sided Hessian need not exist.
+            if (q.phase != l.phase || q.phase != r.phase || q.phase != b.phase || q.phase != a.phase) {
+                continue;
+            }
+            ++counts[q.phase];
+            if (consistent(q, l, r, b, a, rho, T, h)) { continue; }
+
+            // The charge law has continuous first derivatives of F but
+            // kinks in its gradient at half-integer occupations. Refine
+            // around the center rather than averaging two heat capacities.
+            ++refined;
+            bool resolved = false;
+            for (Real step : {1.e-6, 1.e-7, 1.e-8}) {
+                if (consistent(q, row.evaluate(rho * (1 - step)), row.evaluate(rho * (1 + step)),
+                               model.evaluate(rho, T * (1 - step)), model.evaluate(rho, T * (1 + step)),
+                               rho, T, step)) {
+                    resolved = true;
+                    break;
+                }
+            }
+            if (!resolved) {
+                std::cerr << "Thermodynamic identity failure at " << rho << " " << T
+                          << " phase " << q.phase << "\n";
+                return false;
+            }
+        }
+    }
+    std::cout << nr * nt << " states, derivative stencils in vapor coexistence, solid, melt, fluid "
+              << counts[2] << " " << counts[4] << " " << counts[5] << " " << counts[6] << ", refined " << refined << "\n";
+    return counts[2] && counts[4] && counts[5] && counts[6];
+}
+
+bool check_boundaries(rocky::Material id)
+{
+    const auto& m = id == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
+    const auto& limits = id == rocky::Material::forsterite ? rocky::mantle_limits : rocky::core_limits;
+    const rocky::Analytic model(id);
+    for (Real T : {250., 1500., 2500., 4000., 5500., 7000., 9000.}) {
+        const auto row = model.isotherm(T);
+        const Real theta = T / rocky::kelvin_per_ev;
+        const rocky::isotherm_t line(m, limits, theta);
+        for (const auto& pair : {line.vapor, line.melt}) {
+            if (!pair || pair->high.rho > 15) { continue; }
+            const auto& lo = pair->low;
+            const auto& hi = pair->high;
+            const auto mid = row.evaluate((lo.rho + hi.rho) / 2);
+            const Real pressure_scale = std::max(Real(1.e8), std::abs(lo.q.p));
+            if (!(std::abs(hi.q.p - lo.q.p) < 1.e-6 * pressure_scale &&
+                  std::abs(hi.gibbs() - lo.gibbs()) < 1.e-8 * std::max(Real(1.e10), std::abs(lo.gibbs())) &&
+                  mid.dpdr == 0 && mid.cs > 0)) {
+                std::cerr << "Common tangent failure at " << T << " K\n";
+                return false;
+            }
+            for (Real rho : {lo.rho, hi.rho}) {
+                const auto left = row.evaluate(rho * (1 - 1.e-9));
+                const auto right = row.evaluate(rho * (1 + 1.e-9));
+                if (!(left.p > 0 && right.p > 0 &&
+                      std::abs(left.e - right.e) < 1.e-6 * std::max(Real(1.e10), std::abs(left.e)))) {
+                    std::cerr << "Discontinuous energy at " << rho << " " << T << "\n";
+                    return false;
+                }
+            }
+        }
+    }
+    for (Real sign : {-1., 0., 1.}) {
+        for (Real delta : {1.e-5, 1.e-9, 1.e-13, 1.e-15}) {
+            const Real T = (limits.critical_T + sign * delta) * rocky::kelvin_per_ev;
+            const auto q = model.evaluate(limits.critical_rho, T);
+            if (!(q.cv > 0 && q.dpdr >= 0 && q.cs > 0)) { return false; }
+        }
+    }
+    return true;
+}
+
+int main(int argc, char** argv)
+{
+    rocky::Analytic mantle(rocky::Material::forsterite, rocky::Model::upstream);
+    rocky::Analytic core(rocky::Material::Fe85Si15, rocky::Model::upstream);
     std::ifstream data("reference.dat");
     int material;
     Real rho, T;
@@ -111,10 +215,11 @@ int main()
     if (!data.eof() || counts[0] < 8 || counts[1] < 8) { return 1; }
     if (!check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
-    if (!check_melt_table(rocky::Material::forsterite, 3.065, 2273) ||
-        !check_melt_table(rocky::Material::Fe85Si15, 6.894059, 1724)) {
-        std::cerr << "Melt equilibrium check failed\n";
-        return 1;
+    const bool audit = argc == 2 && std::string_view(argv[1]) == "--audit";
+    for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
+        if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
+            return 1;
+        }
     }
     try {
         (void) mantle.evaluate(0, 300);

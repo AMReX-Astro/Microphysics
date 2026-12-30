@@ -1,100 +1,132 @@
 #ifndef ROCKY_COEXISTENCE_H
 #define ROCKY_COEXISTENCE_H
 
-// Thermodynamics shared by ANELSM and ANE2PH. See README.md.
-namespace rocky {
+#include "single_phase.H"
+#include <limits>
+#include <utility>
 
-// Specific energy derivative along a phase boundary rho(T).
-inline Real boundary_heat_capacity(const Result& q, Real T, Real rho, Real drho_dT)
+namespace rocky
 {
-    return q.cv + (q.p - T * q.dpdT) * drho_dT / (rho * rho);
-}
 
-// At fixed T, the lever rule applies to specific volumes. Differentiating
-// the resulting mass fractions at fixed total density supplies the latent
-// heat contribution to cv.
-inline Result melt_mixture(Real rho, Real T, Real rs, Real rl,
-                           const Result& solid, const Result& liquid)
-{
-    const Real gap = rs - rl;
-    const Real denominator = rho * gap;
-    const Real xs = rs * (rho - rl) / denominator;
-    const Real xl = rl * (rs - rho) / denominator;
+struct endpoint_t {
+    Real rho, f;
+    Result q;
 
-    // ROCKY_PHYSICS_CHANGE ANE2PH_MELT — use the local Clapeyron slope.
-    // The table path used a saved DPDTM from an earlier equilibrium solve.
-    // Both boundaries must track the same saturation pressure at this T
-    // for the latent heat to be independent of evaluation order.
-    const Real slope = (liquid.s - solid.s) * (rs * rl / gap);
-    const Real drl_dT = (slope - liquid.dpdT) / liquid.dpdr;
-    const Real drs_dT = (slope - solid.dpdT) / solid.dpdr;
-    const Real dxs_dT = -rho * (rl * (rho - rl) * drs_dT + rs * (rs - rho) * drl_dT) /
-                        (denominator * denominator);
+    Real gibbs() const { return f + q.p / rho; }
+};
 
-    Result q{};
-    q.phase = Phase::melting;
-    q.p = xs * solid.p + xl * liquid.p;
-    q.e = xs * solid.e + xl * liquid.e;
-    q.s = xs * solid.s + xl * liquid.s;
-    q.dpdT = slope;
-    q.dpdr = 0;
-    q.cv = dxs_dT * (solid.e - liquid.e) +
-           xs * boundary_heat_capacity(solid, T, rs, drs_dT) +
-           xl * boundary_heat_capacity(liquid, T, rl, drl_dT);
-    return q;
-}
+struct tie_line_t {
+    endpoint_t low, high;
 
-inline Result Engine::single_phase(Real rho, Real T, int offset, Phase phase)
-{
-    Result q{};
-    q.phase = phase;
-    if (phase == Phase::solid) { state.fnes.cmlt7 = -1; }
-    aneos1(&T, &rho, &q.p, &q.e, &q.s, &q.cv, &q.dpdT, &q.dpdr, &offset);
-    if (phase == Phase::solid) { state.fnes.cmlt7 = 0; }
-    return q;
-}
+    // ROCKY_PHYSICS_CHANGE ANE2PH — the common tangent is affine in
+    // specific volume. Its pressure is constant across the tie line.
+    // A pressure ramp would imply curvature absent from the free energy.
+    phase_energy_t mixture(Real rho, Real T, Phase phase) const
+    {
+        const Real gap = high.rho - low.rho;
+        const Real x = high.rho * (rho - low.rho) / (rho * gap);
+        const Real y = low.rho * (high.rho - rho) / (rho * gap);
+        const Real slope = (low.q.s - high.q.s) * low.rho * (high.rho / gap);
 
-inline Phase Engine::melt_region(Real rho, Real T, int offset) const
-{
-    const auto* a = state.anes.ack + offset;
-    if (T > a[17]) {
-        if (rho <= a[46] || T >= a[47]) { return Phase::fluid; }
-    } else {
-        if (rho >= state.fnes.ack46) { return Phase::solid; }
-        if (rho < a[22]) { return Phase::fluid; }
-        if (T < a[48]) { return Phase::solid; }
+        // Differentiate the lever rule at fixed specific volume. Combining
+        // the latent heat with ds_i/drho = -p_T/rho^2 leaves a square.
+        // This form avoids cancellation for exponentially small vapor densities.
+        const auto capacity = [=](const endpoint_t& endpoint) {
+            const auto& q = endpoint.q;
+            const Real shift = (slope - q.dpdT) / endpoint.rho;
+            return q.cv + T * shift * shift / q.dpdr;
+        };
+        const Real entropy = x * high.q.s + y * low.q.s;
+        const Real cv = x * capacity(high) + y * capacity(low);
+        const Real f = x * high.f + y * low.f;
+        return {potential(rho, T, f, entropy, low.q.p, cv, 0, slope), phase, true};
     }
-    return Phase::undetermined; // Need the actual coexistence densities.
-}
+};
 
-// The melt table is ordered by increasing temperature.
-inline Result Engine::tabulated_melt(Real rho, Real T, int offset)
+inline endpoint_t endpoint(const material_t& m, Real rho, Real T, Phase phase)
 {
-    Result q{};
-    q.phase = melt_region(rho, T, offset);
-    if (q.phase != Phase::undetermined) { return q; }
-
-    const auto& table = state.melttrans;
-    const int last = table.numtmc[0] - 1;
-    if (last < 1) { throw std::runtime_error("rocky needs two melt table entries"); }
-    if (T <= table.tmc[0]) { return Result{.phase = Phase::solid}; }
-    if (T >= table.tmc[last] || rho <= table.rlmc[0]) { return Result{.phase = Phase::fluid}; }
-    if (rho >= table.rsmc[last]) { return Result{.phase = Phase::solid}; }
-
-    const auto hi = std::lower_bound(table.tmc, table.tmc + last + 1, T) - table.tmc;
-    const auto lo = hi - 1;
-    const auto interpolate = [&](const auto& values) {
-        return ((T - table.tmc[lo]) * values[hi] + (table.tmc[hi] - T) * values[lo]) /
-               (table.tmc[hi] - table.tmc[lo]);
-    };
-    const Real rs = interpolate(table.rsmc);
-    const Real rl = interpolate(table.rlmc);
-    if (rho >= rs) { return Result{.phase = Phase::solid}; }
-    if (rho <= rl) { return Result{.phase = Phase::fluid}; }
-    const auto solid = single_phase(rs, T, offset, Phase::solid);
-    const auto liquid = single_phase(rl, T, offset, Phase::fluid);
-    return melt_mixture(rho, T, rs, rl, solid, liquid);
+    const auto a = single_energy(m, rho, T, Model::equilibrium, phase == Phase::solid);
+    return {rho, a.f, properties(a, rho, T, phase)};
 }
 
+// Near the critical point the two Gibbs energies agree to almost
+// machine precision even before the iteration converges. Evaluate
+// delta(p) - r_i delta(g) by integrating (r_i/r - 1) dp/dr along
+// the same isotherm. Both endpoints are on the fluid branch here.
+inline std::pair<Real, Real> critical_residual(const material_t& m, Real T, Real rl, Real rh)
+{
+    constexpr Real nodes[] = {0.1834346424956498, 0.5255324099163290, 0.7966664774136267,
+                              0.9602898564975363};
+    constexpr Real weights[] = {0.3626837833783620, 0.3137066458778873, 0.2223810344533745,
+                                0.1012285362903763};
+    Real low = 0, high = 0;
+    const Real half_width = (rh - rl) / 2;
+    for (int i = 0; i < 4; ++i) {
+        for (Real sign : {-1., 1.}) {
+            const Real r = (rh + rl) / 2 + sign * nodes[i] * half_width;
+            const Real scale = weights[i] * endpoint(m, r, T, Phase::fluid).q.dpdr / r;
+            low += (rh - r) * scale;
+            high += (rl - r) * scale;
+        }
+    }
+    return {half_width * low, half_width * high};
 }
+
+// Newton iteration in ln(rho). At fixed T, dg/d ln(rho) = dp/drho.
+// Eliminate the pressure increment before dividing by the density gap,
+// so the dilute endpoint never needs to resolve the dense pressure to
+// relative accuracy at the exponentially small saturation pressure.
+inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, Phase dense)
+{
+    for (int iteration = 0; iteration < 60; ++iteration) {
+        const auto low = endpoint(m, rl, T, Phase::fluid);
+        const auto high = endpoint(m, rh, T, dense);
+        if (!(low.q.dpdr > 0 && high.q.dpdr > 0 && rh > rl)) {
+            throw std::runtime_error("rocky phase endpoints outside stable branches");
+        }
+        const Real dp = low.q.p - high.q.p;
+        const Real dg = low.gibbs() - high.gibbs();
+        const auto [left, right] = dense == Phase::fluid && rh - rl < 0.15
+                                       ? critical_residual(m, T, rl, rh)
+                                       : std::pair{dp - rh * dg, dp - rl * dg};
+        const Real dl = left / ((rh - rl) * low.q.dpdr);
+        const Real dh = right / ((rh - rl) * high.q.dpdr);
+        if (std::max(std::abs(dl), std::abs(dh)) < 2.e-10) {
+            // At low temperatures the saturation pressure can be smaller
+            // than the change in solid pressure over one density ulp.
+            // Round the dense endpoint outward to bracket saturation.
+            if (dense == Phase::solid && low.q.p < 1.e-8 * rh * high.q.dpdr) {
+                const Real correction = dp / high.q.dpdr;
+                const Real guard = 8 * std::numeric_limits<Real>::epsilon() * rh;
+                return {low, endpoint(m, rh + correction + guard, T, dense)};
+            }
+            return {low, high};
+        }
+        rl *= std::exp(std::clamp(dl, -10.0, 1.0));
+        rh *= std::exp(std::clamp(dh, -0.1, 0.1));
+    }
+    throw std::runtime_error("rocky common tangent did not converge");
+}
+
+// The free energy difference between liquid and solid is quadratic
+// after dividing by rho^0.1. Its first zero lies between the two
+// equilibrium densities. Estimate their separation from the bulk moduli.
+inline Real melt_crossing(const material_t& m, Real T)
+{
+    const Real discriminant = m.melt_high * m.melt_high - 4 * m.melt_sqrt * std::sqrt(T) * m.melt_low;
+    if (discriminant <= 0) {
+        throw std::domain_error("no real melting density");
+    }
+    return std::pow(-2 * m.melt_low / (m.melt_high + std::sqrt(discriminant)), 10);
+}
+
+inline tie_line_t melt_boundary(const material_t& m, Real T, Real crossing)
+{
+    const auto solid = endpoint(m, crossing, T, Phase::solid);
+    const auto liquid = endpoint(m, crossing, T, Phase::fluid);
+    const Real width = (liquid.q.p - solid.q.p) / (liquid.q.dpdr + solid.q.dpdr);
+    return common_tangent(m, T, crossing - width, crossing + width, Phase::solid);
+}
+
+} // namespace rocky
 #endif

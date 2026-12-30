@@ -517,8 +517,8 @@ solution for the density in terms of the pressure, if we call the EOS
 with pressure as a primary input then we do Newton-Raphson iteration
 to find the density that matches this pressure.
 
-Rocky reference evaluator
-==========================
+Rocky analytic evaluator
+========================
 
 The experimental header-only C++ evaluator in ``EOS/rocky/analytic`` supports
 forsterite and Fe85Si15 on the CPU in double precision. It is available
@@ -526,9 +526,13 @@ through ``rocky::Analytic`` in ``rocky.H`` for standalone tests only.
 The production ``eos()`` interface and Tillotson implementation are
 unchanged. See ``unit_test/test_rocky`` for a comparison with M-ANEOS.
 
-The default model adds charge-state entropy and the corresponding
-ionization energy and heat capacity terms. Use
-``rocky::Ionization::upstream`` as the second constructor argument for
-the original prescription. The method ``helmholtz_free_energy(rho, T)``
-returns the specific energy :math:`F = e - Ts` and its first and second
-thermodynamic derivatives in density and temperature at fixed composition.
+The default ``rocky::Model::equilibrium`` constructs the single-phase
+Helmholtz potential and solves for coexisting phases at equal pressure
+and specific Gibbs energy. The method ``helmholtz_free_energy(rho, T)``
+returns specific free energy in erg/g and its gradient and Hessian in
+density (g/cm³) and temperature (K). Reuse ``isotherm(T)`` to evaluate
+multiple densities at the same temperature.
+
+Pass ``rocky::Model::upstream`` as the second constructor argument for
+comparison with the original M-ANEOS prescriptions. See the analytic
+directory's README for the model changes and tested domain.

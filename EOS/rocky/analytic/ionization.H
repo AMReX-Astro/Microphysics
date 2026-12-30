@@ -1,8 +1,17 @@
 #ifndef ROCKY_IONIZATION_H
 #define ROCKY_IONIZATION_H
-// Adapted from M-ANEOS ANION2. See README.md.
 
-namespace rocky {
+#include "thermodynamics.H"
+#include <algorithm>
+#include <array>
+
+namespace rocky
+{
+
+struct charge_terms_t {
+    Real energy, entropy, cv;
+};
+
 // ROCKY_PHYSICS_CHANGE ANION2 — charge-state free energy.
 // The electron translation term alone omits the entropy of partially
 // occupied charge states. Require stationarity of F at the charge q
@@ -10,18 +19,17 @@ namespace rocky {
 // U'(q) - T H'(q) = L, where L = T log(A / mean_charge).
 // Keep the charge law (hence pressure) fixed. Add the missing terms to
 // energy, entropy and heat capacity together, including during phase setup.
-inline void add_charge_state_terms(Workspace& w, int species, Real q, int nuclear_charge,
-                                   const Real* levels, Real L, Real dq_dT)
+inline charge_terms_t charge_correction(Real q, int nuclear_charge, const Real* levels, Real L,
+                                        Real dq_dT)
 {
-    const Real scale = w.anes.bolts * w.anes.fni[species];
     const Real x = std::min(q, nuclear_charge - q);
     if (x <= 0.5) {
         // At either endpoint the charge law is a two-state population.
         // The existing linear ionization energy is already correct here.
         if (x > 0) {
-            w.aneel.se -= scale * (x * std::log(x) + (1 - x) * std::log1p(-x));
+            return {0, -x * std::log(x) - (1 - x) * std::log1p(-x), 0};
         }
-        return;
+        return {};
     }
 
     // Between half-integers L is linear in q with no explicit T dependence.
@@ -30,9 +38,7 @@ inline void add_charge_state_terms(Workspace& w, int species, Real q, int nuclea
     const int j = static_cast<int>(q + 0.5);
     const Real gap = levels[j] - levels[j - 1];
     const Real distance = 0.5 - std::abs(q - j);
-    w.aneel.se += scale * std::log(2.0);
-    w.aneel.ee += 0.5 * scale * gap * distance * distance;
-    w.aneel.cve += scale * (L - levels[static_cast<int>(q)]) * dq_dT;
+    return {0.5 * gap * distance * distance, std::log(2.0), (L - levels[static_cast<int>(q)]) * dq_dT};
 }
 
 // ANION2 solves z = sum_i X_i q_i(z), where X is the number fraction.
@@ -43,11 +49,11 @@ struct charge_state_t {
     Real first, last;
     Real dq_dz, dq_dT;
 
-    Real solve(Real z, Real L, Real T)
+    Real solve(Real z, Real L, Real T, bool reference)
     {
         const Real neutral_end = first / (first + z);
         if (neutral_end <= 0.5) {
-            if (neutral_end < 1.e-12) {
+            if (neutral_end == 0 || (reference && neutral_end < 1.e-12)) {
                 dq_dz = 0;
                 dq_dT = 0;
                 return 0;
@@ -76,28 +82,29 @@ struct charge_state_t {
     }
 };
 
-inline void Engine::ionization_eos()
+inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model model)
 {
-    auto& electrons = state.aneel;
-    const auto& atoms = state.anes;
-    auto& z = state.ane2.zbar;
-    auto& charge = state.anzb.zb;
-    const int offset = electrons.iizx - 1;
-    const int count = electrons.nmatsx;
-    const Real T = electrons.tevx;
+    const bool reference = model == Model::upstream;
+    if (reference && T <= 0.07) {
+        return {};
+    }
     const Real invT = 1 / T;
-    const Real rho = electrons.rhox;
-    const Real A = electrons.t32x * 6.e21 / (rho * electrons.fnx);
-
-    charge_state_t ions[92];
+    const Real A = T * std::sqrt(T) * 6.e21 / (rho * m.atoms_per_gram);
+    const auto count = m.species.size();
+    constexpr auto max_species = std::max(std::size(data::core), std::size(data::mantle));
+    std::array<charge_state_t, max_species> ions{};
+    std::array<Real, max_species> charge{};
+    if (count > max_species) {
+        throw std::invalid_argument("too many rocky elements");
+    }
     Real estimate = 0;
-    for (int i = 0; i < count; ++i) {
+    for (std::size_t i = 0; i < count; ++i) {
         auto& ion = ions[i];
-        ion.Z = static_cast<int>(std::round(atoms.zzs[offset + i]));
-        ion.levels = atoms.eip + ion.Z * (ion.Z + 1) / 2;
+        ion.Z = static_cast<int>(m.species[i].ionization.size());
+        ion.levels = m.species[i].ionization.data();
         ion.first = A * std::exp(-std::min(705.0, invT * ion.levels[0]));
         ion.last = A * std::exp(-std::min(705.0, invT * ion.levels[ion.Z - 1]));
-        estimate += ion.first * atoms.cot[offset + i];
+        estimate += ion.first * m.species[i].number_fraction;
     }
     if (estimate > 1) {
         const Real limit = A * 2 * rho / (T + invT * (invT * invT) * 4.e3);
@@ -106,34 +113,42 @@ inline void Engine::ionization_eos()
         estimate = std::sqrt(estimate) - estimate * 0.4;
     }
 
-    Real lower = 5.e-8;
-    Real upper = electrons.zbarm;
-    z = std::clamp(estimate, lower, upper * 0.999999);
+    // ROCKY_PHYSICS_CHANGE ANION2 — the neutral cutoff made the entropy
+    // discontinuous. Retain small populations and converge the charge before
+    // differentiating the stationary potential.
+    if (estimate == 0) {
+        return {};
+    }
+    Real lower = reference ? 5.e-8 : 0;
+    Real upper = m.mean_Z;
+    Real z = std::clamp(estimate, lower, upper * 0.999999);
     Real L = 0;
     Real response = 0;
     for (int iteration = 0; iteration <= 200; ++iteration) {
         L = T * std::log(A / z);
         Real mean = 0;
         response = 0;
-        for (int i = 0; i < count; ++i) {
-            charge[i] = ions[i].solve(z, L, T);
-            mean += charge[i] * atoms.cot[offset + i];
-            response += ions[i].dq_dz * atoms.cot[offset + i];
+        for (std::size_t i = 0; i < count; ++i) {
+            charge[i] = ions[i].solve(z, L, T, reference);
+            mean += charge[i] * m.species[i].number_fraction;
+            response += ions[i].dq_dz * m.species[i].number_fraction;
         }
         const Real step = (z - mean) / (response - 1);
         const Real trial = z + step;
-        if (std::abs(step) <= (trial + z) * 1.e-8) { break; }
+        const Real tolerance = reference ? 1.e-8 : 2.e-14;
+        if (std::abs(step) <= (trial + z) * tolerance) {
+            break;
+        }
+        if (iteration == 200) {
+            throw std::runtime_error("rocky charge solve did not converge");
+        }
         if (step > 0) {
             lower = std::max(lower, z);
         } else {
             upper = std::min(upper, z);
-            if (upper <= 1.e-7) {
+            if (reference && upper <= 1.e-7) {
                 // Below the upstream neutral cutoff, drop free electrons.
-                z = 0;
-                electrons.pe = electrons.ee = electrons.se = 0;
-                electrons.cve = electrons.dpte = electrons.dpre = 0;
-                std::fill_n(charge, count, 0);
-                return;
+                return {};
             }
         }
         z = trial > lower && trial < upper ? trial : (lower + upper) * 0.5;
@@ -143,42 +158,42 @@ inline void Engine::ionization_eos()
     // factor 1/(1-response) for both temperature and density changes.
     Real thermal = 0;
     Real compression = 0;
-    Real energy_T = 0;
-    Real energy_z = 0;
-    Real binding = 0;
-    for (int i = 0; i < count; ++i) {
+    for (std::size_t i = 0; i < count; ++i) {
+        const Real x = m.species[i].number_fraction;
+        thermal += ions[i].dq_dT * x;
+        compression += z * ions[i].dq_dz * x;
+    }
+    const Real dz_dT = thermal / (1 - response);
+    const Real pressure = z * rho * T;
+    const Real dpdT = rho * (z + T * dz_dT);
+    const Real dpdr = T * (z + compression / (1 - response));
+
+    // Translational free energy per nucleus plus the cost of removing
+    // bound electrons. Energies in eV, entropies in units of k_B.
+    Real f = -z * (L + T);
+    Real s = z * (L * invT + 2.5);
+    Real cv = 1.5 * (z + T * dz_dT);
+    for (std::size_t i = 0; i < count; ++i) {
         const auto& ion = ions[i];
-        const Real number = atoms.fni[offset + i];
-        thermal += ion.dq_dT * atoms.cot[offset + i];
-        compression += z * ion.dq_dz * atoms.cot[offset + i];
+        const Real x = m.species[i].number_fraction;
+        const Real dq_dT = ion.dq_dT + ion.dq_dz * dz_dT;
         const int filled = static_cast<int>(charge[i]);
         for (int j = 0; j < filled; ++j) {
-            binding += number * ion.levels[j];
+            f += x * ion.levels[j];
         }
         if (filled < ion.Z) {
-            const Real threshold = ion.levels[filled];
-            binding += number * (charge[i] - filled) * threshold;
-            energy_T += ion.dq_dT * number * threshold;
-            energy_z += ion.dq_dz * number * threshold;
+            f += x * (charge[i] - filled) * ion.levels[filled];
+            cv += x * ion.levels[filled] * dq_dT;
+        }
+        if (model == Model::equilibrium) {
+            const auto correction = charge_correction(charge[i], ion.Z, ion.levels, L, dq_dT);
+            f += x * (correction.energy - T * correction.entropy);
+            s += x * correction.entropy;
+            cv += x * correction.cv;
         }
     }
-
-    const Real dz_dT = thermal / (1 - response);
-    const Real scale = electrons.fnx * atoms.bolts;
-    const Real dpdT_over_rho = scale * (z + T * dz_dT);
-    electrons.pe = scale * z * rho * T;
-    electrons.dpte = rho * dpdT_over_rho;
-    electrons.dpre = scale * T * (z + compression / (1 - response));
-    electrons.cve = 1.5 * dpdT_over_rho + (energy_T + dz_dT * energy_z) * atoms.bolts;
-    electrons.ee = z * 1.5 * scale * T + binding * atoms.bolts;
-    electrons.se = z * scale * (L * invT + 2.5);
-    if (ionization == Ionization::free_energy) {
-        for (int i = 0; i < count; ++i) {
-            const auto& ion = ions[i];
-            add_charge_state_terms(state, offset + i, charge[i], ion.Z, ion.levels, L,
-                                   ion.dq_dT + ion.dq_dz * dz_dT);
-        }
-    }
+    return (erg_per_ev * m.atoms_per_gram) * potential(rho, T, f, s, pressure, cv, dpdr, dpdT);
 }
+
 } // namespace rocky
 #endif
