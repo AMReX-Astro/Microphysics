@@ -89,17 +89,17 @@ AMREX_INLINE void actual_eos_init()
     if (NumSpec != (rocky::mantle_index >= 0) + (rocky::core_index >= 0)) {
         amrex::Error("rocky requires forsterite and/or fe85si15 material tracers");
     }
-    if (!(eos_rp::eos_ttol > 0 && std::isfinite(eos_rp::eos_ttol))) {
+    if (!(eos_rp::eos_ttol() > 0 && std::isfinite(eos_rp::eos_ttol()))) {
         amrex::Error("rocky requires a finite positive eos_ttol");
     }
     // Limit the dispatch to the domain covered by the equilibrium audit.
-    EOSData::mintemp = 250;
-    EOSData::maxtemp = 45000;
-    EOSData::mindens = 1.e-6_rt;
-    EOSData::maxdens = 15;
-    EOSData::mine = -EOSData::maxe;
-    EOSData::mins = -EOSData::maxs;
-    EOSData::minh = -EOSData::maxh;
+    EOSData::set_mintemp(250);
+    EOSData::set_maxtemp(45000);
+    EOSData::set_mindens(1.e-6_rt);
+    EOSData::set_maxdens(15);
+    EOSData::set_mine(-EOSData::maxe());
+    EOSData::set_mins(-EOSData::maxs());
+    EOSData::set_minh(-EOSData::maxh());
     rocky::initialize_models();
 }
 
@@ -112,7 +112,7 @@ template <typename State>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE void actual_eos(eos_input_t input, State& state)
 {
     if (!is_input_valid(input)) { rocky::fail<std::invalid_argument>("rocky requires rho,T, rho,e or rho,p"); }
-    if (EOSData::mintemp > EOSData::maxtemp || EOSData::mindens > EOSData::maxdens) {
+    if (EOSData::mintemp() > EOSData::maxtemp() || EOSData::mindens() > EOSData::maxdens()) {
         rocky::fail<std::invalid_argument>("rocky: application floors exceed the material domain");
     }
     const auto x = rocky::mantle_index >= 0 ? state.xn[rocky::mantle_index] : 0;
@@ -134,7 +134,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void actual_eos(eos_input_t input, State& sta
     const auto q = input == eos_input_rt ?
         rocky::solution_t{state.T, model.evaluate(rho, state.T)} :
         rocky::invert(model, input, rho, target, state.T,
-                      EOSData::mintemp, EOSData::maxtemp, eos_rp::eos_ttol);
+                      EOSData::mintemp(), EOSData::maxtemp(), eos_rp::eos_ttol());
     rocky::fill_state(q, x > 0 && y > 0, state);
 }
 

@@ -93,7 +93,7 @@ void check_material(rocky::Material id, const Backend& model)
         q.e = sign*1.e30;
         q.T = 4000;
         eos(eos_input_re, q);
-        AMREX_ALWAYS_ASSERT(q.T == (sign < 0 ? EOSData::mintemp : EOSData::maxtemp));
+        AMREX_ALWAYS_ASSERT(q.T == (sign < 0 ? EOSData::mintemp() : EOSData::maxtemp()));
         AMREX_ALWAYS_ASSERT(q.e == model.evaluate(q.rho, q.T).e);
     }
     amrex::Print() << spec_names_cxx[index] << " " << count
@@ -410,12 +410,12 @@ int main(int argc, char** argv)
     using rocky::Material;
     const rocky::materials<rocky::Analytic> analytic{rocky::Analytic(Material::forsterite),
                                                    rocky::Analytic(Material::Fe85Si15)};
-    AMREX_ALWAYS_ASSERT((rocky::models.mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables);
-    if (eos_rp::rocky_use_tables) {
+    AMREX_ALWAYS_ASSERT((rocky::models.mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables());
+    if (eos_rp::rocky_use_tables()) {
         // Compare the managed views against independently loaded host storage.
         rocky::materials<rocky::Hybrid> tables{rocky::Hybrid(Material::forsterite),
                                                rocky::Hybrid(Material::Fe85Si15)};
-        rocky::table_io::load(eos_rp::rocky_table_file,tables.mantle,tables.core);
+        rocky::table_io::load(eos_rp::rocky_table_file(),tables.mantle,tables.core);
         compare_hybrid(tables.mantle, analytic.mantle);
         compare_hybrid(tables.core, analytic.core);
         check(tables);
@@ -427,8 +427,8 @@ int main(int argc, char** argv)
     eos_finalize();
     // Reinitialization must replace both views, including clearing
     // table pointers when switching back to analytic evaluation.
-    if (eos_rp::rocky_use_tables) {
-        eos_rp::rocky_use_tables = false;
+    if (eos_rp::rocky_use_tables()) {
+        eos_rp::set_rocky_use_tables(false);
         eos_init();
         AMREX_ALWAYS_ASSERT(rocky::models.mantle.electrons.nodes == nullptr);
         AMREX_ALWAYS_ASSERT(rocky::models.core.electrons.nodes == nullptr);

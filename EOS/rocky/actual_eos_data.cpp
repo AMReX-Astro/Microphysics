@@ -69,10 +69,10 @@ AMREX_GPU_MANAGED storage<data::core_fit> core{};
 
 void initialize_models()
 {
-    if (eos_rp::rocky_use_tables) {
+    if (eos_rp::rocky_use_tables()) {
         Hybrid mantle_table(Material::forsterite);
         Hybrid core_table(Material::Fe85Si15);
-        table_io::load(eos_rp::rocky_table_file, mantle_table, core_table);
+        table_io::load(eos_rp::rocky_table_file(), mantle_table, core_table);
         models.mantle = mantle.initialize(mantle_limits, &mantle_table);
         models.core = core.initialize(core_limits, &core_table);
     } else {
