@@ -1,0 +1,52 @@
+# Rocky analytic reference
+
+This directory implements the type 4 paths used by two planetary materials.
+It builds independently of the production EOS dispatch. It has no Fortran
+runtime dependency, input parser, general material support or table file
+dependency.
+
+Instantiate one double precision host evaluator per material per worker.
+Construction builds phase boundaries. Calls reuse mutable scratch storage.
+
+```cpp
+rocky::Analytic mantle(rocky::Material::forsterite);
+auto state = mantle.evaluate(rho, T);
+auto f = state.helmholtz_free_energy(T);
+```
+
+Use density in g/cm³ and temperature in K. The public interface converts
+the internal eV coordinate with 11604.5 K/eV to match the source driver.
+The specific Helmholtz energy is e − Ts in erg/g. This is a reconstruction
+from the reference outputs. Consistency of its derivatives with the returned
+pressure and entropy is a separate physics test. This baseline preserves
+the original ionization and coexistence prescriptions.
+
+## Source map
+
+* [M-ANEOS](https://github.com/isale-code/M-ANEOS/tree/58d75bc499a371c98de28d5bd7f772b43f97037f)
+  provides the routines and ANDATA atomic data. See license.txt.
+* [Forsterite SLVTv1.0G1](https://github.com/ststewart/aneos-forsterite-2019/tree/24a19e22b413fa2fe488d9197ff696cfa8ac6aa2)
+  supplies the mantle parameters. The input repository lacks an explicit
+  license. Permissive use of the numerical parameters is assumed pending
+  confirmation before redistribution.
+* [Fe85Si15 SLVTv0.2G1](https://github.com/ststewart/aneos-Fe85Si15-2020/tree/1e7222746aabed9bb17fe9db1dba6222a0084d98)
+  supplies the core parameters. See license.txt.
+
+The translation used f2c as an intermediate step. Routine names, labels
+and coefficient indices are retained for comparison. The C++ engine owns
+the original COMMON data. materials.cpp supplies the input coefficients,
+aneos2.cpp initializes the model, and aneosv.cpp performs scalar phase
+selection. Follow aneos1.cpp for the single-phase calculation, anion2.cpp
+for ionization and ane2ph.cpp for coexistence. Diagnostic output and
+unrelated models are omitted.
+
+## Regression
+
+From unit_test/test_rocky run `make -j4 AMREX_HOME=/path/to/amrex` and
+`./main3d.gnu.ex`. Each reference.dat row contains the material index
+(0 for mantle, 1 for core), density, temperature, pressure, specific
+internal energy, specific entropy, specific heat at constant volume,
+pressure derivatives at fixed density and fixed temperature respectively,
+sound speed and phase from the original double precision Fortran driver.
+All quantities use CGS and kelvin. The test checks exact phase agreement
+and scales each absolute difference by max(1, |reference|).

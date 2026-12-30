@@ -516,3 +516,12 @@ Since the pressure-density relationship does not admit a closed-form
 solution for the density in terms of the pressure, if we call the EOS
 with pressure as a primary input then we do Newton-Raphson iteration
 to find the density that matches this pressure.
+
+Rocky reference evaluator
+==========================
+
+The experimental C++ evaluator in ``EOS/rocky/analytic`` supports
+forsterite and Fe85Si15 on the CPU in double precision. It is available
+through ``rocky::Analytic`` in ``rocky.H`` for standalone tests only.
+The production ``eos()`` interface and Tillotson implementation are
+unchanged. See ``unit_test/test_rocky`` for a comparison with M-ANEOS.

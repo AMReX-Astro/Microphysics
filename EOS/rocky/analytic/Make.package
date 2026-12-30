@@ -1,0 +1,15 @@
+CEXE_headers += rocky.H engine.H
+CEXE_sources += andeby.cpp
+CEXE_sources += ane2ph.cpp
+CEXE_sources += anei3.cpp
+CEXE_sources += anelsm.cpp
+CEXE_sources += aneos1.cpp
+CEXE_sources += aneos2.cpp
+CEXE_sources += aneosv.cpp
+CEXE_sources += anion2.cpp
+CEXE_sources += anmaxw.cpp
+CEXE_sources += anndpr.cpp
+CEXE_sources += anphas.cpp
+CEXE_sources += anphtr.cpp
+CEXE_sources += materials.cpp
+CEXE_sources += rocky.cpp
