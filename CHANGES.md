@@ -10,6 +10,8 @@
 
   * eos
 
+    * preserve the neutral limit of rocky ionization without a Boltzmann floor (#2172)
+
     * use the ANEOS2 calibration temperature scale for rocky equilibrium (#2172)
 
     * resolve the rocky cold energy minimum, triple-point pressures and dilute Fe85Si15 gas limit (#2172)

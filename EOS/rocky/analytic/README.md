@@ -88,6 +88,23 @@ unit mass of atoms in the temperature coordinate used. The energy
 includes cohesion and, for dissociated forsterite, half the molecular
 bond energy per atom. The electronic potential is added separately.
 
+### Electronic equilibrium
+
+At fixed density and temperature each charge state satisfies
+U′(q) − T H′(q) = T ln(A/z), where U is the ionization cost, H is
+the charge entropy, A is the electron translation factor and z is the
+mean charge. The left side increases with q on each interval of the
+fitted charge law. The right side decreases with z. This gives a unique
+self-consistent charge for the two materials. The model interpolates
+between ionization levels and does not resolve a full population of
+excited states.
+
+For one electron the neutral and stripped populations give the Saha
+equation z²/(1−z) = A exp(−I/T). The test checks the analytic solution,
+stationary free energy and heat capacity down to I/T = 800. Taking
+the square root of the equilibrium constant before solving preserves
+small representable charges even when the constant itself underflows.
+
 ### Reference calculations
 
 Pass `rocky::Model::upstream` as the second constructor argument to

@@ -4,6 +4,7 @@
 #include "thermodynamics.H"
 #include <algorithm>
 #include <array>
+#include <limits>
 
 namespace rocky
 {
@@ -47,18 +48,30 @@ struct charge_state_t {
     int Z;
     const Real* levels;
     Real first, last;
+    Real sqrt_first;
     Real dq_dz, dq_dT;
 
     Real solve(Real z, Real L, Real T, bool reference)
     {
-        const Real neutral_end = first / (first + z);
+        // q = K / (K + z). Divide numerator and denominator by
+        // sqrt(K) when K itself may underflow but q is representable.
+        Real neutral_end;
+        if (reference) {
+            neutral_end = first / (first + z);
+        } else if (sqrt_first < z) {
+            const Real ratio = (sqrt_first / z) * sqrt_first;
+            neutral_end = ratio / (1 + ratio);
+        } else {
+            neutral_end = sqrt_first / (sqrt_first + z / sqrt_first);
+        }
         if (neutral_end <= 0.5) {
             if (neutral_end == 0 || (reference && neutral_end < 1.e-12)) {
                 dq_dz = 0;
                 dq_dT = 0;
                 return 0;
             }
-            dq_dz = -(neutral_end * neutral_end) / first;
+            dq_dz = reference ? -(neutral_end * neutral_end) / first
+                              : -neutral_end * (1 - neutral_end) / z;
             dq_dT = -z * dq_dz * ((levels[0] / T + 1.5) / T);
             return neutral_end;
         }
@@ -98,25 +111,39 @@ inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model mod
         throw std::invalid_argument("too many rocky elements");
     }
     Real estimate = 0;
+    const Real sqrt_A = std::sqrt(A);
     for (std::size_t i = 0; i < count; ++i) {
         auto& ion = ions[i];
         ion.Z = static_cast<int>(m.species[i].ionization.size());
         ion.levels = m.species[i].ionization.data();
-        ion.first = A * std::exp(-std::min(705.0, invT * ion.levels[0]));
-        ion.last = A * std::exp(-std::min(705.0, invT * ion.levels[ion.Z - 1]));
-        estimate += ion.first * m.species[i].number_fraction;
+        const Real x = m.species[i].number_fraction;
+        if (reference) {
+            ion.first = A * std::exp(-std::min(705.0, invT * ion.levels[0]));
+            ion.last = A * std::exp(-std::min(705.0, invT * ion.levels[ion.Z - 1]));
+            estimate += ion.first * x;
+        } else {
+            // ROCKY_PHYSICS_CHANGE ANION2 — clipping I/T to 705
+            // creates a spurious low-temperature charge population whose
+            // temperature derivative disagrees with the potential.
+            // In the neutral limit z² = sum_i X_i K_i. Accumulate its
+            // square root without squaring the small Boltzmann factors.
+            ion.sqrt_first = sqrt_A * std::exp(-0.5 * invT * ion.levels[0]);
+            ion.last = A * std::exp(-invT * ion.levels[ion.Z - 1]);
+            estimate = std::hypot(estimate, std::sqrt(x) * ion.sqrt_first);
+        }
     }
+    const Real root = reference ? std::sqrt(estimate) : estimate;
     if (estimate > 1) {
         const Real limit = A * 2 * rho / (T + invT * (invT * invT) * 4.e3);
-        estimate = std::max(0.95, std::min(std::sqrt(estimate), limit));
+        estimate = std::max(0.95, std::min(root, limit));
     } else {
-        estimate = std::sqrt(estimate) - estimate * 0.4;
+        estimate = root - 0.4 * (reference ? estimate : root * root);
     }
 
     // ROCKY_PHYSICS_CHANGE ANION2 — the neutral cutoff made the entropy
     // discontinuous. Retain small populations and converge the charge before
     // differentiating the stationary potential.
-    if (estimate == 0) {
+    if (estimate < std::numeric_limits<Real>::min()) {
         return {};
     }
     Real lower = reference ? 5.e-8 : 0;
@@ -125,7 +152,7 @@ inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model mod
     Real L = 0;
     Real response = 0;
     for (int iteration = 0; iteration <= 200; ++iteration) {
-        L = T * std::log(A / z);
+        L = reference ? T * std::log(A / z) : T * (std::log(A) - std::log(z));
         Real mean = 0;
         response = 0;
         for (std::size_t i = 0; i < count; ++i) {

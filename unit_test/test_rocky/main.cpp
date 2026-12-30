@@ -15,9 +15,8 @@ using amrex::Real;
 
 // Difference the potential and both first derivatives independently.
 template <typename Potential>
-bool check_gradient_and_hessian(const Potential& energy, Real rho, Real T)
+bool check_gradient_and_hessian(const Potential& energy, Real rho, Real T, Real h = 1.e-5)
 {
-    constexpr Real h = 1.e-5;
     auto close = [](Real estimate, Real exact) {
         return std::abs(estimate - exact) <= 2.e-6 * std::abs(exact);
     };
@@ -40,6 +39,37 @@ bool check_gradient_and_hessian(const Potential& energy, Real rho, Real T)
     return true;
 }
 
+// One ionization threshold reduces the variational model to the
+// closed-form Saha equation z^2/(1-z) = A exp(-I/T). Test both limits
+// and the interior without using the iterative charge solver as oracle.
+bool check_one_electron()
+{
+    constexpr Real threshold = 8;
+    const Real levels[] = {threshold};
+    const rocky::species_t species[] = {{1, levels}};
+    auto m = rocky::data::mantle_fit;
+    m.species = species;
+    m.mean_Z = 1;
+    const Real scale = rocky::erg_per_ev * m.atoms_per_gram;
+    constexpr Real rho = 0.05;
+    for (Real T : {0.01, 0.1, 1., 3., 10., 100.}) {
+        const Real A = 6.e21 * std::pow(T, 1.5) / (rho * m.atoms_per_gram);
+        const Real root = std::exp(0.5 * (std::log(A) - threshold / T));
+        const Real z = 2 * root / (root + std::hypot(root, Real(2)));
+        const Real dz = z * (1 - z) / (2 - z) * (1.5 + threshold / T) / T;
+        const auto a = rocky::electronic(m, rho, T, rocky::Model::equilibrium);
+        const Real cv = 1.5 * z + (1.5 * T + threshold) * dz;
+        // At stationarity F/(RT) = ln(1-z) - z.
+        if (!(std::abs(a.dfdr * rho / (scale * T * z) - 1) < 1.e-11 &&
+              std::abs(a.f / (scale * T * (std::log1p(-z) - z)) - 1) < 1.e-11 &&
+              std::abs(-T * a.d2fdT2 / (scale * cv) - 1) < 1.e-11)) {
+            std::cerr << "One-electron equilibrium failure at " << T << " eV\n";
+            return false;
+        }
+    }
+    return true;
+}
+
 bool check_derivatives(rocky::Material material)
 {
     // Exercise the gas contribution directly, including molecular dissociation.
@@ -52,6 +82,15 @@ bool check_derivatives(rocky::Material material)
         for (Real T : {0.1, 0.3, 1.0}) { // eV
             if (!check_gradient_and_hessian(gas, rho, T)) { return false; }
         }
+    }
+
+    // Check the electronic potential in isolation so that the lattice
+    // cannot mask derivative errors when the mean charge is tiny.
+    const auto electrons = [&](Real rho, Real T) {
+        return rocky::electronic(m, rho, T, rocky::Model::equilibrium);
+    };
+    for (Real T : {0.01, 0.1, 1., 3., 10., 100., 1000.}) {
+        if (!check_gradient_and_hessian(electrons, 0.05, T, 1.e-6)) { return false; }
     }
 
     // Smooth, partially ionized states away from phase boundaries.
@@ -139,7 +178,8 @@ bool check_cold_curve(const rocky::material_t& m)
 // the leading Debye term gives cv = 3 s = (12 pi^4/5) R heat_factor (T/theta)^3.
 bool check_cold_solid(const rocky::material_t& m)
 {
-    const Real scale = (12 * std::pow(std::numbers::pi_v<Real>, 4) / 5) *
+    constexpr Real pi2 = std::numbers::pi_v<Real> * std::numbers::pi_v<Real>;
+    const Real scale = (12 * pi2 * pi2 / 5) *
                        rocky::erg_per_ev * m.atoms_per_gram * m.heat_factor;
     for (Real rho : {m.rho_cold, 1.5 * m.rho_cold, 15.}) {
         const Real theta = rocky::lattice(m, rho).theta;
@@ -458,7 +498,7 @@ int main(int argc, char** argv)
         }
     }
     if (!data.eof() || counts[0] < 8 || counts[1] < 8) { return 1; }
-    if (!check_derivatives(rocky::Material::forsterite) ||
+    if (!check_one_electron() || !check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {
         if (!check_boundaries(id) || !check_equilibrium(id, audit ? 800 : 256, audit ? 500 : 100)) {
