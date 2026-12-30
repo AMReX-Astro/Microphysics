@@ -276,3 +276,45 @@ branch, call ``free_energy::finalize(state)`` with the same density and
 temperature in the state. This computes the sound speed without dividing
 by the isothermal stiffness, which vanishes on a coexistence tie line.
 Composition derivatives and inversion remain separate.
+
+Tabulating a model
+------------------
+
+For a fixed composition, include ``free_energy_autodiff.H`` and supply
+the inclusive bounds and node counts in density and temperature.
+
+.. code:: c++
+
+   const free_energy::grid bounds{1.e2, 1.e6, 1.e5, 1.e9, 129, 257};
+   const auto tab = free_energy::make_table(bounds, model);
+   free_energy::sample result{};
+   if (!tab.view().lookup(rho, T, result)) {
+       result.energy = free_energy::evaluate(model, rho, T);
+   }
+   free_energy::thermodynamics(result.energy, rho, T, state);
+
+Build once on the host and retain the table while using its view.
+The view points to host memory. Use a separate table whenever the
+composition or model parameters change. The standard gamma-law EOS
+continues to evaluate the potential directly.
+
+The grid is uniform in log density and log temperature with at least
+five nodes per axis. A tensor product of quintic Hermite polynomials
+matches the value, gradient and Hessian at nodes. Five-point differences
+of the Hessian supply the three higher mixed derivatives. Interpolated
+cells share derivatives through second order. Transitions to direct
+evaluation can have small interpolation mismatches.
+
+For models with phase information, the ``free_energy::table`` constructor
+accepts a function of temperature returning a callable that maps density
+to a ``free_energy::sample``. Set its integer phase and mark tie lines
+with ``flat = true``. Lookup declines stencils with mixed phase labels,
+flat states, nonpositive heat capacity or nonpositive isothermal stiffness.
+It also checks stability at the requested point and declines extrapolation.
+
+At construction, four interior points per candidate cell are checked
+against the model. The optional third argument (default :math:`10^{-4}`)
+controls the scaled error threshold on the potential and derivatives.
+This sampling cannot guarantee a uniform error bound or detect every
+unresolved phase boundary. Check the resolution against independent
+states before using a table in an application.

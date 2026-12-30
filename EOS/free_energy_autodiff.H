@@ -1,7 +1,7 @@
 #ifndef MICROPHYSICS_FREE_ENERGY_AUTODIFF_H
 #define MICROPHYSICS_FREE_ENERGY_AUTODIFF_H
 
-#include <free_energy.H>
+#include <free_energy_table.H>
 #include <microphysics_autodiff.H>
 #include <type_traits>
 
@@ -34,6 +34,15 @@ free_energy_t evaluate (const Model& model, amrex::Real rho, amrex::Real T)
         return {f.val.val, f.val.grad(0), f.val.grad(1),
                 f.grad(0).grad(0), f.grad(0).grad(1), f.grad(1).grad(1)};
     }
+}
+
+// Ordinary scalar and explicit-derivative models need no table hooks.
+template <typename Model>
+table make_table(grid bounds, const Model& model, amrex::Real tolerance = amrex::Real(1.e-4))
+{
+    return table(bounds, [&](amrex::Real T) {
+        return [&, T](amrex::Real rho) { return sample{evaluate(model, rho, T)}; };
+    }, tolerance);
 }
 
 } // namespace free_energy

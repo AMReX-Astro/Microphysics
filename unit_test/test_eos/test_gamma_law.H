@@ -35,6 +35,32 @@ inline void check_gamma_law ()
     AMREX_ALWAYS_ASSERT(close(ref.dedr, 0, ref.e / ref.rho));
     AMREX_ALWAYS_ASSERT(close(ref.dhdr, 0, ref.h / ref.rho));
 
+    // Sample cell interiors, edges and corners. Compare against the
+    // analytic ideal gas independently of the derivatives used to build it.
+    const gamma_law::ideal_gas gas(m, gamma, tref);
+    const auto tab = free_energy::make_table({1.e2_rt, 1.e6_rt, 1.e5_rt, 1.e9_rt, 129, 257}, gas);
+    const auto view = tab.view();
+    free_energy::sample sample{};
+    AMREX_ALWAYS_ASSERT(!view.lookup(99, ref.T, sample));
+    AMREX_ALWAYS_ASSERT(!view.lookup(ref.rho, 1.e10_rt, sample));
+    for (int i = 0; i <= 100; ++i) {
+        const Real r = i == 100 ? 1.e6_rt : 1.e2_rt * std::exp(std::log(1.e4_rt)*i/100);
+        const Real t = i == 100 ? 1.e9_rt : 1.e5_rt * std::exp(std::log(1.e4_rt)*((37*i)%100)/100);
+        AMREX_ALWAYS_ASSERT(view.lookup(r, t, sample));
+        eos_t q{};
+        q.rho = r;
+        q.T = t;
+        free_energy::thermodynamics(sample.energy, r, t, q);
+        free_energy::finalize(q);
+        const Real tol = 2.e-5_rt;
+        AMREX_ALWAYS_ASSERT(std::abs(q.p/(r*R*t)-1) < tol);
+        AMREX_ALWAYS_ASSERT(std::abs(q.e/(cv*t)-1) < tol);
+        AMREX_ALWAYS_ASSERT(std::abs(q.cv/cv-1) < tol);
+        AMREX_ALWAYS_ASSERT(std::abs(q.dpdr/(R*t)-1) < tol);
+        AMREX_ALWAYS_ASSERT(std::abs(q.dpdT/(R*r)-1) < tol);
+        AMREX_ALWAYS_ASSERT(std::abs(q.gam1/gamma-1) < tol);
+    }
+
     for (const Real target : {-R, 0.0_rt, R}) {
         auto state = ref;
         // At the reference temperature the density for a given entropy
