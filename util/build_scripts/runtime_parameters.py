@@ -123,8 +123,7 @@ class Param:
 
         ostr = ""
         if self.is_array():
-            # we need to create an amrex::Vector to read and then
-            # copy into our managed array
+            # Read into a temporary vector so a missing input leaves the array unchanged.
             ostr += "\n"
             ostr += f"        amrex::Vector<{self.get_cxx_decl()}> {self.name}_tmp({self.size}, {self.default_format()});\n"
             ostr += f"        if (pp.queryarr(\"{self.name}\", {self.name}_tmp, 0, {self.size})) {{\n"
@@ -150,8 +149,7 @@ class Param:
 
         ostr = ""
         if self.is_array():
-            # we need to create an amrex::Vector to read and then
-            # copy into our managed array
+            # Read into a temporary vector so a missing input leaves the array unchanged.
             ostr += "\n"
             ostr += f"        amrex::Vector<{self.get_cxx_decl()}> {self.name}_tmp({self.size}, {self.default_format()});\n"
             ostr += f"        if (pp.queryarr(\"{self.name}\", {self.name}_tmp, 0, {self.size})) {{\n"

@@ -963,10 +963,8 @@ void read_helmholtz_table (helmholtz::HelmholtzData& values)
         values.d[i] = std::pow(10.0e0_rt, dsav);
     }
 
-    // it does not work on all machines (for GPUs) broadcast to other
-    // procs from managed memory.  So instead we'll read into a local
-    // buffer, broadcast that, and then copy that into the managed
-    // memory.
+    // The I/O rank reads the table into contiguous host buffers
+    // and broadcasts them to all ranks.
 
     amrex::Vector<amrex::Real> f_local(static_cast<size_t>(9) * imax * jmax);
     amrex::Vector<amrex::Real> dpdf_local(static_cast<size_t>(4) * imax * jmax);
@@ -1056,7 +1054,7 @@ void read_helmholtz_table (helmholtz::HelmholtzData& values)
     amrex::ParallelDescriptor::Bcast(ef_local.data(),   static_cast<size_t>(4) * imax * jmax);
     amrex::ParallelDescriptor::Bcast(xf_local.data(),   static_cast<size_t>(4) * imax * jmax);
 
-    // now copy into managed memory
+    // Unpack the host table. Data::initialize copies it to the GPU once complete.
     int idx = 0;
     for (int j = 0; j < jmax; ++j) {  // NOLINT(modernize-loop-convert)
         for (int i = 0; i < imax; ++i) {
