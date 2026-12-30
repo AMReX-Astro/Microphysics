@@ -62,9 +62,6 @@ struct Workspace {
         Real crhs2p, crls2p, zbar, fkros;
     } ane2;
     struct {
-        Real pm, em, sm, cvm, dpdtm, dpdrm;
-    } bnes;
-    struct {
         Real tevx, rhox, abarx, zbarm, t32x, fnx, pe, ee, se, cve, dpte, dpre;
         int nmatsx, iizx;
     } aneel;
@@ -76,15 +73,18 @@ struct Workspace {
             rho00, zvib, smlt, cvmlt, emlt, pmlt, h1, h2;
     } angelx;
     struct {
-        Real fm1, fm2;
-    } mix;
-    struct {
         Real p1, e1, s1, g1, p2, e2, s2, g2, psi1, psi2;
     } cnes;
     struct {
         Real rcrit[10], tcrit[10], rnorm[10], tnorm[10], rzero[10];
     } tables;
 };
+struct melt_solution_t {
+    Result state;
+    Real solid_density, liquid_density;
+    int iterations, status;
+};
+
 struct Engine {
     Workspace state{};
     Material material;
@@ -93,13 +93,13 @@ struct Engine {
     Result evaluate(Real rho, Real temperature);
     void load_material(Real *ui, Real *z, Real *x);
     void aneos2(int *igk, int *num, int *izetl);
-    Result aneosv(Real rho, Real temp);
+    Result select_phase(Real rho, Real temp);
     void aneos1(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Real *dpdt, Real *dpdr, int *l);
-    void anelsm(Real *t, Real *rho, Real *rl, Real *rs, int *l, int *ierr);
-    void ane2ph(Real *t, Real *r__, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
-                Real *dpdr, int *loc, int *kpa);
-    void ane2ph_melt(Real *t, Real *rho, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
-                     Real *dpdr, int *loc, int *kpa);
+    Result single_phase(Real rho, Real T, int offset, Phase phase);
+    Phase melt_region(Real rho, Real T, int offset) const;
+    melt_solution_t solve_melt(Real rho, Real T, int offset, int mode = 0);
+    Result tabulated_melt(Real rho, Real T, int offset);
+    Result vapor_mixture(Real rho, Real T, int offset);
     void ionization_eos();
     void anmaxw(Real *t, Real *rl, Real *rv, int *l, int *mat, int *ierr);
     void anphas(int *mat, int *it, int *ikpn);
@@ -109,11 +109,12 @@ struct Engine {
 };
 } // namespace rocky
 
-#include "ane2ph.H"
-#include "anelsm.H"
+#include "coexistence.H"
+#include "vapor.H"
+#include "melting.H"
 #include "aneos1.H"
 #include "aneos2.H"
-#include "aneosv.H"
+#include "phase_selection.H"
 #include "ionization.H"
 #include "anmaxw.H"
 #include "anndpr.H"

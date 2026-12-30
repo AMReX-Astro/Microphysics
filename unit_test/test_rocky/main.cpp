@@ -41,6 +41,44 @@ bool check_derivatives(rocky::Material material)
     return true;
 }
 
+// Neither material loads a melt table. Construct three entries directly from
+// equilibrium solves and compare at the middle knot, including latent heat.
+bool check_melt_table(rocky::Material material, Real rho, Real T)
+{
+    auto model = std::make_unique<rocky::Engine>(material, rocky::Ionization::free_energy);
+    auto& table = model->state.melttrans;
+    const int offset = model->state.anes.locsv[0];
+    constexpr Real kelvin_per_ev = 11604.5;
+    table.numtmc[0] = 3;
+    for (int i = 0; i < 3; ++i) {
+        const Real temperature = T + (i - 1);
+        const auto q = model->evaluate(rho, temperature);
+        if (q.phase != rocky::Phase::melting) { return false; }
+        table.tmc[i] = temperature / kelvin_per_ev;
+        const auto melt = model->solve_melt(rho, table.tmc[i], offset);
+        table.rsmc[i] = melt.solid_density;
+        table.rlmc[i] = melt.liquid_density;
+    }
+    const auto direct = model->evaluate(rho, T);
+    // Check the Clapeyron slope and latent heat independently of the
+    // shared mixture formulas, staying inside the two-phase interval.
+    constexpr Real dT = 0.1;
+    const auto minus = model->evaluate(rho, T - dT);
+    const auto plus = model->evaluate(rho, T + dT);
+    if (minus.phase != rocky::Phase::melting || plus.phase != rocky::Phase::melting ||
+        !(std::abs((plus.e - minus.e) / (2 * dT * direct.cv) - 1) < 1.e-6) ||
+        !(std::abs((plus.p - minus.p) / (2 * dT * direct.dpdT) - 1) < 1.e-6)) {
+        std::cerr << "Melt derivatives disagree with finite differences at " << T << " K\n";
+        return false;
+    }
+
+    table.melt_curve_table = 1;
+    const auto interpolated = model->evaluate(rho, T);
+    auto close = [](Real a, Real b) { return std::abs(a - b) <= 1.e-7 * std::abs(b); };
+    return interpolated.phase == rocky::Phase::melting && close(interpolated.dpdT, direct.dpdT) &&
+           close(interpolated.cv, direct.cv) && close(interpolated.e, direct.e);
+}
+
 int main()
 {
     rocky::Analytic mantle(rocky::Material::forsterite, rocky::Ionization::upstream);
@@ -58,7 +96,7 @@ int main()
         ++counts[material];
         auto state = (material == 0 ? mantle : core).evaluate(rho, T);
         std::array<Real, 7> values{state.p, state.e, state.s, state.cv, state.dpdT, state.dpdr, state.cs};
-        if (state.phase != ref[7]) {
+        if (static_cast<int>(state.phase) != ref[7]) {
             std::cerr << "Phase mismatch at " << rho << " " << T << "\n";
             return 1;
         }
@@ -73,6 +111,11 @@ int main()
     if (!data.eof() || counts[0] < 8 || counts[1] < 8) { return 1; }
     if (!check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
+    if (!check_melt_table(rocky::Material::forsterite, 3.065, 2273) ||
+        !check_melt_table(rocky::Material::Fe85Si15, 6.894059, 1724)) {
+        std::cerr << "Melt equilibrium check failed\n";
+        return 1;
+    }
     try {
         (void) mantle.evaluate(0, 300);
         return 1;

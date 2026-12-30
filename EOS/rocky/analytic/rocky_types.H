@@ -3,18 +3,22 @@
 
 #include <AMReX_REAL.H>
 
-
 namespace rocky {
 
 enum class Ionization { upstream, free_energy };
 
 enum class Material { forsterite, Fe85Si15 };
 
-// CGS, with temperature derivatives per kelvin. Phase numbers follow ANEOSV.
-// 2 = condensed material and vapor, 4 = solid, 5 = melting, 6 = fluid.
+// Phase numbers follow ANEOSV.
+enum Phase : int {
+    undetermined = 0, single = 1, condensed_vapor = 2,
+    solid = 4, melting = 5, fluid = 6
+};
+
+// CGS, with temperature derivatives per kelvin at the public interface.
 struct Result {
     amrex::Real p, e, s, cv, dpdT, dpdr, cs;
-    int phase;
+    Phase phase;
 
     [[nodiscard]] amrex::Real helmholtz_free_energy(amrex::Real temperature) const
     {

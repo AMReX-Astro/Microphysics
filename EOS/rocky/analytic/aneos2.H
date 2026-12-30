@@ -1008,7 +1008,12 @@ L10:
             s3 *= 1.02;
             ikk = 1;
             state.anesqt.sqts[0] = sqrt(s3);
-            anelsm(&s3, &phi, &s1, &boot, &it, &ikk);
+            {
+                const auto melt = solve_melt(phi, s3, it, ikk);
+                s1 = melt.liquid_density;
+                boot = melt.solid_density;
+                ikk = melt.status;
+            }
             if (ikk < 0) {
                 if (state.melttrans.melt_curve_table == 1) {
                     ++i2;
@@ -1052,7 +1057,12 @@ L10:
                 ikk = 3;
             }
             state.anesqt.sqts[0] = sqrt(s3);
-            anelsm(&s3, &s2, &boot, &s1, &it, &ikk);
+            {
+                const auto melt = solve_melt(s2, s3, it, ikk);
+                boot = melt.liquid_density;
+                s1 = melt.solid_density;
+                ikk = melt.status;
+            }
             if (ikk < 0) {
                 goto L790;
             }
@@ -1169,7 +1179,12 @@ L10:
                 ++i3;
                 i2 = 2;
                 state.anesqt.sqts[0] = sqrt(boot);
-                anelsm(&boot, &s7, &s1, &s2, &it, &i2);
+                {
+                    const auto melt = solve_melt(s7, boot, it, i2);
+                    s1 = melt.liquid_density;
+                    s2 = melt.solid_density;
+                    i2 = melt.status;
+                }
                 s7 = s2;
                 if (s2 <= state.anes.ack[it] * state.anes.ack[it + 18]) {
                     itls1 = i3;

@@ -19,7 +19,7 @@ inline Result Engine::evaluate(Real rho, Real temperature)
 
     // Keep the conversion used by the reference SESAME driver.
     constexpr Real kelvin_per_ev = 11604.5;
-    Result q = aneosv(rho, temperature / kelvin_per_ev);
+    Result q = select_phase(rho, temperature / kelvin_per_ev);
     q.s /= kelvin_per_ev;
     q.cv /= kelvin_per_ev;
     q.dpdT /= kelvin_per_ev;

@@ -32,6 +32,10 @@ does not establish consistency of the other EOS contributions or across
 phase boundaries. Select `Ionization::upstream` as the second constructor
 argument to reproduce the original model, including phase initialization.
 
+The optional melt table evaluates the Clapeyron slope at the current
+temperature for both phases. ANE2PH_MELT used a saved slope when computing
+heat capacity. Both shipped materials use the direct equilibrium solve.
+
 ## Source code and material data
 
 * [M-ANEOS](https://github.com/isale-code/M-ANEOS/tree/58d75bc499a371c98de28d5bd7f772b43f97037f)
@@ -45,13 +49,16 @@ argument to reproduce the original model, including phase initialization.
 * [Fe85Si15 SLVTv0.2G1](https://github.com/ststewart/aneos-Fe85Si15-2020/tree/1e7222746aabed9bb17fe9db1dba6222a0084d98)
   supplies the core composition and EOS coefficients in `materials.H`.
 
-The translation used f2c as an intermediate step. Routine names, labels
-and coefficient indices are retained for comparison. The C++ engine owns
-the original COMMON data. materials.H supplies the input coefficients,
-aneos2.H initializes the model, and aneosv.H performs scalar phase
-selection. Follow aneos1.H for the single-phase calculation, ionization.H
-for ionization and ane2ph.H for coexistence. Diagnostic output and
-unrelated models are omitted.
+The initial translation used f2c. The remaining translated routines retain
+source labels and coefficient indices for comparison. Each engine owns the
+workspace that replaces the original COMMON blocks.
+
+* `aneos2.H` initializes the model from `materials.H`.
+* `phase_selection.H` selects the phase before evaluating the sound speed.
+* `aneos1.H` evaluates a single phase, including `ionization.H`.
+* `melting.H` solves for equal pressure and specific Gibbs energy.
+* `coexistence.H` combines solid and liquid states and evaluates the optional
+  melt table. `vapor.H` interpolates the vapor dome.
 
 ## Regression
 
@@ -66,7 +73,10 @@ and scales each absolute difference by max(1, |reference|).
 
 The reference rows exercise upstream mode. For the default model the test
 also differences F and its gradient at eight smooth ionized states to
-check the gradient, Hessian and both mixed derivative identities.
+check the gradient, Hessian and both mixed derivative identities. In the
+melting region it compares heat capacity and the pressure slope against
+centered differences and checks an artificial three-knot melt table against
+the direct solver at its middle knot.
 
 ## MIT license notices
 
