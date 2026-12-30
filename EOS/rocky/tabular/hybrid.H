@@ -14,6 +14,7 @@ struct boundary_curve {
     static constexpr int count = 257;
     std::array<boundary_seeds::pair, count> values{};
 
+    AMREX_GPU_HOST_DEVICE
     static std::pair<Real,Real> range(const material_t& m, const phase_limits_t& limits, Transition kind)
     {
         if (kind == Transition::sublimation) {
@@ -34,6 +35,7 @@ struct boundary_curve {
         }
     }
 
+    AMREX_GPU_HOST_DEVICE
     std::optional<boundary_seeds::pair> lookup(const material_t& m, const phase_limits_t& limits,
                                                 Transition kind, Real t) const
     {
@@ -121,11 +123,15 @@ public:
     }
 
     struct Row {
-        Isotherm row;
+        isotherm_t row;
         electronic_view view;
 
+        AMREX_GPU_HOST_DEVICE
         phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const
         {
+            if (!(rho > 0 && std::isfinite(rho))) {
+                fail<std::invalid_argument>("rocky requires a positive, finite density");
+            }
             return row.evaluate_terms(rho,terms,[&](const isotherm_t& iso, Real r) {
                 // Match the exact common tangent at both ends. Keep one
                 // density interval around each endpoint and the critical
@@ -139,10 +145,38 @@ public:
                 const bool critical = near(iso.bounds.critical_rho) &&
                     std::abs(iso.T-iso.bounds.critical_T) <= view.dy*iso.bounds.critical_T;
                 free_energy_t f{};
-                if (!critical && !adjacent(iso.vapor) && !adjacent(iso.melt) &&
+                if (view.nodes && !critical && !adjacent(iso.vapor) && !adjacent(iso.melt) &&
                     view.lookup(r,iso.T,f)) { return f; }
                 return electronic(iso.material,r,iso.T,Model::equilibrium);
             });
+        }
+    };
+
+    // No owning containers in a kernel. Null table pointers select
+    // fully analytic equilibrium with the same mixture and inverse solves.
+    struct View {
+        const material_t* fit;
+        const phase_limits_t* bounds;
+        const boundary_curve *sublimation, *vaporization, *melting;
+        electronic_view electrons;
+
+        AMREX_GPU_HOST_DEVICE
+        Row isotherm(Real T) const
+        {
+            if (!(T > 0 && std::isfinite(T))) {
+                fail<std::invalid_argument>("rocky requires a positive, finite temperature");
+            }
+            const auto& material = *fit;
+            const auto& limits = *bounds;
+            const Real t = T/kelvin_per_ev;
+            boundary_seeds seeds;
+            if (electrons.nodes) {
+                seeds.vapor = t < limits.triple_T ?
+                    sublimation->lookup(material,limits,Transition::sublimation,t) :
+                    vaporization->lookup(material,limits,Transition::vaporization,t);
+                seeds.melt = melting->lookup(material,limits,Transition::melting,t);
+            }
+            return {isotherm_t(material,limits,t,seeds), electrons};
         }
     };
 
@@ -150,12 +184,7 @@ public:
     {
         const auto& m = id == Material::forsterite ? data::mantle_fit : data::core_fit;
         const auto& limits = id == Material::forsterite ? mantle_limits : core_limits;
-        const Real t = T/kelvin_per_ev;
-        boundary_seeds seeds;
-        seeds.vapor = t < limits.triple_T ? sublimation.lookup(m,limits,Transition::sublimation,t)
-                                          : vaporization.lookup(m,limits,Transition::vaporization,t);
-        seeds.melt = melting.lookup(m,limits,Transition::melting,t);
-        return {Isotherm(id,T,Model::equilibrium,seeds), electrons()};
+        return View{&m,&limits,&sublimation,&vaporization,&melting,electrons()}.isotherm(T);
     }
 
     Result evaluate(Real rho, Real T) const

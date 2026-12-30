@@ -1,3 +1,6 @@
+ifneq ($(MICROPHYSICS_AUTO_SOURCE_DIR),)
+CEXE_sources += actual_eos_data.cpp
+endif
 CEXE_headers += actual_eos.H
 CEXE_headers += inversion.H
 CEXE_headers += mixture.H

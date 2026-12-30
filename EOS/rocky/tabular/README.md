@@ -20,7 +20,28 @@ or `eos.rocky_use_tables = 0` to bypass it entirely.
   uses analytic electrons near coexistence endpoints and criticality.
 * The remaining contributions are analytic. Each term is differentiated
   separately before summation. This limits table traffic. The full
-  driver currently requires a double-precision CPU build.
+  driver requires double precision. GPU execution is experimental.
+
+## GPU validation
+
+The host validates the file and copies the selected data to managed
+memory at initialization. Both analytic and hybrid kernels borrow
+read-only views. The analytic path still requires device-accessible
+saturation knots and ionization levels. All material and table storage
+is released at EOS finalization.
+
+For example, from `unit_test/test_rocky_eos` on an RTX 3080, run
+
+```sh
+make -j4 USE_CUDA=TRUE CUDA_ARCH=86
+./main3d.gnu.CUDA.ex inputs
+./main3d.gnu.CUDA.ex inputs eos.rocky_use_tables=0
+```
+
+Each run compares 384 host states with a parallel batch for each of
+density–temperature, density–energy and density–pressure inputs.
+Measure register pressure, local memory traffic and branch divergence
+on representative mixed cells before choosing launch parameters.
 
 ## Updating the checked-in file
 

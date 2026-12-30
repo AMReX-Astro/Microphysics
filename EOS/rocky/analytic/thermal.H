@@ -12,7 +12,7 @@ struct lattice_t {
     Real theta, gamma, dgamma_drho;
 };
 
-inline lattice_t lattice(const material_t& m, Real rho)
+AMREX_GPU_HOST_DEVICE inline lattice_t lattice(const material_t& m, Real rho)
 {
     if (rho <= m.rho_ref) {
         const Real linear = m.gamma_linear;
@@ -39,7 +39,7 @@ struct molecule_t {
     Real alpha{}, beta{}, dalpha_dr{}, dalpha_dT{}, dbeta_dT{};
 };
 
-inline molecule_t dissociation(const material_t& m, Real rho, Real T, bool reference)
+AMREX_GPU_HOST_DEVICE inline molecule_t dissociation(const material_t& m, Real rho, Real T, bool reference)
 {
     if (m.dissociation == 0) {
         return {};
@@ -76,7 +76,7 @@ inline molecule_t dissociation(const material_t& m, Real rho, Real T, bool refer
             ((1 - w) * second - response * slope * slope + bond) / 3};
 }
 
-inline free_energy_t vibrations(const material_t& m, Real rho, Real T, const lattice_t& lat,
+AMREX_GPU_HOST_DEVICE inline free_energy_t vibrations(const material_t& m, Real rho, Real T, const lattice_t& lat,
                                 bool reference)
 {
     const Real x = lat.theta / T;
@@ -103,7 +103,7 @@ inline free_energy_t vibrations(const material_t& m, Real rho, Real T, const lat
 
 // The Stewart decks both use b = 1/2 in F = (3/2) R T log(1 + psi^b)/b.
 // Differentiate ln(psi) so molecules and atoms share the same expression.
-inline free_energy_t crossover(const material_t& m, Real rho, Real T, const lattice_t& lat,
+AMREX_GPU_HOST_DEVICE inline free_energy_t crossover(const material_t& m, Real rho, Real T, const lattice_t& lat,
                                const molecule_t& mol, Real psi)
 {
     constexpr Real b = 0.5;
@@ -126,7 +126,7 @@ inline free_energy_t crossover(const material_t& m, Real rho, Real T, const latt
 
 // The liquid fit adds three power laws to the solid free energy.
 // Only the first carries explicit temperature dependence.
-inline free_energy_t fusion(const material_t& m, Real rho, Real T)
+AMREX_GPU_HOST_DEVICE inline free_energy_t fusion(const material_t& m, Real rho, Real T)
 {
     const Real a = m.melt_sqrt * std::pow(rho, 0.3) * std::sqrt(T);
     const Real b = m.melt_low * std::pow(rho, 0.1);

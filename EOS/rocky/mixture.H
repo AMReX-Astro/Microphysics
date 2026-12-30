@@ -20,6 +20,7 @@ struct mixture {
     const Backend& mantle_model;
     const Backend& core_model;
 
+    AMREX_GPU_HOST_DEVICE
     mixture_state evaluate(Real rho, Real T) const
     {
         if (x == 0 || y == 0) {
@@ -77,7 +78,7 @@ struct mixture {
             }
             u = next;
         }
-        throw std::domain_error("rocky: no resolved pressure-balanced volume split");
+        fail<std::domain_error>("rocky: no resolved pressure-balanced volume split");
     }
 };
 

@@ -59,6 +59,10 @@ primitives from 0.97 to 5 times the cold density. This covers the
 compressed states on the entire impact grid. The test checks the quadratic minimum
 at the nearest representable densities and integrates the pressure law
 independently across the switch to the analytic primitives.
+For larger compressions the screened repulsion uses a fixed-order
+series for E₃ with its logarithmic term separated. The screening
+arguments of both materials are below 3.34. This range sets the
+truncation order and must be checked when adding a material.
 
 In a compressed solid the Debye free energy relative to the cold curve
 is proportional to −T⁴ at low temperature. The positive classical

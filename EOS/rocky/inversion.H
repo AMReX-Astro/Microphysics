@@ -16,11 +16,11 @@ struct solution_t {
 };
 
 template <typename Backend>
-inline solution_t invert(const mixture<Backend>& model, eos_input_t input, Real rho, Real target,
+AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eos_input_t input, Real rho, Real target,
                          Real guess, Real Tmin, Real Tmax, Real tolerance)
 {
     if (!(std::isfinite(target) && Tmin > 0 && Tmin <= Tmax && tolerance > 0)) {
-        throw std::invalid_argument("rocky: invalid inversion inputs");
+        fail<std::invalid_argument>("rocky: invalid inversion inputs");
     }
     const auto at = [&](Real t) {
         return solution_t{t, model.evaluate(rho,t)};
@@ -39,7 +39,7 @@ inline solution_t invert(const mixture<Backend>& model, eos_input_t input, Real 
         const Real slope = pressure ? rho*rho*a.d2fdrdT : cv;
         const Real residual = (pressure ? rho*rho*a.dfdr : energy(q))-target;
         if (!(cv > 0 && slope > 0 && std::isfinite(slope) && std::isfinite(residual))) {
-            throw std::domain_error("rocky: invalid thermal state during inversion");
+            fail<std::domain_error>("rocky: invalid thermal state during inversion");
         }
         if (std::abs(residual) <= tolerance*t*slope) { return q; }
         if (residual > 0) {
@@ -80,7 +80,7 @@ inline solution_t invert(const mixture<Backend>& model, eos_input_t input, Real 
             break;
         }
     }
-    throw std::domain_error("rocky: temperature inversion did not converge");
+    fail<std::domain_error>("rocky: temperature inversion did not converge");
 }
 
 } // namespace rocky

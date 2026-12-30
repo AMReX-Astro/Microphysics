@@ -8,7 +8,7 @@
 namespace rocky
 {
 
-inline free_energy_t ideal_gas(const material_t& m, Real rho, Real T, const molecule_t& mol)
+AMREX_GPU_HOST_DEVICE inline free_energy_t ideal_gas(const material_t& m, Real rho, Real T, const molecule_t& mol)
 {
     const Real R = erg_per_ev * m.atoms_per_gram;
     // The molecular partition function enters F through ln Z alone.
@@ -28,7 +28,7 @@ inline free_energy_t ideal_gas(const material_t& m, Real rho, Real T, const mole
 // eventually making cv negative. Restore the Debye limit with a C2 weight
 // that falls as (T/theta)^3. The onset is a modeling choice outside the
 // ambient calibration points of both materials.
-inline free_energy_t quantum_weight(const lattice_t& lat, Real rho, Real T)
+AMREX_GPU_HOST_DEVICE inline free_energy_t quantum_weight(const lattice_t& lat, Real rho, Real T)
 {
     constexpr Real onset = 4.5;
     constexpr Real width = 3;
@@ -45,7 +45,7 @@ inline free_energy_t quantum_weight(const lattice_t& lat, Real rho, Real T)
             -g * dd / (rho * T), (dd - d) / (T * T)};
 }
 
-inline contributions_t nuclear_terms(const material_t& m, Real rho, Real T, Model model, bool solid)
+AMREX_GPU_HOST_DEVICE inline contributions_t nuclear_terms(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
     using C = contributions_t;
     contributions_t terms{};
@@ -94,19 +94,19 @@ inline contributions_t nuclear_terms(const material_t& m, Real rho, Real T, Mode
     return terms;
 }
 
-inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
+AMREX_GPU_HOST_DEVICE inline free_energy_t nuclear_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
     return nuclear_terms(m, rho, T, model, solid).total();
 }
 
-inline contributions_t single_terms(const material_t& m, Real rho, Real T, Model model, bool solid)
+AMREX_GPU_HOST_DEVICE inline contributions_t single_terms(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
     auto terms = nuclear_terms(m, rho, T, model, solid);
     terms.term[contributions_t::electronic] = electronic(m, rho, T, model);
     return terms;
 }
 
-inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
+AMREX_GPU_HOST_DEVICE inline free_energy_t single_energy(const material_t& m, Real rho, Real T, Model model, bool solid)
 {
     return single_terms(m, rho, T, model, solid).total();
 }

@@ -12,6 +12,7 @@ struct endpoint_t {
     Real rho, f;
     Result q;
 
+    AMREX_GPU_HOST_DEVICE
     Real gibbs() const { return f + q.p / rho; }
 };
 
@@ -21,6 +22,7 @@ struct tie_line_t {
     // ROCKY_PHYSICS_CHANGE ANE2PH — the common tangent is affine in
     // specific volume. Its pressure is constant across the tie line.
     // A pressure ramp would imply curvature absent from the free energy.
+    AMREX_GPU_HOST_DEVICE
     phase_energy_t mixture(Real rho, Real T, Phase phase) const
     {
         const Real gap = high.rho - low.rho;
@@ -46,7 +48,9 @@ struct tie_line_t {
     }
 };
 
-inline endpoint_t endpoint(const material_t& m, Real rho, Real T, Phase phase)
+// Keep the full single-phase calculation out of each Newton call
+// site and each quadrature point in the critical residual.
+AMREX_GPU_HOST_DEVICE AMREX_NO_INLINE inline endpoint_t endpoint(const material_t& m, Real rho, Real T, Phase phase)
 {
     const auto a = single_energy(m, rho, T, Model::equilibrium, phase == Phase::solid);
     return {rho, a.f, properties(a, rho, T, phase)};
@@ -56,7 +60,7 @@ inline endpoint_t endpoint(const material_t& m, Real rho, Real T, Phase phase)
 // machine precision even before the iteration converges. Evaluate
 // delta(p) - r_i delta(g) by integrating (r_i/r - 1) dp/dr along
 // the same isotherm. Both endpoints are on the fluid branch here.
-inline std::pair<Real, Real> critical_residual(const material_t& m, Real T, Real rl, Real rh)
+AMREX_GPU_HOST_DEVICE inline std::pair<Real, Real> critical_residual(const material_t& m, Real T, Real rl, Real rh)
 {
     constexpr Real nodes[] = {0.1834346424956498, 0.5255324099163290, 0.7966664774136267,
                               0.9602898564975363};
@@ -81,21 +85,21 @@ enum class Transition { sublimation, vaporization, melting };
 // Eliminate the pressure increment before dividing by the density gap,
 // so the dilute endpoint never needs to resolve the dense pressure to
 // relative accuracy at the exponentially small saturation pressure.
-inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, Transition transition)
+AMREX_GPU_HOST_DEVICE inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, Transition transition)
 {
     const Phase dense = transition == Transition::vaporization ? Phase::fluid : Phase::solid;
     for (int iteration = 0; iteration < 60; ++iteration) {
         const auto low = endpoint(m, rl, T, Phase::fluid);
         const auto high = endpoint(m, rh, T, dense);
         if (!(low.q.dpdr > 0 && high.q.dpdr > 0 && rh > rl)) {
-            throw std::runtime_error("rocky phase endpoints outside stable branches");
+            fail<std::runtime_error>("rocky phase endpoints outside stable branches");
         }
         const Real dp = low.q.p - high.q.p;
         const Real dg = low.gibbs() - high.gibbs();
         const bool near_critical = dense == Phase::fluid && rh - rl < 0.15;
         const auto [left, right] = near_critical
                                        ? critical_residual(m, T, rl, rh)
-                                       : std::pair{dp - rh * dg, dp - rl * dg};
+                                       : std::pair<Real, Real>{dp - rh * dg, dp - rl * dg};
         const Real dl = left / ((rh - rl) * low.q.dpdr);
         const Real dh = right / ((rh - rl) * high.q.dpdr);
         if (std::max(std::abs(dl), std::abs(dh)) < 2.e-10) {
@@ -119,24 +123,24 @@ inline tie_line_t common_tangent(const material_t& m, Real T, Real rl, Real rh, 
         rl *= std::exp(std::clamp(dl, -10.0, 1.0));
         rh *= std::exp(std::clamp(dh, -0.1, 0.1));
     }
-    throw std::runtime_error("rocky common tangent did not converge");
+    fail<std::runtime_error>("rocky common tangent did not converge");
 }
 
 // The free energy difference between liquid and solid is quadratic
 // after dividing by rho^0.1. Its first zero lies between the two
 // equilibrium densities. Estimate their separation from the bulk moduli.
-inline Real melt_crossing(const material_t& m, Real T)
+AMREX_GPU_HOST_DEVICE inline Real melt_crossing(const material_t& m, Real T)
 {
     const Real discriminant = m.melt_high * m.melt_high - 4 * m.melt_sqrt * std::sqrt(T) * m.melt_low;
     if (discriminant <= 0) {
-        throw std::domain_error("no real melting density");
+        fail<std::domain_error>("no real melting density");
     }
     // Keep speculative square roots safe above the melt interval.
     // The domain check still rejects a nonpositive discriminant.
     return std::pow(-2 * m.melt_low / (m.melt_high + std::sqrt(std::abs(discriminant))), 10);
 }
 
-inline tie_line_t melt_boundary(const material_t& m, Real T, Real crossing)
+AMREX_GPU_HOST_DEVICE inline tie_line_t melt_boundary(const material_t& m, Real T, Real crossing)
 {
     const auto solid = endpoint(m, crossing, T, Phase::solid);
     const auto liquid = endpoint(m, crossing, T, Phase::fluid);

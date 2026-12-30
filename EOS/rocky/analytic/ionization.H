@@ -20,7 +20,7 @@ struct charge_terms_t {
 // U'(q) - T H'(q) = L, where L = T log(A / mean_charge).
 // Keep the charge law (hence pressure) fixed. Add the missing terms to
 // energy, entropy and heat capacity together, including during phase setup.
-inline charge_terms_t charge_correction(Real q, int nuclear_charge, const Real* levels, Real L,
+AMREX_GPU_HOST_DEVICE inline charge_terms_t charge_correction(Real q, int nuclear_charge, const Real* levels, Real L,
                                         Real dq_dT)
 {
     const Real x = std::min(q, nuclear_charge - q);
@@ -51,6 +51,7 @@ struct charge_state_t {
     Real sqrt_first;
     Real dq_dz, dq_dT;
 
+    AMREX_GPU_HOST_DEVICE
     Real solve(Real z, Real L, Real T, bool reference)
     {
         // q = K / (K + z). Divide numerator and denominator by
@@ -95,7 +96,7 @@ struct charge_state_t {
     }
 };
 
-inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model model)
+AMREX_GPU_HOST_DEVICE inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model model)
 {
     const bool reference = model == Model::upstream;
     if (reference && T <= 0.07) {
@@ -108,7 +109,7 @@ inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model mod
     std::array<charge_state_t, max_species> ions{};
     std::array<Real, max_species> charge{};
     if (count > max_species) {
-        throw std::invalid_argument("too many rocky elements");
+        fail<std::invalid_argument>("too many rocky elements");
     }
     Real estimate = 0;
     const Real sqrt_A = std::sqrt(A);
@@ -167,7 +168,7 @@ inline free_energy_t electronic(const material_t& m, Real rho, Real T, Model mod
             break;
         }
         if (iteration == 200) {
-            throw std::runtime_error("rocky charge solve did not converge");
+            fail<std::runtime_error>("rocky charge solve did not converge");
         }
         if (step > 0) {
             lower = std::max(lower, z);

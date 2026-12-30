@@ -1,5 +1,8 @@
 #include <AMReX_Print.H>
+#include <AMReX_GpuContainers.H>
+#include <AMReX_GpuLaunch.H>
 #include <eos.H>
+#include "tabular/table_io.H"
 #include <unit_test.H>
 
 using amrex::Real;
@@ -117,7 +120,8 @@ void check_mixtures(const Backend& mantle, const Backend& core)
         for (const Real t : {250., 800., 1800., 2200., 4000., 7000., 15000., 45000.}) {
             for (const Real r : {1.e-6, 0.001, 1., 3.22, 5., 8., 15.}) {
                 const auto q = mixed(r,t,x);
-                const auto z = rocky::mixture{x,1-x,mantle,core}.evaluate(r,t);
+                const auto z = rocky::mixture<rocky::Hybrid::View>{
+                    x,1-x,rocky::models->mantle,rocky::models->core}.evaluate(r,t);
                 const auto a = mantle.evaluate(z.mantle_rho,t);
                 const auto b = core.evaluate(z.core_rho,t);
                 const Real noise = 1.e-12*(a.p+b.p+z.mantle_rho*a.dpdr+z.core_rho*b.dpdr);
@@ -210,6 +214,56 @@ void compare_hybrid(const rocky::Hybrid& hybrid, const rocky::Analytic& analytic
     AMREX_ALWAYS_ASSERT(hits > 30000 && worst < 1.e-3);
 }
 
+// Run the public driver on a heterogeneous batch, including analytic
+// fallback, two-phase states and pressure-balanced mixtures. Use the
+// same target values on host and device for the inverse problems.
+void check_parallel()
+{
+    constexpr int count = 384;
+    amrex::Gpu::ManagedVector<eos_t> states(count);
+    std::vector<eos_t> expected(count);
+    auto* q = states.data();
+    for (int i = 0; i < count; ++i) {
+        const Real x = Real(i % 5)/4;
+        auto& s = expected[i];
+        s.xn[rocky::mantle_index] = x;
+        s.xn[rocky::core_index] = 1-x;
+        s.rho = 1.e-5*std::pow(1.4e6, Real((i*37)%97)/96);
+        s.T = 350*std::pow(120., Real((i*53)%89)/88);
+        eos(eos_input_rt,s);
+    }
+    for (auto input : {eos_input_rt, eos_input_re, eos_input_rp}) {
+        for (int i = 0; i < count; ++i) {
+            const auto& a = expected[i];
+            auto& b = q[i];
+            b = eos_t{};
+            b.xn[rocky::mantle_index] = a.xn[rocky::mantle_index];
+            b.xn[rocky::core_index] = a.xn[rocky::core_index];
+            b.rho = a.rho;
+            b.T = input == eos_input_rt ? a.T : 5000;
+            if (input == eos_input_re) { b.e = a.e; }
+            if (input == eos_input_rp) { b.p = a.p; }
+        }
+        amrex::ParallelFor(count, [=] AMREX_GPU_DEVICE (int i) noexcept {
+            eos(input,q[i]);
+        });
+        amrex::Gpu::streamSynchronize();
+        for (int i = 0; i < count; ++i) {
+            const auto& a = expected[i];
+            const auto& b = q[i];
+            const Real scale = a.cs*a.cs+a.T*a.cv;
+            AMREX_ALWAYS_ASSERT(std::abs(b.T/a.T-1) < 3.e-8);
+            AMREX_ALWAYS_ASSERT(std::abs(b.p-a.p) < 1.e-7*a.rho*scale);
+            AMREX_ALWAYS_ASSERT(std::abs(b.e-a.e) < 1.e-7*scale);
+            AMREX_ALWAYS_ASSERT(std::abs(b.cv/a.cv-1) < 2.e-6);
+            AMREX_ALWAYS_ASSERT(std::abs(b.cs/a.cs-1) < 2.e-6);
+            AMREX_ALWAYS_ASSERT(std::abs(b.dpdr-a.dpdr) < 2.e-6*scale);
+            AMREX_ALWAYS_ASSERT(std::abs(b.dpdT-a.dpdT)*a.T < 2.e-6*a.rho*scale);
+        }
+    }
+    amrex::Print() << 3*count << " parallel EOS comparisons passed\n";
+}
+
 int main(int argc, char** argv)
 {
     amrex::Initialize(argc, argv);
@@ -220,14 +274,24 @@ int main(int argc, char** argv)
         check_material(rocky::Material::Fe85Si15, backend.core);
         check_mixtures(backend.mantle, backend.core);
     };
-    AMREX_ALWAYS_ASSERT(rocky::tables.has_value() == eos_rp::rocky_use_tables);
-    if (rocky::tables) {
-        compare_hybrid(rocky::tables->mantle, rocky::analytic.mantle);
-        compare_hybrid(rocky::tables->core, rocky::analytic.core);
-        check(*rocky::tables);
+    using rocky::Material;
+    const rocky::materials<rocky::Analytic> analytic{rocky::Analytic(Material::forsterite),
+                                                   rocky::Analytic(Material::Fe85Si15)};
+    AMREX_ALWAYS_ASSERT(rocky::models != nullptr);
+    AMREX_ALWAYS_ASSERT((rocky::models->mantle.electrons.nodes != nullptr) == eos_rp::rocky_use_tables);
+    if (eos_rp::rocky_use_tables) {
+        // Compare the managed views against independently loaded host storage.
+        rocky::materials<rocky::Hybrid> tables{rocky::Hybrid(Material::forsterite),
+                                               rocky::Hybrid(Material::Fe85Si15)};
+        rocky::table_io::load(eos_rp::rocky_table_file,tables.mantle,tables.core);
+        compare_hybrid(tables.mantle, analytic.mantle);
+        compare_hybrid(tables.core, analytic.core);
+        check(tables);
+    } else {
+        check(analytic);
     }
-    else { check(rocky::analytic); }
+    check_parallel();
     eos_finalize();
-    AMREX_ALWAYS_ASSERT(!rocky::tables);
+    AMREX_ALWAYS_ASSERT(rocky::models == nullptr);
     amrex::Finalize();
 }

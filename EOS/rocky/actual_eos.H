@@ -6,38 +6,36 @@
 #include <extern_parameters.H>
 #include <network.H>
 #include "inversion.H"
-#include "tabular/table_io.H"
-#include <optional>
+#include "tabular/hybrid.H"
 #include <string_view>
-
-#ifdef AMREX_USE_GPU
-#error "The rocky equilibrium EOS currently requires a CPU build"
-#endif
 
 constexpr std::string_view eos_name = "rocky";
 constexpr bool EOS_NEEDS_INVERSION = false;
 
 namespace rocky {
-inline int mantle_index, core_index;
+extern AMREX_GPU_MANAGED int mantle_index, core_index;
 
 template <typename Backend>
 struct materials {
     Backend mantle, core;
 };
 
-inline const materials<Analytic> analytic{Analytic(Material::forsterite), Analytic(Material::Fe85Si15)};
-inline std::optional<materials<Hybrid>> tables;
+// A view is published only once the material data and any tables
+// are resident. The owning storage is confined to the host.
+extern AMREX_GPU_MANAGED const materials<Hybrid::View>* models;
+void initialize_models();
+void release_models();
 
 // Both backends return the same specific potential and derivatives.
 // Apply the phase constraints before deriving the hydro response.
 template <typename State>
-inline void fill_state(const solution_t& q, bool mixed, State& state)
+AMREX_GPU_HOST_DEVICE inline void fill_state(const solution_t& q, bool mixed, State& state)
 {
     const auto rho = state.rho;
     state.T = q.T;
     rocky::free_energy::thermodynamics(q.state.energy, rho, state.T, state);
     if (!(state.cv > 0 && std::isfinite(state.cv) && std::isfinite(state.e))) {
-        amrex::Error("rocky: invalid equilibrium energy or heat capacity");
+        fail<std::domain_error>("rocky: invalid equilibrium energy or heat capacity");
     }
     if constexpr (has_pressure<State>) {
         if (q.state.flat) {
@@ -48,7 +46,7 @@ inline void fill_state(const solution_t& q, bool mixed, State& state)
         }
         if (!(state.dpdr >= 0 && std::isfinite(state.dpdr) &&
               std::isfinite(state.p) && std::isfinite(state.dpdT))) {
-            amrex::Error("rocky: unstable equilibrium pressure");
+            fail<std::domain_error>("rocky: unstable equilibrium pressure");
         }
     }
     rocky::free_energy::finalize(state);
@@ -114,30 +112,26 @@ inline void actual_eos_init()
     EOSData::mine = -EOSData::maxe;
     EOSData::mins = -EOSData::maxs;
     EOSData::minh = -EOSData::maxh;
-    rocky::tables.reset();
-    if (eos_rp::rocky_use_tables) {
-        rocky::tables.emplace(rocky::Hybrid(rocky::Material::forsterite),
-                              rocky::Hybrid(rocky::Material::Fe85Si15));
-        rocky::table_io::load(eos_rp::rocky_table_file, rocky::tables->mantle, rocky::tables->core);
-    }
+    rocky::release_models();
+    rocky::initialize_models();
 }
 
-inline bool is_input_valid(eos_input_t input)
+AMREX_GPU_HOST_DEVICE inline bool is_input_valid(eos_input_t input)
 {
     return input == eos_input_rt || input == eos_input_re || input == eos_input_rp;
 }
 
 template <typename State>
-inline void actual_eos(eos_input_t input, State& state)
+AMREX_GPU_HOST_DEVICE inline void actual_eos(eos_input_t input, State& state)
 {
-    if (!is_input_valid(input)) { amrex::Error("rocky requires rho,T, rho,e or rho,p"); }
+    if (!is_input_valid(input)) { rocky::fail<std::invalid_argument>("rocky requires rho,T, rho,e or rho,p"); }
     if (EOSData::mintemp > EOSData::maxtemp || EOSData::mindens > EOSData::maxdens) {
-        amrex::Error("rocky: application floors exceed the material domain");
+        rocky::fail<std::invalid_argument>("rocky: application floors exceed the material domain");
     }
     const auto x = rocky::mantle_index >= 0 ? state.xn[rocky::mantle_index] : 0;
     const auto y = rocky::core_index >= 0 ? state.xn[rocky::core_index] : 0;
     if (!(x >= 0 && y >= 0 && x+y > 0 && std::isfinite(x+y))) {
-        amrex::Error("rocky: invalid material mass fractions");
+        rocky::fail<std::invalid_argument>("rocky: invalid material mass fractions");
     }
     const auto rho = state.rho;
     amrex::Real target = input == eos_input_re ? state.e : 0;
@@ -145,20 +139,20 @@ inline void actual_eos(eos_input_t input, State& state)
         if constexpr (has_pressure<State>) {
             target = state.p;
         } else {
-            amrex::Error("rocky requires pressure storage for rho,p");
+            rocky::fail<std::invalid_argument>("rocky requires pressure storage for rho,p");
         }
     }
-    const auto solve = [&](const auto& backend) {
-        const rocky::mixture model{x/(x+y), y/(x+y), backend.mantle, backend.core};
-        if (input == eos_input_rt) {
-            return rocky::solution_t{state.T, model.evaluate(rho, state.T)};
-        }
-        return rocky::invert(model, input, rho, target, state.T,
-                             EOSData::mintemp, EOSData::maxtemp, eos_rp::eos_ttol);
-    };
-    const auto q = rocky::tables ? solve(*rocky::tables) : solve(rocky::analytic);
+    const auto& backend = *rocky::models;
+    const rocky::mixture<rocky::Hybrid::View> model{x/(x+y), y/(x+y), backend.mantle, backend.core};
+    const auto q = input == eos_input_rt ?
+        rocky::solution_t{state.T, model.evaluate(rho, state.T)} :
+        rocky::invert(model, input, rho, target, state.T,
+                      EOSData::mintemp, EOSData::maxtemp, eos_rp::eos_ttol);
     rocky::fill_state(q, x > 0 && y > 0, state);
 }
 
-inline void actual_eos_finalize() { rocky::tables.reset(); }
+inline void actual_eos_finalize()
+{
+    rocky::release_models();
+}
 #endif

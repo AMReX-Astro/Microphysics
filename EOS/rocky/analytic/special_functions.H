@@ -3,6 +3,8 @@
 
 // Approximations from ANEI3 and ANDEBY. See README.md.
 #include <AMReX_REAL.H>
+#include <AMReX_GpuQualifiers.H>
+#include <array>
 #include <cmath>
 
 namespace rocky
@@ -10,10 +12,31 @@ namespace rocky
 
 using amrex::Real;
 
-inline Real accurate_e3(Real x) { return 0.5 * ((1 - x) * std::exp(-x) - x * x * std::expint(-x)); }
+// The compression branch has 0 < x <= screening < 3.34 for both
+// materials. Expand E3 directly, separating the x^2 log(x) term.
+// The alternating tail after n=30 is below 1e-19 on this interval.
+// Fixed work avoids a host-only exponential integral in the EOS.
+AMREX_GPU_HOST_DEVICE inline Real accurate_e3(Real x)
+{
+    constexpr Real gamma = 0.5772156649015328606;
+    constexpr auto coefficients = [] {
+        std::array<Real, 31> c{};
+        Real factorial = 2;
+        for (int n = 3; n <= 30; ++n) {
+            factorial *= n;
+            c[n] = (n % 2 ? 1 : -1) / ((n - 2) * factorial);
+        }
+        return c;
+    }();
+    Real tail = coefficients[30];
+    for (int n = 29; n >= 3; --n) {
+        tail = coefficients[n] + x * tail;
+    }
+    return 0.5 + x * (-1 + x * (0.75 - 0.5 * (gamma + std::log(x)) + x * tail));
+}
 
 // Evaluate E3 by recurrence from E1, reusing exp(-x) from the cold curve.
-inline Real exponential_integral_e3(Real x, Real exp_minus_x)
+AMREX_GPU_HOST_DEVICE inline Real exponential_integral_e3(Real x, Real exp_minus_x)
 {
     Real e1 = 0;
     if (x <= 1) {
@@ -34,7 +57,7 @@ inline Real exponential_integral_e3(Real x, Real exp_minus_x)
 
 // x = Debye temperature / T. Also return the logarithm in the vibrational
 // free energy and the logarithmic temperature derivative of D3.
-inline void debye(Real x, Real& d3, Real& log_term, Real& d3_dlnT)
+AMREX_GPU_HOST_DEVICE inline void debye(Real x, Real& d3, Real& log_term, Real& d3_dlnT)
 {
     const Real exp_minus_x = std::exp(-x);
     if (x <= 0.1) {
@@ -62,7 +85,7 @@ inline void debye(Real x, Real& d3, Real& log_term, Real& d3_dlnT)
 // ROCKY_PHYSICS_CHANGE ANDEBY — resolve D3 and its temperature derivative
 // from the same integral. Switching between low-order fits introduced jumps
 // in F that contaminated differences near the switch temperatures.
-inline Real debye_integral(Real x)
+AMREX_GPU_HOST_DEVICE inline Real debye_integral(Real x)
 {
     if (x < 2) {
         // Bernoulli series, 3 B_n / ((n + 3) n!) for even n >= 2.

@@ -10,6 +10,8 @@
 
   * eos
 
+    * add experimental GPU kernels for rocky phase equilibrium, mixtures and temperature inversions (#2172)
+
     * use versioned electronic Helmholtz tables and phase boundary estimates by default in rocky (#2172)
 
     * remove the Tillotson EOS and introduce rocky, a Helmholtz free-energy EOS for forsterite, Fe85Si15 and their pressure-balanced mixtures (#2172)

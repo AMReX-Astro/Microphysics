@@ -340,7 +340,7 @@ to find the density that matches this pressure.
 ``rocky``
 =========
 
-For giant impacts, use the double-precision CPU equilibrium model with
+For giant impacts, use the double-precision equilibrium model with
 the nonreacting material network.
 
 .. code:: make
@@ -348,6 +348,18 @@ the nonreacting material network.
    EOS_DIR := rocky
    NETWORK_DIR := general_null
    NETWORK_INPUTS := rocky.net
+
+The public driver can be called inside an AMReX GPU kernel. GPU support
+is experimental. Initialize the EOS on the host before launching kernels.
+Initialization copies the material fits, saturation curves, ionization
+levels and any enabled tables to AMReX managed memory. Finalization waits
+for outstanding kernels before releasing that storage. A failed device
+solve traps even in optimized builds.
+
+For GPU validation, build ``unit_test/test_rocky_eos`` with the target
+accelerator flags. Run the executable with ``inputs`` and again with
+``inputs eos.rocky_use_tables=0``. The test compares a batch of host
+states against forward and inverse evaluations in ``amrex::ParallelFor``.
 
 The two mass fractions in ``state.xn`` are forsterite and Fe85Si15.
 The EOS identifies the tracers by their full names ``forsterite`` and

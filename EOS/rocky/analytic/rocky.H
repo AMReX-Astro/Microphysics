@@ -9,7 +9,7 @@ namespace rocky
 
 static_assert(sizeof(Real) == 8, "The rocky analytic implementation requires double precision");
 
-inline Result equilibrium_result(const phase_energy_t& state, Real rho, Real T)
+AMREX_GPU_HOST_DEVICE inline Result equilibrium_result(const phase_energy_t& state, Real rho, Real T)
 {
     auto q = properties(state.energy, rho, T, state.phase);
     if (state.flat) {
@@ -20,7 +20,7 @@ inline Result equilibrium_result(const phase_energy_t& state, Real rho, Real T)
     // conceal a spinodal or negative heat capacity. Reject such states.
     if (!(q.cv > 0 && q.dpdr >= 0 && cs2 >= 0 && std::isfinite(cs2) && std::isfinite(q.cv) &&
           std::isfinite(q.e) && std::isfinite(q.s) && std::isfinite(q.p))) {
-        throw std::domain_error("unstable rocky equilibrium state");
+        fail<std::domain_error>("unstable rocky equilibrium state");
     }
     q.cs = std::sqrt(cs2);
     return q;
@@ -68,18 +68,7 @@ class Isotherm
                               q.cv / driver_kelvin_per_ev, q.dpdr, q.dpdT / driver_kelvin_per_ev),
                     q.phase, q.dpdr == 0};
         }
-        auto state = equilibrium->free_energy(rho, terms, electrons);
-        if (terms && !state.flat) {
-            for (auto& a : terms->term) {
-                a.dfdT /= kelvin_per_ev;
-                a.d2fdrdT /= kelvin_per_ev;
-                a.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;
-            }
-        }
-        state.energy.dfdT /= kelvin_per_ev;
-        state.energy.d2fdrdT /= kelvin_per_ev;
-        state.energy.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;
-        return state;
+        return equilibrium->evaluate_terms(rho, terms, electrons);
     }
 
     [[nodiscard]] Result evaluate(Real rho) const

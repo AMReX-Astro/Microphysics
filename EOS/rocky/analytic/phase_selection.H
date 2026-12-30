@@ -22,7 +22,7 @@ inline constexpr phase_limits_t mantle_limits{0.520744952771701, 0.570534828127,
 inline constexpr phase_limits_t core_limits{0.6272256417423713, 0.857132286639, 0.13786400292298281,
                                             2.779689, 3.1213};
 
-inline tie_line_t vapor_boundary(const material_t& m, const phase_limits_t& limits, Real T)
+AMREX_GPU_HOST_DEVICE inline tie_line_t vapor_boundary(const material_t& m, const phase_limits_t& limits, Real T)
 {
     // ROCKY_PHYSICS_CHANGE ANE2PH — use the tabulated dome only for
     // starting guesses. Interpolating each density independently generally
@@ -75,6 +75,7 @@ struct isotherm_t {
     std::optional<tie_line_t> vapor;
     std::optional<tie_line_t> melt;
 
+    AMREX_GPU_HOST_DEVICE
     isotherm_t(const material_t& m, const phase_limits_t& limits, Real temperature,
                const boundary_seeds& seeds = {})
         : material(m), T(temperature), bounds(limits)
@@ -90,9 +91,30 @@ struct isotherm_t {
         }
     }
 
+    // Apply the eV-to-kelvin chain rule only after phase selection.
+    template <typename Electrons>
+    AMREX_GPU_HOST_DEVICE
+    phase_energy_t evaluate_terms(Real rho, contributions_t* terms, const Electrons& electrons) const
+    {
+        if (terms) { *terms = {}; }
+        auto state = free_energy(rho, terms, electrons);
+        if (terms && !state.flat) {
+            for (auto& a : terms->term) {
+                a.dfdT /= kelvin_per_ev;
+                a.d2fdrdT /= kelvin_per_ev;
+                a.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;
+            }
+        }
+        state.energy.dfdT /= kelvin_per_ev;
+        state.energy.d2fdrdT /= kelvin_per_ev;
+        state.energy.d2fdT2 /= kelvin_per_ev * kelvin_per_ev;
+        return state;
+    }
+
     // Select the lower convex envelope in specific volume. The saturated
     // vapor coexists with solid below the triple point and liquid above it.
     template <typename Electrons>
+    AMREX_GPU_HOST_DEVICE
     phase_energy_t free_energy(Real rho, contributions_t* terms, const Electrons& electrons) const
     {
         const auto single = [&](Phase phase) -> phase_energy_t {

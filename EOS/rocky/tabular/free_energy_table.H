@@ -104,8 +104,8 @@ struct table_view {
     amrex::Real dx, dy;
     const detail::node* nodes;
 
-    AMREX_GPU_HOST_DEVICE
-    [[nodiscard]] bool lookup(amrex::Real rho, amrex::Real T, sample& out) const
+    [[nodiscard]] AMREX_GPU_HOST_DEVICE
+    bool lookup(amrex::Real rho, amrex::Real T, sample& out) const
     {
         using amrex::Real;
         const auto& g = bounds;

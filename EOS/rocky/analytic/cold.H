@@ -10,7 +10,7 @@ namespace rocky
 
 // ANEOS1 cold curve. At zero temperature the Helmholtz potential is the
 // work integral of p/rho^2, with its zero at the uncompressed density.
-inline free_energy_t expansion(const material_t& m, Real rho)
+AMREX_GPU_HOST_DEVICE inline free_energy_t expansion(const material_t& m, Real rho)
 {
     const Real eta = rho / m.rho_cold;
     const Real a = m.repulsive_power;
@@ -35,7 +35,7 @@ inline free_energy_t expansion(const material_t& m, Real rho)
     return cold_potential(rho, f, p, dpdr);
 }
 
-inline free_energy_t compression(const material_t& m, Real rho, bool reference)
+AMREX_GPU_HOST_DEVICE inline free_energy_t compression(const material_t& m, Real rho, bool reference)
 {
     const Real eta = rho / m.rho_cold;
     const Real x = std::pow(eta, 1.0 / 3);
@@ -64,7 +64,7 @@ inline free_energy_t compression(const material_t& m, Real rho, bool reference)
 // quadratic strain energy and can even reverse the sign of pressure.
 // Expand H = (1-y)^2 p in y = 1 - (rho_cold/rho)^(1/3), so that
 // df/dy = 3 H / rho_cold. H(0) vanishes by the zero-pressure fit.
-inline free_energy_t cold_series(const material_t& m, Real rho, Real relative_density)
+AMREX_GPU_HOST_DEVICE inline free_energy_t cold_series(const material_t& m, Real rho, Real relative_density)
 {
     const Real y = -std::expm1(-std::log1p(relative_density) / 3);
     const Real a = m.repulsive_power;
@@ -113,7 +113,7 @@ inline free_energy_t cold_series(const material_t& m, Real rho, Real relative_de
     return cold_potential(rho, 3 * integral / m.rho_cold, H / (z * z), dpdr);
 }
 
-inline free_energy_t cold_energy(const material_t& m, Real rho, bool reference)
+AMREX_GPU_HOST_DEVICE inline free_energy_t cold_energy(const material_t& m, Real rho, bool reference)
 {
     const Real delta = (rho - m.rho_cold) / m.rho_cold;
     // Keep a single smooth work integral through the impact grid.
