@@ -58,16 +58,16 @@ int single_step (BurnT& state, BeT& be,
 
     // Newton loop
 
-    for (int iter = 1; iter <= integrator_rp::max_iter; iter++) {
+    for (int iter = 1; iter <= integrator_rp::max_iter(); iter++) {
 
         // work with the current guess
 
-        if (integrator_rp::do_corrector_validation) {
+        if (integrator_rp::do_corrector_validation()) {
 #ifdef SDC
             const amrex::Real rho_current = state.rho_orig + tnew * state.ydot_a[SRHO];
-            const amrex::Real thresh = integrator_rp::species_failure_tolerance * rho_current;
+            const amrex::Real thresh = integrator_rp::species_failure_tolerance() * rho_current;
 #else
-            const amrex::Real thresh = integrator_rp::species_failure_tolerance;
+            const amrex::Real thresh = integrator_rp::species_failure_tolerance();
 #endif
             bool fail{};
             for (int i = 1; i <= NumSpec; ++i) {
@@ -125,7 +125,7 @@ int single_step (BurnT& state, BeT& be,
         int ierr_linpack;
         IArray1D pivot;
 
-        if (integrator_rp::linalg_do_pivoting == 1) {
+        if (integrator_rp::linalg_do_pivoting() == 1) {
             constexpr bool allow_pivot{true};
             dgefa<int_neqs, allow_pivot>(be.jac, pivot, ierr_linpack);
         } else {
@@ -138,7 +138,7 @@ int single_step (BurnT& state, BeT& be,
             break;
         }
 
-        if (integrator_rp::linalg_do_pivoting == 1) {
+        if (integrator_rp::linalg_do_pivoting() == 1) {
             constexpr bool allow_pivot{true};
             dgesl<int_neqs, allow_pivot>(be.jac, pivot, b);
         } else {
@@ -164,7 +164,7 @@ int single_step (BurnT& state, BeT& be,
         y_norm = std::sqrt(y_norm / int_neqs);
         b_norm = std::sqrt(b_norm / int_neqs);
 
-        if (b_norm < integrator_rp::tol * y_norm) {
+        if (b_norm < integrator_rp::tol() * y_norm) {
             converged = true;
             break;
         }
@@ -204,7 +204,7 @@ int be_integrator (BurnT& state, BeT& be)
 
     int ierr;
 
-    if (integrator_rp::do_single_step == 1) {
+    if (integrator_rp::do_single_step() == 1) {
         // Do a single step to the final time
         const amrex::Real dt_single_step = be.tout - be.t;
         ierr = single_step(state, be, be.t, dt_single_step);
@@ -227,7 +227,7 @@ int be_integrator (BurnT& state, BeT& be)
     // main timestepping loop
 
     while (be.t < (1.0_rt - timestep_safety_factor) * be.tout &&
-           be.n_step < integrator_rp::ode_max_steps) {
+           be.n_step < integrator_rp::ode_max_steps()) {
 
         // store the current solution -- we'll revert to this if a step fails
         amrex::Array1D<amrex::Real, 1, int_neqs> y_old;
@@ -315,7 +315,7 @@ int be_integrator (BurnT& state, BeT& be)
             amrex::Real dt_new = dt_sub * std::sqrt(1.0_rt / rel_error);
             dt_sub = amrex::Clamp(dt_new, dt_sub / 2.0, 2.0 * dt_sub);
             // apply our global cap
-            dt_sub = std::min(dt_sub, integrator_rp::ode_max_dt);
+            dt_sub = std::min(dt_sub, integrator_rp::ode_max_dt());
 
         } else {
 
@@ -339,7 +339,7 @@ int be_integrator (BurnT& state, BeT& be)
 
     }
 
-    if (be.n_step >= integrator_rp::ode_max_steps) {
+    if (be.n_step >= integrator_rp::ode_max_steps()) {
         ierr = IERR_TOO_MANY_STEPS;
     }
 

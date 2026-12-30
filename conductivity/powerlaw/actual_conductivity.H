@@ -7,8 +7,6 @@
 #include <network.H>
 #include <extern_parameters.H>
 
-using namespace conductivity_rp;
-
 constexpr std::string_view cond_name = "powerlaw";
 
 AMREX_FORCE_INLINE
@@ -22,6 +20,6 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void
 actual_conductivity (T& state)
 {
-  state.conductivity = cond_coeff * std::pow(state.T, cond_exponent);
+  state.conductivity = conductivity_rp::cond_coeff() * std::pow(state.T, conductivity_rp::cond_exponent());
 }
 #endif

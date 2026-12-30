@@ -10,7 +10,6 @@ ifeq ($(USE_REACT), TRUE)
   VPATH_LOCATIONS += $(MICROPHYSICS_HOME)/networks
 
   CEXE_headers += rhs.H
-  CEXE_sources += rhs.cpp
 
   # we need the actual integrator in the VPATH before the
   # integration/ dir to get overrides correct

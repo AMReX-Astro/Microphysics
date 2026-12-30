@@ -17,18 +17,28 @@ using namespace amrex::literals;
 
 #define STARLIB
 
+#include <microphysics_data.H>
+
 namespace starlib {
 
     constexpr std::uint8_t NumStarLibRates = 65;
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, NumStarLibRates> prand{};
+    struct Samples {
+        amrex::Array1D<amrex::Real, 1, NumStarLibRates> values;
+    };
+
+    AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+    amrex::Real prand (int n) noexcept
+    {
+        return microphysics::Data<Samples>::get().values(n);
+    }
 }
 inline
 void actual_network_init() {
 
 
-    if (network_rp::starlib_seed > 0) {
+    if (network_rp::starlib_seed() > 0) {
         // generate Gaussian random numbers
-        std::mt19937 generator(network_rp::starlib_seed);
+        std::mt19937 generator(network_rp::starlib_seed());
 
         // normal distribution centered on 0 with a width of 1
         std::normal_distribution rn(0.0, 1.0);
@@ -36,9 +46,11 @@ void actual_network_init() {
         // generate the random numbers -- every process will
         // get the same numbers here, since we are using the
         // same seed.
-        for (int n = 1; n <= starlib::NumStarLibRates; ++n) {
-            starlib::prand(n) = rn(generator);
-        }
+        microphysics::Data<starlib::Samples>::initialize([&] (auto& samples) {
+            for (int n = 1; n <= starlib::NumStarLibRates; ++n) {
+                samples.values(n) = rn(generator);
+            }
+        });
     }
 }
 
@@ -936,7 +948,7 @@ namespace NSE_INDEX
     constexpr int He4_index = 3;
     constexpr int NumNSERatePairs = 42;
 
-    inline AMREX_GPU_MANAGED amrex::Array2D<short, 1, NumNSERatePairs, 1, 10, amrex::Order::C> rate_pair_data {
+    MICROPHYSICS_NETWORK_CONSTANT amrex::Array2D<short, 1, NumNSERatePairs, 1, 10, amrex::Order::C> rate_pair_data {
         He4, He4, He4, C12, -1, -1, C12, -1, k_He4_He4_He4_to_C12_starlib, k_C12_to_3He4_derived,
         H1, C12, -1, N13, -1, -1, C12, N13, k_C12_p_to_N13_starlib, k_N13_to_p_C12_derived,
         He4, C12, -1, O16, -1, -1, C12, O16, k_C12_He4_to_O16_starlib, k_O16_to_He4_C12_derived,

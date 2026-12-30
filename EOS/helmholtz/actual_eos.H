@@ -157,6 +157,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void apply_electrons (T& state)
 {
     using namespace helmholtz;
+    auto const& table = helmholtz_data();
 
     // assume complete ionization
     [[maybe_unused]] amrex::Real ytot1 = 1.0e0_rt / state.abar;
@@ -174,15 +175,15 @@ void apply_electrons (T& state)
 
     // access the table locations only once
     for (int i = 0; i < 9; ++i) {
-        fi[i     ] = f[jat  ][iat  ][i]; // f, ft, ftt, fd, fdd, fdt, fddt, fdtt, fddtt
-        fi[i +  9] = f[jat  ][iat+1][i];
-        fi[i + 18] = f[jat+1][iat  ][i];
-        fi[i + 27] = f[jat+1][iat+1][i];
+        fi[i     ] = table.f[jat  ][iat  ][i]; // f, ft, ftt, fd, fdd, fdt, fddt, fdtt, fddtt
+        fi[i +  9] = table.f[jat  ][iat+1][i];
+        fi[i + 18] = table.f[jat+1][iat  ][i];
+        fi[i + 27] = table.f[jat+1][iat+1][i];
     }
 
     // various differences
-    amrex::Real xt  = amrex::max((state.T - t[jat]) * dti_sav[jat], 0.0e0_rt);
-    amrex::Real xd  = amrex::max((din - d[iat]) * ddi_sav[iat], 0.0e0_rt);
+    amrex::Real xt  = amrex::max((state.T - table.t[jat]) * table.dti_sav[jat], 0.0e0_rt);
+    amrex::Real xd  = amrex::max((din - table.d[iat]) * table.ddi_sav[iat], 0.0e0_rt);
     amrex::Real mxt = 1.0e0_rt - xt;
     amrex::Real mxd = 1.0e0_rt - xd;
 
@@ -190,23 +191,23 @@ void apply_electrons (T& state)
     amrex::Real sid[6];
 
     sid[0] =  psi0(xd);
-    sid[1] =  psi1(xd) * dd_sav[iat];
-    sid[2] =  psi2(xd) * dd2_sav[iat];
+    sid[1] =  psi1(xd) * table.dd_sav[iat];
+    sid[2] =  psi2(xd) * table.dd2_sav[iat];
 
     sid[3] =  psi0(mxd);
-    sid[4] = -psi1(mxd) * dd_sav[iat];
-    sid[5] =  psi2(mxd) * dd2_sav[iat];
+    sid[4] = -psi1(mxd) * table.dd_sav[iat];
+    sid[5] =  psi2(mxd) * table.dd2_sav[iat];
 
     // derivatives of the weight functions
     amrex::Real dsid[6];
 
-    dsid[0] =  dpsi0(xd) * ddi_sav[iat];
+    dsid[0] =  dpsi0(xd) * table.ddi_sav[iat];
     dsid[1] =  dpsi1(xd);
-    dsid[2] =  dpsi2(xd) * dd_sav[iat];
+    dsid[2] =  dpsi2(xd) * table.dd_sav[iat];
 
-    dsid[3] = -dpsi0(mxd) * ddi_sav[iat];
+    dsid[3] = -dpsi0(mxd) * table.ddi_sav[iat];
     dsid[4] =  dpsi1(mxd);
-    dsid[5] = -dpsi2(mxd) * dd_sav[iat];
+    dsid[5] = -dpsi2(mxd) * table.dd_sav[iat];
 
     // This array saves some subexpressions that go into
     // computing the biquintic polynomial. Instead of explicitly
@@ -221,12 +222,12 @@ void apply_electrons (T& state)
         // temperature basis functions
 
         sit[0] = psi0(xt);
-        sit[1] = psi1(xt) * dt_sav[jat];
-        sit[2] = psi2(xt) * dt2_sav[jat];
+        sit[1] = psi1(xt) * table.dt_sav[jat];
+        sit[2] = psi2(xt) * table.dt2_sav[jat];
 
         sit[3] =  psi0(mxt);
-        sit[4] = -psi1(mxt) * dt_sav[jat];
-        sit[5] =  psi2(mxt) * dt2_sav[jat];
+        sit[4] = -psi1(mxt) * table.dt_sav[jat];
+        sit[5] =  psi2(mxt) * table.dt2_sav[jat];
 
         fwt(fi, sit, fwtr);
     }
@@ -245,13 +246,13 @@ void apply_electrons (T& state)
     {
         // temperature derivative of weight functions
         // this was originally called dsit
-        sit[0] =  dpsi0(xt) * dti_sav[jat];
+        sit[0] =  dpsi0(xt) * table.dti_sav[jat];
         sit[1] =  dpsi1(xt);
-        sit[2] =  dpsi2(xt) * dt_sav[jat];
+        sit[2] =  dpsi2(xt) * table.dt_sav[jat];
 
-        sit[3] = -dpsi0(mxt) * dti_sav[jat];
+        sit[3] = -dpsi0(mxt) * table.dti_sav[jat];
         sit[4] =  dpsi1(mxt);
-        sit[5] = -dpsi2(mxt) * dt_sav[jat];
+        sit[5] = -dpsi2(mxt) * table.dt_sav[jat];
 
         fwt(fi, sit, fwtr);
     }
@@ -271,12 +272,12 @@ void apply_electrons (T& state)
         // second derivatives of the weight functions
         // this was originally called ddsit
 
-        sit[0] =  ddpsi0(xt) * dt2i_sav[jat];
-        sit[1] =  ddpsi1(xt) * dti_sav[jat];
+        sit[0] =  ddpsi0(xt) * table.dt2i_sav[jat];
+        sit[1] =  ddpsi1(xt) * table.dti_sav[jat];
         sit[2] =  ddpsi2(xt);
 
-        sit[3] =  ddpsi0(mxt) * dt2i_sav[jat];
-        sit[4] = -ddpsi1(mxt) * dti_sav[jat];
+        sit[3] =  ddpsi0(mxt) * table.dt2i_sav[jat];
+        sit[4] = -ddpsi1(mxt) * table.dti_sav[jat];
         sit[5] =  ddpsi2(mxt);
 
         fwt(fi, sit, fwtr);
@@ -292,16 +293,16 @@ void apply_electrons (T& state)
     // electron positron number densities
     // get the interpolation weight functions
     sit[0] = xpsi0(xt);
-    sit[1] = xpsi1(xt) * dt_sav[jat];
+    sit[1] = xpsi1(xt) * table.dt_sav[jat];
 
     sit[2] = xpsi0(mxt);
-    sit[3] = -xpsi1(mxt) * dt_sav[jat];
+    sit[3] = -xpsi1(mxt) * table.dt_sav[jat];
 
     sid[0] = xpsi0(xd);
-    sid[1] = xpsi1(xd) * dd_sav[iat];
+    sid[1] = xpsi1(xd) * table.dd_sav[iat];
 
     sid[2] = xpsi0(mxd);
-    sid[3] = -xpsi1(mxd) * dd_sav[iat];
+    sid[3] = -xpsi1(mxd) * table.dd_sav[iat];
 
 
     // Reuse subexpressions that would go into computing the
@@ -331,7 +332,7 @@ void apply_electrons (T& state)
             constexpr int k = K;
             constexpr auto m = electron_table_indexing::map[k];
 
-            dpepdd += dpdf[jat+m.dj][iat+m.di][m.n] * wdt[k];
+            dpepdd += table.dpdf[jat+m.dj][iat+m.di][m.n] * wdt[k];
         });
         dpepdd = amrex::max(state.y_e * dpepdd, 0.0e0_rt);
     }
@@ -343,7 +344,7 @@ void apply_electrons (T& state)
             constexpr int k = K;
             constexpr auto m = electron_table_indexing::map[k];
 
-            etaele += ef[jat+m.dj][iat+m.di][m.n] * wdt[k];
+            etaele += table.ef[jat+m.dj][iat+m.di][m.n] * wdt[k];
         });
     }
 
@@ -354,7 +355,7 @@ void apply_electrons (T& state)
             constexpr int k = K;
             constexpr auto m = electron_table_indexing::map[k];
 
-            xnefer += xf[jat+m.dj][iat+m.di][m.n] * wdt[k];
+            xnefer += table.xf[jat+m.dj][iat+m.di][m.n] * wdt[k];
         });
     }
 
@@ -558,8 +559,8 @@ void apply_radiation (T& state)
     // on prad, this will result in the radiation term effectively vanishing below the
     // cutoff density. For simplicity we ignore the effect this has on the derivatives.
 
-    if (eos_rp::prad_limiter_rho_c > 0.0e0_rt && eos_rp::prad_limiter_delta_rho > 0.0e0_rt) {
-        prad = prad * 0.5e0_rt * (1.0e0_rt + std::tanh((state.rho - eos_rp::prad_limiter_rho_c) / eos_rp::prad_limiter_delta_rho));
+    if (eos_rp::prad_limiter_rho_c() > 0.0e0_rt && eos_rp::prad_limiter_delta_rho() > 0.0e0_rt) {
+        prad = prad * 0.5e0_rt * (1.0e0_rt + std::tanh((state.rho - eos_rp::prad_limiter_rho_c()) / eos_rp::prad_limiter_delta_rho()));
     }
 
     amrex::Real dpraddd = 0.0e0_rt;
@@ -830,6 +831,7 @@ void finalize_state (I input, T& state,
                      amrex::Real v_want, amrex::Real v1_want, amrex::Real v2_want)
 {
     using namespace helmholtz;
+    auto const& table = helmholtz_data();
 
     // define mu -- the total mean molecular weight including both electrons and ions
     state.mu = 1.0e0_rt / (1.0e0_rt / state.abar + 1.0e0_rt / state.mu_e);
@@ -859,7 +861,7 @@ void finalize_state (I input, T& state,
         state.cs = std::sqrt(state.gam1 * state.p / state.rho);
     }
 
-    if (input_is_constant) {
+    if (table.input_is_constant) {
 
         if (input == eos_input_rh) {  // NOLINT(bugprone-branch-clone)
             if constexpr (has_enthalpy<T>) {
@@ -921,6 +923,7 @@ void actual_eos(T& state)
     // to manage the Newton iterations.
 
     using namespace helmholtz;
+    auto const& table = helmholtz_data();
 
     // Radiation must come first since it initializes the
     // state instead of adding to it.
@@ -928,7 +931,7 @@ void actual_eos(T& state)
     apply_radiation(state);
     apply_ions(state);
     apply_electrons(state);
-    if (do_coulomb) {
+    if (table.do_coulomb) {
         apply_coulomb_corrections(state);
     }
 
@@ -936,7 +939,7 @@ void actual_eos(T& state)
 
 
 AMREX_INLINE
-void actual_eos_init ()
+void read_helmholtz_table (helmholtz::HelmholtzData& values)
 {
     using namespace helmholtz;
 
@@ -945,19 +948,19 @@ void actual_eos_init ()
 
     // Read in the runtime parameters
 
-    input_is_constant = eos_rp::eos_input_is_constant;
-    do_coulomb = eos_rp::use_eos_coulomb;
+    values.input_is_constant = eos_rp::eos_input_is_constant();
+    values.do_coulomb = eos_rp::use_eos_coulomb();
 
     //    read the helmholtz free energy table
 
     for (int j = 0; j < jmax; ++j) {
         amrex::Real tsav = tlo + j * tstp;
-        t[j] = std::pow(10.0e0_rt, tsav);
+        values.t[j] = std::pow(10.0e0_rt, tsav);
     }
 
     for (int i = 0; i < imax; ++i) {
         amrex::Real dsav = dlo + i * dstp;
-        d[i] = std::pow(10.0e0_rt, dsav);
+        values.d[i] = std::pow(10.0e0_rt, dsav);
     }
 
     // it does not work on all machines (for GPUs) broadcast to other
@@ -1058,7 +1061,7 @@ void actual_eos_init ()
     for (int j = 0; j < jmax; ++j) {  // NOLINT(modernize-loop-convert)
         for (int i = 0; i < imax; ++i) {
             for (int m = 0; m < 9; ++m) {
-                f[j][i][m] = f_local[idx];
+                values.f[j][i][m] = f_local[idx];
                 idx++;
             }
         }
@@ -1068,9 +1071,9 @@ void actual_eos_init ()
     for (int j = 0; j < jmax; ++j) {
         for (int i = 0; i < imax; ++i) {
             for (int m = 0; m < 4; ++m) {
-                dpdf[j][i][m] = dpdf_local[idx];
-                ef[j][i][m] = ef_local[idx];
-                xf[j][i][m] = xf_local[idx];
+                values.dpdf[j][i][m] = dpdf_local[idx];
+                values.ef[j][i][m] = ef_local[idx];
+                values.xf[j][i][m] = xf_local[idx];
                 idx++;
             }
         }
@@ -1079,34 +1082,40 @@ void actual_eos_init ()
     // construct the temperature and density deltas and their inverses
     for (int j = 0; j < jmax-1; ++j)
     {
-        dth         = t[j+1] - t[j];
+        dth         = values.t[j+1] - values.t[j];
         dt2         = dth * dth;
         dti         = 1.0e0_rt / dth;
         dt2i        = 1.0e0_rt / dt2;
-        dt_sav[j]   = dth;
-        dt2_sav[j]  = dt2;
-        dti_sav[j]  = dti;
-        dt2i_sav[j] = dt2i;
+        values.dt_sav[j]   = dth;
+        values.dt2_sav[j]  = dt2;
+        values.dti_sav[j]  = dti;
+        values.dt2i_sav[j] = dt2i;
     }
 
     for (int i = 0; i < imax-1; ++i)
     {
-        dd          = d[i+1] - d[i];
+        dd          = values.d[i+1] - values.d[i];
         dd2         = dd * dd;
         ddi         = 1.0e0_rt / dd;
         dd2i        = 1.0e0_rt / dd2;
-        dd_sav[i]   = dd;
-        dd2_sav[i]  = dd2;
-        ddi_sav[i]  = ddi;
-        dd2i_sav[i] = dd2i;
+        values.dd_sav[i]   = dd;
+        values.dd2_sav[i]  = dd2;
+        values.ddi_sav[i]  = ddi;
+        values.dd2i_sav[i] = dd2i;
     }
 
     // Set up the minimum and maximum possible densities.
 
-    EOSData::mintemp = std::pow(10.e0_rt, tlo);
-    EOSData::maxtemp = std::pow(10.e0_rt, thi);
-    EOSData::mindens = std::pow(10.e0_rt, dlo);
-    EOSData::maxdens = std::pow(10.e0_rt, dhi);
+    EOSData::set_mintemp(std::pow(10.e0_rt, tlo));
+    EOSData::set_maxtemp(std::pow(10.e0_rt, thi));
+    EOSData::set_mindens(std::pow(10.e0_rt, dlo));
+    EOSData::set_maxdens(std::pow(10.e0_rt, dhi));
+}
+
+AMREX_INLINE
+void actual_eos_init ()
+{
+    microphysics::Data<helmholtz::HelmholtzData>::initialize(read_helmholtz_table);
 }
 
 
