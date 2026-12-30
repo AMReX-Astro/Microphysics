@@ -100,7 +100,7 @@ struct Engine {
                 Real *dpdr, int *loc, int *kpa);
     void ane2ph_melt(Real *t, Real *rho, int *mat, Real *p, Real *e, Real *s, Real *cv, Real *dpdt,
                      Real *dpdr, int *loc, int *kpa);
-    void anion2();
+    void ionization_eos();
     void anmaxw(Real *t, Real *rl, Real *rv, int *l, int *mat, int *ierr);
     void anphas(int *mat, int *it, int *ikpn);
     void anndpr(Real *t, Real *rho, Real *p, Real *e, Real *s, Real *cv, Real *dpt, Real *dpr,
@@ -114,7 +114,7 @@ struct Engine {
 #include "aneos1.H"
 #include "aneos2.H"
 #include "aneosv.H"
-#include "anion2.H"
+#include "ionization.H"
 #include "anmaxw.H"
 #include "anndpr.H"
 #include "anphas.H"

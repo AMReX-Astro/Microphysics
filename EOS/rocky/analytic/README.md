@@ -47,7 +47,7 @@ The translation used f2c as an intermediate step. Routine names, labels
 and coefficient indices are retained for comparison. The C++ engine owns
 the original COMMON data. materials.H supplies the input coefficients,
 aneos2.H initializes the model, and aneosv.H performs scalar phase
-selection. Follow aneos1.H for the single-phase calculation, anion2.H
+selection. Follow aneos1.H for the single-phase calculation, ionization.H
 for ionization and ane2ph.H for coexistence. Diagnostic output and
 unrelated models are omitted.
 

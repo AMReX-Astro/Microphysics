@@ -421,7 +421,7 @@ L170:
         zbar2 = d_tmp1 * d_tmp1;
     } else {
         state.aneel.iizx = std::round(state.anes.ack[*l + 30]);
-        anion2();
+        ionization_eos();
         if (state.ane2.zbar <= 0.) {
             goto L215;
         }
