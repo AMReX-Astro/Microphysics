@@ -31,4 +31,54 @@ struct free_energy_t {
     }
 };
 
+namespace free_energy {
+
+// Fixed-composition identities from df = p d(rho)/rho^2 - s dT.
+// Density and temperature must use the same coordinates as the input
+// derivatives. This step is also valid on metastable trial branches.
+template <typename State>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+void thermodynamics (const free_energy_t& a, amrex::Real rho, amrex::Real T, State& state)
+{
+    const auto rho2 = rho * rho;
+    state.e = a.f - T * a.dfdT;
+    state.cv = -T * a.d2fdT2;
+    if constexpr (requires { state.dedT; }) {
+        state.dedT = state.cv;
+        state.dedr = a.dfdr - T * a.d2fdrdT;
+    }
+    if constexpr (requires { state.p; }) {
+        state.p = rho2 * a.dfdr;
+        state.dpdT = rho2 * a.d2fdrdT;
+        state.dpdr = rho2 * a.d2fdr2 + 2 * rho * a.dfdr;
+    }
+    if constexpr (requires { state.s; }) {
+        state.s = -a.dfdT;
+    }
+    if constexpr (requires { state.dsdr; }) {
+        state.dsdr = -a.d2fdrdT;
+        state.dsdT = -a.d2fdT2;
+    }
+    if constexpr (requires { state.h; }) {
+        state.h = state.e + rho * a.dfdr;
+        state.dhdr = state.dpdr / rho - T * a.d2fdrdT;
+        state.dhdT = state.cv + rho * a.d2fdrdT;
+    }
+    if constexpr (requires { state.g; }) {
+        state.g = a.f + rho * a.dfdr;
+    }
+}
+
+// Evaluate only after phase selection. A tie line has dpdr = 0 but
+// finite sound speed. This form avoids divisions by pressure and dpdr.
+template <typename State>
+AMREX_GPU_HOST_DEVICE AMREX_INLINE
+amrex::Real sound_speed_squared (amrex::Real rho, amrex::Real T, const State& state)
+{
+    const auto slope = state.dpdT / rho;
+    return state.dpdr + T * slope * slope / state.cv;
+}
+
+} // namespace free_energy
+
 #endif
