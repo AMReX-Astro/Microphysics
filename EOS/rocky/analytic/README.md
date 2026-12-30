@@ -15,7 +15,7 @@ const auto row = mantle.isotherm(T);
 const auto state = row.evaluate(rho);
 const auto energy = row.helmholtz_free_energy(rho).energy;
 // For an isolated point, mantle.helmholtz_free_energy(rho, T) returns
-// the same free_energy_t directly.
+// the same rocky::free_energy_t directly.
 ```
 
 The potential is specific Helmholtz free energy in erg/g. Its gradient
@@ -237,6 +237,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Local Helmholtz interface
+
+The headers here belong to `rocky::free_energy`. Include
+`free_energy_autodiff.H` to differentiate a model with a templated
+`Number specific_free_energy(const Number& rho, const Number& T) const`
+member. Return the scalar by value. The local `evaluate(model, rho, T)`
+helper computes the gradient and Hessian using nested forward derivatives.
+An explicit model can return `rocky::free_energy_t` from two real inputs.
+The `make_table(grid, model)` helper accepts either form. See
+`unit_test/test_rocky/test_free_energy.H` for both examples.
+
 ## Equilibrium tables
 
 Include `tabulated.H` for an optional host table at fixed material.
@@ -248,8 +259,15 @@ const rocky::Tabulated mantle(rocky::Material::forsterite,
 const auto state = mantle.evaluate(rho, T);
 ```
 
+Use at least five nodes per axis. The table interpolates one potential
+in log density and log temperature using biquintic Hermite patches.
+Adjacent patches share nodal derivatives through second order in each
+coordinate. Five-point differences of the Hessian supply the three
+higher mixed derivatives. At construction four interior probes per
+candidate cell check scaled errors against the model (default 1e-4).
+
 Construction reuses the analytic isotherm at each sampling temperature.
-The shared interpolator rejects detected phase changes, tie lines and
+The rocky interpolator rejects detected phase changes, tie lines and
 poorly resolved cells. A miss, including a query outside the grid, calls
 the equilibrium model directly. Use `mantle.view().lookup(rho, T, sample)`
 to check for a hit without invoking the fallback. The view borrows the

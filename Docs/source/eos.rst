@@ -26,7 +26,7 @@ The EOS is called as:
 
    eos(mode, eos_type)
 
-where *mode* determines which thermodynamic quantities are inputs,
+where *mode* (:cpp-source:`eos_input_t`) determines which thermodynamic quantities are inputs,
 and is one of:
 
 * ``eos_input_rt`` : density and temperature are inputs
@@ -51,15 +51,15 @@ and is one of:
 
 The *eos_type* passed in is one of
 
-* ``eos_t`` : provides the standard thermodynamic quantities,
+* :cpp-source:`eos_t` : provides the standard thermodynamic quantities,
   including derivatives.
 
-* ``eos_re_t`` : only provides the energy-based thermodynamic information, including
+* :cpp-source:`eos_re_t` : only provides the energy-based thermodynamic information, including
   energy derivatives.
 
-* ``eos_rep_t`` : expands on ``eos_re_t`` to include pressure information
+* :cpp-source:`eos_rep_t` : expands on :cpp-source:`eos_re_t` to include pressure information
 
-* ``eos_rh_t`` : expands on ``eos_rep_t`` to include enthalpy information
+* :cpp-source:`eos_rh_t` : expands on :cpp-source:`eos_rep_t` to include enthalpy information
 
 .. tip::
 
@@ -67,12 +67,12 @@ The *eos_type* passed in is one of
    "compile-out" the thermodynamic quantities that are not needed
    (depending on the input type).  This can greatly increase
    performance.  As such, you should pick the smallest EOS structure
-   (``eos_re_t``, ``eos_rep_t``, ...) that contains the thermodynamic
+   (:cpp-source:`eos_re_t`, :cpp-source:`eos_rep_t`, ...) that contains the thermodynamic
    information you need.
 
 .. tip::
 
-   You can also pass a ``burn_t`` struct into the EOS, although this
+   You can also pass a :cpp-source:`burn_t` struct into the EOS, although this
    will give you access to a much smaller range of data.
 
 
@@ -80,7 +80,7 @@ Gibbs and entropy inversions
 -----------------------------
 
 Check ``is_input_valid(mode)`` for the selected EOS.  Helmholtz and the
-gamma-law EOS (:math:`\gamma > 1`) support both modes.
+monatomic gamma-law EOS (:math:`\gamma = 5/3`) support both modes.
 The Potekhin--Chabrier EOS supports ``eos_input_tg`` only.
 
 At fixed composition, the specific Gibbs free energy is
@@ -95,8 +95,7 @@ On an isentrope, the same integral is a difference in :math:`h`.
   compute ``g``.
 * For ``eos_input_sh``, supply ``s`` and ``h`` and initial guesses for
   both ``rho`` and ``T``.  This mode works with ``eos_t`` or ``eos_extra_t``
-  directly.  The EOS sets the valid entropy and enthalpy ranges.
-  The gamma-law EOS accepts zero and negative entropy.
+  directly.  The usual entropy and enthalpy floors apply.
 
 To inspect convergence, define an application state with a
 ``bool converged`` member.  The ``has_converged`` concept detects it at
@@ -128,9 +127,9 @@ Composition
 ===========
 
 All input modes for ``eos()`` require a composition.  Usually this is
-via the set of mass fractions, ``eos_t xn[]``, but if ``USE_AUX_THERMO``
+via the ``xn[]`` mass fractions in :cpp-source:`eos_t`, but if ``USE_AUX_THERMO``
 is set to ``TRUE``, then we instead use the auxiliary quantities
-stored in ``eos_t.aux[]``.
+stored in its ``aux[]`` array.
 
 .. _aux_eos_comp:
 
@@ -145,7 +144,7 @@ Auxiliary composition
    network together with the tabulated NSE state---see :ref:`tabulated_nse`.
 
 With ``USE_AUX_THERMO=TRUE``, we interpret the composition from the auxiliary variables.
-For ``eos_t eos_state``, the auxiliary variables are
+For an :cpp-source:`eos_t` named ``eos_state``, the auxiliary variables are
 
 
 * ``eos_state.aux[AuxZero::iye]`` : electron fraction, defined as
@@ -195,11 +194,11 @@ Composition derivatives
 
 The derivatives $\partial p/\partial A$, $\partial p/\partial Z$,
 and $\partial e/\partial A$, $\partial e/\partial Z$ are available via
-the ``eos_extra_t``, ``eos_re_extra_t``, ``eos_rep_extra_t``, which
+the :cpp-source:`eos_extra_t`, :cpp-source:`eos_re_extra_t`, :cpp-source:`eos_rep_extra_t`, which
 extends the non-"extra" variants with these additional fields.
 
 The composition derivatives can be used via the ``composition_derivatives()`` function
-in ``eos_composition.H``
+in :cpp-source:`eos_composition.H <EOS/eos_composition.H>`
 to compute :math:`\partial p/\partial X_k |_{\rho, T, X_j}`, :math:`\partial e/\partial X_k |_{\rho, T, X_j}`, and :math:`\partial h/\partial X_k |_{\rho, T, X_j}`.  This has the interface:
 
 .. code:: c++
@@ -243,78 +242,5 @@ rest of Microphysics.
   and initialize the memory they are stored in.
 
 * ``actual_eos()`` : this is the main evaluation routine.  It should
-  accept an ``eos_input_t`` specifying the thermodynamic inputs and a
-  struct (like ``eos_t``) that stores the thermodynamic quantities.
-
-Fixed-composition Helmholtz models
-==================================
-
-For a differentiable model, store composition and parameters in the model
-and implement one device-callable member function.
-
-.. code:: c++
-
-   template <typename Number>
-   AMREX_GPU_HOST_DEVICE
-   Number specific_free_energy (const Number& rho, const Number& T) const;
-
-Return the specific Helmholtz free energy in erg/g for density in
-g/cm³ and temperature in K. Use the input scalar type for intermediate
-values and return by value. See ``EOS/gamma_law/model.H`` for an example
-using ``admath::log``.
-
-Include ``free_energy_autodiff.H`` and call
-``free_energy::evaluate(model, rho, T)`` to obtain the value, gradient
-and Hessian in one pass. A model with specialized derivatives can
-instead return a ``free_energy_t`` for two ``amrex::Real`` inputs.
-Derivatives are with respect to density and temperature at fixed
-composition, even if the model uses logarithmic coordinates internally.
-
-Use ``free_energy::thermodynamics(a, rho, T, state)`` to evaluate the
-thermal fields from the resulting potential. After selecting the physical
-branch, call ``free_energy::finalize(state)`` with the same density and
-temperature in the state. This computes the sound speed without dividing
-by the isothermal stiffness, which vanishes on a coexistence tie line.
-Composition derivatives and inversion remain separate.
-
-Tabulating a model
-------------------
-
-For a fixed composition, include ``free_energy_autodiff.H`` and supply
-the inclusive bounds and node counts in density and temperature.
-
-.. code:: c++
-
-   const free_energy::grid bounds{1.e2, 1.e6, 1.e5, 1.e9, 129, 257};
-   const auto tab = free_energy::make_table(bounds, model);
-   free_energy::sample result{};
-   if (!tab.view().lookup(rho, T, result)) {
-       result.energy = free_energy::evaluate(model, rho, T);
-   }
-   free_energy::thermodynamics(result.energy, rho, T, state);
-
-Build once on the host and retain the table while using its view.
-The view points to host memory. Use a separate table whenever the
-composition or model parameters change. The standard gamma-law EOS
-continues to evaluate the potential directly.
-
-The grid is uniform in log density and log temperature with at least
-five nodes per axis. A tensor product of quintic Hermite polynomials
-matches the value, gradient and Hessian at nodes. Five-point differences
-of the Hessian supply the three higher mixed derivatives. Interpolated
-cells share derivatives through second order. Transitions to direct
-evaluation can have small interpolation mismatches.
-
-For models with phase information, the ``free_energy::table`` constructor
-accepts a function of temperature returning a callable that maps density
-to a ``free_energy::sample``. Set its integer phase and mark tie lines
-with ``flat = true``. Lookup declines stencils with mixed phase labels,
-flat states, nonpositive heat capacity or nonpositive isothermal stiffness.
-It also checks stability at the requested point and declines extrapolation.
-
-At construction, four interior points per candidate cell are checked
-against the model. The optional third argument (default :math:`10^{-4}`)
-controls the scaled error threshold on the potential and derivatives.
-This sampling cannot guarantee a uniform error bound or detect every
-unresolved phase boundary. Check the resolution against independent
-states before using a table in an application.
+  accept an :cpp-source:`eos_input_t` specifying the thermodynamic inputs and a
+  struct (like :cpp-source:`eos_t`) that stores the thermodynamic quantities.

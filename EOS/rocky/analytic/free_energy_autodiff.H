@@ -1,11 +1,11 @@
-#ifndef MICROPHYSICS_FREE_ENERGY_AUTODIFF_H
-#define MICROPHYSICS_FREE_ENERGY_AUTODIFF_H
+#ifndef ROCKY_FREE_ENERGY_AUTODIFF_H
+#define ROCKY_FREE_ENERGY_AUTODIFF_H
 
-#include <free_energy_table.H>
+#include "free_energy_table.H"
 #include <microphysics_autodiff.H>
 #include <type_traits>
 
-namespace free_energy {
+namespace rocky::free_energy {
 
 // A model holds the fixed composition and parameters. Its only thermal
 // input is (rho,T). Analytic models return a scalar of the input type.
@@ -45,6 +45,6 @@ table make_table(grid bounds, const Model& model, amrex::Real tolerance = amrex:
     }, tolerance);
 }
 
-} // namespace free_energy
+} // namespace rocky::free_energy
 
 #endif

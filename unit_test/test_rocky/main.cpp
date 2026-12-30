@@ -2,6 +2,7 @@
 #include <tabulated.H>
 #include "hugoniot.H"
 #include "stability.H"
+#include "test_free_energy.H"
 #include <algorithm>
 #include <array>
 #include <cfenv>
@@ -484,7 +485,7 @@ bool check_table(rocky::Material id)
         for (int i = 0; i < 120; ++i) {
             const Real r = 0.01*std::pow(2000., (i+0.61)/120);
             const auto ref = row.evaluate(r);
-            free_energy::sample s{};
+            rocky::free_energy::sample s{};
             if (!tab.view().lookup(r,T,s)) {
                 if (ref.dpdr == 0) { ++flat; }
                 if (i % 13 == 0) {
@@ -551,7 +552,7 @@ int main(int argc, char** argv)
     }
     if (!data.eof() || counts[0] < 8 || counts[1] < 8) { return 1; }
     std::feclearexcept(FE_ALL_EXCEPT);
-    if (!check_one_electron() || !check_derivatives(rocky::Material::forsterite) ||
+    if (!test_free_energy::check() || !check_one_electron() || !check_derivatives(rocky::Material::forsterite) ||
         !check_derivatives(rocky::Material::Fe85Si15)) { return 1; }
     std::mt19937_64 rng(2172);
     for (const auto id : {rocky::Material::forsterite, rocky::Material::Fe85Si15}) {

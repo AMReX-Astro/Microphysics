@@ -10,11 +10,7 @@
 
   * eos
 
-    * use analytic phase equilibrium for rocky table misses and audit both materials (#2172)
-
-    * tabulate fixed-composition Helmholtz potentials with phase and resolution checks (#2172)
-
-    * derive gamma_law from a shared Helmholtz interface with consistent entropy and inversions for gamma > 1 (#2172)
+    * add rocky-local Helmholtz differentiation and tabulation with analytic phase equilibrium on table misses (#2172)
 
     * preserve the neutral limit of rocky ionization without a Boltzmann floor (#2172)
 

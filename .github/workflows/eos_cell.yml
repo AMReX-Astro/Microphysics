@@ -57,14 +57,6 @@ jobs:
           cd unit_test/eos_cell
           diff -I "^Initializing AMReX" -I "^AMReX" test.out ci-benchmarks/eos_gamma_law.out
 
-      - name: Check Helmholtz derivatives and gamma-law inversions
-        working-directory: unit_test/test_eos
-        run: |
-          make -j 4 EOS_DIR=gamma_law NETWORK_DIR=general_null NETWORK_INPUTS=aprox13.net
-          ./main3d.gnu.ex input_eos.inversion unit_test.inversion_tol=1.e-10
-          ./main3d.gnu.ex input_eos.inversion unit_test.inversion_tol=1.e-10 \
-              eos.eos_gamma=1.4 eos.eos_assume_neutral=0 eos.eos_entropy_reference_temp=300
-
       - name: Audit rocky phase equilibrium and thermodynamic derivatives
         working-directory: unit_test/test_rocky
         run: |

@@ -2,7 +2,7 @@
 #define ROCKY_TABULATED_H
 
 #include "rocky.H"
-#include <free_energy_table.H>
+#include "free_energy_table.H"
 
 namespace rocky {
 

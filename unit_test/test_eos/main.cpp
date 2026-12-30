@@ -10,10 +10,6 @@
 using namespace amrex;
 
 #include <test_eos.H>
-#include <test_free_energy.H>
-#ifdef TEST_GAMMA_LAW
-#include <test_gamma_law.H>
-#endif
 #include <AMReX_buildInfo.H>
 
 #include <network.H>
@@ -24,13 +20,10 @@ using namespace amrex;
 #include <cmath>
 #include <unit_test.H>
 
-using namespace unit_test_rp;
-
 int main (int argc, char* argv[])
 {
     amrex::Initialize(argc, argv);
 
-    test_free_energy::check();
     main_main();
 
     amrex::Finalize();
@@ -99,10 +92,26 @@ void main_main ()
 
     init_unit_test();
 
-    eos_init(small_temp, small_dens);
-#ifdef TEST_GAMMA_LAW
-    check_gamma_law();
-#endif
+    // A setter between launches must preserve what the first kernel saw.
+    // Use a second parameter to check that updating the group preserves it.
+    const bool use_tables = network_rp::use_tables();
+    const Real small_x = network_rp::small_x();
+    Gpu::DeviceVector<int> result(2);
+    auto* checks = result.data();
+    for (int i = 0; i < 2; ++i) {
+        const bool expected = i == 0 ? !use_tables : use_tables;
+        network_rp::set_use_tables(expected);
+        AMREX_ALWAYS_ASSERT(network_rp::use_tables() == expected);
+        ParallelFor(1, [=] AMREX_GPU_DEVICE (int) noexcept {
+            checks[i] = network_rp::use_tables() == expected &&
+                        network_rp::small_x() == small_x;
+        });
+    }
+    int host_checks[2];
+    Gpu::copy(Gpu::deviceToHost, result.begin(), result.end(), host_checks);
+    AMREX_ALWAYS_ASSERT(host_checks[0] && host_checks[1]);
+
+    init_unit_test_eos();
 
     // for C++
     plot_t vars;
@@ -132,8 +141,8 @@ void main_main ()
     Real dlogT   = 0.0e0_rt;
 
     if (n_cell > 1) {
-        dlogrho = (std::log10(dens_max) - std::log10(dens_min))/(n_cell - 1);
-        dlogT   = (std::log10(temp_max) - std::log10(temp_min))/(n_cell - 1);
+        dlogrho = (std::log10(unit_test_rp::dens_max()) - std::log10(unit_test_rp::dens_min()))/(n_cell - 1);
+        dlogT   = (std::log10(unit_test_rp::temp_max()) - std::log10(unit_test_rp::temp_min()))/(n_cell - 1);
     }
 
     init_t comp_data = setup_composition(n_cell);
@@ -158,14 +167,14 @@ void main_main ()
 
     if (is_input_valid(eos_input_sh)) {
         test_eos_t<eos_extra_t> state_check;
-        get_xn(0, comp_data, state_check.xn, uniform_xn);
-        state_check.rho = dens_min;
-        state_check.T = temp_min;
+        get_xn(0, comp_data, state_check.xn, unit_test_rp::uniform_xn());
+        state_check.rho = unit_test_rp::dens_min();
+        state_check.T = unit_test_rp::temp_min();
         eos(eos_input_rt, state_check);
         AMREX_ALWAYS_ASSERT(state_check.converged);
 
         // A fallback evaluation of rho,T must clear the previous success.
-        state_check.h = -1.0_rt;
+        state_check.s = -1.0_rt;
         eos(eos_input_sh, state_check);
         AMREX_ALWAYS_ASSERT(!state_check.converged);
     }
@@ -179,10 +188,6 @@ void main_main ()
             amrex::Abort(names[n] + " exceeded unit_test.inversion_tol");
         }
     };
-    if (is_input_valid(eos_input_ps)) {
-        check_error(vars.ierr_rho_eos_ps);
-        check_error(vars.ierr_T_eos_ps);
-    }
     if (is_input_valid(eos_input_tg)) {
         check_error(vars.ierr_rho_eos_tg);
     }

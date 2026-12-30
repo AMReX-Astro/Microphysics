@@ -1,12 +1,12 @@
-#ifndef MICROPHYSICS_FREE_ENERGY_TABLE_H
-#define MICROPHYSICS_FREE_ENERGY_TABLE_H
+#ifndef ROCKY_FREE_ENERGY_TABLE_H
+#define ROCKY_FREE_ENERGY_TABLE_H
 
-#include <free_energy.H>
+#include "free_energy.H"
 #include <algorithm>
 #include <stdexcept>
 #include <vector>
 
-namespace free_energy {
+namespace rocky::free_energy {
 
 struct grid {
     amrex::Real rho_min, rho_max, T_min, T_max;
@@ -233,5 +233,5 @@ public:
     table_view view() const && = delete;
 };
 
-} // namespace free_energy
+} // namespace rocky::free_energy
 #endif

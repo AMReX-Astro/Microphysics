@@ -1,7 +1,7 @@
 #ifndef ROCKY_THERMODYNAMICS_H
 #define ROCKY_THERMODYNAMICS_H
 
-#include <free_energy.H>
+#include "free_energy.H"
 #include "materials.H"
 #include <cmath>
 #include <stdexcept>

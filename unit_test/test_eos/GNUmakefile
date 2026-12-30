@@ -30,10 +30,6 @@ INTEGRATOR_DIR := VODE
 
 CONDUCTIVITY_DIR := stellar
 
-ifeq ($(EOS_DIR),gamma_law)
-  DEFINES += -DTEST_GAMMA_LAW
-endif
-
 EXTERN_SEARCH += .
 
 Bpack   := ./Make.package

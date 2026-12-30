@@ -1,6 +1,9 @@
 CEXE_headers += calibration.H
 CEXE_headers += coexistence.H
 CEXE_headers += cold.H
+CEXE_headers += free_energy.H
+CEXE_headers += free_energy_autodiff.H
+CEXE_headers += free_energy_table.H
 CEXE_headers += ionization.H
 CEXE_headers += materials.H
 CEXE_headers += phase_selection.H
@@ -9,6 +12,6 @@ CEXE_headers += rocky.H
 CEXE_headers += rocky_types.H
 CEXE_headers += single_phase.H
 CEXE_headers += special_functions.H
+CEXE_headers += tabulated.H
 CEXE_headers += thermal.H
 CEXE_headers += thermodynamics.H
-CEXE_headers += tabulated.H

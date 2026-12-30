@@ -1,10 +1,12 @@
-#ifndef MICROPHYSICS_FREE_ENERGY_H
-#define MICROPHYSICS_FREE_ENERGY_H
+#ifndef ROCKY_FREE_ENERGY_H
+#define ROCKY_FREE_ENERGY_H
 
 #include <AMReX_REAL.H>
 #include <AMReX_GpuQualifiers.H>
 #include <cmath>
 #include <limits>
+
+namespace rocky {
 
 // Specific Helmholtz free energy in erg/g and derivatives at fixed composition.
 struct free_energy_t {
@@ -102,4 +104,5 @@ void finalize (State& state)
 
 } // namespace free_energy
 
+} // namespace rocky
 #endif
