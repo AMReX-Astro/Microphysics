@@ -145,6 +145,48 @@ triple temperature gives about 31 dyn/cm². That extrapolation also gives
 negative vapor heat capacity at 1000 K. The continuation needs independent
 calibration. Both choices give the same limiting pressure at 300 K.
 
+### Independent vapor chemistry comparison
+
+The optional `unit_test/test_rocky/forsterite_vapor.py` diagnostic solves
+for equilibrium between pure condensed Mg₂SiO₄ and an ideal gas of Mg,
+MgO, Si, SiO, SiO₂, O and O₂. It assumes congruent evaporation, so the
+**total** gas inventory has Mg:Si:O = 2:1:4. Each partial pressure in
+bar follows from the element chemical potentials and the standard
+formation Gibbs energy. The calculation neglects other species,
+condensed-phase pressure corrections and any change in the residual
+solid composition. It uses the rocky melting temperature (2163 K)
+to choose the solid or liquid reference.
+
+Download the eight [NIST-JANAF](https://janaf.nist.gov/) text tables to
+a scratch directory and run from the repository root with Bash:
+
+```sh
+tables=$(mktemp -d)
+for name in Mg-028 Mg-029 Mg-005 Mg-011 Si-005 O-012 O-040 O-001
+do
+    curl -fsSL "https://janaf.nist.gov/tables/$name.txt" -o "$tables/$name.txt"
+done
+python3 unit_test/test_rocky/forsterite_vapor.py "$tables"
+```
+
+The CSV gives total pressure and gas mole fractions. The following
+comparison uses rocky's equilibrium pressure at 1 g/cm³ in coexistence.
+
+| Temperature (K) | Ideal gas chemistry (dyn/cm²) | Rocky (dyn/cm²) |
+| ---: | ---: | ---: |
+| 300 | 5.77e-77 | 4.60e-83 |
+| 1700 | 0.0252 | 0.000376 |
+| 2000 | 5.77 | 0.130 |
+| 2163 | 58.0 | 3.90 |
+| 2500 | 2340 | 1790 |
+| 3000 | 121000 | 116000 |
+
+This comparison provides a check on the shape of the saturation curve.
+The pressure discrepancy near melting merits attention even though both
+models predict effectively empty space at 300 K. The diagnostic runs
+independently of the EOS. Its molecular abundances are internal to this
+calculation and add no network species or advected variables.
+
 ### Electronic equilibrium
 
 At fixed density and temperature each charge state satisfies
