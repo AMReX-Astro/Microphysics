@@ -307,11 +307,44 @@ bool check_critical_point(const rocky::material_t& m, const rocky::phase_limits_
     return false;
 }
 
+// Independent inputs from ANEOS2, ANEOS3 and ANEOS4 in the two
+// Stewart decks. These are calibration targets, not experimental errors.
+bool check_material_fit(rocky::Material id, const rocky::phase_limits_t& limits)
+{
+    const bool mantle = id == rocky::Material::forsterite;
+    const Real rho = mantle ? 3.22 : 7.51;
+    const Real bulk = mantle ? 1.10e12 : 1.51e12;
+    const Real melt_T = mantle ? 2163 : 1600;
+    const Real latent = mantle ? 1.e10 : 2.47e9;
+    const Real ratio = mantle ? 0.935 : 0.962;
+    const rocky::Analytic model(id);
+    const auto ambient = model.evaluate(rho, 298);
+    // Express the residual pressure as a relative density correction.
+    // The equilibrium model uses a more accurate Debye integral than
+    // the approximation used to fit the original coefficients.
+    const Real strain = (ambient.p - 1.e6) / bulk;
+    const auto& m = mantle ? rocky::data::mantle_fit : rocky::data::core_fit;
+    const Real T = limits.triple_T;
+    const auto pair = rocky::melt_boundary(m, T, rocky::melt_crossing(m, T));
+    const Real heat = T * (pair.low.q.s - pair.high.q.s);
+    if (!(ambient.phase == rocky::Phase::solid && std::abs(strain) < 2.e-8 &&
+          std::abs(ambient.dpdr * rho / bulk - 1) < 2.e-7 &&
+          std::abs(T * rocky::kelvin_per_ev - melt_T) < 1.e-4 &&
+          std::abs(heat / latent - 1) < 1.e-6 &&
+          std::abs(pair.low.rho / pair.high.rho - ratio) < 1.e-7)) {
+        std::cerr << "Material fit mismatch at reference density " << rho
+                  << ", residual strain " << strain << ", latent heat " << heat << "\n";
+        return false;
+    }
+    return true;
+}
+
 bool check_boundaries(rocky::Material id)
 {
     const auto& m = id == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
     const auto& limits = id == rocky::Material::forsterite ? rocky::mantle_limits : rocky::core_limits;
     const rocky::Analytic model(id);
+    if (!check_material_fit(id, limits)) { return false; }
     if (!check_cold_curve(m) || !check_cold_solid(m) || !check_dilute_limit(m)) { return false; }
     if (!check_triple_point(m, limits) || !check_critical_point(m, limits)) {
         std::cerr << "Phase limits failed for material " << static_cast<int>(id) << "\n";

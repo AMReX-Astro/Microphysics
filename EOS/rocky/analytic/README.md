@@ -20,7 +20,18 @@ const auto energy = row.helmholtz_free_energy(rho).energy;
 
 The potential is specific Helmholtz free energy in erg/g. Its gradient
 and Hessian use density and kelvin at fixed composition. The internal
-temperature is in eV with 11604.5 K/eV to match the source driver.
+temperature is in eV. Equilibrium uses the 11605.64 K/eV scale of
+[ANEOS2](https://github.com/isale-code/M-ANEOS/blob/58d75bc499a371c98de28d5bd7f772b43f97037f/src/ANEOS2.f#L215)
+to reproduce the fitted reference, Debye and melting temperatures.
+Upstream comparisons retain the regression driver's 11604.5 K/eV.
+The derivatives use the same conversion as the input in each mode.
+
+At 298 K and the deck reference densities, the equilibrium pressures are
+about 1.003 and 1.024 bar for forsterite and Fe85Si15. Compared with
+the target of 1 bar these offsets correspond to relative density changes
+below 2e-8. The test also checks bulk moduli, triple temperatures, fusion
+enthalpies and liquid to solid density ratios against the material decks.
+These checks measure recovery of the fit, not its experimental accuracy.
 
 ## Model choices
 

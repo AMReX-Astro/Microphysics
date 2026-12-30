@@ -10,6 +10,8 @@
 
   * eos
 
+    * use the ANEOS2 calibration temperature scale for rocky equilibrium (#2172)
+
     * resolve the rocky cold energy minimum, triple-point pressures and dilute Fe85Si15 gas limit (#2172)
 
     * add a header-only rocky Helmholtz free-energy evaluator with phase equilibrium and an M-ANEOS reference mode for forsterite and Fe85Si15 (#2172)

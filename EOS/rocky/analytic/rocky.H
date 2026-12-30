@@ -36,10 +36,10 @@ class Isotherm
             throw std::invalid_argument("rocky requires a positive, finite density");
         }
         if (!equilibrium) {
-            const auto q = reference::evaluate(material, rho, T / kelvin_per_ev);
-            const Real f = q.helmholtz_free_energy(T / kelvin_per_ev);
-            return {potential(rho, T, f, q.s / kelvin_per_ev, q.p, q.cv / kelvin_per_ev, q.dpdr,
-                              q.dpdT / kelvin_per_ev),
+            const auto q = reference::evaluate(material, rho, T / driver_kelvin_per_ev);
+            const Real f = q.helmholtz_free_energy(T / driver_kelvin_per_ev);
+            return {potential(rho, T, f, q.s / driver_kelvin_per_ev, q.p,
+                              q.cv / driver_kelvin_per_ev, q.dpdr, q.dpdT / driver_kelvin_per_ev),
                     q.phase, q.dpdr == 0};
         }
         auto state = equilibrium->free_energy(rho);

@@ -540,5 +540,7 @@ contribution at low density. The continuation outside the fit affects
 low-temperature saturation pressures.
 
 Pass ``rocky::Model::upstream`` as the second constructor argument for
-comparison with the original M-ANEOS prescriptions. See the analytic
+comparison with the original M-ANEOS prescriptions. The equilibrium
+model uses the material calibration scale (11605.64 K/eV). Upstream
+mode preserves the reference driver scale (11604.5 K/eV). See the analytic
 directory's README for the model changes and tested domain.

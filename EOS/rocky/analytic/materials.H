@@ -12,7 +12,11 @@ using amrex::Real;
 // Reference convention throughout the material fits. Temperature is in eV
 // internally. All specific energies are in erg/g and densities in g/cm^3.
 inline constexpr Real erg_per_ev = 1.60207e-12;
-inline constexpr Real kelvin_per_ev = 11604.5;
+// ANEOS2 converted the deck temperatures with TCONV, including
+// the reference, melt and Debye temperatures. Preserve that scale
+// for the fitted model. The separate regression driver used 11604.5.
+inline constexpr Real kelvin_per_ev = 11605.64;
+inline constexpr Real driver_kelvin_per_ev = 11604.5;
 
 struct species_t {
     Real number_fraction;
