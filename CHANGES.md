@@ -10,15 +10,7 @@
 
   * eos
 
-    * add rocky-local Helmholtz differentiation and tabulation with analytic phase equilibrium on table misses (#2172)
-
-    * preserve the neutral limit of rocky ionization without a Boltzmann floor (#2172)
-
-    * use the ANEOS2 calibration temperature scale for rocky equilibrium (#2172)
-
-    * resolve the rocky cold energy minimum, triple-point pressures and dilute Fe85Si15 gas limit (#2172)
-
-    * add a header-only rocky Helmholtz free-energy evaluator with phase equilibrium and an M-ANEOS reference mode for forsterite and Fe85Si15 (#2172)
+    * remove the Tillotson EOS and introduce rocky, a standalone Helmholtz free-energy evaluator for forsterite and Fe85Si15 with phase equilibrium and optional tabulation (#2172)
 
     * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)
 

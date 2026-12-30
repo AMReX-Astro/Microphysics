@@ -19,8 +19,12 @@ The following equations of state are provided:
 * `rad_power_law`: an artificial EOS for radiation transport test
   problems.
 
-* `tillotson`: an EOS for hypevelocity impacts based on Tillotson
-  (1962)
-
 * `ztwd`: a zero-temperature white dwarf equation of state
 
+## Experimental impact EOS
+
+[`rocky`](rocky/analytic/README.md) evaluates phase equilibrium for
+forsterite and Fe85Si15 from Helmholtz free energy. The standalone
+CPU evaluator accepts density and temperature. See
+[`unit_test/test_rocky`](../unit_test/test_rocky) for examples.
+Integration with the production `eos()` interface is pending.

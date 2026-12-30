@@ -308,186 +308,6 @@ where the runtime parameters provide the constants:
 * ``eos.eos_c_v_exp_n`` $= n$
 
 
-``tillotson``
-=============
-
-This is an equation of state for hypervelocity impacts based on :cite:`tillotson:1962`.
-It can be used to model planetary impacts.
-
-The default parameters describe granite. The model treats expanded
-material as strengthless and does not support tension. It
-supports only ``eos_input_re`` and ``eos_input_rt``. Pressure depends
-on density, specific internal energy and composition. Temperature is an
-auxiliary measure of the energy above the cold compression curve,
-
-.. math::
-
-   e = e_c(\rho) + c_v T,\qquad
-   \frac{d e_c}{d\rho} = \frac{p(\rho,e_c)}{\rho^2}
-   \quad (\rho > \rho_0), \qquad e_c(\rho_0)=0.
-
-Pure materials use the same equations as mixtures. With one material,
-the volume fraction is unity and pressure equilibrium requires no Newton
-updates. With ``eos_input_rt``, the
-EOS computes the specific energy from the supplied temperature. With
-``eos_input_re``, the EOS uses the supplied energy in the pressure law
-and returns :math:`T=(e-e_c)/c_v`. No initial temperature guess is needed
-for an admissible energy.
-
-The pressure-law parameter ``eos.eos_e_0`` sets an energy scale. The
-EOS raises nonnegative energies below :math:`e_c(\rho)+c_v T_{\min}`
-to this local floor. The shared input checks run first and handle
-negative energies by evaluating the EOS at the caller's bounded
-temperature. Callers evolving conserved quantities must account for
-changes to both internal and total energy.
-
-Check ``is_input_valid()`` before requesting other modes. In particular,
-density--pressure inversion (``eos_input_rp``) is unavailable. This
-excludes Castro's MHD paths and initializers that require that mode.
-The optional ``converged`` field does not indicate input-mode support
-or whether the local energy floor was applied.
-
-For :math:`\rho < \rho_0` both cold energy and its derivative vanish.
-If :math:`B>A`, densities below :math:`\rho_0(1-A/B)` lie outside this
-model because the analytical cold pressure becomes positive again.
-Below this limit the EOS sets the polynomial cold pressure contribution
-and its density derivative to zero while retaining the thermal contribution.
-This numerical continuation has no physical validity there. The pressure
-is continuous at the cutoff but its slope can jump.
-
-At initialization the EOS integrates the compressed cold curve with
-fourth-order Runge--Kutta and fits a degree-12 Chebyshev polynomial to
-:math:`e_c/(e_0 x^2)`, where :math:`x=\rho/\rho_0-1`. Factoring out
-:math:`x^2` preserves the quadratic behavior near the reference density.
-The fit uses 13 samples spaced at Chebyshev roots in the transformed
-coordinate :math:`x/(x+\sqrt{\eta_{\max}})`, rescaled to
-:math:`[-1,1]`. The coefficients are computed separately for each material.
-
-Set ``eos.eos_cold_curve_max_eta`` (default 4) to cover the largest
-expected shock compression :math:`\eta_{\max}=\rho_{\max}/\rho_0`.
-A larger interval can reduce the accuracy of the fixed-degree fit.
-Above this limit the EOS extends the fitted cold energy linearly using
-the endpoint slope. Energy and slope remain continuous, but this
-extrapolation no longer follows the cold isentrope.
-
-A negative or nonfinite adiabatic derivative activates the numerical
-sound-speed floor.
-
-.. warning::
-
-   Check initialization warnings before interpreting a simulation.
-   Each invalid coefficient reverts to its default. The vaporization
-   energies revert together if either is invalid or they are out of
-   order. The maximum density ratio must exceed one or it reverts to 4.
-   If the fitted endpoint energy or slope is nonfinite, the EOS uses
-   zero cold energy at all densities. Results from a substituted
-   material or missing cold curve do not represent the requested model.
-
-Below the reference density the pressure interpolates linearly from the
-compressed branch at incipient vaporization to the expanded branch at
-complete vaporization. Pressure is continuous across these boundaries,
-although its derivatives can jump.
-
-Before interpolation, each branch smoothly approaches zero pressure on
-release. Let :math:`q` be the raw branch pressure and :math:`w` its
-positive energy-dependent term multiplied by
-``eos.eos_pressure_smoothing`` (default 0.001). The EOS uses
-:math:`q` for :math:`q \ge w` and :math:`w^2/(2w-q)` below the join.
-Pressure and its first derivatives match at the join. The usual pressure
-floor still applies. The fraction must lie in :math:`(0,1]` to preserve
-the compressed branch. Invalid values revert to the default. This
-numerical width affects weakly confined material and does not represent
-tensile strength.
-
-The EOS uses :ref:`automatic differentiation <sec:autodiff>` to obtain
-the slope of the cold energy and the two partial derivatives of
-:math:`p(\rho,e)`. Density and energy are independent inputs to the
-pressure law. The derivative at fixed temperature then includes the
-change in cold energy with density.
-
-The sound speed includes adiabatic compression work,
-
-.. math::
-
-   c_s^2 = \left(\frac{\partial p}{\partial \rho}\right)_e
-         + \frac{p}{\rho^2}\left(\frac{\partial p}{\partial e}\right)_\rho .
-
-The numerical lower bound on :math:`c_s^2` is the pressure floor divided
-by density. If the pressure divided by density vanishes, the EOS uses
-:math:`\Gamma_1=1` as a numerical fallback. The EOS reports
-:math:`c_p = (\partial h/\partial T)_p` where the isothermal pressure
-derivative with respect to density is positive and falls back to
-:math:`c_v` elsewhere.
-
-.. warning::
-
-   Temperature is an approximate impact diagnostic. The constant heat
-   capacity model does not in general satisfy thermodynamic integrability.
-   Entropy and entropy-based inversions are unsupported. Do not assume
-   these temperatures are suitable for reaction rates or phase equilibrium.
-
-
-Material mixtures
------------------
-
-The EOS reads mass fractions from ``state.xn`` and matches the full
-lowercase species names in the network. The runtime parameters apply to
-``granite`` and any unrecognized species. With no significant mass fractions,
-the EOS uses this same runtime material. The other presets are fixed.
-The pressure coefficients follow
-`Reinhardt and Stadel, Table A1 <https://academic.oup.com/view-large/63736136>`_.
-
-.. list-table:: Material defaults in CGS units
-   :header-rows: 1
-
-   * - Species
-     - :math:`\rho_0` (g/cm\ :sup:`3`)
-     - :math:`c_v` (erg/g/K)
-   * - ``granite``
-     - 2.7
-     - 7.9e6
-   * - ``iron``
-     - 7.86
-     - 4.49e6
-   * - ``basalt``
-     - 2.7
-     - 8.4e6
-   * - ``olivine``
-     - 3.5
-     - 8.0e6
-   * - ``ice``
-     - 0.917
-     - 2.1e7
-   * - ``water``
-     - 1.0
-     - 4.18e7
-
-The heat capacities for basalt, olivine, ice and water are provisional.
-They affect energy partition and thus the pressure of a mixture.
-Ice and water are independent species. The EOS does not convert between
-them or model phase equilibrium.
-
-For material mass fractions :math:`X_i` and volume fractions :math:`v_i`,
-the intrinsic densities and specific energies obey
-
-.. math::
-
-   \rho_i = \rho X_i / v_i, \qquad \sum_i v_i = 1, \qquad
-   e = \sum_i X_i \left[e_{c,i}(\rho_i) + c_{v,i} T\right].
-
-A damped Newton iteration adjusts the volume fractions until the
-materials share a common pressure. For density--energy inputs it
-recomputes the common temperature from the energy constraint at each
-iteration. The mixture derivatives include the change in volume fractions
-at fixed composition. The returned :math:`c_v` is the derivative of
-mixture energy with respect to temperature at fixed density.
-
-Pressure plateaus can leave the volume split undetermined. On a plateau,
-an unstable branch or a failed solve, the EOS uses a volume-weighted
-pressure and estimates derivatives at fixed volume fractions. This
-fallback does not guarantee pressure equilibrium.
-
-
 ``ztwd``
 ========
 
@@ -523,8 +343,15 @@ Rocky analytic evaluator
 The experimental header-only C++ evaluator in ``EOS/rocky/analytic`` supports
 forsterite and Fe85Si15 on the CPU in double precision. It is available
 through ``rocky::Analytic`` in ``rocky.H`` for standalone tests only.
-The production ``eos()`` interface and Tillotson implementation are
-unchanged. See ``unit_test/test_rocky`` for a comparison with M-ANEOS.
+See ``unit_test/test_rocky`` for a comparison with M-ANEOS.
+
+.. warning::
+
+   The Tillotson EOS has been removed. Existing applications using
+   ``EOS_DIR=tillotson`` cannot switch to ``EOS_DIR=rocky`` yet.
+   The standalone evaluator accepts density and temperature for a
+   single material. Integration with ``eos()``, density–energy inversion
+   and mixtures of different materials are pending.
 
 The default ``rocky::Model::equilibrium`` constructs the single-phase
 Helmholtz potential and solves for coexisting phases at equal pressure
