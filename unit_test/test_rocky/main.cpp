@@ -1,5 +1,6 @@
 #include <rocky.H>
 #include "hugoniot.H"
+#include "stability.H"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -188,21 +189,30 @@ bool check_equilibrium(rocky::Material id, int nr, int nt)
     std::array<int, 7> counts{};
     constexpr Real h = 1.e-5;
     int refined = 0;
+    const auto& m = id == rocky::Material::forsterite ? rocky::data::mantle_fit : rocky::data::core_fit;
+    std::vector<stability::sample_t> previous(nr);
     for (int j = 0; j < nt; ++j) {
         const Real T = 250 * std::pow(180., Real(j) / (nt - 1));
         const auto row = model.isotherm(T);
         const auto cooler = model.isotherm(T * (1 - h));
         const auto hotter = model.isotherm(T * (1 + h));
-        Real last_pressure = 0;
+        if (!stability::check_vapor(m, row, T)) { return false; }
+        stability::sample_t left{};
         for (int i = 0; i < nr; ++i) {
             const Real rho = 1.e-6 * std::pow(1.5e7, Real(i) / (nr - 1));
             const auto q = row.evaluate(rho);
-            if (!(q.p > 0 && q.p >= last_pressure * (1 - 1.e-12) && q.cv > 0 &&
+            if (!(q.p > 0 && q.p >= left.p * (1 - 1.e-12) && q.cv > 0 &&
                   q.dpdr >= 0 && q.cs > 0 && std::isfinite(q.cs))) {
                 std::cerr << "Stability failure at " << rho << " " << T << "\n";
                 return false;
             }
-            last_pressure = q.p;
+            const stability::sample_t point{rho, T, row.helmholtz_free_energy(rho).energy.f, q.p, q.s};
+            if (!stability::check_envelope(m, point, left, previous[i])) {
+                std::cerr << "Free energy envelope failure at " << rho << " " << T << "\n";
+                return false;
+            }
+            previous[i] = point;
+            left = point;
             const auto l = row.evaluate(rho * (1 - h));
             const auto r = row.evaluate(rho * (1 + h));
             const auto b = cooler.evaluate(rho);
@@ -351,6 +361,8 @@ bool check_boundaries(rocky::Material id)
         std::cerr << "Phase limits failed for material " << static_cast<int>(id) << "\n";
         return false;
     }
+    if (!stability::check_isentrope(model, 1.3 * m.rho_ref, 1000, rocky::Phase::solid) ||
+        !stability::check_isentrope(model, 0.1, 15000, rocky::Phase::fluid)) { return false; }
     for (Real T : {250., 1500., 2500., 4000., 5500., 7000., 9000.}) {
         const auto row = model.isotherm(T);
         const Real theta = T / rocky::kelvin_per_ev;
@@ -359,7 +371,24 @@ bool check_boundaries(rocky::Material id)
             if (!pair || pair->high.rho > 15) { continue; }
             const auto& lo = pair->low;
             const auto& hi = pair->high;
-            const auto mid = row.evaluate((lo.rho + hi.rho) / 2);
+            const Real midpoint = (lo.rho + hi.rho) / 2;
+            const auto mid = row.evaluate(midpoint);
+            if (T == 4000 && !stability::check_isentrope(model, midpoint, T,
+                    lo.q.phase == hi.q.phase ? rocky::Phase::condensed_vapor : rocky::Phase::melting)) {
+                return false;
+            }
+            // Check the saturation slope on its own scale. At low T
+            // absolute pressure tolerances can hide orders of magnitude.
+            const Real dt = 1.e-6 * T;
+            const Real slope = (model.evaluate(midpoint, T + dt).p -
+                                model.evaluate(midpoint, T - dt).p) / (2 * dt);
+            const Real latent = lo.q.e - hi.q.e + lo.q.p * (1 / lo.rho - 1 / hi.rho);
+            const Real clapeyron = latent / (T * (1 / lo.rho - 1 / hi.rho));
+            if (!(latent > 0 && std::abs(slope / clapeyron - 1) < 2.e-5 &&
+                  std::abs(mid.dpdT / clapeyron - 1) < 1.e-7)) {
+                std::cerr << "Clapeyron slope mismatch at " << T << " K\n";
+                return false;
+            }
             const Real pressure_scale = std::max(Real(1.e8), std::abs(lo.q.p));
             if (!(std::abs(hi.q.p - lo.q.p) < 1.e-6 * pressure_scale &&
                   std::abs(hi.gibbs() - lo.gibbs()) < 1.e-8 * std::max(Real(1.e10), std::abs(lo.gibbs())) &&

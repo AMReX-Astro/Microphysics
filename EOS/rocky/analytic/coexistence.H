@@ -38,7 +38,10 @@ struct tie_line_t {
         };
         const Real entropy = x * high.q.s + y * low.q.s;
         const Real cv = x * capacity(high) + y * capacity(low);
-        const Real f = x * high.f + y * low.f;
+        // Anchor the tangent at the dense phase and use the same pressure
+        // as df/dv = -p. Interpolating the two rounded endpoint energies
+        // instead can give a different slope on narrow melting intervals.
+        const Real f = high.f - (low.q.p / rho) * ((high.rho - rho) / high.rho);
         return {potential(rho, T, f, entropy, low.q.p, cv, 0, slope), phase, true};
     }
 };

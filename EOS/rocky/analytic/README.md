@@ -142,6 +142,19 @@ knot and solves for a stationary zero of the fluid pressure derivative
 before comparing with the stored limits. Run `./main3d.gnu.ex --audit` for an 800 × 500 grid
 per material.
 
+For each pair of neighboring grid states the secant of F must lie
+between its endpoint tangents in specific volume at fixed temperature
+and in temperature at fixed volume. The selected potential may not
+exceed either applicable homogeneous phase. Each isotherm also checks
+129 points in the dilute continuation. These are sampled tests of
+convexity and concavity, including intervals that cross phase boundaries.
+
+The sound-speed check solves for two nearby states of equal entropy
+by temperature bisection and compares their pressure slope with cs²
+in each phase region. Along coexistence curves we independently
+compare the finite difference of saturation pressure to the enthalpy
+jump divided by temperature and the specific volume jump.
+
 ## Principal shock Hugoniot
 
 From `unit_test/test_rocky`, pipe shock pressures in GPa into the
