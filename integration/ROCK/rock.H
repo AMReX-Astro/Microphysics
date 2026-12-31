@@ -384,11 +384,11 @@ int rockcore (BurnT& state, RockT& rstate)
     amrex::Real errp = err;
     amrex::Real eigmax{};
 
-    while (rstate.n_step < integrator_rp::ode_max_steps) {
+    while (rstate.n_step < integrator_rp::ode_max_steps()) {
 
         // Step-size is adjusted.
 
-        amrex::Real tfac = (integrator_rp::rock_order == 4) ? 1.01_rt : 1.1_rt;
+        amrex::Real tfac = (integrator_rp::rock_order() == 4) ? 1.01_rt : 1.1_rt;
 
         if (tfac * rstate.h >= std::abs(rstate.tout - rstate.t)) {
             rstate.h = std::abs(rstate.tout - rstate.t);
@@ -404,7 +404,7 @@ int rockcore (BurnT& state, RockT& rstate)
         // Spectral radius.
 
         if (nrho == 0) {
-            if (integrator_rp::use_circle_theorem) {
+            if (integrator_rp::use_circle_theorem()) {
                 circle_theorem_sprad(rstate.t, state, rstate, eigmax);
             } else {
                 int ierr = rkcrho(state, rstate, rstate.tout, eigmax);
@@ -417,7 +417,7 @@ int rockcore (BurnT& state, RockT& rstate)
         }
 
         // The number of stages
-        if (integrator_rp::rock_order == 2) {
+        if (integrator_rp::rock_order() == 2) {
             rstate.mdeg = static_cast<int>(std::sqrt((1.5_rt + rstate.h * eigmax) / 0.811_rt)) + 1;
 
             if (rstate.mdeg > 200) {
@@ -458,7 +458,7 @@ int rockcore (BurnT& state, RockT& rstate)
 
         // Computation of an integration step.
 
-        if (integrator_rp::rock_order == 2) {
+        if (integrator_rp::rock_order() == 2) {
             err = r2step(state, rstate);
             rstate.n_rhs += rstate.mdeg + 1;
         } else {
@@ -472,7 +472,7 @@ int rockcore (BurnT& state, RockT& rstate)
         // Error control procedure.
 
         amrex::Real fac;
-        if (integrator_rp::rock_order == 2) {
+        if (integrator_rp::rock_order() == 2) {
             fac = std::sqrt(1.0_rt / err);
 
             if (errp != 0.0_rt && ! reject) {
@@ -512,14 +512,14 @@ int rockcore (BurnT& state, RockT& rstate)
             hp = rstate.h;
             rstate.h = hnew;
             nrho++;
-            int rho_cycle = integrator_rp::rock_order == 2 ? 25 : 10;
+            int rho_cycle = integrator_rp::rock_order() == 2 ? 25 : 10;
             nrho = (nrho + 1) % rho_cycle;
             if (last) {
                 return IERR_SUCCESS;
             } else {
                 for (int i = 1; i <= INT_NEQS; ++i) {
                     rstate.yn(i) = rstate.y(i);
-                    if (integrator_rp::rock_order == 4) {
+                    if (integrator_rp::rock_order() == 4) {
                         rstate.fn(i) = rstate.fnt(i);
                     } else {
                         // ROCK2 recomputed fn at the start of the loop
@@ -563,8 +563,6 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 int rock (BurnT& state, RockT& rstate)
 {
 
-    using namespace integrator_rp;
-
     const amrex::Real rmax = 0.1_rt;
     const amrex::Real rmin = 10.0_rt * UROUND;
 
@@ -578,7 +576,7 @@ int rock (BurnT& state, RockT& rstate)
     rhs(rstate.t, state, rstate, rstate.fn);
 
     amrex::Real sprad{};
-    if (integrator_rp::use_circle_theorem) {
+    if (integrator_rp::use_circle_theorem()) {
         circle_theorem_sprad(rstate.t, state, rstate, sprad);
     } else {
         int ierr = rkcrho(state, rstate, rstate.tout, sprad);
@@ -595,12 +593,12 @@ int rock (BurnT& state, RockT& rstate)
 
     bool valid = true;
 
-    if ((rtol_spec > rmax) || (rtol_enuc > rmax) ||
-        (rtol_spec < rmin) || (rtol_enuc < rmin)) {
+    if ((rstate.rtol_spec > rmax) || (rstate.rtol_enuc > rmax) ||
+        (rstate.rtol_spec < rmin) || (rstate.rtol_enuc < rmin)) {
         valid = false;
     }
 
-    if (atol_spec < 0.0_rt || atol_enuc < 0.0_rt) {
+    if (rstate.atol_spec < 0.0_rt || rstate.atol_enuc < 0.0_rt) {
         valid = false;
     }
 
