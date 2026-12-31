@@ -6,8 +6,6 @@
 #include <jac_cell.H>
 #include <unit_test.H>
 
-using namespace unit_test_rp;
-
 int main(int argc, char *argv[]) {
 
   amrex::Initialize(argc, argv);
@@ -17,7 +15,7 @@ int main(int argc, char *argv[]) {
   init_unit_test();
 
   // C++ EOS initialization (must be done after Fortran eos_init and init_extern_parameters)
-  eos_init(small_temp, small_dens);
+  init_unit_test_eos();
 
   // C++ Network, RHS, screening, rates initialization
   network_init();

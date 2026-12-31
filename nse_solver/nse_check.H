@@ -57,7 +57,7 @@ void check_nse_molar(const amrex::Array1D<amrex::Real, 1, NumSpec>& Y,
     // Do overall molar fraction check if the ratio check failed.
 
     for (int n = 1; n <= NumSpec; ++n) {
-        if (std::abs(Y(n) - Y_nse(n)) > nse_rel_tol * Y_nse(n)) {
+        if (std::abs(Y(n) - Y_nse(n)) > nse_rp::nse_rel_tol() * Y_nse(n)) {
             return;
         }
     }
@@ -231,8 +231,8 @@ void fill_reaction_timescale(amrex::Array1D<T, 1, NSE_INDEX::NumNSERatePairs>& r
     // See Equation 17 in Kushnir Paper
     //
 
-    if ((std::abs(b_f - b_r) < 0.5_rt * ase_tol * (b_f + b_r)) &&
-        (t_i < ase_tol * t_s)) {
+    if ((std::abs(b_f - b_r) < 0.5_rt * nse_rp::ase_tol() * (b_f + b_r)) &&
+        (t_i < nse_rp::ase_tol() * t_s)) {
         reaction_timescales(current_rate_pair) = t_i;
     }
 }
@@ -388,7 +388,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
     // Or if we enable direct by a simple temperature threshold,
     // so T_nse_net > 0.0 but T_in < T_nse_net, we abort early to avoid computing cost.
 
-    if ((T_in < T_min_nse) || (T_nse_net > 0.0_rt && T_in < T_nse_net)) {
+    if ((T_in < nse_rp::T_min_nse()) || (nse_rp::T_nse_net() > 0.0_rt && T_in < nse_rp::T_nse_net())) {
         return current_state.nse;
     }
 
@@ -430,7 +430,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
     // By default, T_nse_net = -1.0
     // So this is only enabled if the user provides value in the input file
 
-    if (T_nse_net > 0.0_rt && T_in > T_nse_net) {
+    if (nse_rp::T_nse_net() > 0.0_rt && T_in > nse_rp::T_nse_net()) {
         current_state.nse = true;
         return current_state.nse;
     }
@@ -441,7 +441,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
     // Note we only do this after the first check, which should tell us whether
     // our current mass fractions are in the ballpark of NSE mass fractions.
 
-    if (nse_molar_independent || skip_molar_check) {
+    if (nse_rp::nse_molar_independent() || skip_molar_check) {
         for (int n = 1; n <= NumSpec; ++n) {
             Y(n) = Y_nse(n);
         }
@@ -474,7 +474,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
 
     // If we care about checking the reaction timescale to be smaller than t_s,
 
-    if (!nse_dx_independent) {
+    if (!nse_rp::nse_dx_independent()) {
         burn_to_eos(state, eos_state);
         eos(eos_input_rt, eos_state);
         t_s = state.dx / eos_state.cs;

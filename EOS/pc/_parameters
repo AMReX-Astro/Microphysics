@@ -1,0 +1,13 @@
+@namespace: eos
+
+# Match the optional low-density radiation limiter in helmholtz.
+# Negative values disable smoothing.
+prad_limiter_rho_c                  real               -1.0e0
+prad_limiter_delta_rho              real               -1.0e0
+
+# Numerical temperature guardrails (K), not physical validity limits.
+pc_min_temp                       real               1.0e0
+pc_max_temp                       real               1.0e12
+
+# Use ideal electrons and ions when the corrected total pressure is nonpositive.
+pc_coulomb_fallback               bool               0

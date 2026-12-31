@@ -101,7 +101,7 @@ The name of the inputs file by one of two make variables:
 .. index:: network_properties.H
 
 At compile time, the "`.net`" file is parsed and a network header
-``network_properties.H`` is written using the python script
+:cpp-source:`network_properties.H` is written using the python script
 ``write_network.py``.  The make rule for this is contained in
 ``Microphysics/networks/Make.package``.
 

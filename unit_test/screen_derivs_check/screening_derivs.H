@@ -13,8 +13,6 @@
 #include <cmath>
 
 using namespace amrex;
-using namespace unit_test_rp;
-
 
 void test_screening_derivatives()
 {

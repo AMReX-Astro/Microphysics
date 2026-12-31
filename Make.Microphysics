@@ -182,6 +182,7 @@ $(objEXETempDir)/AMReX_buildInfo.o: .FORCE
 #------------------------------------------------------------------------------
 
 include $(AMREX_HOME)/Tools/GNUMake/Make.rules
+include $(MICROPHYSICS_HOME)/util/build_scripts/check_microphysics_access.mk
 
 clean::
 	$(SILENT) $(RM) network_properties.H

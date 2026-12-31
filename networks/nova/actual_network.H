@@ -384,7 +384,7 @@ namespace NSE_INDEX
     constexpr int He4_index = 4;
     constexpr int NumNSERatePairs = 20;
 
-    inline AMREX_GPU_MANAGED amrex::Array2D<std::int8_t, 1, NumNSERatePairs, 1, 10, amrex::Order::C> rate_pair_data {
+    MICROPHYSICS_NETWORK_CONSTANT amrex::Array2D<std::int8_t, 1, NumNSERatePairs, 1, 10, amrex::Order::C> rate_pair_data {
         H1, H2, -1, He3, -1, -1, H2, He3, k_d_p_to_He3_reaclib, k_He3_to_p_d_derived,
         H2, H2, -1, He4, -1, -1, H2, H2, k_d_d_to_He4_reaclib, k_He4_to_d_d_derived,
         He4, He3, -1, Be7, -1, -1, He3, Be7, k_He3_He4_to_Be7_reaclib, k_Be7_to_He4_He3_derived,

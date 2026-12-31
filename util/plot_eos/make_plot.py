@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def doit(datafile):
+def doit(datafile, vmin, vmax):
 
     # read just the first line of the datafile to get the variable
     # name
@@ -37,6 +37,7 @@ def doit(datafile):
 
     im = ax.imshow(var,
                    origin="lower",
+                   vmin=vmin, vmax=vmax,
                    extent=[rhos.min(), rhos.max(), Ts.min(), Ts.max()])
 
     ax.set_xlabel(r"$\log_{10}(\rho)$ [g/cm$^3$]")
@@ -74,6 +75,9 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("filename", help="input filename")
+    parser.add_argument('-m', type=float, help='minimum data value', default=None)
+    parser.add_argument('-M', type=float, help='maximum data value', default=None)
+
     args = parser.parse_args()
 
-    doit(args.filename)
+    doit(args.filename, args.m, args.M)

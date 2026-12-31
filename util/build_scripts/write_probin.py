@@ -155,6 +155,56 @@ def abort(outfile):
     sys.exit(1)
 
 
+def write_accessors(header, source, nm, fields):
+    """Copy numeric inputs as a group. Strings are host-only."""
+    numeric = [p for p in fields if p.dtype != "string"]
+    strings = [p for p in fields if p.dtype == "string"]
+    for out in (header, source):
+        out.write(f"\nnamespace {nm}_rp {{\n")
+
+    # A single function can silently decay to a pointer in a condition.
+    # Overloads require a target signature, even after a using declaration.
+    for p in fields:
+        name = p.cpp_var_name
+        qualifier = "" if p.dtype == "string" else "AMREX_GPU_HOST_DEVICE "
+        header.write(f"{qualifier}void {name} (int) = delete;\n"
+                     f"void set_{name} () = delete;\n")
+
+    if numeric:
+        header.write("namespace detail {\nstruct Values {\n")
+        for p in numeric:
+            header.write(f"    {p.get_cxx_decl()} {p.cpp_var_name};\n")
+        header.write("};\nusing Storage = microphysics::Data<Values>;\n}\n")
+        for p in numeric:
+            name, typ = p.cpp_var_name, p.get_cxx_decl()
+            header.write(f"""
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+{typ} {name} () noexcept {{ return detail::Storage::get().{name}; }}
+inline void set_{name} ({typ} value) {{ detail::Storage::set(&detail::Values::{name}, value); }}
+""")
+
+    for p in strings:
+        name = p.cpp_var_name
+        header.write(f"std::string const& {name} ();\nvoid set_{name} (std::string const& value);\n")
+        source.write(f"""
+static std::string host_{name};
+std::string const& {name} () {{ return host_{name}; }}
+void set_{name} (std::string const& value) {{ host_{name} = value; }}
+""")
+
+    source.write(f"\nstatic void load ({nm}_param_t const& params)\n{{\n")
+    if numeric:
+        source.write("    detail::Storage::initialize([&] (auto& data) {\n")
+        for p in numeric:
+            source.write(f"        data.{p.cpp_var_name} = params.{p.cpp_var_name};\n")
+        source.write("    });\n")
+    for p in strings:
+        source.write(f"    set_{p.cpp_var_name}(params.{p.cpp_var_name});\n")
+    source.write("}\n")
+    for out in (header, source):
+        out.write(f"}} // namespace {nm}_rp\n")
+
+
 def write_probin(param_files, out_file, cxx_prefix):
 
     """ write_probin will read through the list of parameter files and
@@ -175,91 +225,32 @@ def write_probin(param_files, out_file, cxx_prefix):
     # find all of the unique namespaces
     namespaces = {q.namespace for q in params}
 
-    # now the main C++ header with the global data
-
     cxx_base = os.path.basename(cxx_prefix)
+    groups = {nm: [p for p in params if p.namespace == nm] for nm in sorted(namespaces)}
 
-    ofile = f"{cxx_prefix}_parameters.H"
-    with open(ofile, "w") as fout:
-        fout.write(CXX_HEADER)
+    with open(f"{cxx_prefix}_parameters.H", "w") as header, \
+         open(f"{cxx_prefix}_parameters.cpp", "w") as source:
+        header.write(CXX_HEADER)
+        header.write(f"#include <microphysics_data.H>\n#include <{cxx_base}_type.H>\n\n")
+        header.write(f"{cxx_base}_t init_{cxx_base}_parameters();\n")
+        source.write(f"#include <{cxx_base}_parameters.H>\n#include <AMReX_ParmParse.H>\n")
+        for nm, fields in groups.items():
+            write_accessors(header, source, nm, fields)
+        header.write(CXX_FOOTER)
 
-        fout.write(f"#include <{cxx_base}_type.H>\n\n")
-        fout.write(f"  {cxx_base}_t init_{cxx_base}_parameters();\n\n")
+        source.write(f"\n{cxx_base}_t init_{cxx_base}_parameters ()\n{{\n")
+        source.write(f"    {cxx_base}_t params;\n")
+        for nm, fields in groups.items():
+            source.write(f'    {{\n        const amrex::ParmParse pp("{nm}");\n')
+            for field in fields:
+                source.write("        " + field.get_query_struct_string())
+            source.write(f"        {nm}_rp::load(params.{nm});\n    }}\n")
+        source.write("    return params;\n}\n")
 
-        for nm in sorted(namespaces):
-            params_in_nm = [q for q in params if q.namespace == nm]
-
-            fout.write(f"  namespace {nm}_rp {{\n")
-
-            for p in params_in_nm:
-                fout.write(f"    {p.get_declare_string(with_extern=True)}")
-
-            fout.write("  }\n")
-
-        fout.write(CXX_FOOTER)
-
-    # now the C++ job_info tests
-
-    ofile = f"{cxx_prefix}_job_info_tests.H"
-    with open(ofile, "w") as fout:
+    with open(f"{cxx_prefix}_job_info_tests.H", "w") as fout:
         for p in params:
-            fout.write(p.get_job_info_test())
-
-    # now the C++ initialization routines
-
-    ofile = f"{cxx_prefix}_parameters.cpp"
-    with open(ofile, "w") as fout:
-        fout.write(f"#include <{cxx_base}_parameters.H>\n")
-        fout.write("#include <AMReX_ParmParse.H>\n\n")
-        fout.write("#include <AMReX_REAL.H>\n\n")
-
-        # find all of the unique namespaces
-        namespaces = {q.namespace for q in params}
-
-        for nm in sorted(namespaces):
-            params_in_nm = [q for q in params if q.namespace == nm]
-
-            fout.write(f"  namespace {nm}_rp {{\n")
-
-            for p in params_in_nm:
-                fout.write(f"    {p.get_declare_string()}")
-
-            fout.write("  }\n")
-
-        fout.write("\n")
-        fout.write(f"  {cxx_base}_t init_{cxx_base}_parameters() {{\n")
-
-        # we need access to _rt
-        fout.write("    using namespace amrex::literals;\n\n")
-
-        # create the struct that will hold all the parameters -- this is what
-        # we will return
-        fout.write(f"    {cxx_base}_t params;\n\n")
-
-        # now write the parmparse code to get the value from the C++
-        # inputs.  this will overwrite
-
-        fout.write("    // get the value from the inputs file\n")
-
-        namespaces = {q.namespace for q in params}
-
-        for nm in sorted(namespaces):
-            params_nm = [q for q in params if q.namespace == nm]
-
-            # open namespace
-            fout.write("    {\n")
-            fout.write(f"      const amrex::ParmParse pp(\"{nm}\");\n")
-            for p in params_nm:
-                fout.write(f"      {p.get_default_string()}")
-                fout.write(f"      {p.get_query_string()}")
-                fout.write(f"      {p.get_query_struct_string(struct_name='params')}\n")
-            fout.write("    }\n")
-
-        fout.write("    return params;\n\n")
-
-        fout.write("  }\n")
-
-    # finally, a single file that contains all of the parameter structs
+            name = p.nm_pre + p.cpp_var_name
+            fout.write(p.get_job_info_test().replace(name, name + "()"))
 
     ofile = f"{cxx_prefix}_type.H"
     with open(ofile, "w") as fout:
