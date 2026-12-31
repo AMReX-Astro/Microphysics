@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+  * integrators
+
+    * add optional Rosenbrock stiffness and step rejection diagnostics for
+      individual steps and failed burns on CPUs and GPUs
+
   * runtime parameters
 
     * use getters and host setters for runtime parameters and EOS limits,

@@ -114,6 +114,123 @@ different integration approaches in the future.
 
    This option currently does not work with the ForwardEuler or QSS integrators.
 
+.. _sec:rosenbrock_diagnostics:
+
+.. index:: integrator.stiffness_diagnostics, integrator.detailed_failure_report
+
+Rosenbrock stiffness and failure diagnostics
+============================================
+
+On GPUs, build with ``USE_GPU_PRINTF=TRUE`` to enable these diagnostics.
+This defines ``ALLOW_GPU_PRINTF``.  CPU builds need no extra flags.
+
+Set ``integrator.detailed_failure_report = 1`` to print stiffness and
+step rejection details for each failed burn attempt, including failures
+that trigger a retry.  If the burn fails before evaluating a Jacobian,
+the diagnostic reports that no estimate is available.
+
+Set ``integrator.stiffness_diagnostics = 1`` to print an estimate for
+each internal step attempt, including rejected steps.  Both switches
+default to off.  Enabling both prints each estimate only once.
+
+Reading the stiffness estimate
+------------------------------
+
+``t`` is the elapsed time since the start of the burn and ``h`` is the
+internal timestep being attempted, both in seconds.  Rosenbrock uses
+the Jacobian at ``t`` before factorization.  The failure report uses the
+last Jacobian evaluated, which may precede the failure.
+
+* ``ρ_bound`` is the Gershgorin upper bound on the spectral radius,
+  :math:`\max_i \sum_j |J_{ij}|`.  Its reciprocal ``τ_bound`` is a
+  lower bound on the shortest inverse eigenvalue magnitude.
+  ``|h|*ρ_bound`` compares the step size with this timescale.
+  A large value can indicate stiffness, but the bound can be loose.
+* ``largest_species_row`` identifies the species with the largest
+  absolute row sum, ``species_bound``.  Each sum includes the energy
+  column.  The larger of ``species_bound`` and the energy row sum,
+  ``energy_bound``, gives ``ρ_bound`` in inverse seconds.
+  Changing ``integrator.scale_system`` can change these row sums.
+* ``fastest_depletion`` identifies the species with the most negative
+  diagonal entry and ``τ_depletion`` gives :math:`-1/J_{ii}`.
+  If no species has a negative diagonal entry, these fields read
+  ``none`` and ``inf``.  A fast mode can involve several nuclei,
+  so these species names are clues to its origin.
+
+Last rejected step
+------------------
+
+Start with ``reason`` to see which check rejected the step.  The burn's
+``istate`` tells you why the solver stopped.  A solver can accept more
+steps after a rejection, or fail without rejecting any steps.
+
+* ``t`` and ``attempted h`` give the start time and size of the last
+  rejected step.  A numbered ``stage`` identifies an intermediate state.
+  ``final update`` means the solver combined all stages before the check
+  failed.
+* ``component`` identifies the first variable that failed a state check.
+  Compare ``current X`` at the start of the step with ``trial X`` at the
+  rejected stage or final update.  For simplified-SDC, the solver divides
+  each :math:`\rho X_k` by the density at its own time to report mass
+  fractions.  ``limit`` gives the bound that the trial value crossed.
+* ``current energy`` and ``trial energy`` use the solver's energy variable,
+  :math:`e` for Strang and :math:`\rho e` for simplified-SDC.  With
+  ``integrator.scale_system = 1``, both use the initial specific internal
+  energy as the divisor.
+* On timestep underflow (``istate = -2``), ``h at underflow`` is the step
+  size at exit.  Its magnitude has fallen to or below the
+  ``underflow threshold``, :math:`10\,\epsilon |t_{\mathrm{exit}}|`,
+  where :math:`\epsilon` is machine precision.  This can happen after
+  reducing ``attempted h`` and before evaluating another Jacobian.
+
+Error estimates
+---------------
+
+For each component :math:`i`, Rosenbrock divides its local error estimate
+:math:`\delta_i` by the allowed error in the solver variables.  The
+reported norm is the root mean square over all :math:`N` equations:
+
+.. math::
+
+   q_i = \frac{|\delta_i|}
+               {\mathrm{atol}_i + \mathrm{rtol}_i
+                \max(|y_i|, |y_i^{\mathrm{trial}}|)},
+   \qquad E = \sqrt{\frac{1}{N}\sum_i q_i^2}.
+
+The error test passes when :math:`E \leq 1`.  A single ``largest error
+term`` can exceed 1 even when the test passes.  This field gives the
+component with the largest :math:`q_i` and its value.
+
+* For an ``error estimate`` rejection, ``rejected error norm``,
+  ``component``, and ``largest error term`` refer to the rejected step.
+* Under ``Rosenbrock error estimates``, ``last accepted error`` is the
+  norm on the most recent accepted step.  ``last computed error`` and
+  its ``largest error term`` describe the most recent completed error
+  test.  A stage or final state check can reject a step before that
+  test, so these values may come from an earlier step.
+
+Rejection counts
+----------------
+
+Each rejected attempt increments one counter, including attempts that
+stop at an intermediate stage.  The counters start over on a burn retry.
+The labels also give the possible values of ``reason``:
+
+* ``species lower bound`` and ``species upper bound`` count trial mass
+  fractions outside the allowed interval.  With :math:`b` equal to
+  ``integrator.reject_scale`` times ``integrator.atol_spec``, the interval
+  is :math:`[-b, 1]` for Strang and :math:`[-b, 1+b]` for simplified-SDC.
+* ``nonpositive energy`` means the trial energy was zero or negative.
+  ``non-finite state`` means a trial component was infinite or NaN.
+* ``species change`` applies only to Strang.  If both abundance magnitudes
+  exceed ``integrator.X_reject_buffer`` times the absolute species
+  tolerance, the trial magnitude must be between one quarter and four
+  times the current magnitude.  ``|X| limit`` gives the boundary crossed.
+  This reason takes precedence if the error test also fails.
+* ``error estimate`` counts failures of the norm test described above.
+* ``LU factorization`` counts failures to factor the linear system before
+  solving for the stages.  There is no trial component in this case.
+
 Timestep selection
 ==================
 

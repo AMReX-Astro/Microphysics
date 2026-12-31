@@ -21,7 +21,29 @@ steps means that the integrator hit the cap imposed by
 large---usually if you need more than a few 1000 steps, then some
 of the solutions discussed below can help.
 
+For Rosenbrock, set ``integrator.detailed_failure_report = 1`` to see
+which check rejected the last step.  See :ref:`sec:rosenbrock_diagnostics`
+for the field definitions.
 
+For example, a simplified-SDC burn with the ``ase`` network produced
+the following fields from a single failure report::
+
+    fastest_depletion   = N13
+    reason              = species lower bound
+    stage               = 2
+    component           = He4
+    current X           = -9.9999999964756036e-09
+    trial X             = -1.0000000000584972e-08
+    limit               = -1e-08
+    last accepted error = 5.855535e-24
+
+Here ``N13`` has the most negative Jacobian diagonal entry, but the
+solver rejected stage 2 because ``He4`` crossed its lower bound.
+The small error belongs to the previous accepted step.  For a
+simplified-SDC burn like this, check whether the prescribed advective
+source continues to remove helium as its abundance approaches zero.
+A prescribed source independent of the integration variables contributes
+to the RHS but has zero derivative in the Jacobian.
 
 Why does the integrator struggle?
 =================================

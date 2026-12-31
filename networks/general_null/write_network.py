@@ -104,6 +104,10 @@ def write_network(header_template,
                     for n, spec in enumerate(extra_species):
                         fout.write(f"{indent}\"{spec.short_name}\",   // {n + len(species)} \n")
 
+                elif keyword == "SHORT_SPEC_NAME_CASES":
+                    for n, spec in enumerate(species + extra_species, start=1):
+                        fout.write(f'{indent}case {n}: return "{spec.short_name}";\n')
+
                 elif keyword == "AION":
                     for n, spec in enumerate(species):
                         fout.write(f"{indent}{spec.A},   // {n} \n")

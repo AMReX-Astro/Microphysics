@@ -7,6 +7,11 @@
 #include <ArrayUtilities.H>
 #include <network.H>
 #include <integrator_data.H>
+#include <rosenbrock_rejection.H>
+
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+#include <rosenbrock_stiffness.H>
+#endif
 
 #ifdef STRANG
 #include <integrator_type_strang.H>
@@ -53,6 +58,11 @@ struct rosenbrock_t {
     IArray1D pivot;
 
     short jacobian_type;
+
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+    rosenbrock::stiffness_t stiffness;
+    rosenbrock::rejection_stats rejections;
+#endif
 };
 
 #endif

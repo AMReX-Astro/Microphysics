@@ -2,6 +2,7 @@
 #define CIRCLE_THEOREM_H
 
 #include <ArrayUtilities.H>
+#include <gershgorin.H>
 #ifdef STRANG
 #include <integrator_type_strang.H>
 #include <integrator_rhs_strang.H>
@@ -32,22 +33,10 @@ void circle_theorem_sprad(const amrex::Real time, BurnT& state, T& int_state, am
         numerical_jac(state, jac_info, jac_array);
     }
 
-    // The Gershgorin circle theorem bounds the spectral radius by
-    // max_i ( |a_{ii}| + Σ_{j,j≠i} |a_{ij}|).
-
     sprad = std::numeric_limits<amrex::Real>::lowest();
-
-    for (int irow = 1; irow <= INT_NEQS; ++irow) {
-        amrex::Real rho = std::abs(jac_array(irow, irow));
-        for (int jcol = 1; jcol <= INT_NEQS; ++jcol) {
-            if (jcol == irow) {
-                continue;
-            }
-            rho += std::abs(jac_array(irow, jcol));
-        }
-        sprad = std::max(sprad, rho);
+    for (int i = 1; i <= INT_NEQS; ++i) {
+        sprad = std::max(sprad, gershgorin_row_sum<INT_NEQS>(jac_array, i));
     }
-
 }
 
 #endif

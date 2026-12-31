@@ -76,6 +76,15 @@ namespace Species {
 }
 
 namespace NetworkProperties {
+   // Device code cannot access the host vector of std::string names.
+   AMREX_GPU_HOST_DEVICE AMREX_INLINE constexpr const char* short_spec_name (int spec)
+   {
+       switch (spec) {
+       @@SHORT_SPEC_NAME_CASES@@
+       default: return "none";
+       }
+   }
+
    AMREX_GPU_HOST_DEVICE AMREX_INLINE constexpr amrex::Real aion (int spec)
    {
        using namespace Species;
