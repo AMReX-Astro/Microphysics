@@ -172,7 +172,8 @@ def write_accessors(header, source, nm, fields):
 
     if numeric:
         header.write("namespace detail {\nstruct Values {\n")
-        for p in numeric:
+        # Group real, int, then bool members to minimize padding in the device copy.
+        for p in sorted(numeric, key=lambda p: p.dtype, reverse=True):
             header.write(f"    {p.get_cxx_decl()} {p.cpp_var_name};\n")
         header.write("};\nusing Storage = microphysics::Data<Values>;\n}\n")
         for p in numeric:
