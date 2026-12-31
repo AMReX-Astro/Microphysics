@@ -39,3 +39,9 @@ jobs:
           export PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:${PATH}
           cd unit_test/test_sdc
           make USE_CUDA=TRUE COMP=gnu USE_MPI=FALSE NETWORK_DIR=he-burn/ase USE_NSE_NET=TRUE SCREEN_METHOD=chabrier1998 -j 4
+
+      - name: Compile rocky forward and inverse EOS kernels
+        working-directory: unit_test/test_rocky_eos
+        run: |
+          export PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:${PATH}
+          make USE_CUDA=TRUE COMP=gnu CUDA_ARCH=86 -j 4

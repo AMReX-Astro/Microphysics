@@ -19,8 +19,14 @@ The following equations of state are provided:
 * `rad_power_law`: an artificial EOS for radiation transport test
   problems.
 
-* `tillotson`: an EOS for hypevelocity impacts based on Tillotson
-  (1962)
-
 * `ztwd`: a zero-temperature white dwarf equation of state
 
+* [`rocky`](rocky/analytic/README.md) computes phase equilibrium for
+  giant impacts from Helmholtz free energy. Use `EOS_DIR=rocky`,
+  `NETWORK_DIR=general_null` and `NETWORK_INPUTS=rocky.net`. The two
+  mass fractions represent forsterite and Fe85Si15. The double-precision
+  implementation supports CPUs and experimental GPU kernels. It accepts
+  density with temperature, specific internal energy or pressure.
+  The default [hybrid solver](rocky/tabular/README.md)
+  uses tables for ionization and phase boundary estimates. Set
+  `eos.rocky_use_tables = 0` to run fully analytically. See [`unit_test/test_rocky_eos`](../unit_test/test_rocky_eos).

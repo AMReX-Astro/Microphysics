@@ -308,13 +308,6 @@ where the runtime parameters provide the constants:
 * ``eos.eos_c_v_exp_n`` $= n$
 
 
-``tillotson``
-=============
-
-This is an equation of state for hypervelocity impacts based on :cite:`tillotson:1962`.
-It can be used to model planetary impacts.
-
-
 ``ztwd``
 ========
 
@@ -343,3 +336,204 @@ Since the pressure-density relationship does not admit a closed-form
 solution for the density in terms of the pressure, if we call the EOS
 with pressure as a primary input then we do Newton-Raphson iteration
 to find the density that matches this pressure.
+
+``rocky``
+=========
+
+For giant impacts, use the double-precision equilibrium model with
+the nonreacting material network.
+
+.. code:: make
+
+   EOS_DIR := rocky
+   NETWORK_DIR := general_null
+   NETWORK_INPUTS := rocky.net
+
+The public driver can be called inside an AMReX GPU kernel. GPU support
+is experimental. Initialize the EOS on the host before launching kernels.
+Initialization copies the material fits, saturation curves, ionization
+levels and any enabled tables into separate host and device arrays.
+Each view references the arrays in its own address space. AMReX releases
+the device arrays at finalization. Finish outstanding kernels before
+reinitializing the EOS. A failed device solve
+traps even in optimized builds.
+
+For GPU validation, build ``unit_test/test_rocky_eos`` with the target
+accelerator flags. Run the executable with ``inputs`` and again with
+``inputs eos.rocky_use_tables=0``. The test compares a batch of host
+states against forward and inverse evaluations in ``amrex::ParallelFor``.
+
+The two mass fractions in ``state.xn`` are forsterite and Fe85Si15.
+The EOS identifies the tracers by their full names ``forsterite`` and
+``fe85si15``. Use nonnegative fractions summing to one. A pure cell
+evaluates only the active material. The network uses mean atomic masses
+and charges for the material tracers. Electron and positron diagnostic
+fields are unused.
+
+Mixed cells contain immiscible materials at common temperature and
+pressure. For mantle mass fraction :math:`x`, specific volume
+:math:`v=1/\rho` and specific Helmholtz energies :math:`f_i`, minimize
+
+.. math::
+
+   f = x f_1(v_1,T) + (1-x) f_2(v_2,T), \qquad
+   x v_1 + (1-x) v_2 = v.
+
+Stationarity gives equal pressures. A bracketed solve determines the
+density ratio. At each temperature the solver computes the phase
+boundaries and their thermal response once per material and reuses them
+throughout the volume solve. When both materials have a vapor boundary
+and the saturated condensates leave room for vapor, the initial guess
+uses the available volume and a linear estimate of vapor pressure.
+Every iteration evaluates both full isotherms. The pressure of a vapor,
+saturated or unsaturated, must be high enough to keep the other material
+on the proposed condensed branch. The solver checks this condition
+explicitly because roundoff in the pressure of a dense phase can exceed
+both saturation pressures in cold cells.
+
+The derivatives account for how the two
+materials redistribute volume as the state changes. The model omits
+chemical reactions and entropy of mixing.
+In mixed cells the two tracers provide one independent composition
+coordinate, represented through ``abar``. The pure-material path sets
+composition derivatives to zero and does not evaluate a one-sided
+trace-material response.
+
+The ``eos()`` interface accepts ``eos_input_rt``, ``eos_input_re`` and
+``eos_input_rp``. The tested domain is :math:`10^{-6}` to 15 g/cm³ and
+250 to 45000 K. Use application density and temperature floors within
+these bounds. The usual Microphysics input bounds apply first. At
+fixed density, a bracketed Newton iteration uses the supplied temperature
+as a guess and ``eos.eos_ttol`` as the relative temperature tolerance.
+For ``eos_input_rp``, the solver also checks the relative pressure
+residual. This prevents a small Newton step on a stiff branch from
+ending the search prematurely. Once the temperature bracket spans
+only a few floating-point increments, the local pressure derivative
+sets the achievable pressure resolution.
+A target outside the attainable energy or pressure interval returns the
+state at the corresponding temperature bound. Check the returned energy
+before using it to update conserved quantities.
+
+By default, at two-phase coexistence the isothermal stiffness vanishes and
+:math:`c_p` diverges. At a triple point or an intersection of material coexistence
+curves, a range of energies at fixed volume shares one temperature
+and pressure. For an energy inside this
+interval, the EOS recovers entropy from :math:`s=(e-f)/T`. The adiabatic
+sound speed and pressure derivatives in density–energy coordinates
+vanish. Heat capacities are infinite and undefined density–temperature
+derivatives are reported as NaN. Temperature or pressure alone cannot
+recover the phase fractions. Use density and energy for such states.
+
+When one material melts while the other remains a compressible gas,
+the mixture can retain a finite adiabatic sound speed. In dilute cells,
+the entire melting interval at fixed density can span less than one
+floating-point increment in temperature. In this case the energy
+inversion interpolates the component specific volumes across the
+bracket using the target energy. It checks pressure balance and energy
+and evaluates the mixture derivatives at the recovered densities.
+The energy check allows for roundoff in :math:`e = f - T f_T` when
+the energy difference across the bracket becomes very small.
+
+.. index:: eos.rocky_regularization
+
+For experiments with hydrodynamic solvers that require a positive
+sound speed, ``eos.rocky_regularization`` sets a nonnegative coefficient
+:math:`R` in erg/(g K). The default of zero preserves the equilibrium EOS.
+A positive value adds a term to the specific Helmholtz free energy of
+the equilibrated cell, independent of composition,
+
+.. math::
+
+   \Delta f = R T \ln(\rho/\rho_0), \qquad \rho_0 = 1\ {\rm g\,cm^{-3}}.
+
+The resulting pressure increment is :math:`\rho R T` and the entropy
+increment is :math:`-R\ln(\rho/\rho_0)`. Internal energy, heat capacity
+at fixed volume and phase fractions at a given density and temperature
+are unchanged. The pressure inversion includes the added thermal slope.
+No tables need to be regenerated.
+
+Inside a latent interval the squared sound speed becomes :math:`R T`
+and :math:`\Gamma_1 = \rho R T / p`, with :math:`p` the modified pressure.
+For example, ``eos.rocky_regularization = 5.e-4`` gives a sound speed
+of about 1.04 cm/s at the forsterite triple temperature. The term is
+a numerical modification of the EOS. It can dominate the cold vapor
+pressure and alter pressure balance across material contacts. Compare
+results across strengths and keep the coefficient fixed across restarts.
+
+.. index:: eos.rocky_use_tables, eos.rocky_table_file
+
+By default, rocky interpolates the electronic Helmholtz contribution
+and uses tabulated densities to start phase equilibrium solves. It
+enforces equality of pressure and Gibbs energy using the analytic
+potential. Cold compression, lattice vibrations, thermal crossover,
+gas and fusion are analytic. Each contribution supplies its own
+energy, gradient and Hessian before summation. The electronic lookup
+falls back to the charge solve outside its grid, near phase endpoints
+and the critical point, and in cells that fail resolution or stability
+checks. Small mismatches can occur where interpolation switches to
+direct evaluation. Set ``eos.rocky_use_tables = 0`` for fully analytic
+evaluation without file access. Both modes use the same mixture
+equilibration and temperature inversions.
+
+The build links ``rocky_tables.dat`` from ``EOS/rocky/tabular``.
+Set ``eos.rocky_table_file`` to override this path at run time.
+At initialization the I/O rank generates a missing file in a writable
+directory and broadcasts the data. A stale physics fingerprint,
+incompatible format or damaged payload stops initialization. To
+regenerate after a physics change, rebuild and specify a new filename.
+See ``EOS/rocky/tabular/README.md`` for the update procedure.
+
+See
+``unit_test/test_rocky_eos`` for interface and inversion checks and
+``unit_test/test_rocky`` for comparisons with M-ANEOS. The former
+Tillotson runtime parameters do not apply.
+
+The default ``rocky::Model::equilibrium`` constructs the single-phase
+Helmholtz potential and solves for coexisting phases at equal pressure
+and specific Gibbs energy. Below the triple point, vapor coexists with
+solid. Above it, the vapor and melting boundaries are solved separately
+where they exist. The method ``helmholtz_free_energy(rho, T)``
+returns specific free energy in erg/g and its gradient and Hessian in
+density (g/cm³) and temperature (K). Reuse ``isotherm(T)`` to evaluate
+multiple densities at the same temperature.
+
+For standalone use, construct ``rocky::Analytic`` from
+``analytic/rocky.H`` or ``rocky::Tabulated`` from
+``tabular/tabulated.H``. The latter also takes a
+``rocky::free_energy::grid``.
+
+Both materials approach an ideal atomic gas plus the electronic
+contribution at low density. The continuation outside the fit affects
+low-temperature saturation pressures.
+
+For a finite-volume cell, sum the species masses and internal energies
+of stationary parcels before dividing by the total mass to obtain
+composition and specific energy. Use the cell mass divided by the
+cell volume for density. For parcels at a common pressure and temperature
+in mutual equilibrium, the density-energy inversion should recover
+that pressure and temperature. The surface tests in
+``unit_test/test_rocky_eos`` exercise this property for a cold forsterite
+tie line and for coexisting forsterite in contact with alloy gas.
+
+.. warning::
+
+   In a cold, partially filled cell, rocky can interpret the cell-average
+   density as equilibrium between solid and an extremely dilute vapor.
+   The resulting pressure and adiabatic sound speed can be nearly zero,
+   even when almost all the mass is solid. This response can cause
+   hydrodynamic methods that divide by the sound speed to fail.
+   Even initially hot material can enter the triple-point interval
+   during expansion. With the default EOS the sound speed there is zero
+   because the phase fractions can change at constant pressure and
+   temperature. Raising the temperature floor above the triple point
+   excludes those states and can inject energy into the flow.
+
+   The model does not track empty volume or the elastic response of a
+   connected solid. See the cold coexistence discussion in
+   ``EOS/rocky/analytic/README.md`` before using rocky at a free surface.
+
+Pass ``rocky::Model::upstream`` as the second constructor argument for
+comparison with the original M-ANEOS prescriptions. The equilibrium
+model uses the material calibration scale (11605.64 K/eV). Upstream
+mode preserves the reference driver scale (11604.5 K/eV). See the analytic
+directory's README for the model changes and tested domain.

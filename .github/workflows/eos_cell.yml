@@ -57,6 +57,20 @@ jobs:
           cd unit_test/eos_cell
           diff -I "^Initializing AMReX" -I "^AMReX" test.out ci-benchmarks/eos_gamma_law.out
 
+      - name: Audit rocky phase equilibrium and thermodynamic derivatives
+        working-directory: unit_test/test_rocky
+        run: |
+          make -j 4
+          ./main3d.gnu.ex --audit
+
+      - name: Check rocky through the Microphysics EOS interface
+        working-directory: unit_test/test_rocky_eos
+        run: |
+          make -j 4
+          ./main3d.gnu.ex inputs amrex.fpe_trap_{invalid,zero,overflow}=1
+          ./main3d.gnu.ex inputs eos.rocky_use_tables=0 amrex.fpe_trap_{invalid,zero,overflow}=1
+          python3 check_table.py
+
       - name: Print backtrace
         if: ${{ failure() && hashFiles('unit_test/eos_cell/Backtrace.0') != '' }}
         run: cat unit_test/eos_cell/Backtrace.0

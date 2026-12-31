@@ -30,3 +30,7 @@ jobs:
           cd unit_test/test_react
           make realclean
           make USE_HIP=TRUE USE_MPI=FALSE USE_OMP=FALSE USE_CUDA=FALSE NETWORK_DIR=ignition_reaclib/URCA-simple -j 4
+
+      - name: Compile rocky forward and inverse EOS kernels
+        working-directory: unit_test/test_rocky_eos
+        run: make USE_HIP=TRUE USE_MPI=FALSE USE_OMP=FALSE -j 4

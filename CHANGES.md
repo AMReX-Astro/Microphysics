@@ -10,6 +10,40 @@
 
   * eos
 
+    * add optional thermal pressure regularization to the rocky free energy, disabled by default (#2172)
+
+    * initialize rocky mixture solves from phase boundaries and enforce pressure balance for trace vapors (#2172)
+
+    * prevent underflow in rocky mixture pressure derivatives at dilute partial densities (#2172)
+
+    * use parameter getters and explicit device storage for rocky material data and tables (#2172, #2173)
+
+    * enforce saturation pressure bounds in cold rocky mixtures and check pressure residuals during inversion (#2172)
+
+    * account for roundoff when recovering rocky melt fractions from energy (#2172)
+
+    * add an offline JANAF comparison for the forsterite vapor pressure (#2172)
+
+    * test finite-volume averaging of equilibrium contacts at rocky material surfaces (#2172)
+
+    * recover narrow melting intervals from energy in dilute rocky mixtures (#2172)
+
+    * bound rocky trial densities to prevent overflow for trace material abundances (#2172)
+
+    * test the cold solid–vapor limit of rocky and document its free-surface limitations (#2172)
+
+    * check isentropic expansion from four rocky shock states through phase coexistence (#2172)
+
+    * build rocky table initialization in applications using Make.Microphysics_extern (#2172)
+
+    * reduce rocky GPU stack usage by reusing phase boundary data during the volume solve (#2172)
+
+    * add experimental GPU kernels for rocky phase equilibrium, mixtures and temperature inversions using fixed-size managed arrays (#2172)
+
+    * use versioned electronic Helmholtz tables and phase boundary estimates by default in rocky (#2172)
+
+    * remove the Tillotson EOS and introduce rocky, a Helmholtz free-energy EOS for forsterite, Fe85Si15 and their pressure-balanced mixtures (#2172)
+
     * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)
 
 ## 26.12
