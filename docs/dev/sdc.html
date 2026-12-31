@@ -238,7 +238,7 @@ but the true-SDC version is directly analogous.</p>
 <section id="burn-t">
 <h3><code class="docutils literal notranslate"><span class="pre">burn_t</span></code><a class="headerlink" href="#burn-t" title="Link to this heading"></a></h3>
 <p>To accommodate the increased information required to evolve the
-coupled system, the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> used for Strang integration is extended
+coupled system, the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> used for Strang integration is extended
 to include the conserved state and the advective sources.  This is
 used to pass information to/from the integration routine from the
 hydrodynamics code.</p>
@@ -276,14 +276,14 @@ main difference is that it interprets the absolute tolerances in terms of <span 
 instead of <span class="math notranslate nohighlight">\(X_k\)</span>.</p>
 <p>The flow of this main routine is:</p>
 <ol class="arabic">
-<li><p>Convert from the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type to the integrator’s internal
+<li><p>Convert from the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type to the integrator’s internal
 representation using <code class="docutils literal notranslate"><span class="pre">burn_to_int()</span></code>.</p>
 <p>This copies the state variables into the
 integration type and stores the initial density.</p>
 </li>
 <li><p>Call the main integration routine to advance the inputs state
 through the desired time interval, producing the new, output state.</p></li>
-<li><p>Convert back from the internal representation to the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> by
+<li><p>Convert back from the internal representation to the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> by
 calling <code class="docutils literal notranslate"><span class="pre">int_to_burn()</span></code>.</p></li>
 </ol>
 </section>
@@ -300,10 +300,10 @@ system we are integrating, including the advective terms.</p>
 <ol class="arabic simple">
 <li><p>Get the current density by calling <code class="docutils literal notranslate"><span class="pre">update_density_in_time()</span></code></p></li>
 <li><p>Call <code class="docutils literal notranslate"><span class="pre">clean_state</span></code> to ensure that the mass fractions are valid</p></li>
-<li><p>Convert the integrator-specific data structures to a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> via <code class="docutils literal notranslate"><span class="pre">int_to_burn()</span></code>.</p>
+<li><p>Convert the integrator-specific data structures to a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> via <code class="docutils literal notranslate"><span class="pre">int_to_burn()</span></code>.</p>
 <ol class="loweralpha simple">
 <li><p>Update the density (this may be redundant).</p></li>
-<li><p>Fill the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">xn[]</span></code>, auxiliary data, internal energy,
+<li><p>Fill the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">xn[]</span></code>, auxiliary data, internal energy,
 and call the EOS to get the temperature.</p></li>
 </ol>
 </li>
