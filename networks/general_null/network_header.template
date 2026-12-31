@@ -15,10 +15,11 @@
 #define MICROPHYSICS_UNUSED
 #endif
 
-#ifdef AMREX_USE_HIP
-#define HIP_CONSTEXPR constexpr
+// Immutable tables may be indexed at runtime on the GPU.
+#if AMREX_DEVICE_COMPILE && !defined(AMREX_USE_SYCL)
+#define MICROPHYSICS_NETWORK_CONSTANT inline AMREX_GPU_CONSTANT const
 #else
-#define HIP_CONSTEXPR
+#define MICROPHYSICS_NETWORK_CONSTANT inline constexpr
 #endif
 
 constexpr int NumSpec = @@NSPEC@@;
@@ -32,20 +33,19 @@ constexpr int NumAux = NAUX_NET;
 
 @@PROPERTIES@@
 
+MICROPHYSICS_NETWORK_CONSTANT amrex::Real aion[NumSpecTotal] = {
+    @@AION@@
+};
+
+MICROPHYSICS_NETWORK_CONSTANT amrex::Real aion_inv[NumSpecTotal] = {
+    @@AION_INV@@
+};
+
+MICROPHYSICS_NETWORK_CONSTANT amrex::Real zion[NumSpecTotal] = {
+    @@ZION@@
+};
+
 namespace {
-
-    MICROPHYSICS_UNUSED HIP_CONSTEXPR AMREX_GPU_MANAGED amrex::Real aion[NumSpecTotal] = {
-       @@AION@@
-    };
-
-    MICROPHYSICS_UNUSED HIP_CONSTEXPR AMREX_GPU_MANAGED amrex::Real aion_inv[NumSpecTotal] = {
-       @@AION_INV@@
-    };
-
-    MICROPHYSICS_UNUSED HIP_CONSTEXPR AMREX_GPU_MANAGED amrex::Real zion[NumSpecTotal] = {
-       @@ZION@@
-    };
-
     MICROPHYSICS_UNUSED const std::vector<std::string> short_spec_names_cxx = {
        @@SHORT_SPEC_NAMES@@
     };

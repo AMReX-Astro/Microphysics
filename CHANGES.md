@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+  * runtime parameters
+
+    * use getters and host setters for runtime parameters and EOS limits,
+      catch missing parentheses at compile time, and copy initialized
+      tables to GPU storage (#2173)
+
   * eos
 
     * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)

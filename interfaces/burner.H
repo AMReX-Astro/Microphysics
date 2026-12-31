@@ -55,7 +55,7 @@ void burner (BurnT& state, amrex::Real dt)
 #ifdef NSE_TABLE
         if (in_nse(state, true) && !state.success && dt_remaining > 0.0) {
 #else
-        if (in_nse(state, nse_skip_molar) && !state.success && dt_remaining > 0.0) {
+        if (in_nse(state, nse_rp::nse_skip_molar()) && !state.success && dt_remaining > 0.0) {
 #endif
 
 #ifndef AMREX_USE_GPU

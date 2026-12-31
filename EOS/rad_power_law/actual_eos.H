@@ -26,11 +26,11 @@ inline
 void actual_eos_init ()
 {
 
-    if (eos_rp::eos_const_c_v <= 0.e0_rt) {
+    if (eos_rp::eos_const_c_v() <= 0.e0_rt) {
         amrex::Error("eos_const_c_v must be > 0");
     }
 
-    if (eos_rp::eos_c_v_exp_n == 1.0e0_rt) {
+    if (eos_rp::eos_c_v_exp_n() == 1.0e0_rt) {
         amrex::Error("eos_c_v_exp_n == 1 is unsupported");
     }
 
@@ -79,8 +79,8 @@ void actual_eos (I input, T& state)
     case eos_input_rt:
 
         if constexpr (has_energy<T>) {
-            state.cv = eos_rp::eos_const_c_v * std::pow(state.rho, eos_rp::eos_c_v_exp_m) * std::pow(state.T, -eos_rp::eos_c_v_exp_n);
-            state.e  = eos_rp::eos_const_c_v * std::pow(state.rho, eos_rp::eos_c_v_exp_m) * std::pow(state.T, 1 - eos_rp::eos_c_v_exp_n) / (1 - eos_rp::eos_c_v_exp_n);
+            state.cv = eos_rp::eos_const_c_v() * std::pow(state.rho, eos_rp::eos_c_v_exp_m()) * std::pow(state.T, -eos_rp::eos_c_v_exp_n());
+            state.e  = eos_rp::eos_const_c_v() * std::pow(state.rho, eos_rp::eos_c_v_exp_m()) * std::pow(state.T, 1 - eos_rp::eos_c_v_exp_n()) / (1 - eos_rp::eos_c_v_exp_n());
         }
 
         break;
@@ -88,8 +88,8 @@ void actual_eos (I input, T& state)
     case eos_input_re:
 
         if constexpr (has_energy<T>) {
-            state.T  = std::pow((1 - eos_rp::eos_c_v_exp_n) * state.e * std::pow(state.rho, -eos_rp::eos_c_v_exp_m) / eos_rp::eos_const_c_v, 1.0_rt / (1.0_rt - eos_rp::eos_c_v_exp_n));
-            state.cv = eos_rp::eos_const_c_v * std::pow(state.rho, eos_rp::eos_c_v_exp_m) * std::pow(state.T, -eos_rp::eos_c_v_exp_n);
+            state.T  = std::pow((1 - eos_rp::eos_c_v_exp_n()) * state.e * std::pow(state.rho, -eos_rp::eos_c_v_exp_m()) / eos_rp::eos_const_c_v(), 1.0_rt / (1.0_rt - eos_rp::eos_c_v_exp_n()));
+            state.cv = eos_rp::eos_const_c_v() * std::pow(state.rho, eos_rp::eos_c_v_exp_m()) * std::pow(state.T, -eos_rp::eos_c_v_exp_n());
         }
 
         break;

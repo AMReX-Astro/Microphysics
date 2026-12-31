@@ -62,12 +62,12 @@ namespace RHS {
         using namespace Rates;
 
         if constexpr (rate == powerlaw_rate) {
-            if (state.tf.temp < network_rp::f_act * network_rp::T_burn_ref) {
+            if (state.tf.temp < network_rp::f_act() * network_rp::T_burn_ref()) {
                 rates.fr = 0.0_rt;
             }
             else {
-                rates.fr = network_rp::rtilde / network_rp::rho_burn_ref *
-                           admath::pow(state.tf.temp / network_rp::T_burn_ref, network_rp::nu);
+                rates.fr = network_rp::rtilde() / network_rp::rho_burn_ref() *
+                           admath::pow(state.tf.temp / network_rp::T_burn_ref(), network_rp::nu());
             }
 
             rates.rr = 0.0_rt;
@@ -87,7 +87,7 @@ namespace RHS {
     Real ener_gener_rate ([[maybe_unused]] const rhs_state_t<number_t>& rhs_state, Real const& dydt)
     {
         if constexpr (spec == 2) {
-            return dydt * NetworkProperties::aion(spec) * network_rp::specific_q_burn;
+            return dydt * NetworkProperties::aion(spec) * network_rp::specific_q_burn();
         }
         else {
             return 0.0;

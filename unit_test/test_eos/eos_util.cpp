@@ -15,8 +15,6 @@
 #include <cmath>
 
 using namespace amrex;
-using namespace unit_test_rp;
-
 void eos_test_C(const Box& bx,
                 const Real dlogrho, const Real dlogT, const init_t& comp_data,
                 const plot_t& vars,
@@ -28,7 +26,7 @@ void eos_test_C(const Box& bx,
   {
 
       Real xn[NumSpec];
-      get_xn(k, comp_data, xn, unit_test_rp::uniform_xn);
+      get_xn(k, comp_data, xn, unit_test_rp::uniform_xn());
 
       test_eos_t<eos_extra_t> eos_state;
 
@@ -36,10 +34,10 @@ void eos_test_C(const Box& bx,
           eos_state.xn[n] = xn[n];
       }
 
-      Real temp_zone = std::pow(10.0, std::log10(temp_min) + static_cast<Real>(j)*dlogT);
+      Real temp_zone = std::pow(10.0, std::log10(unit_test_rp::temp_min()) + static_cast<Real>(j)*dlogT);
       eos_state.T = temp_zone;
 
-      Real dens_zone = std::pow(10.0, std::log10(dens_min) + static_cast<Real>(i)*dlogrho);
+      Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min()) + static_cast<Real>(i)*dlogrho);
       eos_state.rho = dens_zone;
 
       // store default state

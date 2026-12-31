@@ -50,10 +50,10 @@ IntegratorT integrator_setup (BurnT& state, amrex::Real dt, bool is_retry)
 
 
     // set the Jacobian type
-    if (is_retry && integrator_rp::retry_swap_jacobian) {
-        int_state.jacobian_type = (integrator_rp::jacobian == 1) ? 2 : 1;
+    if (is_retry && integrator_rp::retry_swap_jacobian()) {
+        int_state.jacobian_type = (integrator_rp::jacobian() == 1) ? 2 : 1;
     } else {
-        int_state.jacobian_type = integrator_rp::jacobian;
+        int_state.jacobian_type = integrator_rp::jacobian();
     }
 
     // Fill in the initial integration state.
@@ -68,39 +68,39 @@ IntegratorT integrator_setup (BurnT& state, amrex::Real dt, bool is_retry)
 
     if (!is_retry) {
 
-        int_state.atol_enuc = sdc_min_density * integrator_rp::atol_enuc;
-        int_state.rtol_enuc = integrator_rp::rtol_enuc;
+        int_state.atol_enuc = sdc_min_density * integrator_rp::atol_enuc();
+        int_state.rtol_enuc = integrator_rp::rtol_enuc();
 
         // Note: we define the input atol for species to refer only to the
         // mass fraction part, and we multiply by a representative density
         // so that atol becomes an absolutely tolerance on (rho X)
 
-        int_state.atol_spec = sdc_min_density * integrator_rp::atol_spec;
-        int_state.rtol_spec = integrator_rp::rtol_spec;
+        int_state.atol_spec = sdc_min_density * integrator_rp::atol_spec();
+        int_state.rtol_spec = integrator_rp::rtol_spec();
 
     } else {
 
-        int_state.atol_enuc = integrator_rp::retry_atol_enuc > 0 ?
-            sdc_min_density * integrator_rp::retry_atol_enuc :
-            sdc_min_density * integrator_rp::atol_enuc;
+        int_state.atol_enuc = integrator_rp::retry_atol_enuc() > 0 ?
+            sdc_min_density * integrator_rp::retry_atol_enuc() :
+            sdc_min_density * integrator_rp::atol_enuc();
 
-        int_state.rtol_enuc = integrator_rp::retry_rtol_enuc > 0 ?
-            integrator_rp::retry_rtol_enuc : integrator_rp::rtol_enuc;
+        int_state.rtol_enuc = integrator_rp::retry_rtol_enuc() > 0 ?
+            integrator_rp::retry_rtol_enuc() : integrator_rp::rtol_enuc();
 
         // Note: we define the input atol for species to refer only to the
         // mass fraction part, and we multiply by a representative density
         // so that atol becomes an absolutely tolerance on (rho X)
 
-        int_state.atol_spec = integrator_rp::retry_atol_spec > 0 ?
-            sdc_min_density * integrator_rp::retry_atol_spec :
-            sdc_min_density * integrator_rp::atol_spec;
+        int_state.atol_spec = integrator_rp::retry_atol_spec() > 0 ?
+            sdc_min_density * integrator_rp::retry_atol_spec() :
+            sdc_min_density * integrator_rp::atol_spec();
 
-        int_state.rtol_spec = integrator_rp::retry_rtol_spec > 0 ?
-            integrator_rp::retry_rtol_spec : integrator_rp::rtol_spec;
+        int_state.rtol_spec = integrator_rp::retry_rtol_spec() > 0 ?
+            integrator_rp::retry_rtol_spec() : integrator_rp::rtol_spec();
 
     }
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         // the absolute tol for energy needs to reflect the scaled
         // energy the integrator sees
         int_state.atol_enuc /= state.e_scale;
@@ -187,20 +187,20 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
     }
 
     const amrex::Real final_state_species_failure_tolerance =
-        final_state_species_failure_tolerance_factor * state.rho * integrator_rp::species_failure_tolerance;
+        final_state_species_failure_tolerance_factor * state.rho * integrator_rp::species_failure_tolerance();
 
     for (int n = 0; n < NumSpec; ++n) {
         if (state.y[SFS+n] < -final_state_species_failure_tolerance) {
             state.success = false;
         }
 
-        if (state.y[SFS+n] > state.rho * (1.0_rt + integrator_rp::species_failure_tolerance)) {
+        if (state.y[SFS+n] > state.rho * (1.0_rt + integrator_rp::species_failure_tolerance())) {
             state.success = false;
         }
     }
 
 #ifndef AMREX_USE_GPU
-    if (integrator_rp::burner_verbose) {
+    if (integrator_rp::burner_verbose()) {
         // Print out some integration statistics, if desired.
         std::cout <<  "integration summary: " << std::endl;
         std::cout <<  "dens: " << state.rho << " temp: " << state.T << std::endl;

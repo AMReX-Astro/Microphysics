@@ -76,23 +76,6 @@ class Param:
 
         return "int"
 
-    def get_declare_string(self, with_extern=False):
-        """this is the line that goes into, e.g., castro_declares.H included
-        into Castro.cpp"""
-
-        extern = ""
-        if with_extern:
-            extern = "extern "
-
-        if self.dtype != "string":
-            tstr = f"{extern}AMREX_GPU_MANAGED {self.get_cxx_decl()} {self.cpp_var_name}"
-        elif self.dtype == "string":
-            tstr = f"{extern}std::string {self.cpp_var_name}"
-        else:
-            sys.exit(f"invalid data type for parameter {self.name}")
-
-        return f"{tstr};\n"
-
     def get_struct_entry(self, indent=4):
         """this is the line that goes into a struct that defines the
         runtime parameters"""
@@ -140,8 +123,7 @@ class Param:
 
         ostr = ""
         if self.is_array():
-            # we need to create an amrex::Vector to read and then
-            # copy into our managed array
+            # Read into a temporary vector so a missing input leaves the array unchanged.
             ostr += "\n"
             ostr += f"        amrex::Vector<{self.get_cxx_decl()}> {self.name}_tmp({self.size}, {self.default_format()});\n"
             ostr += f"        if (pp.queryarr(\"{self.name}\", {self.name}_tmp, 0, {self.size})) {{\n"
@@ -167,8 +149,7 @@ class Param:
 
         ostr = ""
         if self.is_array():
-            # we need to create an amrex::Vector to read and then
-            # copy into our managed array
+            # Read into a temporary vector so a missing input leaves the array unchanged.
             ostr += "\n"
             ostr += f"        amrex::Vector<{self.get_cxx_decl()}> {self.name}_tmp({self.size}, {self.default_format()});\n"
             ostr += f"        if (pp.queryarr(\"{self.name}\", {self.name}_tmp, 0, {self.size})) {{\n"
