@@ -138,7 +138,7 @@ bool species_change_valid ([[maybe_unused]] const rosenbrock_t<int_neqs>& rstate
 #ifdef STRANG
     constexpr amrex::Real increase_change_factor = 4.0_rt;
     constexpr amrex::Real decrease_change_factor = 0.25_rt;
-    const amrex::Real reject_threshold = integrator_rp::X_reject_buffer * rstate.atol_spec;
+    const amrex::Real reject_threshold = integrator_rp::X_reject_buffer() * rstate.atol_spec;
 
     for (int i = 1; i <= NumSpec; ++i) {
         const amrex::Real y_abs = std::abs(rstate.y(i));
@@ -184,7 +184,7 @@ bool valid_integrator_state ([[maybe_unused]] amrex::Real time, [[maybe_unused]]
 
 #ifdef STRANG
     for (int n = 1; n <= NumSpec; ++n) {
-        if (y(n) < -integrator_rp::reject_scale * integrator_rp::atol_spec) {
+        if (y(n) < -integrator_rp::reject_scale() * integrator_rp::atol_spec()) {
             return false;
         }
 
@@ -200,7 +200,7 @@ bool valid_integrator_state ([[maybe_unused]] amrex::Real time, [[maybe_unused]]
 
 #ifdef SDC
     amrex::Real rho_current = state.rho_orig + time * state.ydot_a[SRHO];
-    amrex::Real mod_tol = integrator_rp::reject_scale * integrator_rp::atol_spec;
+    amrex::Real mod_tol = integrator_rp::reject_scale() * integrator_rp::atol_spec();
 
     for (int n = 1; n <= NumSpec; ++n) {
         if (y(n) < -mod_tol * rho_current) {
@@ -387,7 +387,7 @@ int decompose (rosenbrock_t<int_neqs>& rstate, const amrex::Real fac)
     }
 
     int ierr_linpack = 0;
-    if (integrator_rp::linalg_do_pivoting == 1) {
+    if (integrator_rp::linalg_do_pivoting() == 1) {
         constexpr bool allow_pivot{true};
         dgefa<int_neqs, allow_pivot>(rstate.jac, rstate.pivot, ierr_linpack);
     } else {
@@ -402,7 +402,7 @@ template <int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void solve (rosenbrock_t<int_neqs>& rstate, RArray1D& b)
 {
-    if (integrator_rp::linalg_do_pivoting == 1) {
+    if (integrator_rp::linalg_do_pivoting() == 1) {
         constexpr bool allow_pivot{true};
         dgesl<int_neqs, allow_pivot>(rstate.jac, rstate.pivot, b);
     } else {
@@ -439,7 +439,7 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     rstate.dt = rstate.tout - rstate.t;
 
     const amrex::Real posneg = rstate.tout >= rstate.t ? 1.0_rt : -1.0_rt;
-    const amrex::Real hmax = amrex::min(integrator_rp::ode_max_dt,
+    const amrex::Real hmax = amrex::min(integrator_rp::ode_max_dt(),
                                         std::abs(rstate.tout - rstate.t));
     amrex::Real h = amrex::min(std::abs(rstate.dt), hmax) * posneg;
 
@@ -456,8 +456,8 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     amrex::Array1D<amrex::Real, 1, int_neqs> dfdt;
 #endif
 
-    const amrex::Real error_exponent = 1.0_rt / (integrator_rp::h211b_b * integrator_rp::h211b_k);
-    const amrex::Real history_exponent = -1.0_rt / integrator_rp::h211b_b;
+    const amrex::Real error_exponent = 1.0_rt / (integrator_rp::h211b_b() * integrator_rp::h211b_k());
+    const amrex::Real history_exponent = -1.0_rt / integrator_rp::h211b_b();
 
     // main evolution loop
 
@@ -467,7 +467,7 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
 
     while (true) {
 
-        if (rstate.n_step > integrator_rp::ode_max_steps) {
+        if (rstate.n_step > integrator_rp::ode_max_steps()) {
             rstate.t = x;
             rstate.dt = h;
             return IERR_TOO_MANY_STEPS;
@@ -639,7 +639,7 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
                 std::pow(1.0_rt / amrex::max(err, err_min), error_exponent) *
                 std::pow(1.0_rt / amrex::max(errold, err_min), error_exponent) *
                 std::pow(facold, history_exponent),
-                integrator_rp::h211b_fac_min, integrator_rp::h211b_fac_max);
+                integrator_rp::h211b_fac_min(), integrator_rp::h211b_fac_max());
             facold = controller_fac;
             errold = err;
 
@@ -673,11 +673,11 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             n_reject += 1;
             last = false;
             if (n_reject >= 2) {
-                hnew *= integrator_rp::h211b_reduction_fac;
+                hnew *= integrator_rp::h211b_reduction_fac();
             }
             if (valid_update) {
                 h = posneg * amrex::min(std::abs(hnew),
-                                         integrator_rp::h211b_reduction_fac * std::abs(h));
+                                         integrator_rp::h211b_reduction_fac() * std::abs(h));
             } else {
                 h *= 0.25_rt;
             }
@@ -689,7 +689,7 @@ template <typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>& rstate)
 {
-    if (integrator_rp::rosenbrock_tableau == 1) {
+    if (integrator_rp::rosenbrock_tableau() == 1) {
         return rosenbrock_integrator<BurnT, rosenbrock::ros2s_tableau>(state, rstate);
     }
 

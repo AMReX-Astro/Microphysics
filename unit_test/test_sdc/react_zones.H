@@ -59,8 +59,8 @@ bool do_react (const plot_t& p, const int i, const int j, const int k,
 #ifdef NSE_NET
     burn_state.y_e = eos_state.y_e;
 
-    burn_state.mu_p = unit_test_rp::mu_p;
-    burn_state.mu_n = unit_test_rp::mu_n;
+    burn_state.mu_p = unit_test_rp::mu_p();
+    burn_state.mu_n = unit_test_rp::mu_n();
 #endif
 
     burn_state.y[SRHO] = state(i, j, k, p.irho);
@@ -108,12 +108,12 @@ bool do_react (const plot_t& p, const int i, const int j, const int k,
     burn_state.sdc_iter = 1;
     burn_state.num_sdc_iters = 1;
 
-    burner(burn_state, unit_test_rp::tmax);
+    burner(burn_state, unit_test_rp::tmax());
 
     for (int n = 0; n < NumSpec; ++n) {
         state(i, j, k, p.ispec + n) = burn_state.y[SFS+n]/burn_state.rho;
         state(i, j, k, p.irodot + n) = (burn_state.y[SFS+n] -
-                                        state(i, j, k, p.irho) * state(i, j, k, p.ispec_old + n)) / unit_test_rp::tmax;
+                                        state(i, j, k, p.irho) * state(i, j, k, p.ispec_old + n)) / unit_test_rp::tmax();
     }
 
 #if NAUX_NET > 0
@@ -126,7 +126,7 @@ bool do_react (const plot_t& p, const int i, const int j, const int k,
     state(i, j, k, p.inse) = burn_state.nse;
 #endif
 
-    state(i, j, k, p.irho_Hnuc) = (burn_state.y[SEINT] - rhoe_old) / unit_test_rp::tmax;
+    state(i, j, k, p.irho_Hnuc) = (burn_state.y[SEINT] - rhoe_old) / unit_test_rp::tmax();
 
     n_rhs(i, j, k, 0) = burn_state.n_rhs;
 #ifdef NSE

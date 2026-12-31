@@ -7,11 +7,12 @@
 #include <tfactors.H>
 #include <cmath>
 
-using namespace network_rp;
-
 inline
-void rates_init()
+void fill_aprox_rates (AproxRates& data)
 {
+    data.rv = {6.0_rt, 7.0_rt, 8.0_rt, 9.0_rt, 10.0_rt, 11.0_rt};
+    data.tv = {1.0_rt,2.0_rt,3.0_rt,4.0_rt,5.0_rt,6.0_rt,7.0_rt,8.0_rt,9.0_rt,10.0_rt,11.0_rt,12.0_rt,13.0_rt,14.0_rt};
+
     // store rates
     const amrex::Vector<amrex::Real> datn0 {-4.363_rt, -3.091_rt, -1.275_rt, 1.073_rt, 3.035_rt, 4.825_rt,
         -4.17_rt, -2.964_rt, -1.177_rt, 1.085_rt, 3.037_rt, 4.826_rt,
@@ -44,33 +45,40 @@ void rates_init()
 
     for (int i = 1; i <= 6; ++i) {
         for (int j = 1; j <= 14; ++j) {
-            datn(1,i,j) = datn0[(i-1)+6*(j-1)];
-            datn(2,i,j) = datn1[(i-1)+6*(j-1)];
+            data.datn(1,i,j) = datn0[(i-1)+6*(j-1)];
+            data.datn(2,i,j) = datn1[(i-1)+6*(j-1)];
         }
     }
 
     // Evaluate the cubic interp parameters for ni56 electron capture
     // which is used in the langanke subroutine.
     for (auto k = 2; k <= 4; ++k) {
-        rfdm(k) = 1.0_rt / ((rv(k-1)-rv(k))*(rv(k-1)-rv(k+1))*(rv(k-1)-rv(k+2)));
-        rfd0(k) = 1.0_rt / ((rv(k)-rv(k-1))*(rv(k)-rv(k+1))*(rv(k)-rv(k+2)));
-        rfd1(k) = 1.0_rt / ((rv(k+1)-rv(k-1))*(rv(k+1)-rv(k))*(rv(k+1)-rv(k+2)));
-        rfd2(k) = 1.0_rt / ((rv(k+2)-rv(k-1))*(rv(k+2)-rv(k))*(rv(k+2)-rv(k+1)));
+        data.rfdm(k) = 1.0_rt / ((data.rv(k-1)-data.rv(k))*(data.rv(k-1)-data.rv(k+1))*(data.rv(k-1)-data.rv(k+2)));
+        data.rfd0(k) = 1.0_rt / ((data.rv(k)-data.rv(k-1))*(data.rv(k)-data.rv(k+1))*(data.rv(k)-data.rv(k+2)));
+        data.rfd1(k) = 1.0_rt / ((data.rv(k+1)-data.rv(k-1))*(data.rv(k+1)-data.rv(k))*(data.rv(k+1)-data.rv(k+2)));
+        data.rfd2(k) = 1.0_rt / ((data.rv(k+2)-data.rv(k-1))*(data.rv(k+2)-data.rv(k))*(data.rv(k+2)-data.rv(k+1)));
     }
 
     for (auto j = 2; j <= 12; ++j) {
-        tfdm(j) = 1.0_rt / ((tv(j-1)-tv(j))*(tv(j-1)-tv(j+1))*(tv(j-1)-tv(j+2)));
-        tfd0(j) = 1.0_rt / ((tv(j)-tv(j-1))*(tv(j)-tv(j+1))*(tv(j)-tv(j+2)));
-        tfd1(j) = 1.0_rt / ((tv(j+1)-tv(j-1))*(tv(j+1)-tv(j))*(tv(j+1)-tv(j+2)));
-        tfd2(j) = 1.0_rt / ((tv(j+2)-tv(j-1))*(tv(j+2)-tv(j))*(tv(j+2)-tv(j+1)));
+        data.tfdm(j) = 1.0_rt / ((data.tv(j-1)-data.tv(j))*(data.tv(j-1)-data.tv(j+1))*(data.tv(j-1)-data.tv(j+2)));
+        data.tfd0(j) = 1.0_rt / ((data.tv(j)-data.tv(j-1))*(data.tv(j)-data.tv(j+1))*(data.tv(j)-data.tv(j+2)));
+        data.tfd1(j) = 1.0_rt / ((data.tv(j+1)-data.tv(j-1))*(data.tv(j+1)-data.tv(j))*(data.tv(j+1)-data.tv(j+2)));
+        data.tfd2(j) = 1.0_rt / ((data.tv(j+2)-data.tv(j-1))*(data.tv(j+2)-data.tv(j))*(data.tv(j+2)-data.tv(j+1)));
     }
+}
+
+AMREX_INLINE
+void rates_init()
+{
+    microphysics::Data<AproxRates>::initialize(fill_aprox_rates);
 }
 
 template <typename number_t>
 AMREX_GPU_HOST_DEVICE AMREX_FLATTEN inline
-void rate_c12ag(const tf_t<number_t>& tf, const amrex::Real den, number_t& fr, number_t& rr)
+void rate_c12ag(const tf_t<number_t>& tf, const amrex::Real den, number_t& fr, number_t& rr,
+                bool use_deboer17 = network_rp::use_c12ag_deboer17())
 {
-    if (use_c12ag_deboer17) {
+    if (use_deboer17) {
         // This version computes the nuclear reaction rate for 12C(a,g)16O and its inverse
         // using fit parameters from Deboer et al. 2017 (https://doi.org/10.1103/RevModPhys.89.035007).
 
@@ -1335,22 +1343,22 @@ void langanke(const amrex::Real btemp, const amrex::Real bden,
     const amrex::Real r     = amrex::max(6.0e0_rt, amrex::min(11.0e0_rt, std::log10(bden*ye)));
     const int jp    = amrex::min(amrex::max(2, int(t9)), 12);
     const int kp    = amrex::min(amrex::max(2, int(r)-5), 4);
-    const amrex::Real rfm   = r - rv(kp-1);
-    const amrex::Real rf0   = r - rv(kp);
-    const amrex::Real rf1   = r - rv(kp+1);
-    const amrex::Real rf2   = r - rv(kp+2);
-    const amrex::Real dfacm = rf0*rf1*rf2*rfdm(kp);
-    const amrex::Real dfac0 = rfm*rf1*rf2*rfd0(kp);
-    const amrex::Real dfac1 = rfm*rf0*rf2*rfd1(kp);
-    const amrex::Real dfac2 = rfm*rf0*rf1*rfd2(kp);
-    const amrex::Real tfm   = t9 - tv(jp-1);
-    const amrex::Real tf0   = t9 - tv(jp);
-    const amrex::Real tf1   = t9 - tv(jp+1);
-    const amrex::Real tf2   = t9 - tv(jp+2);
-    const amrex::Real tfacm = tf0*tf1*tf2*tfdm(jp);
-    const amrex::Real tfac0 = tfm*tf1*tf2*tfd0(jp);
-    const amrex::Real tfac1 = tfm*tf0*tf2*tfd1(jp);
-    const amrex::Real tfac2 = tfm*tf0*tf1*tfd2(jp);
+    const amrex::Real rfm   = r - aprox_rates().rv(kp-1);
+    const amrex::Real rf0   = r - aprox_rates().rv(kp);
+    const amrex::Real rf1   = r - aprox_rates().rv(kp+1);
+    const amrex::Real rf2   = r - aprox_rates().rv(kp+2);
+    const amrex::Real dfacm = rf0*rf1*rf2*aprox_rates().rfdm(kp);
+    const amrex::Real dfac0 = rfm*rf1*rf2*aprox_rates().rfd0(kp);
+    const amrex::Real dfac1 = rfm*rf0*rf2*aprox_rates().rfd1(kp);
+    const amrex::Real dfac2 = rfm*rf0*rf1*aprox_rates().rfd2(kp);
+    const amrex::Real tfm   = t9 - aprox_rates().tv(jp-1);
+    const amrex::Real tf0   = t9 - aprox_rates().tv(jp);
+    const amrex::Real tf1   = t9 - aprox_rates().tv(jp+1);
+    const amrex::Real tf2   = t9 - aprox_rates().tv(jp+2);
+    const amrex::Real tfacm = tf0*tf1*tf2*aprox_rates().tfdm(jp);
+    const amrex::Real tfac0 = tfm*tf1*tf2*aprox_rates().tfd0(jp);
+    const amrex::Real tfac1 = tfm*tf0*tf2*aprox_rates().tfd1(jp);
+    const amrex::Real tfac2 = tfm*tf0*tf1*aprox_rates().tfd2(jp);
 
     amrex::Array1D<amrex::Real, 1, 2> rnt;
     amrex::Array2D<amrex::Real, 1, 2, 1, 14> rne;
@@ -1358,8 +1366,8 @@ void langanke(const amrex::Real btemp, const amrex::Real bden,
     // evaluate the spline fits
     for (auto jr = 1; jr <= 2; ++jr) {
         for (auto jd = jp-1; jd <= jp+2; ++jd) {
-            rne(jr,jd) = dfacm*datn(jr,kp-1,jd) + dfac0*datn(jr,kp,jd)
-                + dfac1*datn(jr,kp+1,jd) + dfac2*datn(jr,kp+2,jd);
+            rne(jr,jd) = dfacm*aprox_rates().datn(jr,kp-1,jd) + dfac0*aprox_rates().datn(jr,kp,jd)
+                + dfac1*aprox_rates().datn(jr,kp+1,jd) + dfac2*aprox_rates().datn(jr,kp+2,jd);
         }
         rnt(jr) =  tfacm*rne(jr,jp-1) + tfac0*rne(jr,jp)
                  + tfac1*rne(jr,jp+1) + tfac2*rne(jr,jp+2);

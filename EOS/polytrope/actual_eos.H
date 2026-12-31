@@ -35,43 +35,44 @@ constexpr bool EOS_NEEDS_INVERSION{};
 inline
 void actual_eos_init ()
 {
+    microphysics::Data<PolytropeData>::initialize([] (auto& data) {
 
-    // Available pre-defined polytrope options:
+        // Available pre-defined polytrope options:
 
-    // 1: Non-relativistic, fully degenerate electron gas
-    // 2: Relativistic, fully degenerate electron gas
+        // 1: Non-relativistic, fully degenerate electron gas
+        // 2: Relativistic, fully degenerate electron gas
 
-    if (eos_rp::polytrope_type > 0) {
-        mu_e = eos_rp::polytrope_mu_e;
-        polytrope = eos_rp::polytrope_type;
+        if (eos_rp::polytrope_type() > 0) {
+            data.mu_e = eos_rp::polytrope_mu_e();
+            data.polytrope = eos_rp::polytrope_type();
 
-        if (polytrope == 1) {
-            gamma_const = 5.0_rt / 3.0_rt;
-            K_const     = 9.9154e12_rt; // (3 / pi)^(2/3) * h^2 / (20 * m_e * m_p^(5/3))
-            K_const     = K_const / std::pow(mu_e, gamma_const);
+            if (data.polytrope == 1) {
+                data.gamma_const = 5.0_rt / 3.0_rt;
+                data.K_const     = 9.9154e12_rt; // (3 / pi)^(2/3) * h^2 / (20 * m_e * m_p^(5/3))
+                data.K_const     = data.K_const / std::pow(data.mu_e, data.gamma_const);
+            }
+            else if (data.polytrope == 2) {
+                data.gamma_const = 4.0_rt / 3.0_rt;
+                data.K_const     = 1.2316e15_rt; // (3 / pi)^(1/3) * h c / (8 * m_p^(4/3))
+                data.K_const     = data.K_const / std::pow(data.mu_e, data.gamma_const);
+            }
+            else {
+                amrex::Error("EOS: Polytrope type currently not defined");
+            }
         }
-        else if (polytrope == 2) {
-            gamma_const = 4.0_rt / 3.0_rt;
-            K_const     = 1.2316e15_rt; // (3 / pi)^(1/3) * h c / (8 * m_p^(4/3))
-            K_const     = K_const / std::pow(mu_e, gamma_const);
+        else if (eos_rp::polytrope_gamma() > 0.0_rt && eos_rp::polytrope_K() > 0.0_rt) {
+            data.gamma_const = eos_rp::polytrope_gamma();
+            data.K_const     = eos_rp::polytrope_K();
+            data.mu_e        = 2.0_rt; // This will not be used
         }
         else {
-            amrex::Error("EOS: Polytrope type currently not defined");
+            amrex::Error("EOS: Neither polytrope type nor both gamma and K are defined");
         }
-    }
-    else if (eos_rp::polytrope_gamma > 0.0_rt && eos_rp::polytrope_K > 0.0_rt) {
-        gamma_const = eos_rp::polytrope_gamma;
-        K_const     = eos_rp::polytrope_K;
-        mu_e        = 2.0_rt; // This will not be used
-    }
-    else {
-        amrex::Error("EOS: Neither polytrope type nor both gamma and K are defined");
-    }
 
-    gm1 = gamma_const - 1.0_rt;
+        data.gm1 = data.gamma_const - 1.0_rt;
 
-    polytrope_index = 1.0_rt / (gamma_const - 1.0_rt);
-
+        data.polytrope_index = 1.0_rt / (data.gamma_const - 1.0_rt);
+    });
 }
 
 
@@ -99,22 +100,25 @@ inline
 void eos_get_polytrope_parameters (int& polytrope_out, amrex::Real& gamma_out, amrex::Real& K_out, amrex::Real& mu_e_out)
 {
 
-    polytrope_out = polytrope;
-    gamma_out     = gamma_const;
-    K_out         = K_const;
-    mu_e_out      = mu_e;
+    polytrope_out = polytrope_data().polytrope;
+    gamma_out     = polytrope_data().gamma_const;
+    K_out         = polytrope_data().K_const;
+    mu_e_out      = polytrope_data().mu_e;
 
 }
 
 inline
-void eos_set_polytrope_parameters (int polytrope_in, int gamma_in, int K_in, int mu_e_in)
+void eos_set_polytrope_parameters (int polytrope_in, amrex::Real gamma_in,
+                                   amrex::Real K_in, amrex::Real mu_e_in)
 {
-
-    polytrope   = polytrope_in;
-    gamma_const = gamma_in;
-    K_const     = K_in;
-    mu_e        = mu_e_in;
-
+    microphysics::Data<PolytropeData>::initialize([=] (auto& data) {
+        data.polytrope = polytrope_in;
+        data.gamma_const = gamma_in;
+        data.K_const = K_in;
+        data.mu_e = mu_e_in;
+        data.gm1 = gamma_in - 1.0_rt;
+        data.polytrope_index = 1.0_rt / data.gm1;
+    });
 }
 
 
@@ -128,6 +132,7 @@ void actual_eos (I input, T& state)
 {
     static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
 
+    auto const& poly = polytrope_data();
     amrex::Real dens = state.rho;
     amrex::Real temp = state.T;
 
@@ -169,8 +174,8 @@ void actual_eos (I input, T& state)
 
         // Solve for the pressure and energy:
 
-        pres = enth * dens * gm1 / gamma_const;
-        eint = enth / gamma_const;
+        pres = enth * dens * poly.gm1 / poly.gamma_const;
+        eint = enth / poly.gamma_const;
 
         break;
 
@@ -180,9 +185,9 @@ void actual_eos (I input, T& state)
 
         // Solve for the pressure, energy and enthalpy:
 
-        pres = K_const * std::pow(dens, gamma_const);
-        enth = pres / dens * gamma_const / gm1;
-        eint = enth / gamma_const;
+        pres = poly.K_const * std::pow(dens, poly.gamma_const);
+        enth = pres / dens * poly.gamma_const / poly.gm1;
+        eint = enth / poly.gamma_const;
 
         break;
 
@@ -192,9 +197,9 @@ void actual_eos (I input, T& state)
 
         // Solve for the density, energy and enthalpy:
 
-        dens = std::pow(pres / K_const, 1.0_rt / gamma_const);
-        enth = pres / dens * gamma_const / gm1;
-        eint = enth / gamma_const;
+        dens = std::pow(pres / poly.K_const, 1.0_rt / poly.gamma_const);
+        enth = pres / dens * poly.gamma_const / poly.gm1;
+        eint = enth / poly.gamma_const;
 
         break;
 
@@ -204,8 +209,8 @@ void actual_eos (I input, T& state)
 
         // Solve for the enthalpy and energy:
 
-        enth = (pres / dens) * gamma_const / gm1;
-        eint = enth / gamma_const;
+        enth = (pres / dens) * poly.gamma_const / poly.gm1;
+        eint = enth / poly.gamma_const;
 
         break;
 
@@ -215,8 +220,8 @@ void actual_eos (I input, T& state)
 
         // Solve for the pressure and enthalpy:
 
-        pres = K_const * std::pow(dens, gamma_const);
-        enth = eint * gamma_const;
+        pres = poly.K_const * std::pow(dens, poly.gamma_const);
+        enth = eint * poly.gamma_const;
 
         break;
 
@@ -226,9 +231,9 @@ void actual_eos (I input, T& state)
 
         // Solve for the density, energy and enthalpy:
 
-        dens = std::pow(pres / K_const, 1.0_rt / gamma_const);
-        enth = pres / dens * gamma_const / gm1;
-        eint = enth / gamma_const;
+        dens = std::pow(pres / poly.K_const, 1.0_rt / poly.gamma_const);
+        enth = pres / dens * poly.gamma_const / poly.gm1;
+        eint = enth / poly.gamma_const;
 
         break;
 
@@ -238,8 +243,8 @@ void actual_eos (I input, T& state)
 
         // Solve for the density and energy:
 
-        dens = std::pow(pres / K_const, 1.0_rt / gamma_const);
-        eint = (pres / dens) * 1.0_rt / gm1;
+        dens = std::pow(pres / poly.K_const, 1.0_rt / poly.gamma_const);
+        eint = (pres / dens) * 1.0_rt / poly.gm1;
 
         break;
 
@@ -249,9 +254,9 @@ void actual_eos (I input, T& state)
 
         // Solve for the density, energy and pressure:
 
-        eint = enth / gamma_const;
-        dens = std::pow(gm1 / gamma_const * enth / K_const, 1.0_rt / gm1);
-        pres = gm1 * dens * eint;
+        eint = enth / poly.gamma_const;
+        dens = std::pow(poly.gm1 / poly.gamma_const * enth / poly.K_const, 1.0_rt / poly.gm1);
+        pres = poly.gm1 * dens * eint;
 
         break;
 
@@ -287,7 +292,7 @@ void actual_eos (I input, T& state)
     // Compute the thermodynamic derivatives and specific heats
     if constexpr (has_pressure<T>) {
         state.dpdT = 0.0_rt;
-        state.dpdr = gamma_const * pres / dens;
+        state.dpdr = poly.gamma_const * pres / dens;
     }
     if constexpr (has_energy<T>) {
         state.dedT = 0.0_rt;
@@ -299,21 +304,21 @@ void actual_eos (I input, T& state)
     }
     if constexpr (has_enthalpy<T>) {
         state.dhdT = 0.0_rt;
-        state.dhdr = state.dedr + gm1 * pres / (dens * dens);
+        state.dhdr = state.dedr + poly.gm1 * pres / (dens * dens);
     }
 
     if constexpr (has_pressure<T>) {
         state.dpde = 0.0_rt;
-        state.dpdr_e = gamma_const * pres / dens;
+        state.dpdr_e = poly.gamma_const * pres / dens;
     }
 
     if constexpr (has_energy<T>) {
         state.cv = state.dedT;
     }
     if constexpr (has_pressure<T> && has_energy<T>) {
-        state.cp = gamma_const * state.cv;
+        state.cp = poly.gamma_const * state.cv;
 
-        state.gam1 = gamma_const;
+        state.gam1 = poly.gamma_const;
     }
 
     // Compute dpdX, dedX, dhdX.
@@ -334,7 +339,7 @@ void actual_eos (I input, T& state)
 
     // sound speed
     if constexpr (has_pressure<T> && has_energy<T>) {
-        state.cs = std::sqrt(gamma_const * pres / dens);
+        state.cs = std::sqrt(poly.gamma_const * pres / dens);
     }
 }
 

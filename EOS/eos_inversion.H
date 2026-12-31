@@ -87,13 +87,13 @@ namespace eos_inversion {
         if constexpr (DVar == EOS::itemp) {
             x = state.T;
             dvdx = q.dT;
-            smallx = EOSData::mintemp;
-            xtol = eos_rp::eos_ttol;
+            smallx = EOSData::mintemp();
+            xtol = eos_rp::eos_ttol();
         } else {
             x = state.rho;
             dvdx = q.drho;
-            smallx = EOSData::mindens;
-            xtol = eos_rp::eos_dtol;
+            smallx = EOSData::mindens();
+            xtol = eos_rp::eos_dtol();
         }
 
         // Take a Newton step using the derivative with respect to DVar.
@@ -146,8 +146,8 @@ namespace eos_inversion {
         rnew = amrex::Clamp(rnew, 0.5e0_rt * rold, 2.0e0_rt * rold);
 
         // Don't let us freeze or evacuate
-        tnew = amrex::max(EOSData::mintemp, tnew);
-        rnew = amrex::max(EOSData::mindens, rnew);
+        tnew = amrex::max(EOSData::mintemp(), tnew);
+        rnew = amrex::max(EOSData::mindens(), rnew);
 
         // Store the new temperature and density
         state.rho = rnew;
@@ -157,8 +157,8 @@ namespace eos_inversion {
         amrex::Real error1 = std::abs(rnew - rold);
         amrex::Real error2 = std::abs(tnew - told);
 
-        if (error1 < eos_rp::eos_dtol * rold &&
-            error2 < eos_rp::eos_ttol * told) converged = true;
+        if (error1 < eos_rp::eos_dtol() * rold &&
+            error2 < eos_rp::eos_ttol() * told) converged = true;
     }
 
 

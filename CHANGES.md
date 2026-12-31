@@ -2,6 +2,11 @@
 
 ## 27.01
 
+  * runtime parameters
+
+    * use getters and host setters for runtime parameters and EOS
+      limits, with read-only GPU storage (#2173)
+
   * EOS
 
     * add the Potekhin and Chabrier EOS (#2134)
