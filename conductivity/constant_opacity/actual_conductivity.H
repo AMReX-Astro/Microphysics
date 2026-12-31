@@ -7,8 +7,6 @@
 #include <network.H>
 #include <extern_parameters.H>
 
-using namespace conductivity_rp;
-
 constexpr std::string_view cond_name = "constant_opacity";
 
 AMREX_FORCE_INLINE
@@ -22,7 +20,7 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void
 actual_conductivity (T& state)
 {
-  state.conductivity = (16*sigma_SB*state.T*state.T*state.T)/(3*const_opacity*state.rho);
+  state.conductivity = (16*sigma_SB*state.T*state.T*state.T)/(3*conductivity_rp::const_opacity()*state.rho);
 }
 
 #endif

@@ -42,7 +42,7 @@ void rhs(const amrex::Real time, BurnT& state, T& int_state, RArray1D& ydot,
 
     // make sure that the temperature is valid
 
-    if (state.T <= EOSData::mintemp || state.T >= integrator_rp::MAX_TEMP) {
+    if (state.T <= EOSData::mintemp() || state.T >= integrator_rp::MAX_TEMP()) {
 
         for (int n = 1; n <= INT_NEQS; ++n) {
             ydot(n) = 0.0_rt;
@@ -64,12 +64,12 @@ void rhs(const amrex::Real time, BurnT& state, T& int_state, RArray1D& ydot,
 
     // apply fudge factor:
 
-    if (integrator_rp::react_boost > 0.0_rt) {
+    if (integrator_rp::react_boost() > 0.0_rt) {
         // the correct size here is the size of the reactive state
         // RHS, not the SDC state RHS (neqs, not INT_NEQS)
 
         for (int n = 1; n <= neqs; ++n) {
-            ydot(n) *= integrator_rp::react_boost;
+            ydot(n) *= integrator_rp::react_boost();
         }
     }
 
@@ -104,7 +104,7 @@ void jac (const amrex::Real time, BurnT& state, T& int_state, MatrixType& pd)
     int_to_burn(time, int_state, state);
 
 
-    if (state.T <= EOSData::mintemp || state.T >= integrator_rp::MAX_TEMP) {
+    if (state.T <= EOSData::mintemp() || state.T >= integrator_rp::MAX_TEMP()) {
         pd.zero();
         return;
     }
@@ -115,24 +115,22 @@ void jac (const amrex::Real time, BurnT& state, T& int_state, MatrixType& pd)
 
     // The Jacobian from the nets is in terms of dYdot/dY, but we want
     // it was dXdot/dX, so convert here.
-    if (!integrator_rp::use_number_densities) {
-        for (int jcol = 1; jcol <= neqs; ++jcol) {
-            for (int irow = 1; irow <= NumSpec; irow++) {
-                pd(irow, jcol) = pd(irow, jcol) * aion[irow-1];
-            }
+    for (int jcol = 1; jcol <= neqs; ++jcol) {
+        for (int irow = 1; irow <= NumSpec; irow++) {
+            pd(irow, jcol) = pd(irow, jcol) * aion[irow-1];
         }
+    }
 
-        for (int jcol = 1; jcol <= NumSpec; ++jcol) {
-            for (int irow = 1; irow <= neqs; ++irow) {
-                pd(irow, jcol) = pd(irow, jcol) * aion_inv[jcol-1];
-            }
+    for (int jcol = 1; jcol <= NumSpec; ++jcol) {
+        for (int irow = 1; irow <= neqs; ++irow) {
+            pd(irow, jcol) = pd(irow, jcol) * aion_inv[jcol-1];
         }
     }
 
     // apply fudge factor:
 
-    if (integrator_rp::react_boost > 0.0_rt) {
-        pd.mul(integrator_rp::react_boost);
+    if (integrator_rp::react_boost() > 0.0_rt) {
+        pd.mul(integrator_rp::react_boost());
     }
 
     // The system we integrate has the form (rho X_k, rho e)
@@ -149,7 +147,7 @@ void jac (const amrex::Real time, BurnT& state, T& int_state, MatrixType& pd)
     // now correct the species derivatives
     // this constructs dy/dX_k |_e = dy/dX_k |_T - e_{X_k} |_T dy/dT / c_v
 
-    if (integrator_rp::correct_jacobian_for_const_e) {
+    if (integrator_rp::correct_jacobian_for_const_e()) {
 
         eos_re_extra_t eos_state;
         eos_state.rho = state.rho;
@@ -177,7 +175,7 @@ void jac (const amrex::Real time, BurnT& state, T& int_state, MatrixType& pd)
 
     // apply scale_system scaling (if needed)
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
 
         // do the dX/de terms
 

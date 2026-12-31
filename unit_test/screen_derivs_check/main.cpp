@@ -13,8 +13,6 @@ using namespace amrex;
 #include <cmath>
 #include <unit_test.H>
 
-using namespace unit_test_rp;
-
 void main_main ()
 {
 
@@ -25,7 +23,7 @@ void main_main ()
 
     init_unit_test();
 
-    eos_init(small_temp, small_dens);
+    init_unit_test_eos();
 
     network_init();
 

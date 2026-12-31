@@ -95,7 +95,7 @@ void main_main ()
 
     init_unit_test();
 
-    eos_init(unit_test_rp::small_temp, unit_test_rp::small_dens);
+    init_unit_test_eos();
 
     network_init();
 
@@ -128,9 +128,9 @@ void main_main ()
     Real dmetal  = 0.0e0_rt;
 
     if (n_cell > 1) {
-        dlogrho = (std::log10(unit_test_rp::dens_max) - std::log10(unit_test_rp::dens_min)) / static_cast<Real>(n_cell - 1);
-        dlogT   = (std::log10(unit_test_rp::temp_max) - std::log10(unit_test_rp::temp_min))/ static_cast<Real>(n_cell - 1);
-        dmetal  = (unit_test_rp::metalicity_max  - 0.0_rt)/ static_cast<Real>(n_cell - 1);
+        dlogrho = (std::log10(unit_test_rp::dens_max()) - std::log10(unit_test_rp::dens_min())) / static_cast<Real>(n_cell - 1);
+        dlogT   = (std::log10(unit_test_rp::temp_max()) - std::log10(unit_test_rp::temp_min()))/ static_cast<Real>(n_cell - 1);
+        dmetal  = (unit_test_rp::metalicity_max()  - 0.0_rt)/ static_cast<Real>(n_cell - 1);
     }
 
     // Initialize the state and compute the different thermodynamics

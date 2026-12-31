@@ -34,7 +34,7 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void integrator (BurnT& state, amrex::Real dt)
 {
 
-    if (integrator_rp::use_burn_retry) {
+    if (integrator_rp::use_burn_retry()) {
         constexpr bool enable_retry{true};
         integrator_wrapper<BurnT, enable_retry>(state, dt);
     } else {

@@ -18,17 +18,17 @@ void clean_state(const amrex::Real time, BurnT& state, T& int_state)
 {
     // Ensure that mass fractions always stay positive.
 
-    if (integrator_rp::do_species_clip) {
+    if (integrator_rp::do_species_clip()) {
         for (int n = 1; n <= NumSpec; ++n) {
             // we use 1-based indexing, so we need to offset SFS
             int_state.y(SFS+n) = amrex::Clamp(int_state.y(SFS+n),
-                                            state.rho * integrator_rp::SMALL_X_SAFE, state.rho);
+                                            state.rho * integrator_rp::SMALL_X_SAFE(), state.rho);
         }
     }
 
     // renormalize abundances as necessary
 
-    if (integrator_rp::renormalize_abundances) {
+    if (integrator_rp::renormalize_abundances()) {
         // update rho, rho*u, etc.
 
         update_density_in_time(time, state);
@@ -71,7 +71,7 @@ void burn_to_int(BurnT& state, T& int_state)
     state.e_scale = state.rhoe_orig / state.rho_orig;
 
     // scale the integrator energy
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         int_state.y(SEINT+1) /= state.e_scale;
     }
 
@@ -94,7 +94,7 @@ void int_to_burn(const amrex::Real time, const T& int_state, BurnT& state)
 
     // correct energy for scaling
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         state.y[SEINT] *= state.e_scale;
     }
 
@@ -123,7 +123,7 @@ void int_to_burn(const amrex::Real time, const T& int_state, BurnT& state)
 
     state.e = state.y[SEINT] * rhoInv;
 
-    if (integrator_rp::call_eos_in_rhs) {
+    if (integrator_rp::call_eos_in_rhs()) {
         eos(eos_input_re, state);
     }
 
@@ -175,7 +175,7 @@ void rhs_to_int([[maybe_unused]] const amrex::Real time,
 
     // finally scale the ydots if we are doing scale_system
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         ydot(SEINT+1) /= state.e_scale;
     }
 

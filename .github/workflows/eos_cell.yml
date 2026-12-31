@@ -1,6 +1,11 @@
 name: eos_cell
 
 on: [pull_request]
+
+concurrency:
+  group: ${{ github.ref }}-${{ github.head_ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   eos_cell:
     runs-on: ubuntu-latest
@@ -16,6 +21,9 @@ jobs:
         run: |
           sudo apt-get update -y -qq
           sudo apt-get -qq -y install curl cmake jq clang g++
+
+      - name: Check runtime parameter and EOS accessors
+        run: python3 .github/workflows/test_parameter_access.py
 
       - name: Compile eos_cell (helmholtz)
         run: |

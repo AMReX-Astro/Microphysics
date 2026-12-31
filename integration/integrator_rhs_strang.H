@@ -49,7 +49,7 @@ void rhs (const amrex::Real time, BurnT& state, T& int_state, RArray1D& ydot, [[
     // Only do the burn if the incoming temperature is within the temperature
     // bounds. Otherwise set the RHS to zero and return.
 
-    if (state.T <= EOSData::mintemp || state.T >= integrator_rp::MAX_TEMP) {
+    if (state.T <= EOSData::mintemp() || state.T >= integrator_rp::MAX_TEMP()) {
 
         for (int n = 1; n <= INT_NEQS; ++n) {
             ydot(n) = 0.0_rt;
@@ -79,29 +79,20 @@ void rhs (const amrex::Real time, BurnT& state, T& int_state, RArray1D& ydot, [[
 #endif
 
     // We integrate X, not Y
-    // turn it off for primordial chem
-    if (! integrator_rp::use_number_densities) {
-        for (int n = 1; n <= NumSpec; ++n) {
-            ydot(n) *= aion[n-1];
-        }
+    for (int n = 1; n <= NumSpec; ++n) {
+        ydot(n) *= aion[n-1];
     }
 
     // scale the energy
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         ydot(net_ienuc) /= state.e_scale;
-    }
-
-    // Allow energy integration to be disabled.
-
-    if (! integrator_rp::integrate_energy) {
-        ydot(net_ienuc) = 0.0_rt;
     }
 
     // apply fudge factor:
 
-    if (integrator_rp::react_boost > 0.0_rt) {
+    if (integrator_rp::react_boost() > 0.0_rt) {
         for (int n = 1; n <= INT_NEQS; ++n) {
-            ydot(n) *= integrator_rp::react_boost;
+            ydot(n) *= integrator_rp::react_boost();
         }
     }
 
@@ -118,7 +109,7 @@ void jac ([[maybe_unused]] const amrex::Real time, BurnT& state, T& int_state, M
     // Only do the burn if the incoming temperature is within the temperature
     // bounds. Otherwise set the Jacobian to zero and return.
 
-    if (state.T <= EOSData::mintemp || state.T >= integrator_rp::MAX_TEMP) {
+    if (state.T <= EOSData::mintemp() || state.T >= integrator_rp::MAX_TEMP()) {
         pd.zero();
         return;
     }
@@ -134,13 +125,10 @@ void jac ([[maybe_unused]] const amrex::Real time, BurnT& state, T& int_state, M
 #endif
 
     // We integrate X, not Y
-    // turn it off for primordial chem
-    if (! integrator_rp::use_number_densities) {
-        for (int j = 1; j <= NumSpec; ++j) {
-            for (int i = 1; i <= INT_NEQS; ++i) {
-                pd.mul(j, i, aion[j-1]);
-                pd.mul(i, j, aion_inv[j-1]);
-            }
+    for (int j = 1; j <= NumSpec; ++j) {
+        for (int i = 1; i <= INT_NEQS; ++i) {
+            pd.mul(j, i, aion[j-1]);
+            pd.mul(i, j, aion_inv[j-1]);
         }
     }
 
@@ -158,7 +146,7 @@ void jac ([[maybe_unused]] const amrex::Real time, BurnT& state, T& int_state, M
     // now correct the species derivatives
     // this constructs dy/dX_k |_e = dy/dX_k |_T - e_{X_k} |_T dy/dT / c_v
 
-    if (integrator_rp::correct_jacobian_for_const_e) {
+    if (integrator_rp::correct_jacobian_for_const_e()) {
 
         eos_re_extra_t eos_state;
         eos_state.rho = state.rho;
@@ -187,7 +175,7 @@ void jac ([[maybe_unused]] const amrex::Real time, BurnT& state, T& int_state, M
 
     // scale the energy derivatives
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         // first the row de/dX
         for (int j = 1; j <= INT_NEQS; ++j) {
             pd(net_ienuc,j) /= state.e_scale;
@@ -200,16 +188,8 @@ void jac ([[maybe_unused]] const amrex::Real time, BurnT& state, T& int_state, M
     }
 
     // apply fudge factor:
-    if (integrator_rp::react_boost > 0.0_rt) {
-        pd.mul(integrator_rp::react_boost);
-    }
-
-    // Allow temperature and energy integration to be disabled.
-
-    if (! integrator_rp::integrate_energy) {
-        for (int j = 1; j <= INT_NEQS; ++j) {
-            pd(net_ienuc,j) = 0.0_rt;
-        }
+    if (integrator_rp::react_boost() > 0.0_rt) {
+        pd.mul(integrator_rp::react_boost());
     }
 
 }

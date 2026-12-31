@@ -45,27 +45,6 @@ energy. This allows us to easily call the EOS during the burn to obtain the temp
    :ref:`neutrino_loss`) in addition to the energy release from the
    changing binding energy of the fusion products.
 
-.. index:: integrator.use_number_densities
-
-.. note::
-
-   By setting ``integrator.use_number_densities=1``, number densities will be
-   integrated instead of mass fractions.  This makes the system:
-
-   .. math::
-      \frac{dn_k}{dt} = \dot{\omega}_k(\rho,n_k,T)
-      :label: eq:spec_n_integrate
-
-   .. math::
-      \frac{de}{dt} = \epsilon(\rho,n_k,T)
-      :label: eq:enuc_n_integrate
-
-   The effect of this flag in the integrators is that we don't worry
-   about converting between mass and molar fractions when calling the
-   righthand side function and Jacobian, and we don't do any normalization
-   requiring $\sum_k X_k = 1$.
-
-
 While the system above is the most common way to construct the set of
 burn equations, and is used in most of our production networks,
 all of them are ultimately implemented by the network itself, which
@@ -89,7 +68,7 @@ appropriate Jacobian terms) by the specified constant amount.
 ====================
 
 The main entry point for integrating the reaction ODE system is
-``burner()`` in ``interfaces/burner.H``.  This simply calls the
+``burner()`` in :cpp-source:`interfaces/burner.H`.  This simply calls the
 ``integrator()`` routine (at the moment this can be
 ``BackwardEuler``, ``ForwardEuler``, ``RKC``, ``ROCK``, ``Rosenbrock``, ``QSS``, or ``VODE``).
 
@@ -98,7 +77,7 @@ The main entry point for integrating the reaction ODE system is
     AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
     void burner (burn_t& state, amrex::Real dt)
 
-The input is a ``burn_t``.
+The input is a :cpp-source:`burn_t`.
 
 .. note::
 
@@ -108,10 +87,10 @@ The input is a ``burn_t``.
    before integrating.
 
 When integrating the system, we often need auxiliary information to
-close the system.  This is kept in the original ``burn_t`` that was
+close the system.  This is kept in the original :cpp-source:`burn_t` that was
 passed into the integration routines.  For this reason, we often need
 to pass both the specific integrator's type (e.g. ``dvode_t``) and
-``burn_t`` objects into the lower-level network routines.
+:cpp-source:`burn_t` objects into the lower-level network routines.
 
 Below we outline the overall flow of the integrator (using VODE as the
 example).  Most of the setup and cleanup after calling the particular
@@ -121,7 +100,7 @@ the functions ``integrator_setup()`` and ``integrator_cleanup()``.
 .. index:: integrator.scale_system, burn_to_integrator, integrator_to_burn
 .. index:: integrator.call_eos_in_rhs, integrator.subtract_internal_energy, integrator.burner_verbose
 
-#. Call the EOS directly on the input ``burn_t`` state using
+#. Call the EOS directly on the input :cpp-source:`burn_t` state using
    :math:`\rho` and :math:`T` as inputs.
 
 #. Scale the absolute energy tolerance if we are using
@@ -134,11 +113,11 @@ the functions ``integrator_setup()`` and ``integrator_cleanup()``.
    subtracting off the initial energy later.
 
 #. Call the ODE integrator, ``dvode()``, passing in the ``dvode_t`` *and* the
-   ``burn_t`` --- as noted above, the auxiliary information that is
+   :cpp-source:`burn_t` --- as noted above, the auxiliary information that is
    not part of the integration state will be obtained from the
-   ``burn_t``.
+   :cpp-source:`burn_t`.
 
-#. Convert back to a ``burn_t`` by calling ``integrator_to_burn``
+#. Convert back to a :cpp-source:`burn_t` by calling ``integrator_to_burn``
 
 #. Recompute the temperature if we are using ``integrator.call_eos_in_rhs``.
 
@@ -146,7 +125,7 @@ the functions ``integrator_setup()`` and ``integrator_cleanup()``.
    off the energy offset, the energy stored is now just that generated
    by reactions.
 
-#. Normalize the abundances so they sum to 1 (except if ``integrator.use_number_density`` is set).
+#. Normalize the abundances so they sum to 1.
 
 #. Output statistics on the integration if we set ``integrator.burner_verbose``.
    This is not recommended for big simulations, as it will output information
@@ -156,7 +135,7 @@ the functions ``integrator_setup()`` and ``integrator_cleanup()``.
 
 .. important::
 
-   By default, upon exit, ``burn_t burn_state.e`` is the energy *released* during
+   By default, upon exit, the ``e`` member of :cpp-source:`burn_t` is the energy *released* during
    the burn, and not the actual internal energy of the state.
 
    Optionally, by setting ``integrator.subtract_internal_energy=0``
@@ -182,7 +161,7 @@ Righthand size implementation
 -----------------------------
 
 The righthand side of the network is implemented by
-``actual_rhs()`` in ``actual_rhs.H``, and appears as
+``actual_rhs()`` in the network’s :cpp-source:`actual_rhs.H <networks/CNO_extras/actual_rhs.H>` (here shown for ``CNO_extras``), and appears as
 
 .. code-block:: c++
 
@@ -253,7 +232,7 @@ integrators, selected via the ``integrator.jacobian`` runtime
 parameter (``1`` = analytic; ``2`` = numerical).  For VODE, the
 numerical Jacobian is computed internally.  For the other integrators,
 a difference method is implemented in
-``integration/utils/numerical_jacobian.H``.
+:cpp-source:`integration/utils/numerical_jacobian.H`.
 
 The analytic Jacobian is specific to each network and is provided by
 ``actual_jac(state, jac)``.  It takes the form:
@@ -264,7 +243,7 @@ The analytic Jacobian is specific to each network and is provided by
    AMREX_GPU_HOST_DEVICE AMREX_INLINE
    void actual_jac(const burn_t& state, MatrixType& jac)
 
-where the ``MatrixType`` is most commonly ``MathArray2D<1, neqs, 1, neqs>``
+where the ``MatrixType`` is most commonly :cpp-source:`MathArray2D<jac_t, 1, neqs, 1, neqs> <MathArray2D>`
 
 There are 4 different regions in the Jacobian: $\partial \dot{\bf Y} / \partial {\bf Y}$,
 $\partial \dot{\bf Y} / \partial {e}$, $\partial \dot{e} / \partial {\bf Y}$, $\partial \dot{e} / \partial {e}$.
@@ -423,7 +402,7 @@ and those expects by the ODE integrators, we provide a set of wrappers.
 These handle the conversion of variables (e.g. $Y$ to $X$) and ensure
 that the state is thermodynamically consistent at the start.
 
-These wrappers take an integrator state and copy back and forth to the ``burn_t``
+These wrappers take an integrator state and copy back and forth to the :cpp-source:`burn_t`
 that the networks want.
 
 .. note::
@@ -442,7 +421,7 @@ flow is:
 #. call ``clean_state`` on ``int_state``
 
 #. update the thermodynamics by calling ``update_thermodynamics``.  This takes both
-   the ``int_state`` and the ``burn_t`` and computes the temperature that matches the
+   the ``int_state`` and the :cpp-source:`burn_t` and computes the temperature that matches the
    current state.
 
 #. call ``actual_rhs``
@@ -470,7 +449,7 @@ flow is:
 
 .. index:: integrator.react_boost, integrator.correct_jacobian_for_const_e
 
-#. call ``integrator_to_burn()`` to update the ``burn_t``
+#. call ``integrator_to_burn()`` to update the :cpp-source:`burn_t`
 
 #. call ``actual_jac()`` to have the network fill the Jacobian array
 
@@ -564,7 +543,7 @@ nuclear energy release (and thermal neutrino losses),
 
 If ``integrator.subtract_internal_energy`` is set, then, on exit, we
 subtract off this initial $e_0$, so ``state.e`` in the returned
-``burn_t`` type from the ``actual_integrator`` call represents the
+:cpp-source:`burn_t` type from the ``actual_integrator`` call represents the
 energy *release* during the burn.
 
 Integration of Equation :eq:`eq:enuc_integrate` requires an evaluation
@@ -583,8 +562,3 @@ temperature (as this is the form the rates are commonly provided in).
    If desired, the EOS call can be skipped and the temperature and
    $c_v$ kept frozen over the entire time interval of the integration
    by setting ``integrator.call_eos_in_rhs=0``.
-
-.. index:: integrator.integrate_energy
-
-We also provide the option to completely remove the energy equation from
-the system by setting ``integrator.integrate_energy=0``.

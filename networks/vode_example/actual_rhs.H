@@ -6,8 +6,6 @@
 #include <burn_type.H>
 
 using namespace amrex::literals;
-using namespace network_rp;
-
 AMREX_INLINE
 void actual_rhs_init () {
 }

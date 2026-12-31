@@ -151,7 +151,6 @@ All runtime configuration goes in the `inputs` file, not in source code. Paramet
 ## Operating Principles
 
 - **Development Model**: Work from short-lived branches based on the latest `development`, and never commit directly on the tracking `development` branch (see the “Development Model” section of `README.md`). The `main` branch is used for monthly releases.
-- **CHANGES.md**: Add a line summarizing any bug fix or new feature, referencing the PR number.
 - **Bug tracking**: When finding or fixing a bug, file an issue if one does not already describe it. In the issue and `CHANGES.md`, cite the relevant PR number or commit hash when known.
 - **Dirty worktrees**: Preserve existing tracked and untracked changes. Do not run cleanup commands or delete build artifacts, scratch files, or other local work unless the user explicitly asks or the exact target has been confirmed as disposable.
 - **Issue logging & hand-off**: Keep a personal, untracked scratchpad on each machine (we recommend `agent-notes/<NN>-<component>-<short-description>.md`). Use it to capture open questions, repro notes, or follow-ups. Include suggested patches whenever possible so the next agent can act quickly.

@@ -44,6 +44,8 @@
 // references: cox & giuli chapter 24 ; timmes & swesty apj 1999
 
 constexpr std::string_view eos_name = "helmholtz";
+constexpr bool EOS_NEEDS_INVERSION{true};
+
 
 // quintic hermite polynomial functions
 // psi0 and its derivatives
@@ -155,6 +157,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void apply_electrons (T& state)
 {
     using namespace helmholtz;
+    auto const& table = helmholtz_data();
 
     // assume complete ionization
     [[maybe_unused]] amrex::Real ytot1 = 1.0e0_rt / state.abar;
@@ -172,15 +175,15 @@ void apply_electrons (T& state)
 
     // access the table locations only once
     for (int i = 0; i < 9; ++i) {
-        fi[i     ] = f[jat  ][iat  ][i]; // f, ft, ftt, fd, fdd, fdt, fddt, fdtt, fddtt
-        fi[i +  9] = f[jat  ][iat+1][i];
-        fi[i + 18] = f[jat+1][iat  ][i];
-        fi[i + 27] = f[jat+1][iat+1][i];
+        fi[i     ] = table.f[jat  ][iat  ][i]; // f, ft, ftt, fd, fdd, fdt, fddt, fdtt, fddtt
+        fi[i +  9] = table.f[jat  ][iat+1][i];
+        fi[i + 18] = table.f[jat+1][iat  ][i];
+        fi[i + 27] = table.f[jat+1][iat+1][i];
     }
 
     // various differences
-    amrex::Real xt  = amrex::max((state.T - t[jat]) * dti_sav[jat], 0.0e0_rt);
-    amrex::Real xd  = amrex::max((din - d[iat]) * ddi_sav[iat], 0.0e0_rt);
+    amrex::Real xt  = amrex::max((state.T - table.t[jat]) * table.dti_sav[jat], 0.0e0_rt);
+    amrex::Real xd  = amrex::max((din - table.d[iat]) * table.ddi_sav[iat], 0.0e0_rt);
     amrex::Real mxt = 1.0e0_rt - xt;
     amrex::Real mxd = 1.0e0_rt - xd;
 
@@ -188,23 +191,23 @@ void apply_electrons (T& state)
     amrex::Real sid[6];
 
     sid[0] =  psi0(xd);
-    sid[1] =  psi1(xd) * dd_sav[iat];
-    sid[2] =  psi2(xd) * dd2_sav[iat];
+    sid[1] =  psi1(xd) * table.dd_sav[iat];
+    sid[2] =  psi2(xd) * table.dd2_sav[iat];
 
     sid[3] =  psi0(mxd);
-    sid[4] = -psi1(mxd) * dd_sav[iat];
-    sid[5] =  psi2(mxd) * dd2_sav[iat];
+    sid[4] = -psi1(mxd) * table.dd_sav[iat];
+    sid[5] =  psi2(mxd) * table.dd2_sav[iat];
 
     // derivatives of the weight functions
     amrex::Real dsid[6];
 
-    dsid[0] =  dpsi0(xd) * ddi_sav[iat];
+    dsid[0] =  dpsi0(xd) * table.ddi_sav[iat];
     dsid[1] =  dpsi1(xd);
-    dsid[2] =  dpsi2(xd) * dd_sav[iat];
+    dsid[2] =  dpsi2(xd) * table.dd_sav[iat];
 
-    dsid[3] = -dpsi0(mxd) * ddi_sav[iat];
+    dsid[3] = -dpsi0(mxd) * table.ddi_sav[iat];
     dsid[4] =  dpsi1(mxd);
-    dsid[5] = -dpsi2(mxd) * dd_sav[iat];
+    dsid[5] = -dpsi2(mxd) * table.dd_sav[iat];
 
     // This array saves some subexpressions that go into
     // computing the biquintic polynomial. Instead of explicitly
@@ -219,12 +222,12 @@ void apply_electrons (T& state)
         // temperature basis functions
 
         sit[0] = psi0(xt);
-        sit[1] = psi1(xt) * dt_sav[jat];
-        sit[2] = psi2(xt) * dt2_sav[jat];
+        sit[1] = psi1(xt) * table.dt_sav[jat];
+        sit[2] = psi2(xt) * table.dt2_sav[jat];
 
         sit[3] =  psi0(mxt);
-        sit[4] = -psi1(mxt) * dt_sav[jat];
-        sit[5] =  psi2(mxt) * dt2_sav[jat];
+        sit[4] = -psi1(mxt) * table.dt_sav[jat];
+        sit[5] =  psi2(mxt) * table.dt2_sav[jat];
 
         fwt(fi, sit, fwtr);
     }
@@ -243,13 +246,13 @@ void apply_electrons (T& state)
     {
         // temperature derivative of weight functions
         // this was originally called dsit
-        sit[0] =  dpsi0(xt) * dti_sav[jat];
+        sit[0] =  dpsi0(xt) * table.dti_sav[jat];
         sit[1] =  dpsi1(xt);
-        sit[2] =  dpsi2(xt) * dt_sav[jat];
+        sit[2] =  dpsi2(xt) * table.dt_sav[jat];
 
-        sit[3] = -dpsi0(mxt) * dti_sav[jat];
+        sit[3] = -dpsi0(mxt) * table.dti_sav[jat];
         sit[4] =  dpsi1(mxt);
-        sit[5] = -dpsi2(mxt) * dt_sav[jat];
+        sit[5] = -dpsi2(mxt) * table.dt_sav[jat];
 
         fwt(fi, sit, fwtr);
     }
@@ -269,12 +272,12 @@ void apply_electrons (T& state)
         // second derivatives of the weight functions
         // this was originally called ddsit
 
-        sit[0] =  ddpsi0(xt) * dt2i_sav[jat];
-        sit[1] =  ddpsi1(xt) * dti_sav[jat];
+        sit[0] =  ddpsi0(xt) * table.dt2i_sav[jat];
+        sit[1] =  ddpsi1(xt) * table.dti_sav[jat];
         sit[2] =  ddpsi2(xt);
 
-        sit[3] =  ddpsi0(mxt) * dt2i_sav[jat];
-        sit[4] = -ddpsi1(mxt) * dti_sav[jat];
+        sit[3] =  ddpsi0(mxt) * table.dt2i_sav[jat];
+        sit[4] = -ddpsi1(mxt) * table.dti_sav[jat];
         sit[5] =  ddpsi2(mxt);
 
         fwt(fi, sit, fwtr);
@@ -290,16 +293,16 @@ void apply_electrons (T& state)
     // electron positron number densities
     // get the interpolation weight functions
     sit[0] = xpsi0(xt);
-    sit[1] = xpsi1(xt) * dt_sav[jat];
+    sit[1] = xpsi1(xt) * table.dt_sav[jat];
 
     sit[2] = xpsi0(mxt);
-    sit[3] = -xpsi1(mxt) * dt_sav[jat];
+    sit[3] = -xpsi1(mxt) * table.dt_sav[jat];
 
     sid[0] = xpsi0(xd);
-    sid[1] = xpsi1(xd) * dd_sav[iat];
+    sid[1] = xpsi1(xd) * table.dd_sav[iat];
 
     sid[2] = xpsi0(mxd);
-    sid[3] = -xpsi1(mxd) * dd_sav[iat];
+    sid[3] = -xpsi1(mxd) * table.dd_sav[iat];
 
 
     // Reuse subexpressions that would go into computing the
@@ -329,7 +332,7 @@ void apply_electrons (T& state)
             constexpr int k = K;
             constexpr auto m = electron_table_indexing::map[k];
 
-            dpepdd += dpdf[jat+m.dj][iat+m.di][m.n] * wdt[k];
+            dpepdd += table.dpdf[jat+m.dj][iat+m.di][m.n] * wdt[k];
         });
         dpepdd = amrex::max(state.y_e * dpepdd, 0.0e0_rt);
     }
@@ -341,7 +344,7 @@ void apply_electrons (T& state)
             constexpr int k = K;
             constexpr auto m = electron_table_indexing::map[k];
 
-            etaele += ef[jat+m.dj][iat+m.di][m.n] * wdt[k];
+            etaele += table.ef[jat+m.dj][iat+m.di][m.n] * wdt[k];
         });
     }
 
@@ -352,7 +355,7 @@ void apply_electrons (T& state)
             constexpr int k = K;
             constexpr auto m = electron_table_indexing::map[k];
 
-            xnefer += xf[jat+m.dj][iat+m.di][m.n] * wdt[k];
+            xnefer += table.xf[jat+m.dj][iat+m.di][m.n] * wdt[k];
         });
     }
 
@@ -556,8 +559,8 @@ void apply_radiation (T& state)
     // on prad, this will result in the radiation term effectively vanishing below the
     // cutoff density. For simplicity we ignore the effect this has on the derivatives.
 
-    if (eos_rp::prad_limiter_rho_c > 0.0e0_rt && eos_rp::prad_limiter_delta_rho > 0.0e0_rt) {
-        prad = prad * 0.5e0_rt * (1.0e0_rt + std::tanh((state.rho - eos_rp::prad_limiter_rho_c) / eos_rp::prad_limiter_delta_rho));
+    if (eos_rp::prad_limiter_rho_c() > 0.0e0_rt && eos_rp::prad_limiter_delta_rho() > 0.0e0_rt) {
+        prad = prad * 0.5e0_rt * (1.0e0_rt + std::tanh((state.rho - eos_rp::prad_limiter_rho_c()) / eos_rp::prad_limiter_delta_rho()));
     }
 
     amrex::Real dpraddd = 0.0e0_rt;
@@ -824,320 +827,11 @@ void apply_coulomb_corrections (T& state)
 
 template <typename I, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void prepare_for_iterations (I input, const T& state,
-                             bool& single_iter, amrex::Real& v_want, amrex::Real& v1_want, amrex::Real& v2_want,
-                             int& var, int& dvar, int& var1, int& var2)
-{
-    using namespace helmholtz;
-    using namespace EOS;
-
-    single_iter = true;
-
-    if (input == eos_input_rt) {
-
-        // Nothing to do here.
-
-    }
-    else if (input == eos_input_rh) {
-
-        if constexpr (has_enthalpy<T>) {
-            v_want = state.h;
-            var  = ienth;
-            dvar = itemp;
-        }
-
-    }
-    else if (input == eos_input_tp) {
-
-        if constexpr (has_pressure<T>) {
-            v_want = state.p;
-            var  = ipres;
-            dvar = idens;
-        }
-
-    }
-    else if (input == eos_input_rp) {
-
-        if constexpr (has_pressure<T>) {
-            v_want = state.p;
-            var  = ipres;
-            dvar = itemp;
-        }
-
-    }
-    else if (input == eos_input_re) {
-
-        if constexpr (has_energy<T>) {
-            v_want = state.e;
-            var  = iener;
-            dvar = itemp;
-        }
-
-    }
-    else if (input == eos_input_ps) {
-
-        if constexpr (has_pressure<T> && has_entropy<T>) {
-            single_iter = false;
-            v1_want = state.p;
-            v2_want = state.s;
-            var1 = ipres;
-            var2 = ientr;
-        }
-
-    }
-    else if (input == eos_input_ph) {
-
-        if constexpr (has_pressure<T> && has_enthalpy<T>) {
-            single_iter = false;
-            v1_want = state.p;
-            v2_want = state.h;
-            var1 = ipres;
-            var2 = ienth;
-        }
-
-    }
-    else if (input == eos_input_th) {
-
-        if constexpr (has_enthalpy<T>) {
-            v_want = state.h;
-            var  = ienth;
-            dvar = idens;
-        }
-
-    }
-#ifndef AMREX_USE_GPU
-    else {
-
-        amrex::Error("Unknown EOS input");
-
-    }
-#endif
-}
-
-
-
-template <typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void single_iter_update (T& state, int var, int dvar,
-                         amrex::Real v_want, bool& converged)
-{
-
-    using namespace helmholtz;
-    using namespace EOS;
-
-    amrex::Real x, v = 0.0_rt, dvdx = 0.0_rt, xtol, smallx;
-
-    if (dvar == itemp) {
-
-        x = state.T;
-        smallx = EOSData::mintemp;
-        xtol = ttol;
-
-        if (var == ipres) {
-            if constexpr (has_pressure<T>) {
-                v    = state.p;
-                dvdx = state.dpdT;
-            }
-        }
-        else if (var == iener) {
-            if constexpr (has_energy<T>) {
-                v    = state.e;
-                dvdx = state.dedT;
-            }
-        }
-        else if (var == ientr) {
-            if constexpr (has_entropy<T>) {
-                v    = state.s;
-                dvdx = state.dsdT;
-            }
-        }
-        else if (var == ienth) {
-            if constexpr (has_enthalpy<T>) {
-                v    = state.h;
-                dvdx = state.dhdT;
-            }
-        }
-
-    }
-    else // dvar == density
-    {
-
-        x = state.rho;
-        smallx = EOSData::mindens;
-        xtol = dtol;
-
-        if (var == ipres) {
-            if constexpr (has_pressure<T>) {
-                v    = state.p;
-                dvdx = state.dpdr;
-            }
-        }
-        else if (var == iener) {
-            if constexpr (has_energy<T>) {
-                v    = state.e;
-                dvdx = state.dedr;
-            }
-        }
-        else if (var == ientr) {
-            if constexpr (has_entropy<T>) {
-                v    = state.s;
-                dvdx = state.dsdr;
-            }
-        }
-        else if (var == ienth) {
-            if constexpr (has_enthalpy<T>) {
-                v    = state.h;
-                dvdx = state.dhdr;
-            }
-        }
-
-    }
-
-    // Now do the calculation for the next guess for T/rho
-    amrex::Real xnew = x - (v - v_want) / dvdx;
-
-    // Don't let the temperature/density change by more than a factor of two
-    xnew = amrex::Clamp(xnew, 0.5_rt * x, 2.0_rt * x);
-
-    // Don't let us freeze/evacuate
-    xnew = amrex::max(smallx, xnew);
-
-    // Store the new temperature/density
-
-    if (dvar == itemp) {
-        state.T = xnew;
-    }
-    else
-    {
-        state.rho = xnew;
-    }
-
-    // Compute the error from the last iteration
-
-    amrex::Real error = std::abs(xnew - x);
-
-    if (error < xtol * x) converged = true;
-}
-
-
-
-template <typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void double_iter_update (T& state, int var1, int var2,
-                         amrex::Real v1_want, amrex::Real v2_want, bool& converged)
-{
-    using namespace helmholtz;
-    using namespace EOS;
-
-    amrex::Real v1 = 0.0_rt, dv1dt = 0.0_rt, dv1dr = 0.0_rt, v2 = 0.0_rt, dv2dt = 0.0_rt, dv2dr = 0.0_rt;
-
-    // Figure out which variables we're using
-
-    amrex::Real told = state.T;
-    amrex::Real rold = state.rho;
-
-    if (var1 == ipres) {
-        if constexpr (has_pressure<T>) {
-            v1    = state.p;
-            dv1dt = state.dpdT;
-            dv1dr = state.dpdr;
-        }
-    }
-    else if (var1 == iener) {
-        if constexpr (has_energy<T>) {
-            v1    = state.e;
-            dv1dt = state.dedT;
-            dv1dr = state.dedr;
-        }
-    }
-    else if (var1 == ientr) {
-        if constexpr (has_entropy<T>) {
-            v1    = state.s;
-            dv1dt = state.dsdT;
-            dv1dr = state.dsdr;
-        }
-    }
-    else if (var1 == ienth) {
-        if constexpr (has_enthalpy<T>) {
-            v1    = state.h;
-            dv1dt = state.dhdT;
-            dv1dr = state.dhdr;
-        }
-    }
-
-    if (var2 == ipres) {
-        if constexpr (has_pressure<T>) {
-            v2    = state.p;
-            dv2dt = state.dpdT;
-            dv2dr = state.dpdr;
-        }
-    }
-    else if (var2 == iener) {
-        if constexpr (has_energy<T>) {
-            v2    = state.e;
-            dv2dt = state.dedT;
-            dv2dr = state.dedr;
-        }
-    }
-    else if (var2 == ientr) {
-        if constexpr (has_entropy<T>) {
-            v2    = state.s;
-            dv2dt = state.dsdT;
-            dv2dr = state.dsdr;
-        }
-    }
-    else if (var2 == ienth) {
-        if constexpr (has_enthalpy<T>) {
-            v2    = state.h;
-            dv2dt = state.dhdT;
-            dv2dr = state.dhdr;
-        }
-    }
-
-    // Two functions, f and g, to iterate over
-    amrex::Real v1i = v1_want - v1;
-    amrex::Real v2i = v2_want - v2;
-
-    //
-    // 0 = f + dfdr * delr + dfdt * delt
-    // 0 = g + dgdr * delr + dgdt * delt
-    //
-
-    // note that dfi/dT = - df/dT
-    amrex::Real delr = (-v1i * dv2dt + v2i * dv1dt) / (dv2dr * dv1dt - dv2dt * dv1dr);
-
-    amrex::Real rnew = rold + delr;
-
-    amrex::Real tnew = told + (v1i - dv1dr * delr) / dv1dt;
-
-    // Don't let the temperature or density change by more
-    // than a factor of two
-    tnew = amrex::Clamp(tnew, 0.5e0_rt * told, 2.0e0_rt * told);
-    rnew = amrex::Clamp(rnew, 0.5e0_rt * rold, 2.0e0_rt * rold);
-
-    // Don't let us freeze or evacuate
-    tnew = amrex::max(EOSData::mintemp, tnew);
-    rnew = amrex::max(EOSData::mindens, rnew);
-
-    // Store the new temperature and density
-    state.rho = rnew;
-    state.T = tnew;
-
-    // Compute the errors
-    amrex::Real error1 = std::abs(rnew - rold);
-    amrex::Real error2 = std::abs(tnew - told);
-
-    if (error1 < dtol * rold && error2 < ttol * told) converged = true;
-}
-
-
-
-template <typename I, typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void finalize_state (I input, T& state,
                      amrex::Real v_want, amrex::Real v1_want, amrex::Real v2_want)
 {
     using namespace helmholtz;
+    auto const& table = helmholtz_data();
 
     // define mu -- the total mean molecular weight including both electrons and ions
     state.mu = 1.0e0_rt / (1.0e0_rt / state.abar + 1.0e0_rt / state.mu_e);
@@ -1167,136 +861,85 @@ void finalize_state (I input, T& state,
         state.cs = std::sqrt(state.gam1 * state.p / state.rho);
     }
 
-    if (input_is_constant) {
+    if (table.input_is_constant) {
 
-       if (input == eos_input_rh) {  // NOLINT(bugprone-branch-clone)
-
-           if constexpr (has_enthalpy<T>) {
-               state.h = v_want;
-           }
-
-       }
-       else if (input == eos_input_tp) {  // NOLINT(bugprone-branch-clone)
-
-           if constexpr (has_pressure<T>) {
-               state.p = v_want;
-           }
-
-       }
-       else if (input == eos_input_rp) {
-
-           if constexpr (has_pressure<T>) {
-               state.p = v_want;
-           }
-
-       }
-       else if (input == eos_input_re) {
-
-           if constexpr (has_energy<T>) {
-               state.e = v_want;
-           }
-
-       }
-       else if (input == eos_input_ps) {
-
-           if constexpr (has_pressure<T>) {
-               state.p = v1_want;
-           }
-           if constexpr (has_entropy<T>) {
-               state.s = v2_want;
-           }
-
-       }
-       else if (input == eos_input_ph) {
-
-           if constexpr (has_pressure<T>) {
-               state.p = v1_want;
-           }
-           if constexpr (has_enthalpy<T>) {
-               state.h = v2_want;
-           }
-
-       }
-       else if (input == eos_input_th) {
-
-           if constexpr (has_enthalpy<T>) {
-               state.h = v_want;
-           }
-
-       }
-
+        if (input == eos_input_rh) {  // NOLINT(bugprone-branch-clone)
+            if constexpr (has_enthalpy<T>) {
+                state.h = v_want;
+            }
+        } else if (input == eos_input_tp) {  // NOLINT(bugprone-branch-clone)
+            if constexpr (has_pressure<T>) {
+                state.p = v_want;
+            }
+        } else if (input == eos_input_rp) {
+            if constexpr (has_pressure<T>) {
+                state.p = v_want;
+            }
+        } else if (input == eos_input_re) {
+            if constexpr (has_energy<T>) {
+                state.e = v_want;
+            }
+        } else if (input == eos_input_ps) {
+            if constexpr (has_pressure<T>) {
+                state.p = v1_want;
+            }
+            if constexpr (has_entropy<T>) {
+                state.s = v2_want;
+            }
+        } else if (input == eos_input_ph) {
+            if constexpr (has_pressure<T>) {
+                state.p = v1_want;
+            }
+            if constexpr (has_enthalpy<T>) {
+                state.h = v2_want;
+            }
+        } else if (input == eos_input_sh) {
+            if constexpr (has_entropy<T> && has_enthalpy<T>) {
+                state.s = v1_want;
+                state.h = v2_want;
+            }
+        } else if (input == eos_input_tg) {
+            if constexpr (has_gibbs<T>) {
+                state.g = v_want;
+            }
+        } else if (input == eos_input_th) {
+            if constexpr (has_enthalpy<T>) {
+                state.h = v_want;
+            }
+        }
     }
+
+
 }
 
 
-
-template <typename I, typename T>
+template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void actual_eos (I input, T& state)
+void actual_eos(T& state)
 {
-    static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
+
+    // this interface always uses rho, T as inputs.  It is
+    // meant to be called via apply_eos defined in eos_inversion.H
+    // to manage the Newton iterations.
 
     using namespace helmholtz;
+    auto const& table = helmholtz_data();
 
-    constexpr int max_newton = 100;
+    // Radiation must come first since it initializes the
+    // state instead of adding to it.
 
-    bool single_iter, converged;
-    int var{}, dvar{}, var1, var2;
-    amrex::Real v_want{}, v1_want{}, v2_want{};
-
-    prepare_for_iterations(input, state, single_iter, v_want, v1_want, v2_want, var, dvar, var1, var2);
-
-    converged = false;
-
-    // Only take a single step if we're coming in with both rho and T;
-    // in this call we just want the EOS to fill the other thermodynamic quantities.
-
-    if (input == eos_input_rt) converged = true;
-
-    // Iterate until converged.
-
-    for (int iter = 1; iter <= max_newton; ++iter) {
-
-        // Radiation must come first since it initializes the
-        // state instead of adding to it.
-
-        apply_radiation(state);
-
-        apply_ions(state);
-
-        apply_electrons(state);
-
-        if (do_coulomb) {
-            apply_coulomb_corrections(state);
-        }
-
-        // Calculate enthalpy the usual way, h = e + p / rho.
-
-        if constexpr (has_enthalpy<T>) {
-            state.h = state.e + state.p / state.rho;
-            state.dhdr = state.dedr + state.dpdr / state.rho - state.p / (state.rho * state.rho);
-            state.dhdT = state.dedT + state.dpdT / state.rho;
-        }
-
-        if (converged) {
-            break;
-        }
-        else if (single_iter) {
-            single_iter_update(state, var, dvar, v_want, converged);
-        }
-        else {
-            double_iter_update(state, var1, var2, v1_want, v2_want, converged);
-        }
-
+    apply_radiation(state);
+    apply_ions(state);
+    apply_electrons(state);
+    if (table.do_coulomb) {
+        apply_coulomb_corrections(state);
     }
 
-    finalize_state(input, state, v_want, v1_want, v2_want);
 }
-
 
 
 AMREX_INLINE
-void actual_eos_init ()
+void read_helmholtz_table (helmholtz::HelmholtzData& values)
 {
     using namespace helmholtz;
 
@@ -1305,27 +948,23 @@ void actual_eos_init ()
 
     // Read in the runtime parameters
 
-    input_is_constant = eos_rp::eos_input_is_constant;
-    do_coulomb = eos_rp::use_eos_coulomb;
-    ttol = eos_rp::eos_ttol;
-    dtol = eos_rp::eos_dtol;
+    values.input_is_constant = eos_rp::eos_input_is_constant();
+    values.do_coulomb = eos_rp::use_eos_coulomb();
 
     //    read the helmholtz free energy table
 
     for (int j = 0; j < jmax; ++j) {
         amrex::Real tsav = tlo + j * tstp;
-        t[j] = std::pow(10.0e0_rt, tsav);
+        values.t[j] = std::pow(10.0e0_rt, tsav);
     }
 
     for (int i = 0; i < imax; ++i) {
         amrex::Real dsav = dlo + i * dstp;
-        d[i] = std::pow(10.0e0_rt, dsav);
+        values.d[i] = std::pow(10.0e0_rt, dsav);
     }
 
-    // it does not work on all machines (for GPUs) broadcast to other
-    // procs from managed memory.  So instead we'll read into a local
-    // buffer, broadcast that, and then copy that into the managed
-    // memory.
+    // The I/O rank reads the table into contiguous host buffers
+    // and broadcasts them to all ranks.
 
     amrex::Vector<amrex::Real> f_local(static_cast<size_t>(9) * imax * jmax);
     amrex::Vector<amrex::Real> dpdf_local(static_cast<size_t>(4) * imax * jmax);
@@ -1415,12 +1054,12 @@ void actual_eos_init ()
     amrex::ParallelDescriptor::Bcast(ef_local.data(),   static_cast<size_t>(4) * imax * jmax);
     amrex::ParallelDescriptor::Bcast(xf_local.data(),   static_cast<size_t>(4) * imax * jmax);
 
-    // now copy into managed memory
+    // Unpack the host table. Data::initialize copies it to the GPU once complete.
     int idx = 0;
     for (int j = 0; j < jmax; ++j) {  // NOLINT(modernize-loop-convert)
         for (int i = 0; i < imax; ++i) {
             for (int m = 0; m < 9; ++m) {
-                f[j][i][m] = f_local[idx];
+                values.f[j][i][m] = f_local[idx];
                 idx++;
             }
         }
@@ -1430,9 +1069,9 @@ void actual_eos_init ()
     for (int j = 0; j < jmax; ++j) {
         for (int i = 0; i < imax; ++i) {
             for (int m = 0; m < 4; ++m) {
-                dpdf[j][i][m] = dpdf_local[idx];
-                ef[j][i][m] = ef_local[idx];
-                xf[j][i][m] = xf_local[idx];
+                values.dpdf[j][i][m] = dpdf_local[idx];
+                values.ef[j][i][m] = ef_local[idx];
+                values.xf[j][i][m] = xf_local[idx];
                 idx++;
             }
         }
@@ -1441,34 +1080,40 @@ void actual_eos_init ()
     // construct the temperature and density deltas and their inverses
     for (int j = 0; j < jmax-1; ++j)
     {
-        dth         = t[j+1] - t[j];
+        dth         = values.t[j+1] - values.t[j];
         dt2         = dth * dth;
         dti         = 1.0e0_rt / dth;
         dt2i        = 1.0e0_rt / dt2;
-        dt_sav[j]   = dth;
-        dt2_sav[j]  = dt2;
-        dti_sav[j]  = dti;
-        dt2i_sav[j] = dt2i;
+        values.dt_sav[j]   = dth;
+        values.dt2_sav[j]  = dt2;
+        values.dti_sav[j]  = dti;
+        values.dt2i_sav[j] = dt2i;
     }
 
     for (int i = 0; i < imax-1; ++i)
     {
-        dd          = d[i+1] - d[i];
+        dd          = values.d[i+1] - values.d[i];
         dd2         = dd * dd;
         ddi         = 1.0e0_rt / dd;
         dd2i        = 1.0e0_rt / dd2;
-        dd_sav[i]   = dd;
-        dd2_sav[i]  = dd2;
-        ddi_sav[i]  = ddi;
-        dd2i_sav[i] = dd2i;
+        values.dd_sav[i]   = dd;
+        values.dd2_sav[i]  = dd2;
+        values.ddi_sav[i]  = ddi;
+        values.dd2i_sav[i] = dd2i;
     }
 
     // Set up the minimum and maximum possible densities.
 
-    EOSData::mintemp = std::pow(10.e0_rt, tlo);
-    EOSData::maxtemp = std::pow(10.e0_rt, thi);
-    EOSData::mindens = std::pow(10.e0_rt, dlo);
-    EOSData::maxdens = std::pow(10.e0_rt, dhi);
+    EOSData::set_mintemp(std::pow(10.e0_rt, tlo));
+    EOSData::set_maxtemp(std::pow(10.e0_rt, thi));
+    EOSData::set_mindens(std::pow(10.e0_rt, dlo));
+    EOSData::set_maxdens(std::pow(10.e0_rt, dhi));
+}
+
+AMREX_INLINE
+void actual_eos_init ()
+{
+    microphysics::Data<helmholtz::HelmholtzData>::initialize(read_helmholtz_table);
 }
 
 

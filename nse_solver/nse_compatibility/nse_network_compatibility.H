@@ -10,8 +10,6 @@
 #include <iomanip>
 #include <react_util.H>
 
-using namespace unit_test_rp;
-
 void burn_cell_c(const eos_t& eos_state)
 {
     // Given eos_state with density, temperature and mass fractions
@@ -60,18 +58,18 @@ void burn_cell_c(const eos_t& eos_state)
     // we will divide the total integration time into nsteps that are
     // logarithmically spaced
 
-    if (tfirst == 0.0_rt) {
-        if (nsteps == 1) {
-            tfirst = tmax;
+    if (unit_test_rp::tfirst() == 0.0_rt) {
+        if (unit_test_rp::nsteps() == 1) {
+            unit_test_rp::set_tfirst(unit_test_rp::tmax());
         } else {
-            tfirst = tmax / nsteps;
+            unit_test_rp::set_tfirst(unit_test_rp::tmax() / unit_test_rp::nsteps());
         }
     }
     amrex::Real dlogt = 0.0_rt;
-    if (nsteps == 1) {
-        dlogt = (std::log10(tmax) - std::log10(tfirst));
+    if (unit_test_rp::nsteps() == 1) {
+        dlogt = (std::log10(unit_test_rp::tmax()) - std::log10(unit_test_rp::tfirst()));
     } else {
-        dlogt = (std::log10(tmax) - std::log10(tfirst)) / (nsteps - 1);
+        dlogt = (std::log10(unit_test_rp::tmax()) - std::log10(unit_test_rp::tfirst())) / (unit_test_rp::nsteps() - 1);
     }
 
     // save the initial state -- we'll use this to determine
@@ -89,17 +87,17 @@ void burn_cell_c(const eos_t& eos_state)
     // Now since we compiled with USE_NSE_NET=TRUE,
     // it will try to burn using NSE, to prevent that, set extremely small tolerance
 
-    ase_tol = 1.e-100;
-    burn_state.mu_p = mu_p;
-    burn_state.mu_n = mu_n;
+    nse_rp::set_ase_tol(1.e-100);
+    burn_state.mu_p = unit_test_rp::mu_p();
+    burn_state.mu_n = unit_test_rp::mu_n();
 
     // loop over steps, burn, and output the current state
 
-    for (int n = 0; n < nsteps; n++){
+    for (int n = 0; n < unit_test_rp::nsteps(); n++){
 
         // compute the time we wish to integrate to
 
-        amrex::Real tend = std::pow(10.0_rt, std::log10(tfirst) + dlogt * n);
+        amrex::Real tend = std::pow(10.0_rt, std::log10(unit_test_rp::tfirst()) + dlogt * n);
         amrex::Real dt = tend - t;
 
         burner(burn_state, dt);
@@ -157,8 +155,8 @@ void nse_network_compatibility()
     // Note that this network should not have any weak rates.
 
     eos_t eos_state;
-    eos_state.T = T;
-    eos_state.rho = rho;
+    eos_state.T = unit_test_rp::T();
+    eos_state.rho = unit_test_rp::rho();
     for (int n = 0; n < NumSpec; ++n) {
         eos_state.xn[n] = 1.0_rt;
     }
