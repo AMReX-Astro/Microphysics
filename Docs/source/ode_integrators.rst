@@ -122,7 +122,9 @@ Rosenbrock stiffness and failure diagnostics
 ============================================
 
 On GPUs, build with ``USE_GPU_PRINTF=TRUE`` to enable these diagnostics.
-This defines ``ALLOW_GPU_PRINTF``.  CPU builds need no extra flags.
+This defines ``ALLOW_GPU_PRINTF``.  GPU builds without this flag omit the
+per-burn diagnostic storage and reporting code.  CPU builds need no extra
+flags.
 
 Set ``integrator.detailed_failure_report = 1`` to print stiffness and
 step rejection details for each failed burn attempt, including failures

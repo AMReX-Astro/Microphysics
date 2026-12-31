@@ -76,6 +76,7 @@ namespace Species {
 }
 
 namespace NetworkProperties {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
    // Device code cannot access the host vector of std::string names.
    AMREX_GPU_HOST_DEVICE AMREX_INLINE constexpr const char* short_spec_name (int spec)
    {
@@ -84,6 +85,7 @@ namespace NetworkProperties {
        default: return "none";
        }
    }
+#endif
 
    AMREX_GPU_HOST_DEVICE AMREX_INLINE constexpr amrex::Real aion (int spec)
    {
