@@ -414,7 +414,7 @@ A target outside the attainable energy or pressure interval returns the
 state at the corresponding temperature bound. Check the returned energy
 before using it to update conserved quantities.
 
-At two-phase coexistence the isothermal stiffness vanishes and
+By default, at two-phase coexistence the isothermal stiffness vanishes and
 :math:`c_p` diverges. At a triple point or an intersection of material coexistence
 curves, a range of energies at fixed volume shares one temperature
 and pressure. For an energy inside this
@@ -433,6 +433,32 @@ bracket using the target energy. It checks pressure balance and energy
 and evaluates the mixture derivatives at the recovered densities.
 The energy check allows for roundoff in :math:`e = f - T f_T` when
 the energy difference across the bracket becomes very small.
+
+.. index:: eos.rocky_regularization
+
+For experiments with hydrodynamic solvers that require a positive
+sound speed, ``eos.rocky_regularization`` sets a nonnegative coefficient
+:math:`R` in erg/(g K). The default of zero preserves the equilibrium EOS.
+A positive value adds a term to the specific Helmholtz free energy of
+the equilibrated cell, independent of composition,
+
+.. math::
+
+   \Delta f = R T \ln(\rho/\rho_0), \qquad \rho_0 = 1\ {\rm g\,cm^{-3}}.
+
+The resulting pressure increment is :math:`\rho R T` and the entropy
+increment is :math:`-R\ln(\rho/\rho_0)`. Internal energy, heat capacity
+at fixed volume and phase fractions at a given density and temperature
+are unchanged. The pressure inversion includes the added thermal slope.
+No tables need to be regenerated.
+
+Inside a latent interval the squared sound speed becomes :math:`R T`
+and :math:`\Gamma_1 = \rho R T / p`, with :math:`p` the modified pressure.
+For example, ``eos.rocky_regularization = 5.e-4`` gives a sound speed
+of about 1.04 cm/s at the forsterite triple temperature. The term is
+a numerical modification of the EOS. It can dominate the cold vapor
+pressure and alter pressure balance across material contacts. Compare
+results across strengths and keep the coefficient fixed across restarts.
 
 .. index:: eos.rocky_use_tables, eos.rocky_table_file
 
@@ -497,7 +523,7 @@ tie line and for coexisting forsterite in contact with alloy gas.
    even when almost all the mass is solid. This response can cause
    hydrodynamic methods that divide by the sound speed to fail.
    Even initially hot material can enter the triple-point interval
-   during expansion. There the equilibrium sound speed is exactly zero
+   during expansion. With the default EOS the sound speed there is zero
    because the phase fractions can change at constant pressure and
    temperature. Raising the temperature floor above the triple point
    excludes those states and can inject energy into the flow.

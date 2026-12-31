@@ -37,16 +37,43 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void fill_state(const solution_t& q, bool mix
             fail<std::domain_error>("rocky: unstable equilibrium pressure");
         }
     }
+    // Add R T log(rho / rho0) to the specific free energy of the
+    // equilibrated mixture, with rho0 = 1 g/cm^3. Its internal energy
+    // vanishes exactly. Keep its derivatives separate from the flat
+    // phase contribution to avoid cancellation near coexistence.
+    const Real R = eos_rp::rocky_regularization();
+    const Real stiffness = R * state.T;
+    if (R > 0) {
+        if constexpr (has_pressure<State>) {
+            state.p += rho * stiffness;
+            state.dpdr += stiffness;
+            state.dpdT += rho * R;
+        }
+        if constexpr (has_entropy<State>) {
+            state.s -= R * std::log(rho);
+            state.dsdr -= R / rho;
+        }
+        if constexpr (has_enthalpy<State>) {
+            state.h += stiffness;
+            state.dhdT += R;
+        }
+        if constexpr (requires { state.g; }) {
+            state.g += stiffness * (1 + std::log(rho));
+        }
+    }
     rocky::free_energy::finalize(state);
     if (q.latent) {
-        // In the interior of the latent heat interval p and T are
-        // constant in (rho,e). A (rho,T) Jacobian is not defined.
+        // Inside a latent interval only the optional bulk term changes
+        // pressure at fixed energy. A (rho,T) Jacobian is not defined.
         using limits = std::numeric_limits<amrex::Real>;
         state.cv = state.dedT = limits::infinity();
         state.dedr = limits::quiet_NaN();
         if constexpr (has_pressure<State>) {
             state.dpdT = limits::quiet_NaN();
-            state.dpde = state.dpdr_e = state.cs = state.gam1 = 0;
+            state.dpde = 0;
+            state.dpdr_e = stiffness;
+            state.cs = std::sqrt(stiffness);
+            state.gam1 = R > 0 ? rho * stiffness / state.p : 0;
             state.cp = limits::infinity();
         }
         if constexpr (has_entropy<State>) {
@@ -93,6 +120,9 @@ AMREX_INLINE void actual_eos_init()
     if (!(eos_rp::eos_ttol() > 0 && std::isfinite(eos_rp::eos_ttol()))) {
         amrex::Error("rocky requires a finite positive eos_ttol");
     }
+    if (!(eos_rp::rocky_regularization() >= 0 && std::isfinite(eos_rp::rocky_regularization()))) {
+        amrex::Error("rocky_regularization must be finite and nonnegative");
+    }
     // Limit the dispatch to the domain covered by the equilibrium audit.
     EOSData::set_mintemp(250);
     EOSData::set_maxtemp(45000);
@@ -136,7 +166,8 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE void actual_eos(eos_input_t input, State& sta
     const auto q = input == eos_input_rt ?
         rocky::solution_t{state.T, model.evaluate(rho, state.T)} :
         rocky::invert(model, input, rho, target, state.T,
-                      EOSData::mintemp(), EOSData::maxtemp(), eos_rp::eos_ttol());
+                      EOSData::mintemp(), EOSData::maxtemp(), eos_rp::eos_ttol(),
+                      eos_rp::rocky_regularization());
     rocky::fill_state(q, x > 0 && y > 0, state);
 }
 

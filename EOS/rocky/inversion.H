@@ -18,7 +18,7 @@ struct solution_t {
 
 template <typename Backend>
 AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eos_input_t input, Real rho, Real target,
-                         Real guess, Real Tmin, Real Tmax, Real tolerance)
+                         Real guess, Real Tmin, Real Tmax, Real tolerance, Real regularization)
 {
     if (!(std::isfinite(target) && Tmin > 0 && Tmin <= Tmax && tolerance > 0)) {
         fail<std::invalid_argument>("rocky: invalid inversion inputs");
@@ -33,12 +33,14 @@ AMREX_GPU_HOST_DEVICE inline solution_t invert(const mixture<Backend>& model, eo
     Real hi = Tmax;
     Real t = guess >= lo && guess <= hi ? guess : (lo+hi)/2;
     const bool pressure = input == eos_input_rp;
+    // The bulk term adds rho R T to pressure and zero to energy.
+    const Real extra_dpdT = rho * regularization;
     for (int iter = 0; iter < 160; ++iter) {
         auto q = at(t);
         const auto& a = q.state.energy;
         const Real cv = -t*a.d2fdT2;
-        const Real slope = pressure ? rho*rho*a.d2fdrdT : cv;
-        const Real residual = (pressure ? rho*rho*a.dfdr : energy(q))-target;
+        const Real slope = pressure ? rho*rho*a.d2fdrdT + extra_dpdT : cv;
+        const Real residual = (pressure ? rho*rho*a.dfdr + extra_dpdT*t : energy(q))-target;
         if (!(cv > 0 && slope > 0 && std::isfinite(slope) && std::isfinite(residual))) {
             fail<std::domain_error>("rocky: invalid thermal state during inversion");
         }

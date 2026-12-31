@@ -10,6 +10,8 @@
 
   * eos
 
+    * add optional thermal pressure regularization to the rocky free energy, disabled by default (#2172)
+
     * initialize rocky mixture solves from phase boundaries and enforce pressure balance for trace vapors (#2172)
 
     * prevent underflow in rocky mixture pressure derivatives at dilute partial densities (#2172)

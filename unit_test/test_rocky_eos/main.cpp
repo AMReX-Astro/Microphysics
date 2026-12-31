@@ -443,11 +443,53 @@ void check_parallel()
     amrex::Print() << 3*count << " parallel EOS comparisons passed\n";
 }
 
+void check_regularization()
+{
+    constexpr Real rho = 2;
+    constexpr Real T = 2000;
+    constexpr Real R = 5.e-4;
+    const auto base = mixed(rho, T, 1);
+    const Real triple = rocky::mantle_limits.triple_T * rocky::kelvin_per_ev;
+    const Real e = 0.5 * (mixed(rho, triple-0.01, 1).e + mixed(rho, triple+0.01, 1).e);
+
+    eos_rp::set_rocky_regularization(R);
+    const auto q = mixed(rho, T, 1);
+    AMREX_ALWAYS_ASSERT(q.e == base.e && q.cv == base.cv && q.dedr == base.dedr);
+    AMREX_ALWAYS_ASSERT(q.p == base.p + rho*R*T && q.dpdr == R*T);
+    AMREX_ALWAYS_ASSERT(q.dpdT == base.dpdT + rho*R);
+    AMREX_ALWAYS_ASSERT(std::abs(q.s - base.s + R*std::log(rho)) < 1.e-8);
+    AMREX_ALWAYS_ASSERT(q.h == base.h + R*T && q.dhdT == base.dhdT + R);
+    AMREX_ALWAYS_ASSERT(std::abs(q.g - (q.h - T*q.s)) < 1.e-12*std::abs(q.h));
+    AMREX_ALWAYS_ASSERT(std::abs(q.cs*q.cs - q.dpdr_e - q.dpde*q.p/(rho*rho)) < 1.e-12);
+    AMREX_ALWAYS_ASSERT(std::abs(q.gam1*q.p/rho - q.cs*q.cs) < 1.e-12);
+
+    // The added pressure dominates the vapor pressure at low T.
+    auto cold = mixed(rho, 300, 1);
+    cold.T = 5000;
+    eos(eos_input_rp, cold);
+    AMREX_ALWAYS_ASSERT(std::abs(cold.T/300 - 1) < 2.e-8);
+
+    auto latent = q;
+    latent.e = e;
+    eos(eos_input_re, latent);
+    AMREX_ALWAYS_ASSERT(std::abs(latent.T/triple - 1) < 1.e-12 && latent.dpde == 0);
+    AMREX_ALWAYS_ASSERT(latent.dpdr_e == R*latent.T);
+    AMREX_ALWAYS_ASSERT(std::abs(latent.cs*latent.cs - R*latent.T) < 1.e-12);
+    AMREX_ALWAYS_ASSERT(std::abs(latent.gam1*latent.p/rho - R*latent.T) < 1.e-12);
+    check_parallel();
+
+    eos_rp::set_rocky_regularization(0);
+    const auto restored = mixed(rho, T, 1);
+    AMREX_ALWAYS_ASSERT(restored.p == base.p && restored.e == base.e && restored.cs == base.cs);
+}
+
 int main(int argc, char** argv)
 {
     amrex::Initialize(argc, argv);
     init_unit_test();
     eos_init();
+    const Real requested = eos_rp::rocky_regularization();
+    eos_rp::set_rocky_regularization(0);
     const auto& data = rocky::model_data_view();
     auto check = [](const auto& backend) {
         check_material(rocky::Material::forsterite, backend.mantle);
@@ -471,6 +513,9 @@ int main(int argc, char** argv)
     }
     check_surface_cells();
     check_parallel();
+    check_regularization();
+    eos_rp::set_rocky_regularization(requested);
+    if (requested > 0) { check_parallel(); }
     eos_finalize();
     // Reinitialization must replace both views, including clearing
     // table pointers when switching back to analytic evaluation.

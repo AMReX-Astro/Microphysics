@@ -5,3 +5,6 @@ rocky_use_tables bool 1
 
 # Generate only when absent. Existing files must match this build.
 rocky_table_file string "rocky_tables.dat"
+
+# Optional bulk Helmholtz regularization coefficient (erg/g/K).
+rocky_regularization real 0.0
