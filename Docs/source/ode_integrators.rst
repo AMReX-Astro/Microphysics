@@ -121,11 +121,6 @@ different integration approaches in the future.
 Rosenbrock stiffness and failure diagnostics
 ============================================
 
-On GPUs, build with ``USE_GPU_PRINTF=TRUE`` to enable these diagnostics.
-This defines ``ALLOW_GPU_PRINTF``.  GPU builds without this flag omit the
-per-burn diagnostic storage and reporting code.  CPU builds need no extra
-flags.
-
 Set ``integrator.detailed_failure_report = 1`` to print stiffness and
 step rejection details for each failed burn attempt, including failures
 that trigger a retry.  If the burn fails before evaluating a Jacobian,
@@ -134,6 +129,14 @@ the diagnostic reports that no estimate is available.
 Set ``integrator.stiffness_diagnostics = 1`` to print an estimate for
 each internal step attempt, including rejected steps.  Both switches
 default to off.  Enabling both prints each estimate only once.
+
+.. note::
+
+   On GPUs, build with ``USE_GPU_PRINTF=TRUE`` to enable these diagnostics.
+   This defines ``ALLOW_GPU_PRINTF``.  GPU builds without this flag omit the
+   per-burn diagnostic storage and reporting code.  CPU builds need no extra
+   flags.
+
 
 Reading the stiffness estimate
 ------------------------------
@@ -144,15 +147,23 @@ the Jacobian at ``t`` before factorization.  The failure report uses the
 last Jacobian evaluated, which may precede the failure.
 
 * ``ρ_bound`` is the Gershgorin upper bound on the spectral radius,
-  :math:`\max_i \sum_j |J_{ij}|`.  Its reciprocal ``τ_bound`` is a
+  :math:`\max_i \sum_j |J_{ij}|`.
+
+* ``τ_bound`` = 1/``ρ_bound`` is a
   lower bound on the shortest inverse eigenvalue magnitude.
-  ``|h|*ρ_bound`` compares the step size with this timescale.
+
+* ``|h|*ρ_bound`` compares the step size with ``τ_bound``.
   A large value can indicate stiffness, but the bound can be loose.
+
 * ``largest_species_row`` identifies the species with the largest
   absolute row sum, ``species_bound``.  Each sum includes the energy
   column.  The larger of ``species_bound`` and the energy row sum,
   ``energy_bound``, gives ``ρ_bound`` in inverse seconds.
-  Changing ``integrator.scale_system`` can change these row sums.
+
+  .. note::
+
+     Changing ``integrator.scale_system`` can change these row sums.
+
 * ``fastest_depletion`` identifies the species with the most negative
   diagonal entry and ``τ_depletion`` gives :math:`-1/J_{ii}`.
   If no species has a negative diagonal entry, these fields read
@@ -167,18 +178,26 @@ Start with ``reason`` to see which check rejected the step.  The burn's
 steps after a rejection, or fail without rejecting any steps.
 
 * ``t`` and ``attempted h`` give the start time and size of the last
-  rejected step.  A numbered ``stage`` identifies an intermediate state.
+  rejected step.
+
+* A numbered ``stage`` identifies an intermediate state.
   ``final update`` means the solver combined all stages before the check
   failed.
+
 * ``component`` identifies the first variable that failed a state check.
+
   Compare ``current X`` at the start of the step with ``trial X`` at the
   rejected stage or final update.  For simplified-SDC, the solver divides
   each :math:`\rho X_k` by the density at its own time to report mass
-  fractions.  ``limit`` gives the bound that the trial value crossed.
+  fractions.
+
+  ``limit`` gives the bound that the trial value crossed.
+
 * ``current energy`` and ``trial energy`` use the solver's energy variable,
   :math:`e` for Strang and :math:`\rho e` for simplified-SDC.  With
   ``integrator.scale_system = 1``, both use the initial specific internal
   energy as the divisor.
+
 * On timestep underflow (``istate = -2``), ``h at underflow`` is the step
   size at exit.  Its magnitude has fallen to or below the
   ``underflow threshold``, :math:`10\,\epsilon |t_{\mathrm{exit}}|`,
@@ -205,10 +224,14 @@ component with the largest :math:`q_i` and its value.
 
 * For an ``error estimate`` rejection, ``rejected error norm``,
   ``component``, and ``largest error term`` refer to the rejected step.
-* Under ``Rosenbrock error estimates``, ``last accepted error`` is the
-  norm on the most recent accepted step.  ``last computed error`` and
-  its ``largest error term`` describe the most recent completed error
-  test.  A stage or final state check can reject a step before that
+
+* Under ``Rosenbrock error estimates``
+
+  * ``last accepted error`` is the norm on the most recent accepted step.
+  * ``last computed error`` and its ``largest error term`` describe the most recent completed error
+    test.
+
+  A stage or final state check can reject a step before that
   test, so these values may come from an earlier step.
 
 Rejection counts
@@ -222,14 +245,18 @@ The labels also give the possible values of ``reason``:
   fractions outside the allowed interval.  With :math:`b` equal to
   ``integrator.reject_scale`` times ``integrator.atol_spec``, the interval
   is :math:`[-b, 1]` for Strang and :math:`[-b, 1+b]` for simplified-SDC.
+
 * ``nonpositive energy`` means the trial energy was zero or negative.
   ``non-finite state`` means a trial component was infinite or NaN.
+
 * ``species change`` applies only to Strang.  If both abundance magnitudes
   exceed ``integrator.X_reject_buffer`` times the absolute species
   tolerance, the trial magnitude must be between one quarter and four
   times the current magnitude.  ``|X| limit`` gives the boundary crossed.
   This reason takes precedence if the error test also fails.
+
 * ``error estimate`` counts failures of the norm test described above.
+
 * ``LU factorization`` counts failures to factor the linear system before
   solving for the stages.  There is no trial component in this case.
 

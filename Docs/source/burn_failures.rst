@@ -21,7 +21,10 @@ steps means that the integrator hit the cap imposed by
 large---usually if you need more than a few 1000 steps, then some
 of the solutions discussed below can help.
 
-For Rosenbrock, set ``integrator.detailed_failure_report = 1`` to see
+``Rosenbrock`` diagnostics
+--------------------------
+
+For ``Rosenbrock``, set ``integrator.detailed_failure_report = 1`` to see
 which check rejected the last step.  See :ref:`sec:rosenbrock_diagnostics`
 for the field definitions.
 
