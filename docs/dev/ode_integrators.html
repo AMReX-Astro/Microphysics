@@ -151,7 +151,7 @@ system.  A few alternatives, including first order implicit and explicit integra
 provided.  Internally, the integrators use different data structures
 to store the integration progress, and each integrator needs to
 provide a routine to convert from the integrator’s internal
-representation to the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/34fbbbcf439a2633a7aabe79d61040b9d295007a/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type required by the <code class="docutils literal notranslate"><span class="pre">actual_rhs</span></code>
+representation to the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> type required by the <code class="docutils literal notranslate"><span class="pre">actual_rhs</span></code>
 and <code class="docutils literal notranslate"><span class="pre">actual_jac</span></code> routine.</p>
 <div class="admonition note" id="index-0">
 <p class="admonition-title">Note</p>
@@ -255,7 +255,7 @@ it will return an error.</p></li>
 <p>For the templated networks (<code class="docutils literal notranslate"><span class="pre">aprox13</span></code>, <code class="docutils literal notranslate"><span class="pre">aprox19</span></code>, …) the implementation
 is done using <code class="docutils literal notranslate"><span class="pre">consexpr</span></code> loops over the equations and no pivoting is allowed.</p>
 <p id="index-4">For the other networks (usually pynucastro networks), the implementation is
-provided in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/34fbbbcf439a2633a7aabe79d61040b9d295007a/util/linpack.H"><code class="docutils literal notranslate"><span class="pre">Microphysics/util/linpack.H</span></code></a> and is templated on the number
+provided in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/util/linpack.H"><code class="docutils literal notranslate"><span class="pre">Microphysics/util/linpack.H</span></code></a> and is templated on the number
 of equations.  Pivoting can be disabled by setting <code class="docutils literal notranslate"><span class="pre">integrator.linalg_do_pivoting=0</span></code>.</p>
 <div class="admonition tip" id="index-5">
 <p class="admonition-title">Tip</p>
@@ -274,10 +274,10 @@ of memory when run on GPUs.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <p>The integrator will not abort if it encounters trouble.  Instead it will
-set the <code class="docutils literal notranslate"><span class="pre">success</span></code> field of <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/34fbbbcf439a2633a7aabe79d61040b9d295007a/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> to <code class="docutils literal notranslate"><span class="pre">false</span></code> on exit.  It is up to the
+set the <code class="docutils literal notranslate"><span class="pre">success</span></code> field of <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> to <code class="docutils literal notranslate"><span class="pre">false</span></code> on exit.  It is up to the
 application code to handle the failure.</p>
 </div>
-<p>The <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/34fbbbcf439a2633a7aabe79d61040b9d295007a/interfaces/burn_type.H#L69"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> <code class="docutils literal notranslate"><span class="pre">error_code</span></code> field will provide an error code that can be
+<p>The <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/155433b24b139d2b78415b22378e5e1bce6078d9/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> <code class="docutils literal notranslate"><span class="pre">error_code</span></code> field will provide an error code that can be
 used to interpret the failure.  The current codes are:</p>
 <table class="docutils align-default">
 <thead>

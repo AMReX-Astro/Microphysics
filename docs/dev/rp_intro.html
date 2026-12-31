@@ -60,6 +60,7 @@
 <li class="toctree-l1"><a class="reference internal" href="build_system.html">Build System</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Runtime Parameters</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#defining-a-parameter">Defining a Parameter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reading-and-changing-parameters">Reading and changing parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#known-parameters">Known Parameters</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="runtime_parameters.html">Parameters by Namespace</a></li>
 </ul>
@@ -174,6 +175,41 @@ parameters.  This is used for standalone builds (when
 <code class="docutils literal notranslate"><span class="pre">NETWORK_CUSTOM_PATH</span></code> is set).  This parameter file will be
 added to the ones found via <code class="docutils literal notranslate"><span class="pre">findparams.py</span></code>.</p>
 </div>
+</section>
+<section id="reading-and-changing-parameters">
+<span id="parameter-access"></span><h2>Reading and changing parameters<a class="headerlink" href="#reading-and-changing-parameters" title="Link to this heading"></a></h2>
+<p>Include <code class="docutils literal notranslate"><span class="pre">extern_parameters.H</span></code> and call <code class="docutils literal notranslate"><span class="pre">init_extern_parameters()</span></code> after
+AMReX initialization. The returned <code class="docutils literal notranslate"><span class="pre">extern_t</span></code> is a snapshot of the input
+values. Use the generated functions for the current values. Input keys such
+as <code class="docutils literal notranslate"><span class="pre">network.small_x</span></code> are unchanged.</p>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">floor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">network_rp</span><span class="o">::</span><span class="n">small_x</span><span class="p">();</span>
+<span class="n">network_rp</span><span class="o">::</span><span class="n">set_small_x</span><span class="p">(</span><span class="n">floor</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Numeric getters work on the host and in GPU kernels. Strings are host-only.
+Call setters on the host control thread between launches. A numeric change
+publishes the updated group to the GPU before the setter returns. Keep
+setters outside parallel loops. When a routine takes a writable reference,
+pass a local copy and use the setter to publish the result.</p>
+<p>Numeric getters return values. Even a local reference such as
+<code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">auto&amp;</span> <span class="pre">floor</span> <span class="pre">=</span> <span class="pre">network_rp::small_x();</span></code> keeps the value from that
+call. Call the getter again after a setter to read the new value.
+Store the result of <code class="docutils literal notranslate"><span class="pre">std::min</span></code> or <code class="docutils literal notranslate"><span class="pre">std::max</span></code> by value, for example
+<code class="docutils literal notranslate"><span class="pre">auto</span> <span class="pre">floor</span> <span class="pre">=</span> <span class="pre">std::max(EOSData::mindens(),</span> <span class="pre">rho);</span></code>. A reference to
+the result can dangle when it refers to a temporary getter value.</p>
+<p>Read EOS limits with functions such as <code class="docutils literal notranslate"><span class="pre">EOSData::mintemp()</span></code> and change them
+with <code class="docutils literal notranslate"><span class="pre">EOSData::set_mintemp(value)</span></code>. For tables, initialization routines
+populate host storage and publish the finished table once. Accessors such
+as <code class="docutils literal notranslate"><span class="pre">nse_table::get()</span></code> return a const reference. Compile-time network arrays
+retain the indexing syntax <code class="docutils literal notranslate"><span class="pre">aion[n]</span></code> and are read-only.</p>
+<p>Always include parentheses when calling a getter or setter. Runtime
+parameters and EOS limits have deleted overloads so the compiler rejects
+accidental function pointer conversions, including <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">(use_tables)</span></code>
+after <code class="docutils literal notranslate"><span class="pre">using</span> <span class="pre">network_rp::use_tables;</span></code>.</p>
+<p>The make target <code class="docutils literal notranslate"><span class="pre">check_microphysics_access</span></code> runs before compilation.
+It diagnoses qualified parameter names missing parentheses, including
+conditions where C++ could silently convert a function pointer to true.
+Use fully qualified calls even inside a namespace.</p>
 </section>
 <section id="known-parameters">
 <h2>Known Parameters<a class="headerlink" href="#known-parameters" title="Link to this heading"></a></h2>
