@@ -46,9 +46,9 @@ void neut_test_C(const Box& bx,
     xn[ih1] = 0.75_rt - 0.5_rt * metalicity;
     xn[ihe4] = 0.25_rt - 0.5_rt * metalicity;
 
-    Real temp_zone = std::pow(10.0, std::log10(unit_test_rp::temp_min) + static_cast<Real>(j)*dlogT);
+    Real temp_zone = std::pow(10.0, std::log10(unit_test_rp::temp_min()) + static_cast<Real>(j)*dlogT);
 
-    Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min) + static_cast<Real>(i)*dlogrho);
+    Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min()) + static_cast<Real>(i)*dlogrho);
 
     // store default state
     sp(i, j, k, vars.irho) = dens_zone;

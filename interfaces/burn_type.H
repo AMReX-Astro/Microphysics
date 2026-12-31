@@ -13,8 +13,6 @@
 #include <ArrayUtilities.H>
 
 using namespace amrex::literals;
-using namespace network_rp;
-
 // A generic structure holding data necessary to do a nuclear burn.
 
 // Set the number of independent variables -- this should be
@@ -307,7 +305,7 @@ void normalize_abundances_sdc_burn (BurnT& state)
     amrex::Real rhoX_sum = 0.0_rt;
     for (int n = 0; n < NumSpec; n++) {
         state.y[SFS+n] = amrex::max(amrex::min(state.y[SFS+n], state.y[SRHO]),
-                                    state.y[SRHO] * integrator_rp::SMALL_X_SAFE);
+                                    state.y[SRHO] * integrator_rp::SMALL_X_SAFE());
         rhoX_sum += state.y[SFS+n];
     }
     rhoX_sum /= state.y[SRHO];
@@ -342,7 +340,7 @@ void normalize_abundances_burn (BurnT& state)
 
     amrex::Real sum = 0.0_rt;
     for (double &x : state.xn) {
-        x = amrex::max(network_rp::small_x, amrex::min(1.0_rt, x));
+        x = amrex::max(network_rp::small_x(), amrex::min(1.0_rt, x));
         sum += x;
     }
     for (double &x : state.xn) {

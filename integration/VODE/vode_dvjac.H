@@ -33,7 +33,7 @@ void dvjac (int& IERPJ, BurnT& state, DvodeT& vstate)
 
     int evaluate_jacobian = 1;
 
-    if (integrator_rp::use_jacobian_caching) {
+    if (integrator_rp::use_jacobian_caching()) {
         evaluate_jacobian = 0;
 
         // Now evaluate the cases where we're caching the Jacobian but aren't
@@ -81,7 +81,7 @@ void dvjac (int& IERPJ, BurnT& state, DvodeT& vstate)
 
 #ifdef ALLOW_JACOBIAN_CACHING
             // Store the Jacobian if we're caching.
-            if (integrator_rp::use_jacobian_caching == 1) {
+            if (integrator_rp::use_jacobian_caching() == 1) {
                 vstate.jac_save = vstate.jac;
             }
 #endif
@@ -132,7 +132,7 @@ void dvjac (int& IERPJ, BurnT& state, DvodeT& vstate)
 
 #ifdef ALLOW_JACOBIAN_CACHING
             // Store the Jacobian if we're caching.
-            if (integrator_rp::use_jacobian_caching == 1) {
+            if (integrator_rp::use_jacobian_caching() == 1) {
                 vstate.jac_save = vstate.jac;
             }
 #endif
@@ -166,7 +166,7 @@ void dvjac (int& IERPJ, BurnT& state, DvodeT& vstate)
 #ifdef NEW_NETWORK_IMPLEMENTATION
     IER = RHS::dgefa(vstate.jac);
 #else
-    if (integrator_rp::linalg_do_pivoting == 1) {
+    if (integrator_rp::linalg_do_pivoting() == 1) {
         constexpr bool allow_pivot{true};
         dgefa<int_neqs, allow_pivot>(vstate.jac, vstate.pivot, IER);
     } else {

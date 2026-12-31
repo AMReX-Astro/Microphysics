@@ -21,8 +21,6 @@
 
 
 using namespace amrex::literals;
-using namespace network_rp;
-
 ///
 /// given a rho, T, and Ye index, return the 1-d index into the NSE table arrays
 ///
@@ -35,7 +33,8 @@ int nse_idx(const int ir, const int it, const int ic) {
 }
 
 AMREX_INLINE
-void init_nse() {
+void read_nse_tables (nse_table::Tables& tables)
+{
 
   // set table parameters
 
@@ -75,14 +74,14 @@ void init_nse() {
               std::istringstream data(line);
               amrex::Real ttemp, tdens, tye;
               data >> tdens >> ttemp >> tye;
-              data >> nse_table::abartab(j)
-                   >> nse_table::beatab(j)
-                   >> nse_table::dyedttab(j)
-                   >> nse_table::dabardttab(j)
-                   >> nse_table::dbeadttab(j)
-                   >> nse_table::enutab(j);
+              data >> tables.abartab(j)
+                   >> tables.beatab(j)
+                   >> tables.dyedttab(j)
+                   >> tables.dabardttab(j)
+                   >> tables.dbeadttab(j)
+                   >> tables.enutab(j);
               for (int n = 1; n <= NumSpec; n++) {
-                  data >> nse_table::massfractab(n, j);
+                  data >> tables.massfractab(n, j);
               }
               if (data.fail()) {
                   row_error("incomplete or invalid numeric data");
@@ -93,15 +92,15 @@ void init_nse() {
               }
 
               for (const auto value : {tdens, ttemp, tye,
-                                       nse_table::abartab(j), nse_table::beatab(j),
-                                       nse_table::dyedttab(j), nse_table::dabardttab(j),
-                                       nse_table::dbeadttab(j), nse_table::enutab(j)}) {
+                                       tables.abartab(j), tables.beatab(j),
+                                       tables.dyedttab(j), tables.dabardttab(j),
+                                       tables.dbeadttab(j), tables.enutab(j)}) {
                   if (!std::isfinite(value)) {
                       row_error("non-finite coordinate or table value");
                   }
               }
               for (int n = 1; n <= NumSpec; n++) {
-                  if (!std::isfinite(nse_table::massfractab(n, j))) {
+                  if (!std::isfinite(tables.massfractab(n, j))) {
                       row_error("non-finite mass fraction");
                   }
               }
@@ -128,7 +127,11 @@ void init_nse() {
           }
       }
   }
+}
 
+AMREX_INLINE
+void init_nse() {
+  microphysics::Data<nse_table::Tables>::initialize(read_nse_tables);
 }
 
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
@@ -780,17 +783,17 @@ void nse_interp(nse_table_t& nse_state, bool skip_X_fill=false) {
         yet = amrex::Clamp(yet, yemin, yemax);
     }
 
-    if (nse_table_interp_linear) {
+    if (network_rp::nse_table_interp_linear()) {
 
         int ir1 = nse_get_logrho_index(rholog);
         int it1 = nse_get_logT_index(tlog);
         int ic1 = nse_get_ye_index(yet);
 
-        nse_state.abar = trilinear(ir1, it1, ic1, rholog, tlog, yet, abartab);
-        nse_state.bea = trilinear(ir1, it1, ic1, rholog, tlog, yet, beatab);
-        nse_state.dyedt = trilinear(ir1, it1, ic1, rholog, tlog, yet, dyedttab);
-        nse_state.dbeadt = trilinear(ir1, it1, ic1, rholog, tlog, yet, dbeadttab);
-        nse_state.e_nu = trilinear(ir1, it1, ic1, rholog, tlog, yet, enutab);
+        nse_state.abar = trilinear(ir1, it1, ic1, rholog, tlog, yet, nse_table::get().abartab);
+        nse_state.bea = trilinear(ir1, it1, ic1, rholog, tlog, yet, nse_table::get().beatab);
+        nse_state.dyedt = trilinear(ir1, it1, ic1, rholog, tlog, yet, nse_table::get().dyedttab);
+        nse_state.dbeadt = trilinear(ir1, it1, ic1, rholog, tlog, yet, nse_table::get().dbeadttab);
+        nse_state.e_nu = trilinear(ir1, it1, ic1, rholog, tlog, yet, nse_table::get().enutab);
 
         // massfractab is 2-d, so we wrap the access in a lambda already
         // indexing the component
@@ -798,7 +801,7 @@ void nse_interp(nse_table_t& nse_state, bool skip_X_fill=false) {
         if (! skip_X_fill) {
             for (int n = 1; n <= NumSpec; n++) {
                 amrex::Real _X = trilinear(ir1, it1, ic1, rholog, tlog, yet,
-                                    [=] (const int i) {return massfractab(n, i);});
+                                    [=] (const int i) {return nse_table::get().massfractab(n, i);});
                 nse_state.X[n-1] = amrex::Clamp(_X, 0.0_rt, 1.0_rt);
             }
         }
@@ -816,11 +819,11 @@ void nse_interp(nse_table_t& nse_state, bool skip_X_fill=false) {
         int it0 = nse_get_logT_index(tlog);
         int ic0 = nse_get_ye_index(yet);
 
-        nse_state.abar = tricubic(ir0, it0, ic0, rholog, tlog, yet, abartab);
-        nse_state.bea = tricubic(ir0, it0, ic0, rholog, tlog, yet, beatab);
-        nse_state.dyedt = tricubic(ir0, it0, ic0, rholog, tlog, yet, dyedttab);
-        nse_state.dbeadt = tricubic(ir0, it0, ic0, rholog, tlog, yet, dbeadttab);
-        nse_state.e_nu = tricubic(ir0, it0, ic0, rholog, tlog, yet, enutab);
+        nse_state.abar = tricubic(ir0, it0, ic0, rholog, tlog, yet, nse_table::get().abartab);
+        nse_state.bea = tricubic(ir0, it0, ic0, rholog, tlog, yet, nse_table::get().beatab);
+        nse_state.dyedt = tricubic(ir0, it0, ic0, rholog, tlog, yet, nse_table::get().dyedttab);
+        nse_state.dbeadt = tricubic(ir0, it0, ic0, rholog, tlog, yet, nse_table::get().dbeadttab);
+        nse_state.e_nu = tricubic(ir0, it0, ic0, rholog, tlog, yet, nse_table::get().enutab);
 
         // massfractab is 2-d, so we wrap the access in a lambda already
         // indexing the component
@@ -828,13 +831,13 @@ void nse_interp(nse_table_t& nse_state, bool skip_X_fill=false) {
         if (! skip_X_fill) {
             for (int n = 1; n <= NumSpec; n++) {
                 amrex::Real _X{};
-                if (network_rp::nse_force_linear_interp_species) {
+                if (network_rp::nse_force_linear_interp_species()) {
                     _X = trilinear(ir0, it0, ic0, rholog, tlog, yet,
-                                   [=] (const int i) {return massfractab(n, i);});
+                                   [=] (const int i) {return nse_table::get().massfractab(n, i);});
 
                 } else {
                     _X = tricubic(ir0, it0, ic0, rholog, tlog, yet,
-                                  [=] (const int i) {return massfractab(n, i);});
+                                  [=] (const int i) {return nse_table::get().massfractab(n, i);});
                 }
                 nse_state.X[n-1] = amrex::Clamp(_X, 0.0_rt, 1.0_rt);
             }
@@ -846,7 +849,9 @@ void nse_interp(nse_table_t& nse_state, bool skip_X_fill=false) {
 
 ///
 /// compute the temperature derivative of the table quantity data
-/// at the point T, rho, ye by using cubic interpolation
+/// at the point T, rho, ye using the selected interpolation method.
+/// Outside the differentiated coordinate's table bounds, constant extension
+/// gives zero. At a bound, return the derivative from inside the table.
 ///
 template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -866,6 +871,10 @@ nse_interp_dT(const amrex::Real temp, const amrex::Real rho, const amrex::Real y
         amrex::Real tmin = nse_table_size::logT_min;
         amrex::Real tmax = nse_table_size::logT_max;
 
+        if (tlog < tmin || tlog > tmax) {
+            return 0.0_rt;
+        }
+
         tlog = amrex::Clamp(tlog, tmin, tmax);
     }
 
@@ -881,7 +890,7 @@ nse_interp_dT(const amrex::Real temp, const amrex::Real rho, const amrex::Real y
     int it0 = nse_get_logT_index(tlog);
     int ic0 = nse_get_ye_index(yet);
 
-    if (nse_table_interp_linear) {
+    if (network_rp::nse_table_interp_linear()) {
 
         // note: this is returning the derivative wrt log10(T), so we need to
         // convert to d/dT
@@ -906,7 +915,9 @@ nse_interp_dT(const amrex::Real temp, const amrex::Real rho, const amrex::Real y
 
 ///
 /// compute the density derivative of the table quantity data
-/// at the point T, rho, ye by using cubic interpolation
+/// at the point T, rho, ye using the selected interpolation method.
+/// Outside the differentiated coordinate's table bounds, constant extension
+/// gives zero. At a bound, return the derivative from inside the table.
 ///
 template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -917,6 +928,10 @@ nse_interp_drho(const amrex::Real temp, const amrex::Real rho, const amrex::Real
     {
         amrex::Real rmin = nse_table_size::logrho_min;
         amrex::Real rmax = nse_table_size::logrho_max;
+
+        if (rholog < rmin || rholog > rmax) {
+            return 0.0_rt;
+        }
 
         rholog = amrex::Clamp(rholog, rmin, rmax);
     }
@@ -941,7 +956,7 @@ nse_interp_drho(const amrex::Real temp, const amrex::Real rho, const amrex::Real
     int it0 = nse_get_logT_index(tlog);
     int ic0 = nse_get_ye_index(yet);
 
-    if (nse_table_interp_linear) {
+    if (network_rp::nse_table_interp_linear()) {
 
         // note: this is returning the derivative wrt log10(rho), so we need to
         // convert to d/drho

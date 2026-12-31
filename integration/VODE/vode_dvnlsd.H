@@ -115,7 +115,7 @@ amrex::Real dvnlsd (int& NFLAG, BurnT& state, DvodeT& vstate)
 #ifdef NEW_NETWORK_IMPLEMENTATION
             RHS::dgesl(vstate.jac, vstate.y);
 #else
-            if (integrator_rp::linalg_do_pivoting == 1) {
+            if (integrator_rp::linalg_do_pivoting() == 1) {
                 constexpr bool allow_pivot{true};
                 dgesl<int_neqs, allow_pivot>(vstate.jac, vstate.pivot, vstate.y);
             } else {
@@ -148,12 +148,12 @@ amrex::Real dvnlsd (int& NFLAG, BurnT& state, DvodeT& vstate)
             // sometime VODE goes way off tangent.  If these mass fractions
             // are really bad, then let's just bail now
 
-            if (integrator_rp::do_corrector_validation) {
+            if (integrator_rp::do_corrector_validation()) {
 #ifdef SDC
                 const amrex::Real rho_current = state.rho_orig + vstate.tn * state.ydot_a[SRHO];
-                const amrex::Real thresh = integrator_rp::species_failure_tolerance * rho_current;
+                const amrex::Real thresh = integrator_rp::species_failure_tolerance() * rho_current;
 #else
-                const amrex::Real thresh = integrator_rp::species_failure_tolerance;
+                const amrex::Real thresh = integrator_rp::species_failure_tolerance();
 #endif
                 bool fail{};
                 for (int i = 1; i <= NumSpec; ++i) {

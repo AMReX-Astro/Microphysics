@@ -2,6 +2,7 @@
 #define rhs_type_H
 
 #include <AMReX_REAL.H>
+#include <microphysics_data.H>
 #include <AMReX_Loop.H>
 #include <network_properties.H>
 #ifdef SCREENING
@@ -57,7 +58,9 @@ constexpr int nrattab = static_cast<int>(tab_thi - tab_tlo) * tab_per_decade + 1
 constexpr int tab_imax = static_cast<int>(tab_thi - tab_tlo) * tab_per_decade + 1;
 constexpr amrex::Real tab_tstp = (tab_thi - tab_tlo) / static_cast<amrex::Real>(tab_imax - 1);
 
-extern AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, nrattab> ttab;
+struct Temperatures {
+    amrex::Array1D<amrex::Real, 1, nrattab> ttab;
+};
 
 // A struct that contains the terms needed to evaluate a tabulated rate.
 struct rate_tab_t
@@ -74,6 +77,7 @@ struct rate_tab_t
 
         // setup the lagrange interpolation coefficients for a cubic
         amrex::Real x  = temp;
+        auto const& ttab = microphysics::Data<Temperatures>::get().ttab;
         amrex::Real x1 = ttab(iat);
         amrex::Real x2 = ttab(iat+1);
         amrex::Real x3 = ttab(iat+2);

@@ -77,7 +77,7 @@ nse_T_abar_from_e(const amrex::Real rho, const amrex::Real e_in, const amrex::Re
 
         amrex::Real f = eos_state.e - e_in;
 
-        amrex::Real dabar_dT = nse_interp_dT(T, rho, Ye, nse_table::abartab);
+        amrex::Real dabar_dT = nse_interp_dT(T, rho, Ye, nse_table::get().abartab);
 
         // compute the correction to our guess
 
@@ -172,7 +172,7 @@ nse_rho_abar_from_e(const amrex::Real T, const amrex::Real e_in, const amrex::Re
 
         amrex::Real f = eos_state.e - e_in;
 
-        amrex::Real dabar_drho = nse_interp_drho(T, rho, Ye, nse_table::abartab);
+        amrex::Real dabar_drho = nse_interp_drho(T, rho, Ye, nse_table::get().abartab);
 
         // compute the correction to our guess
 
@@ -267,7 +267,7 @@ nse_T_abar_from_p(const amrex::Real rho, const amrex::Real p_in, const amrex::Re
 
         amrex::Real f = eos_state.p - p_in;
 
-        amrex::Real dabar_dT = nse_interp_dT(T, rho, Ye, nse_table::abartab);
+        amrex::Real dabar_dT = nse_interp_dT(T, rho, Ye, nse_table::get().abartab);
 
         // compute the correction to our guess
 
@@ -362,7 +362,7 @@ nse_rho_abar_from_p(const amrex::Real T, const amrex::Real p_in, const amrex::Re
 
         amrex::Real f = eos_state.p - p_in;
 
-        amrex::Real dabar_drho = nse_interp_drho(T, rho, Ye, nse_table::abartab);
+        amrex::Real dabar_drho = nse_interp_drho(T, rho, Ye, nse_table::get().abartab);
 
         // compute the correction to our guess
 

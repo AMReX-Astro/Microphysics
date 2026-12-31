@@ -229,8 +229,8 @@ int dvstep (BurnT& state, DvodeT& vstate)
             // factor in a given step (as long as their initial abundance was large enough
             // for us to worry about).
 
-            if (std::abs(y_save(i)) > integrator_rp::X_reject_buffer * vstate.atol_spec &&
-                std::abs(vstate.y(i)) > integrator_rp::X_reject_buffer * vstate.atol_spec &&
+            if (std::abs(y_save(i)) > integrator_rp::X_reject_buffer() * vstate.atol_spec &&
+                std::abs(vstate.y(i)) > integrator_rp::X_reject_buffer() * vstate.atol_spec &&
                 (std::abs(vstate.y(i)) > vode_increase_change_factor * std::abs(y_save(i)) ||
                  std::abs(vstate.y(i)) < vode_decrease_change_factor * std::abs(y_save(i)))) {
 #ifdef MICROPHYSICS_DEBUG
@@ -244,12 +244,12 @@ int dvstep (BurnT& state, DvodeT& vstate)
 
             // Constrain abundances such that they are not negative (within a tolerance)
             // or greater than one (within a tolerance).
-            if (vstate.y(i) < -integrator_rp::species_failure_tolerance) {
+            if (vstate.y(i) < -integrator_rp::species_failure_tolerance()) {
                 valid_update = false;
                 break;
             }
 
-            if (vstate.y(i) > 1.0_rt + integrator_rp::species_failure_tolerance) {
+            if (vstate.y(i) > 1.0_rt + integrator_rp::species_failure_tolerance()) {
                 valid_update = false;
                 break;
             }
@@ -267,8 +267,8 @@ int dvstep (BurnT& state, DvodeT& vstate)
 
             // note: vstate.atol_spec here is density-weighted
 
-            if (std::abs(y_save(SFS+i)) > integrator_rp::X_reject_buffer * vstate.atol_spec &&
-                std::abs(rhoX_current) > integrator_rp::X_reject_buffer * vstate.atol_spec &&
+            if (std::abs(y_save(SFS+i)) > integrator_rp::X_reject_buffer() * vstate.atol_spec &&
+                std::abs(rhoX_current) > integrator_rp::X_reject_buffer() * vstate.atol_spec &&
                 (std::abs(rhoX_current) > vode_increase_change_factor * std::abs(y_save(SFS+i)) ||
                  std::abs(rhoX_current) < vode_decrease_change_factor * std::abs(y_save(SFS+i)))) {
 #ifdef MICROPHYSICS_DEBUG
@@ -282,12 +282,12 @@ int dvstep (BurnT& state, DvodeT& vstate)
                 break;
             }
 
-            if (vstate.y(SFS+i) < -integrator_rp::species_failure_tolerance * rho_current) {
+            if (vstate.y(SFS+i) < -integrator_rp::species_failure_tolerance() * rho_current) {
                 valid_update = false;
                 break;
             }
 
-            if (vstate.y(SFS+i) > (1.0_rt + integrator_rp::species_failure_tolerance) * rho_current) {
+            if (vstate.y(SFS+i) > (1.0_rt + integrator_rp::species_failure_tolerance()) * rho_current) {
                 valid_update = false;
                 break;
             }

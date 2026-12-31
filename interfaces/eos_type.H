@@ -148,10 +148,16 @@ struct eos_rep_extra_t:eos_rep_t {
 };
 
 template <typename T>
+concept has_converged = requires { std::declval<T&>().converged; };
+
+template <typename T>
 concept has_energy = requires { std::declval<T&>().e; };
 
 template <typename T>
 concept has_enthalpy = requires { std::declval<T&>().h; };
+
+template <typename T>
+concept has_gibbs = requires { std::declval<T&>().g; };
 
 template <typename T>
 concept has_entropy = requires { std::declval<T&>().s; };
@@ -220,6 +226,9 @@ std::ostream& print_state (std::ostream& o, T const& eos_state)
     }
     if constexpr (has_entropy<T>) {
         o << "s = " << eos_state.s << std::endl;
+    }
+    if constexpr (has_gibbs<T>) {
+        o << "g = " << eos_state.g << std::endl;
     }
 
     if constexpr (has_pressure<T>) {
@@ -311,7 +320,9 @@ enum eos_input_t : std::uint8_t {
     eos_input_re,
     eos_input_ps,
     eos_input_ph,
-    eos_input_th};
+    eos_input_th,
+    eos_input_tg,
+    eos_input_sh};
 
 // these are used to allow for a generic interface to the
 // root finding
@@ -324,7 +335,8 @@ namespace EOS {
         iener = 3,
         ienth = 4,
         ientr = 5,
-        ipres = 6};
+        ipres = 6,
+        igibbs = 7};
 
 }
 

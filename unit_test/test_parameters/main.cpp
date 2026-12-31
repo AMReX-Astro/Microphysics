@@ -39,9 +39,9 @@ void main_main ()
 
     std::cout << "in C++" << std::endl;
 
-    std::cout << "  eos_input_is_constant = " << eos_rp::eos_input_is_constant << " " << params.eos.eos_input_is_constant << std::endl;
-    std::cout << "  test_string = " << unit_test_rp::test_string << " " << params.unit_test.test_string << std::endl;
-    std::cout << "  dens_min = " << unit_test_rp::dens_min << " " << params.unit_test.dens_min << std::endl;
-    std::cout << "  nonaka_file = " << integrator_rp::nonaka_file << " " << params.integrator.nonaka_file << std::endl;
+    std::cout << "  eos_input_is_constant = " << eos_rp::eos_input_is_constant() << " " << params.eos.eos_input_is_constant << std::endl;
+    std::cout << "  test_string = " << unit_test_rp::test_string() << " " << params.unit_test.test_string << std::endl;
+    std::cout << "  dens_min = " << unit_test_rp::dens_min() << " " << params.unit_test.dens_min << std::endl;
+    std::cout << "  nonaka_file = " << integrator_rp::nonaka_file() << " " << params.integrator.nonaka_file << std::endl;
 
 }
