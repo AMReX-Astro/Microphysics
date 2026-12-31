@@ -17,8 +17,6 @@ using namespace amrex::literals;
 #include <tfactors.H>
 #include <aprox_rates.H>
 
-using namespace network_rp;
-
 AMREX_INLINE
 void actual_network_init() {
 }

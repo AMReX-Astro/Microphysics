@@ -2373,7 +2373,7 @@ void melange9 (EOSState& state)
     // here so the inversion can evaluate an initial guess below those floors.
     if (!std::isfinite(RHO) || !std::isfinite(T) ||
         RHO < pc_min_density || RHO > pc_max_density ||
-        T < eos_rp::pc_min_temp || T > eos_rp::pc_max_temp) {
+        T < eos_rp::pc_min_temp() || T > eos_rp::pc_max_temp()) {
 #ifndef AMREX_USE_GPU
         std::cout << "density = " << RHO << std::endl;
         std::cout << "temperature = " << T << std::endl;
@@ -2540,9 +2540,9 @@ void melange9 (EOSState& state)
 #endif
     constexpr amrex::Real asol = 4.0_rt * ssol / clight;
     amrex::Real prad = (asol / 3.0_rt) * T * T * T * T;
-    if (eos_rp::prad_limiter_rho_c > 0.0_rt && eos_rp::prad_limiter_delta_rho > 0.0_rt) {
-        prad *= 0.5_rt * (1.0_rt + std::tanh((RHO - eos_rp::prad_limiter_rho_c) /
-                                           eos_rp::prad_limiter_delta_rho));
+    if (eos_rp::prad_limiter_rho_c() > 0.0_rt && eos_rp::prad_limiter_delta_rho() > 0.0_rt) {
+        prad *= 0.5_rt * (1.0_rt + std::tanh((RHO - eos_rp::prad_limiter_rho_c()) /
+                                           eos_rp::prad_limiter_delta_rho()));
     }
     // As in Helmholtz, ignore density derivatives of the limiter itself.
     const amrex::Real dprad_dT = 4.0_rt * prad * Tinv;
@@ -2551,7 +2551,7 @@ void melange9 (EOSState& state)
     // Coulomb corrections can drive the total pressure, including radiation,
     // to zero or below. Fall back to ideal electrons and ions for all plasma
     // quantities so the pressure, energy, entropy, and derivatives agree.
-    if (eos_rp::pc_coulomb_fallback && PRESS * pressure_scale + prad <= 0.0_rt) {
+    if (eos_rp::pc_coulomb_fallback() && PRESS * pressure_scale + prad <= 0.0_rt) {
         amrex::Real ideal_ion_density = 0.0_rt;
         Stot = SEid * DENS;
         for (int i = 0; i < NumSpec; ++i) {
@@ -2660,13 +2660,13 @@ AMREX_INLINE
 void actual_eos_init ()
 {
     // Temperature limits are numerical guardrails.
-    EOSData::mindens = pc_min_density;
-    EOSData::maxdens = pc_max_density;
-    EOSData::mintemp = eos_rp::pc_min_temp;
-    EOSData::maxtemp = eos_rp::pc_max_temp;
-    EOSData::minx = 0.0_rt;
-    if (!std::isfinite(EOSData::mintemp) || !std::isfinite(EOSData::maxtemp) ||
-        EOSData::mintemp <= 0.0_rt || EOSData::maxtemp < EOSData::mintemp) {
+    EOSData::set_mindens(pc_min_density);
+    EOSData::set_maxdens(pc_max_density);
+    EOSData::set_mintemp(eos_rp::pc_min_temp());
+    EOSData::set_maxtemp(eos_rp::pc_max_temp());
+    EOSData::set_minx(0.0_rt);
+    if (!std::isfinite(EOSData::mintemp()) || !std::isfinite(EOSData::maxtemp()) ||
+        EOSData::mintemp() <= 0.0_rt || EOSData::maxtemp() < EOSData::mintemp()) {
         amrex::Error("PC EOS: require 0 < pc_min_temp <= pc_max_temp, both finite");
     }
 }

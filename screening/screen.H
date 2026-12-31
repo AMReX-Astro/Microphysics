@@ -617,7 +617,7 @@ number_t chabrier1998 (const plasma_state_t<number_t>& state,
     number_t quantum_corr_1 = 0.0_rt;
     number_t quantum_corr_2 = 0.0_rt;
 
-    if (screening_rp::enable_chabrier1998_quantum_corr) {
+    if (screening_rp::enable_chabrier1998_quantum_corr()) {
         // See Wallace1982, Eq. A13
         constexpr amrex::Real CBRT_2 = gcem::pow(2.0_rt, 1.0_rt/3.0_rt);
         number_t Gamma_eff = CBRT_2 * scn_fac.z1 * scn_fac.z2 *
@@ -663,9 +663,9 @@ number_t actual_log_screen(const plasma_state_t<number_t>& state,
     amrex::ignore_unused(state, scn_fac);
     return log_scor;
 #endif
-    if (screening_rp::enable_debye_huckel_skip) {
+    if (screening_rp::enable_debye_huckel_skip()) {
         log_scor = debye_huckel(state, scn_fac);
-        if (log_scor <= screening_rp::debye_huckel_skip_threshold) {
+        if (log_scor <= screening_rp::debye_huckel_skip_threshold()) {
             return log_scor;
         }
     }

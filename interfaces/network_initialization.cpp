@@ -39,7 +39,7 @@ void network_init()
     init_nse();
 #endif
     // some safety checks
-    AMREX_ALWAYS_ASSERT(integrator_rp::ode_max_steps > 0);
+    AMREX_ALWAYS_ASSERT(integrator_rp::ode_max_steps() > 0);
 
 #endif // REACTIONS
 

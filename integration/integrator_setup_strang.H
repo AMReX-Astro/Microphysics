@@ -33,28 +33,28 @@ IntegratorT integrator_setup (BurnT& state, amrex::Real dt, bool is_retry)
     // Set the tolerances.
 
     if (!is_retry) {
-        int_state.atol_spec = integrator_rp::atol_spec; // mass fractions
-        int_state.atol_enuc = integrator_rp::atol_enuc; // energy generated
+        int_state.atol_spec = integrator_rp::atol_spec(); // mass fractions
+        int_state.atol_enuc = integrator_rp::atol_enuc(); // energy generated
 
-        int_state.rtol_spec = integrator_rp::rtol_spec; // mass fractions
-        int_state.rtol_enuc = integrator_rp::rtol_enuc; // energy generated
+        int_state.rtol_spec = integrator_rp::rtol_spec(); // mass fractions
+        int_state.rtol_enuc = integrator_rp::rtol_enuc(); // energy generated
     } else {
-        int_state.atol_spec = integrator_rp::retry_atol_spec > 0 ?
-            integrator_rp::retry_atol_spec : integrator_rp::atol_spec; // mass fractions
-        int_state.atol_enuc = integrator_rp::retry_atol_enuc > 0 ?
-            integrator_rp::retry_atol_enuc : integrator_rp::atol_enuc; // energy generated
+        int_state.atol_spec = integrator_rp::retry_atol_spec() > 0 ?
+            integrator_rp::retry_atol_spec() : integrator_rp::atol_spec(); // mass fractions
+        int_state.atol_enuc = integrator_rp::retry_atol_enuc() > 0 ?
+            integrator_rp::retry_atol_enuc() : integrator_rp::atol_enuc(); // energy generated
 
-        int_state.rtol_spec = integrator_rp::retry_rtol_spec > 0 ?
-            integrator_rp::retry_rtol_spec : integrator_rp::rtol_spec; // mass fractions
-        int_state.rtol_enuc = integrator_rp::retry_rtol_enuc > 0 ?
-            integrator_rp::retry_rtol_enuc : integrator_rp::rtol_enuc; // energy generated
+        int_state.rtol_spec = integrator_rp::retry_rtol_spec() > 0 ?
+            integrator_rp::retry_rtol_spec() : integrator_rp::rtol_spec(); // mass fractions
+        int_state.rtol_enuc = integrator_rp::retry_rtol_enuc() > 0 ?
+            integrator_rp::retry_rtol_enuc() : integrator_rp::rtol_enuc(); // energy generated
     }
 
     // set the Jacobian type
-    if (is_retry && integrator_rp::retry_swap_jacobian) {
-        int_state.jacobian_type = (integrator_rp::jacobian == 1) ? 2 : 1;
+    if (is_retry && integrator_rp::retry_swap_jacobian()) {
+        int_state.jacobian_type = (integrator_rp::jacobian() == 1) ? 2 : 1;
     } else {
-        int_state.jacobian_type = static_cast<short>(integrator_rp::jacobian);
+        int_state.jacobian_type = static_cast<short>(integrator_rp::jacobian());
     }
 
     // Start off by assuming a successful burn.
@@ -80,7 +80,7 @@ IntegratorT integrator_setup (BurnT& state, amrex::Real dt, bool is_retry)
     // set the scaling for energy if we integrate it dimensionlessly
     state.e_scale = state.e;
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         // the absolute tol for energy needs to reflect the scaled
         // energy the integrator sees
         int_state.atol_enuc /= state.e_scale;
@@ -130,7 +130,7 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
     // Subtract off the initial energy (the application codes expect
     // to get back only the generated energy during the burn).
 
-    if (integrator_rp::subtract_internal_energy) {
+    if (integrator_rp::subtract_internal_energy()) {
         state.e -= state_save.e_in;
     }
 
@@ -155,24 +155,24 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
     }
 
     const amrex::Real final_state_species_failure_tolerance =
-        final_state_species_failure_tolerance_factor * integrator_rp::species_failure_tolerance;
+        final_state_species_failure_tolerance_factor * integrator_rp::species_failure_tolerance();
 
     for (int n = 1; n <= NumSpec; ++n) {
         if (int_state.y(n) < -final_state_species_failure_tolerance) {
             state.success = false;
         }
 
-        if (int_state.y(n) > 1.0_rt + integrator_rp::species_failure_tolerance) {
+        if (int_state.y(n) > 1.0_rt + integrator_rp::species_failure_tolerance()) {
             state.success = false;
         }
     }
 
 #ifndef AMREX_USE_GPU
-    if (integrator_rp::burner_verbose) {
+    if (integrator_rp::burner_verbose()) {
         // Print out some integration statistics, if desired.
         std::cout <<  "integration summary: " << std::endl;
         std::cout <<  "dens: " << state.rho << " temp: " << state.T << std::endl;
-        if (integrator_rp::subtract_internal_energy) {
+        if (integrator_rp::subtract_internal_energy()) {
             std::cout << " energy released: " << state.e << std::endl;
         } else {
             std::cout << " energy released: " << state.e - state_save.e_in << std::endl;
@@ -207,7 +207,7 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
             std::cout << std::scientific << std::setprecision(OUTDIGITS) << X << " ";
         }
         std::cout << std::endl;
-        if (integrator_rp::subtract_internal_energy) {
+        if (integrator_rp::subtract_internal_energy()) {
             std::cout << "energy generated = " << state.e << std::endl;
         } else {
             std::cout << "energy generated = " << state.e - state_save.e_in << std::endl;

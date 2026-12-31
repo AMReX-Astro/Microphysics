@@ -22,7 +22,7 @@ inline
 void actual_eos_init() {
 
   // constant ratio of specific heats
-  if (eos_rp::eos_gamma <= 0.0) {
+  if (eos_rp::eos_gamma() <= 0.0) {
     amrex::Error("gamma_const cannot be < 0");
   }
 
@@ -39,7 +39,7 @@ bool is_input_valid (I input)
   bool valid = true;
 
   if (input == eos_input_tg || input == eos_input_sh) {
-    return eos_rp::eos_gamma == 5.0_rt / 3.0_rt;
+    return eos_rp::eos_gamma() == 5.0_rt / 3.0_rt;
   }
 
   if (input == eos_input_th) {
@@ -60,7 +60,7 @@ void actual_eos (I input, T& state)
     const amrex::Real m_nucleon = C::m_u;
 
     if constexpr (has_xn<T>) {
-        if (eos_rp::eos_assume_neutral) {
+        if (eos_rp::eos_assume_neutral()) {
             state.mu = state.abar;
         } else {
             amrex::Real sum = 0.0;
@@ -92,7 +92,7 @@ void actual_eos (I input, T& state)
         // h = e + p/rho = (p/rho)*[1 + 1/(gamma-1)] = (p/rho)*gamma/(gamma-1)
 
           if constexpr (has_enthalpy<T>) {
-              state.T = (state.h * state.mu * m_nucleon / C::k_B)*(eos_rp::eos_gamma - 1.0)/eos_rp::eos_gamma;
+              state.T = (state.h * state.mu * m_nucleon / C::k_B)*(eos_rp::eos_gamma() - 1.0)/eos_rp::eos_gamma();
           }
 
           break;
@@ -131,7 +131,7 @@ void actual_eos (I input, T& state)
           // e = k T / [(mu m_nucleon)*(gamma-1)]
 
           if constexpr (has_energy<T>) {
-              state.T = state.e * state.mu * m_nucleon * (eos_rp::eos_gamma - 1.0) / C::k_B;
+              state.T = state.e * state.mu * m_nucleon * (eos_rp::eos_gamma() - 1.0) / C::k_B;
           }
 
           break;
@@ -166,7 +166,7 @@ void actual_eos (I input, T& state)
           // Solve for temperature and density
 
           if constexpr (has_pressure<T> && has_enthalpy<T>) {
-              state.rho = state.p / state.h * eos_rp::eos_gamma / (eos_rp::eos_gamma - 1.0);
+              state.rho = state.p / state.h * eos_rp::eos_gamma() / (eos_rp::eos_gamma() - 1.0);
               state.T = state.p * state.mu * m_nucleon / (C::k_B * state.rho);
           }
 
@@ -221,7 +221,7 @@ void actual_eos (I input, T& state)
     // Compute the pressure simply from the ideal gas law, and the
     // specific internal energy using the gamma-law EOS relation.
     amrex::Real pressure = state.rho * state.T * C::k_B / (state.mu * m_nucleon);
-    amrex::Real energy = pressure / (eos_rp::eos_gamma - 1.0) * rhoinv;
+    amrex::Real energy = pressure / (eos_rp::eos_gamma() - 1.0) * rhoinv;
     if constexpr (has_pressure<T>) {
         state.p = pressure;
     }
@@ -282,15 +282,15 @@ void actual_eos (I input, T& state)
         state.cv = state.dedT;
 
         if constexpr (has_pressure<T>) {
-            state.cp = eos_rp::eos_gamma * state.cv;
+            state.cp = eos_rp::eos_gamma() * state.cv;
 
-            state.gam1 = eos_rp::eos_gamma;
+            state.gam1 = eos_rp::eos_gamma();
 
             state.dpdr_e = state.dpdr - state.dpdT * state.dedr * (1.0 / state.dedT);
             state.dpde = state.dpdT * (1.0 / state.dedT);
 
             // sound speed
-            state.cs = std::sqrt(eos_rp::eos_gamma * state.p * rhoinv);
+            state.cs = std::sqrt(eos_rp::eos_gamma() * state.p * rhoinv);
         }
     }
 
@@ -301,7 +301,7 @@ void actual_eos (I input, T& state)
         state.dedA = - state.e * (1.0 / state.abar);
     }
 
-    if (eos_rp::eos_assume_neutral) {
+    if (eos_rp::eos_assume_neutral()) {
         if constexpr (has_dpdZ<T>) {
             state.dpdZ = 0.0;
         }

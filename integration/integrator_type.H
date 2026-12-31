@@ -17,7 +17,7 @@ void update_density_in_time(const amrex::Real time, BurnT& state)
     // we are always integrating from t = 0, so there is no offset
     // time needed here.  The indexing of ydot_a is based on
     // the indices in burn_t and is 0-based
-    state.y[SRHO] = amrex::max(state.rho_orig + state.ydot_a[SRHO] * time, EOSData::mindens);
+    state.y[SRHO] = amrex::max(state.rho_orig + state.ydot_a[SRHO] * time, EOSData::mindens());
 
     // for consistency
     state.rho = state.y[SRHO];
@@ -59,13 +59,13 @@ void update_thermodynamics (BurnT& state, const I& int_state)
     }
     state.e = int_state.y(net_ienuc);
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         state.e *= state.e_scale;
     }
 
     // Get T from e (also updates composition quantities).
 
-    if (integrator_rp::call_eos_in_rhs) {
+    if (integrator_rp::call_eos_in_rhs()) {
         eos(eos_input_re, state);
     }
 

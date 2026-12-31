@@ -20,8 +20,6 @@
 #include <algorithm>
 #include <nse_eqns.H>
 
-using namespace nse_rp;
-
 // Two different input mode for NSE solver
 // nse_input_rty: (rho, T, Ye)
 // nse_input_rey: (rho, e, Ye)
@@ -199,7 +197,7 @@ void nse_nr_solver(nse_solver_data<T>& state_data,
     amrex::Real d_mu_n = std::numeric_limits<amrex::Real>::max();
 
     // begin newton-raphson
-    for (int i = 0; i < max_nse_iters; ++i) {
+    for (int i = 0; i < nse_rp::max_nse_iters(); ++i) {
 
         // check if current state fulfills constraint equation
 
@@ -278,7 +276,7 @@ void nse_solve(nse_solver_data<T>& state_data,
                const amrex::Real eps=1.0e-10_rt) {
     // Interface for calling the Hybrid-Powell or Newton-Raphson Solver
 
-    if (use_hybrid_solver) {
+    if (nse_rp::use_hybrid_solver()) {
         nse_hybrid_solver<neqs, T>(state_data, eps);
     }
     else if constexpr (neqs == 2) {
@@ -534,7 +532,7 @@ T get_nse_state_rey(T& state,
     // where now we have an additional constraint equation on e.
     // So there are three constraint equations and a 3x3 Jacobian.
 
-    if (solve_nse_e_mode == 1) {
+    if (nse_rp::solve_nse_e_mode() == 1) {
         // Option 1
 
         // Get T0 such that it is consistent with e.

@@ -21,8 +21,6 @@ using namespace amrex;
 
 #include <unit_test.H>
 
-using namespace unit_test_rp;
-
 int main (int argc, char* argv[])
 {
     amrex::Initialize(argc, argv);
@@ -95,7 +93,7 @@ void main_main ()
 
     init_unit_test();
 
-    eos_init(small_temp, small_dens);
+    init_unit_test_eos();
 
     rates_init();
 
@@ -130,8 +128,8 @@ void main_main ()
     amrex::Real dNi = 0.0_rt;
 
     if (n_cell > 1) {
-        dlogrho = (std::log10(dens_max) - std::log10(dens_min)) / static_cast<amrex::Real>(n_cell - 1);
-        dlogT   = (std::log10(temp_max) - std::log10(temp_min)) / static_cast<amrex::Real>(n_cell - 1);
+        dlogrho = (std::log10(unit_test_rp::dens_max()) - std::log10(unit_test_rp::dens_min())) / static_cast<amrex::Real>(n_cell - 1);
+        dlogT   = (std::log10(unit_test_rp::temp_max()) - std::log10(unit_test_rp::temp_min())) / static_cast<amrex::Real>(n_cell - 1);
         dNi = 1.0_rt / static_cast<amrex::Real>(n_cell - 1);
     }
 

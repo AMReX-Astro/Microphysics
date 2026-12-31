@@ -25,8 +25,8 @@ void burn_cell_c()
 
 
     std::cout << std::endl;
-    std::cout << "State Density (g/cm^3): " << unit_test_rp::density << std::endl;
-    std::cout << "State Temperature (K): " << unit_test_rp::temperature << std::endl;
+    std::cout << "State Density (g/cm^3): " << unit_test_rp::density() << std::endl;
+    std::cout << "State Temperature (K): " << unit_test_rp::temperature() << std::endl;
     std::cout << std::endl;
 
     amrex::Real ye{};
@@ -37,8 +37,8 @@ void burn_cell_c()
     std::cout << "Ye = " << ye << std::endl;
     std::cout << std::endl;
 
-    auto rhoy = unit_test_rp::density * ye;
-    auto T = unit_test_rp::temperature;
+    auto rhoy = unit_test_rp::density() * ye;
+    auto T = unit_test_rp::temperature();
 
     amrex::Real log_temp = std::log10(T);
     amrex::Real log_rhoy = std::log10(rhoy);

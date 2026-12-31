@@ -19,32 +19,34 @@ void eos_init (amrex::Real& small_temp_in, amrex::Real& small_dens_in)
 {
   // Allocate and set default values
 
-  EOSData::mintemp = 1.e-200;
-  EOSData::maxtemp = 1.e200;
-  EOSData::mindens = 1.e-200;
-  EOSData::maxdens = 1.e200;
-  EOSData::minx = 1.e-200;
-  EOSData::maxx = 1.0 + 1.e-12;
-  EOSData::minye = 1.e-200;
-  EOSData::maxye = 1.0 + 1.e-12;
-  EOSData::mine = 1.e-200;
-  EOSData::maxe = 1.e200;
-  EOSData::minp = 1.e-200;
-  EOSData::maxp = 1.e200;
-  EOSData::mins = 1.e-200;
-  EOSData::maxs = 1.e200;
-  EOSData::minh = 1.e-200;
-  EOSData::maxh = 1.e200;
+  EOSData::detail::Storage::initialize([] (auto& limits) {
+    limits.mintemp = 1.e-200;
+    limits.maxtemp = 1.e200;
+    limits.mindens = 1.e-200;
+    limits.maxdens = 1.e200;
+    limits.minx = 1.e-200;
+    limits.maxx = 1.0 + 1.e-12;
+    limits.minye = 1.e-200;
+    limits.maxye = 1.0 + 1.e-12;
+    limits.mine = 1.e-200;
+    limits.maxe = 1.e200;
+    limits.minp = 1.e-200;
+    limits.maxp = 1.e200;
+    limits.mins = 1.e-200;
+    limits.maxs = 1.e200;
+    limits.minh = 1.e-200;
+    limits.maxh = 1.e200;
+  });
 
   // Set up any specific parameters or initialization steps required by the EOS we are using.
   actual_eos_init();
 
   // Set EOSData::min{temp,dens} and small_{temp,dens} to the maximum of the two
-  EOSData::mintemp = amrex::max(EOSData::mintemp, small_temp_in);
-  small_temp_in = amrex::max(small_temp_in, EOSData::mintemp);
+  EOSData::set_mintemp(amrex::max(EOSData::mintemp(), small_temp_in));
+  small_temp_in = amrex::max(small_temp_in, EOSData::mintemp());
 
-  EOSData::mindens = amrex::max(EOSData::mindens, small_dens_in);
-  small_dens_in = amrex::max(small_dens_in, EOSData::mindens);
+  EOSData::set_mindens(amrex::max(EOSData::mindens(), small_dens_in));
+  small_dens_in = amrex::max(small_dens_in, EOSData::mindens());
 
   EOSData::initialized = true;
 }
@@ -71,8 +73,8 @@ template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void eos_reset (T& state, bool& has_been_reset)
 {
-  state.T = amrex::min(EOSData::maxtemp, amrex::max(EOSData::mintemp, state.T));
-  state.rho = amrex::min(EOSData::maxdens, amrex::max(EOSData::mindens, state.rho));
+  state.T = amrex::min(EOSData::maxtemp(), amrex::max(EOSData::mintemp(), state.T));
+  state.rho = amrex::min(EOSData::maxdens(), amrex::max(EOSData::mindens(), state.rho));
 
   eos_driver(eos_input_rt, state);
 
@@ -84,7 +86,7 @@ template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_rho (T& state)
 {
-  state.rho = amrex::min(EOSData::maxdens, amrex::max(EOSData::mindens, state.rho));
+  state.rho = amrex::min(EOSData::maxdens(), amrex::max(EOSData::mindens(), state.rho));
 }
 
 // For temperature, just ensure that it is within mintemp and maxtemp.
@@ -92,7 +94,7 @@ template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_T (T& state)
 {
-  state.T = amrex::min(EOSData::maxtemp, amrex::max(EOSData::mintemp, state.T));
+  state.T = amrex::min(EOSData::maxtemp(), amrex::max(EOSData::mintemp(), state.T));
 }
 
 template <typename T>
@@ -100,7 +102,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_e (T& state, bool& has_been_reset)
 {
     if constexpr (has_energy<T>) {
-        if (state.e < EOSData::mine || state.e > EOSData::maxe) {
+        if (state.e < EOSData::mine() || state.e > EOSData::maxe()) {
             eos_reset(state, has_been_reset);
         }
     }
@@ -111,7 +113,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_h (T& state, bool& has_been_reset)
 {
     if constexpr (has_enthalpy<T>) {
-        if (state.h < EOSData::minh || state.h > EOSData::maxh) {
+        if (state.h < EOSData::minh() || state.h > EOSData::maxh()) {
             eos_reset(state, has_been_reset);
         }
     }
@@ -122,7 +124,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_s (T& state, bool& has_been_reset)
 {
     if constexpr (has_entropy<T>) {
-        if (state.s < EOSData::mins || state.s > EOSData::maxs) {
+        if (state.s < EOSData::mins() || state.s > EOSData::maxs()) {
             eos_reset(state, has_been_reset);
         }
     }
@@ -133,7 +135,7 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void reset_p (T& state, bool& has_been_reset)
 {
     if constexpr (has_pressure<T>) {
-        if (state.p < EOSData::minp || state.p > EOSData::maxp) {
+        if (state.p < EOSData::minp() || state.p > EOSData::maxp()) {
             eos_reset(state, has_been_reset);
         }
     }
@@ -235,11 +237,11 @@ template <typename T>
 AMREX_INLINE
 void check_rho (T& state)
 {
-  if (state.rho < EOSData::mindens) {
+  if (state.rho < EOSData::mindens()) {
     print_state(state);
     amrex::Error("EOS: rho smaller than mindens.");
 
-  } else if (state.rho > EOSData::maxdens) {
+  } else if (state.rho > EOSData::maxdens()) {
     print_state(state);
     amrex::Error("EOS: rho greater than maxdens.");
   }
@@ -249,11 +251,11 @@ template <typename T>
 AMREX_INLINE
 void check_T (T& state)
 {
-  if (state.T < EOSData::mintemp) {
+  if (state.T < EOSData::mintemp()) {
     print_state(state);
     amrex::Error("EOS: T smaller than mintemp.");
 
-  } else if (state.T > EOSData::maxtemp) {
+  } else if (state.T > EOSData::maxtemp()) {
     print_state(state);
     amrex::Error("EOS: T greater than maxtemp.");
   }
@@ -264,11 +266,11 @@ AMREX_INLINE
 void check_e (T& state)
 {
     if constexpr (has_energy<T>) {
-        if (state.e < EOSData::mine) {
+        if (state.e < EOSData::mine()) {
             print_state(state);
             amrex::Error("EOS: e smaller than mine.");
 
-        } else if (state.e > EOSData::maxe) {
+        } else if (state.e > EOSData::maxe()) {
             print_state(state);
             amrex::Error("EOS: e greater than maxe.");
         }
@@ -280,11 +282,11 @@ AMREX_INLINE
 void check_h (T& state)
 {
     if constexpr (has_enthalpy<T>) {
-        if (state.h < EOSData::minh) {
+        if (state.h < EOSData::minh()) {
             print_state(state);
             amrex::Error("EOS: h smaller than minh.");
 
-        } else if (state.h > EOSData::maxh) {
+        } else if (state.h > EOSData::maxh()) {
             print_state(state);
             amrex::Error("EOS: h greater than maxh.");
 
@@ -297,11 +299,11 @@ AMREX_INLINE
 void check_s (T& state)
 {
     if constexpr (has_entropy<T>) {
-        if (state.s < EOSData::mins) {
+        if (state.s < EOSData::mins()) {
             print_state(state);
             amrex::Error("EOS: s smaller than mins.");
 
-        } else if (state.s > EOSData::maxs) {
+        } else if (state.s > EOSData::maxs()) {
             print_state(state);
             amrex::Error("EOS: s greater than maxs.");
         }
@@ -313,11 +315,11 @@ AMREX_INLINE
 void check_p (T& state)
 {
     if constexpr (has_pressure<T>) {
-        if (state.p < EOSData::minp) {
+        if (state.p < EOSData::minp()) {
             print_state(state);
             amrex::Error("EOS: p smaller than minp.");
 
-        } else if (state.p > EOSData::maxp) {
+        } else if (state.p > EOSData::maxp()) {
             print_state(state);
             amrex::Error("EOS: p greater than maxp.");
         }
@@ -331,21 +333,21 @@ void check_inputs (const I input, T& state)
   // Check the inputs for validity.
 
   for (int n = 0; n < NumSpec; n++) {
-    if (state.xn[n] < EOSData::minx) {
+    if (state.xn[n] < EOSData::minx()) {
       print_state(state);
       amrex::Error("EOS: mass fraction less than minimum possible mass fraction.");
 
-    } else if (state.xn[n] > EOSData::maxx) {
+    } else if (state.xn[n] > EOSData::maxx()) {
       print_state(state);
       amrex::Error("EOS: mass fraction more than maximum possible mass fraction.");
     }
   }
 
-  if (state.y_e > EOSData::minye) {
+  if (state.y_e > EOSData::minye()) {
     print_state(state);
     amrex::Error("EOS: y_e less than minimum possible electron fraction.");
 
-  } else if (state.y_e > EOSData::maxye) {
+  } else if (state.y_e > EOSData::maxye()) {
     print_state(state);
     amrex::Error("EOS: y_e greater than maximum possible electron fraction.");
   }
