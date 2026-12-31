@@ -10,6 +10,8 @@
 
   * eos
 
+    * initialize rocky mixture solves from phase boundaries and enforce pressure balance for trace vapors (#2172)
+
     * prevent underflow in rocky mixture pressure derivatives at dilute partial densities (#2172)
 
     * use parameter getters and explicit device storage for rocky material data and tables (#2172, #2173)

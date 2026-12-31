@@ -93,13 +93,6 @@ struct isotherm_t {
         }
     }
 
-    // A compressed state lies at or above the saturation pressure.
-    AMREX_GPU_HOST_DEVICE
-    Real dense_pressure_floor(Real rho) const
-    {
-        return vapor && rho >= vapor->high.rho ? vapor->pressure : 0;
-    }
-
     // Apply the eV-to-kelvin chain rule only after phase selection.
     template <typename Electrons>
     AMREX_GPU_HOST_DEVICE

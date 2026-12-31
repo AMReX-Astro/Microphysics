@@ -47,9 +47,11 @@ class Isotherm
         }
     }
 
-    [[nodiscard]] Real dense_pressure_floor(Real rho) const
+    [[nodiscard]] Real reference_density() const { return material.rho_ref; }
+
+    [[nodiscard]] const coexistence_t* vapor_line() const
     {
-        return equilibrium ? equilibrium->dense_pressure_floor(rho) : 0;
+        return equilibrium && equilibrium->vapor ? &*equilibrium->vapor : nullptr;
     }
 
     [[nodiscard]] phase_energy_t helmholtz_free_energy(Real rho, contributions_t* terms = nullptr) const

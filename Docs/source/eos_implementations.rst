@@ -382,8 +382,11 @@ pressure. For mantle mass fraction :math:`x`, specific volume
 Stationarity gives equal pressures. A bracketed solve determines the
 density ratio. At each temperature the solver computes the phase
 boundaries and their thermal response once per material and reuses them
-throughout the volume solve. When one material coexists with its vapor,
-its saturation pressure must be high enough to keep the other material
+throughout the volume solve. When both materials have a vapor boundary
+and the saturated condensates leave room for vapor, the initial guess
+uses the available volume and a linear estimate of vapor pressure.
+Every iteration evaluates both full isotherms. The pressure of a vapor,
+saturated or unsaturated, must be high enough to keep the other material
 on the proposed condensed branch. The solver checks this condition
 explicitly because roundoff in the pressure of a dense phase can exceed
 both saturation pressures in cold cells.

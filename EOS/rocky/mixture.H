@@ -10,6 +10,31 @@ struct mixture_state : phase_energy_t {
     Real dpdx{}, dedx{};
 };
 
+// Guess log(rho_a/rho_b) when both materials have a vapor boundary
+// and their saturated condensates leave space for vapor. Material a has
+// the lower saturation pressure. Only the initial guess uses a linear
+// vapor pressure law. The iteration evaluates both full isotherms.
+AMREX_GPU_HOST_DEVICE inline Real vapor_guess(
+    Real rho, Real xa, Real xb, const coexistence_t& a, const coexistence_t& b)
+{
+    // At the saturation pressure of a, estimate the density of vapor b.
+    const Real rb = b.low.rho * (a.pressure / b.pressure);
+    const Real remaining = 1 - xb*rho/rb;
+    if (remaining > xa*rho/a.high.rho) {
+        // If all of a evaporates, extrapolate both vapor densities
+        // by the same pressure factor. Otherwise a fills the rest.
+        if (remaining > xa*rho/a.low.rho) {
+            return std::log(a.low.rho/rb);
+        }
+        return std::log(xa*rho/(remaining*rb));
+    }
+
+    // At higher pressure a condenses. Start just inside its dense
+    // branch so rounding log and exp cannot put us on the plateau.
+    constexpr Real pad = 1 + 128*std::numeric_limits<Real>::epsilon();
+    return std::log(pad*a.high.rho/rho - xa) - std::log(xb);
+}
+
 // Immiscible materials at common pressure and temperature. At fixed
 // specific volume v minimize x f1(v1,T) + y f2(v2,T) subject to
 // x v1 + y v2 = v. No configurational entropy or chemical exchange.
@@ -97,7 +122,14 @@ struct mixture {
         const Real limit = std::log(rho/min_trial_density);
         Real lo = std::max(-limit, std::log(x)-std::log(max_trial_density/rho-y));
         Real hi = std::min( limit, std::log(max_trial_density/rho-x)-std::log(y));
-        Real u = std::log(data::mantle_fit.rho_ref/data::core_fit.rho_ref);
+        Real u = std::log(mantle.reference_density()/core.reference_density());
+        const auto* va = mantle.vapor_line();
+        const auto* vb = core.vapor_line();
+        if (va && vb && rho*(x/va->high.rho + y/vb->high.rho) < 1) {
+            const Real guess = va->pressure < vb->pressure ?
+                vapor_guess(rho, x, y, *va, *vb) : -vapor_guess(rho, y, x, *vb, *va);
+            if (guess > lo && guess < hi) { u = guess; }
+        }
         for (int iter = 0; iter < 100; ++iter) {
             const Real ratio = std::exp(u);
             const Real r = rho*(x+y*ratio);
@@ -109,12 +141,12 @@ struct mixture {
             // At low T the difference between saturation pressures can
             // be much smaller than roundoff in a condensed pressure.
             // A dense phase cannot equilibrate below its vapor pressure.
-            if (fa.phase == Phase::condensed_vapor && a.p < core.dense_pressure_floor(s)) {
+            if (va && vb && r < va->high.rho && s >= vb->high.rho && a.p < vb->pressure) {
                 lo = u;
                 u = (lo+hi)/2;
                 continue;
             }
-            if (fb.phase == Phase::condensed_vapor && b.p < mantle.dense_pressure_floor(r)) {
+            if (va && vb && s < vb->high.rho && r >= va->high.rho && b.p < va->pressure) {
                 hi = u;
                 u = (lo+hi)/2;
                 continue;
@@ -135,7 +167,8 @@ struct mixture {
             const Real slope = rho*D/(r*s);
             const Real mid = (lo+hi)/2;
             Real next = mid;
-            if (iter%4 != 3 && std::abs(residual) < slope*(hi-lo)) {
+            // Give Newton time to converge before forcing periodic bisection.
+            if ((iter < 8 || iter%4 != 3) && std::abs(residual) < slope*(hi-lo)) {
                 const Real trial = u-residual/slope;
                 if (trial > lo && trial < hi) { next = trial; }
             }

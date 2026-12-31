@@ -127,9 +127,12 @@ public:
         electronic_view view;
 
         AMREX_GPU_HOST_DEVICE
-        Real dense_pressure_floor(Real rho) const
+        Real reference_density() const { return row.material.rho_ref; }
+
+        AMREX_GPU_HOST_DEVICE
+        const coexistence_t* vapor_line() const
         {
-            return row.dense_pressure_floor(rho);
+            return row.vapor ? &*row.vapor : nullptr;
         }
 
         // Keep the full phase calculation out of each volume iteration call site.

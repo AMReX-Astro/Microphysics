@@ -226,6 +226,26 @@ void check_mixtures(const Backend& mantle, const Backend& core)
         AMREX_ALWAYS_ASSERT(std::abs(q.p/psat - 1) < 1.e-9);
     }
 
+    // A trace of unsaturated vapor cannot support a compressed partner
+    // below its saturation pressure, even if the pressure residual is
+    // smaller than roundoff on the dense branch. Test either ordering.
+    {
+        constexpr Real rho = 2;
+        constexpr Real T = 376.45677728270635;
+        constexpr Real trace = 7.821352845637197e-75;
+        const auto psat = mantle.evaluate(rho, T).p;
+        for (bool reverse : {false, true}) {
+            const auto& a = data.models.mantle;
+            const auto& b = data.models.core;
+            const rocky::mixture<rocky::Hybrid::View> model{
+                reverse ? trace : 1, reverse ? 1 : trace,
+                reverse ? b : a, reverse ? a : b};
+            const auto z = model.evaluate(rho, T);
+            AMREX_ALWAYS_ASSERT(z.flat);
+            AMREX_ALWAYS_ASSERT(std::abs(rho*rho*z.energy.dfdr/psat - 1) < 1.e-9);
+        }
+    }
+
     // A Newton step on a stiff branch can be tiny while the target
     // pressure is still far away on the vapor coexistence curve.
     const auto vapor = mixed(3.2576495854805398, 1724.9590014101746, 0.88557790867833974);
