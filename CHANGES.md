@@ -4,8 +4,6 @@
 
   * runtime parameters
 
-    * group numeric parameters by type to reduce padding in the storage added in #2173
-
     * use getters and host setters for runtime parameters and EOS limits,
       catch missing parentheses at compile time, and copy initialized
       tables to GPU storage (#2173)
