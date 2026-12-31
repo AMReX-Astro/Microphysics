@@ -1,12 +1,11 @@
 *.ipynb linguist-vendored
 *.tex linguist-documentation
 *.bib linguist-documentation
-
 *.[123]d* linguist-vendored
 *.[12] linguist-vendored
 *.mg linguist-vendored
 *.M2 linguist-vendored
 *.3alpha linguist-vendored
 *.nse linguist-vendored
-
 *.H linguist-language=C++
+networks/network35/nse_network35.tbl filter=lfs diff=lfs merge=lfs -text

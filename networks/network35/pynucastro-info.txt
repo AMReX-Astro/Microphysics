@@ -1,0 +1,25 @@
+pynucastro version: 3.2.0.post36+gc39885938
+
+Network summary
+---------------
+  explicitly carried nuclei: 22
+  approximated-out nuclei: 11
+  inert nuclei (included in carried): 0
+
+  NSE compatible? False
+
+  total number of rates: 139
+
+  rates explicitly connecting nuclei: 65
+  hidden rates: 74
+
+  reaclib rates: 95
+  starlib rates: 0
+  temperature tabular rates: 0
+  weak tabular rates: 10
+  beta-limited rates: 0
+  approximate rates: 34
+  derived rates: 0
+  branched rates: 0
+  modified rates: 0
+  custom rates: 0
