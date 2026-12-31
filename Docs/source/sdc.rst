@@ -58,12 +58,10 @@ $k+1$ appears as:
 
 .. math::
 
-   \begin{align*}
     \Uc^{m+1,(k+1)} = \Uc^{m,(k+1)}
      &+ \delta t_m\left[\Advs{\Uc^{m,(k+1)}} - \Advs{\Uc^{m,(k)}}\right] \\
      &+ \delta t_m\left[\Rbs{\Uc^{m+1,(k+1)}} - \Rbs{\Uc^{m+1,(k)}}\right]\\
      &+ \int_{t^m}^{t^{m+1}}\Advs{\Uc^{(k)}} + \Rbs{\Uc^{(k)}}d\tau.
-   \end{align*}
 
 Solving this requires a nonlinear solve of:
 
@@ -76,11 +74,9 @@ define ${\bf C}$ for convenience as:
 
 .. math::
 
-   \begin{align}
    {\bf C} &= \left [ {\Advs{\Uc}}^{m,(k+1)} - {\Advs{\Uc}}^{m,(k)} \right ]
                   -  {\Rbs{\Uc}}^{{m+1},(k)}  \nonumber \\
-               &+ \frac{1}{\delta t_m} \int_{t^m}^{t^{m+1}} \left  ( {\Advs{\Uc}}^{(k)} + {\Rbs{\Uc}}^{(k)}\right ) d\tau
-   \end{align}
+           &+ \frac{1}{\delta t_m} \int_{t^m}^{t^{m+1}} \left  ( {\Advs{\Uc}}^{(k)} + {\Rbs{\Uc}}^{(k)}\right ) d\tau
 
 This can be cast as an ODE system as:
 
@@ -133,7 +129,7 @@ but the true-SDC version is directly analogous.
 ----------
 
 To accommodate the increased information required to evolve the
-coupled system, the ``burn_t`` used for Strang integration is extended
+coupled system, the :cpp-source:`burn_t` used for Strang integration is extended
 to include the conserved state and the advective sources.  This is
 used to pass information to/from the integration routine from the
 hydrodynamics code.
@@ -180,7 +176,7 @@ instead of :math:`X_k`.
 
 The flow of this main routine is:
 
-#. Convert from the ``burn_t`` type to the integrator’s internal
+#. Convert from the :cpp-source:`burn_t` type to the integrator’s internal
    representation using ``burn_to_int()``.
 
    This copies the state variables into the
@@ -189,7 +185,7 @@ The flow of this main routine is:
 #. Call the main integration routine to advance the inputs state
    through the desired time interval, producing the new, output state.
 
-#. Convert back from the internal representation to the ``burn_t`` by
+#. Convert back from the internal representation to the :cpp-source:`burn_t` by
    calling ``int_to_burn()``.
 
 Righthand side wrapper
@@ -208,11 +204,11 @@ system we are integrating, including the advective terms.
 
 #. Call ``clean_state`` to ensure that the mass fractions are valid
 
-#. Convert the integrator-specific data structures to a ``burn_t`` via ``int_to_burn()``.
+#. Convert the integrator-specific data structures to a :cpp-source:`burn_t` via ``int_to_burn()``.
 
    a. Update the density (this may be redundant).
 
-   b. Fill the ``burn_t``'s ``xn[]``, auxiliary data, internal energy,
+   b. Fill the :cpp-source:`burn_t`'s ``xn[]``, auxiliary data, internal energy,
       and call the EOS to get the temperature.
 
 #. Call the ``actual_rhs()`` routine to get just the reaction sources
@@ -246,3 +242,8 @@ for a reaction network.
    system was more complicated, and we included density in ${\bf w}$.
    This is not needed, and we use the Jacobian defined in
    :cite:`castro_simple_sdc` instead.
+
+.. note::
+
+   The final form of the Jacobian is identical to the one used in
+   Strang integration.

@@ -1,4 +1,5 @@
 CEXE_headers += ArrayUtilities.H
+CEXE_headers += microphysics_data.H
 
 CEXE_headers += eos.H
 CEXE_headers += eos_data.H

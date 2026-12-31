@@ -27,7 +27,6 @@ struct eos_t:eos_base_t {
     amrex::Real dsdr{};
     amrex::Real dpde{};
     amrex::Real dpdr_e{};
-    amrex::Real G{}; // fundamental derivative (Thompson 1971), we use equation 2.24 of Menikoff & Plohr 1989
 
     amrex::Real cv{};
     amrex::Real cp{};
@@ -141,34 +140,17 @@ struct eos_rep_extra_t:eos_rep_t {
     amrex::Real dedZ{};
 };
 
-struct chem_eos_t:eos_base_t {
-    amrex::Real rho{};
-    amrex::Real T{};
-    amrex::Real p{};
-    amrex::Real e{};
-    amrex::Real dpdT{};
-    amrex::Real dpdr{};
-    amrex::Real dpde{};
-    amrex::Real dpdr_e{};
-    amrex::Real dedT{};
-    amrex::Real dedr{};
-    amrex::Real G{};
-
-    amrex::Real mu{};
-    amrex::Real cs{};
-
-    amrex::Real cv{};
-    amrex::Real cp{};
-
-    amrex::Real gam1{};
-};
-
+template <typename T>
+concept has_converged = requires { std::declval<T&>().converged; };
 
 template <typename T>
 concept has_energy = requires { std::declval<T&>().e; };
 
 template <typename T>
 concept has_enthalpy = requires { std::declval<T&>().h; };
+
+template <typename T>
+concept has_gibbs = requires { std::declval<T&>().g; };
 
 template <typename T>
 concept has_entropy = requires { std::declval<T&>().s; };
@@ -187,9 +169,6 @@ concept has_dedA = requires { std::declval<T&>().dedA; };
 
 template <typename T>
 concept has_dedZ = requires { std::declval<T&>().dedZ; };
-
-template <typename T>
-concept has_G = requires { std::declval<T&>().G; };
 
 template <typename T>
 concept has_pele_ppos = requires { std::declval<T&>().pele; };
@@ -240,6 +219,9 @@ std::ostream& print_state (std::ostream& o, T const& eos_state)
     }
     if constexpr (has_entropy<T>) {
         o << "s = " << eos_state.s << std::endl;
+    }
+    if constexpr (has_gibbs<T>) {
+        o << "g = " << eos_state.g << std::endl;
     }
 
     if constexpr (has_pressure<T>) {
@@ -331,7 +313,9 @@ enum eos_input_t : std::uint8_t {
     eos_input_re,
     eos_input_ps,
     eos_input_ph,
-    eos_input_th};
+    eos_input_th,
+    eos_input_tg,
+    eos_input_sh};
 
 // these are used to allow for a generic interface to the
 // root finding
@@ -344,7 +328,8 @@ namespace EOS {
         iener = 3,
         ienth = 4,
         ientr = 5,
-        ipres = 6};
+        ipres = 6,
+        igibbs = 7};
 
 }
 

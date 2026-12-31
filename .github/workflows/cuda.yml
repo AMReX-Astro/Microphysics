@@ -1,6 +1,6 @@
 name: cuda
 
-on: [push, pull_request]
+on: [pull_request]
 
 concurrency:
   group: ${{ github.ref }}-${{ github.head_ref }}-cuda
@@ -11,19 +11,12 @@ jobs:
     name: CUDA@12.9 GCC
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Get AMReX
         run: |
-          mkdir external
-          cd external
-          git clone https://github.com/AMReX-Codes/amrex.git
-          cd amrex
-          git checkout development
-          echo 'AMREX_HOME=$(GITHUB_WORKSPACE)/external/amrex' >> $GITHUB_ENV
-          echo $AMREX_HOME
-          if [[ -n "${AMREX_HOME}" ]]; then exit 1; fi
-          cd ../..
+          git clone --branch development --depth 1 https://github.com/AMReX-Codes/amrex.git external/amrex
+          echo "AMREX_HOME=${GITHUB_WORKSPACE}/external/amrex" >> "$GITHUB_ENV"
 
       - name: Dependencies
         run: .github/workflows/dependencies/dependencies_nvcc.sh 12.9
@@ -41,8 +34,8 @@ jobs:
           make realclean
           make NETWORK_DIR=ignition_reaclib/URCA-simple USE_CUDA=TRUE COMP=gnu USE_MPI=FALSE -j 4
 
-      - name: compile nse_net_cell (ase)
+      - name: compile test_sdc (ase)
         run: |
           export PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:${PATH}
-          cd unit_test/nse_net_cell
-          make USE_CUDA=TRUE COMP=gnu USE_MPI=FALSE -j 4
+          cd unit_test/test_sdc
+          make USE_CUDA=TRUE COMP=gnu USE_MPI=FALSE NETWORK_DIR=he-burn/ase USE_NSE_NET=TRUE SCREEN_METHOD=chabrier1998 -j 4

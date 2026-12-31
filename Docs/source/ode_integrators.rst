@@ -12,7 +12,7 @@ system.  A few alternatives, including first order implicit and explicit integra
 provided.  Internally, the integrators use different data structures
 to store the integration progress, and each integrator needs to
 provide a routine to convert from the integrator’s internal
-representation to the ``burn_t`` type required by the ``actual_rhs``
+representation to the :cpp-source:`burn_t` type required by the ``actual_rhs``
 and ``actual_jac`` routine.
 
 .. index:: INTEGRATOR_DIR
@@ -43,14 +43,36 @@ Presently, allowed integrators are:
 .. index:: integrator.use_circle_theorem
 
 * ``RKC``: a stabilized explicit Runge-Kutta-Chebyshev integrator based
-  on :cite:`sommeijer_rkc_1998`.  This does not require a Jacobian, but
-  does need to estimate the spectral radius of the system, which is
-  done internally.  This works for moderately stiff problems.
+  on :cite:`sommeijer_rkc_1998`.  It estimates the spectral radius of
+  the system internally and works for moderately stiff problems.
 
-  The spectral radius is estimated by default using the power method,
-  built into RKC.  Alternately, by setting ``integrator.use_circle_theorem=1``,
-  the `Gershgorin circle theorem <https://en.wikipedia.org/wiki/Gershgorin_circle_theorem>`_
-  is used instead.
+  By default, ``integrator.use_circle_theorem=1`` selects the
+  `Gershgorin circle theorem <https://en.wikipedia.org/wiki/Gershgorin_circle_theorem>`_
+  to bound the spectral radius using the Jacobian.  Set
+  ``integrator.use_circle_theorem=0`` to use the built-in power method,
+  which does not require forming a Jacobian.
+
+* ``Rosenbrock``: this implements several different Rosenbrock implicit
+  methods for stiff ODEs.  Several different methods can be selected through
+  the runtime parameter ``integrator.rosenbrock_tableau``.  The
+  allowed values are:
+
+  * ``0`` : Rodas5P method (this is the default), based on the
+    Julia implementation in `DifferentialEquations.jl
+    <https://github.com/SciML/DifferentialEquations.jl>`_
+    :cite:`rodas5p`.
+
+  * ``1`` : ROS2S method, a 2nd order, stiff-accurate method :cite:`ros2s`.
+
+  Here the "P" suffix refers to methods developed to satisfy the stiff
+  accuracy conditions of :cite:`Prothero1974` (ROS2S also satisfies
+  these).
+
+  The H211b error-history timestep controller from :cite:`h211b` (see Eq. 31) is used.
+
+  For SDC coupling, Rodas5P includes partial time derivatives of the RHS,
+  needed when the prescribed density changes during integration. These are
+  estimated via finite-differencing.
 
 .. index:: integrator.use_jacobian_caching
 
@@ -71,18 +93,24 @@ robust.
 
 .. index:: integrator.scale_system
 
+Scaling the ODE system
+======================
+
+The runtime parameter ``integrator.scale_system`` will scale the
+internal energy that the integrator sees by the initial value of
+:math:`e` to make the system :math:`\mathcal{O}(1)`.  The value of
+``atol_enuc`` will likewise be scaled.  This works for both Strang and
+simplified-SDC.
+
 .. note::
 
-   The runtime parameter ``integrator.scale_system``
-   will scale the internal energy that the integrator sees by the initial
-   value of :math:`e` to make the system :math:`\mathcal{O}(1)`.  The value
-   of ``atol_enuc`` will likewise be scaled.  This works for both Strang
-   and simplified-SDC.  For the ``RKC`` integrator, this is enabled by
-   default.
+   For the ``RKC`` and ``Rosenbrock`` integrators, this is enabled by default.
 
-   For most integrators this algebraic change should not affect the output
-   to more than roundoff, but the option is included to allow for some
-   different integration approaches in the future.
+For most integrators this algebraic change should not affect the output
+to more than roundoff, but the option is included to allow for some
+different integration approaches in the future.
+
+.. important::
 
    This option currently does not work with the ForwardEuler or QSS integrators.
 
@@ -110,7 +138,7 @@ is done using ``consexpr`` loops over the equations and no pivoting is allowed.
 .. index:: integrator.linalg_do_pivoting
 
 For the other networks (usually pynucastro networks), the implementation is
-provided in ``Microphysics/util/linpack.H`` and is templated on the number
+provided in :cpp-source:`Microphysics/util/linpack.H <util/linpack.H>` and is templated on the number
 of equations.  Pivoting can be disabled by setting ``integrator.linalg_do_pivoting=0``.
 
 .. index:: USE_SINGLE_PRECISION_JACOBIAN
@@ -130,16 +158,18 @@ of equations.  Pivoting can be disabled by setting ``integrator.linalg_do_pivoti
 
 
 
+.. _sec:error_codes:
+
 Integration errors
 ==================
 
 .. important::
 
    The integrator will not abort if it encounters trouble.  Instead it will
-   set ``burn_t burn_state.success = false`` on exit.  It is up to the
+   set the ``success`` field of :cpp-source:`burn_t` to ``false`` on exit.  It is up to the
    application code to handle the failure.
 
-The ``burn_t`` ``error_code`` field will provide an error code that can be
+The :cpp-source:`burn_t` ``error_code`` field will provide an error code that can be
 used to interpret the failure.  The current codes are:
 
 +-------+----------------------------------------------------------+
@@ -164,6 +194,8 @@ used to interpret the failure.  The current codes are:
 | -100  | entered NSE                                              |
 +-------+----------------------------------------------------------+
 
+.. _sec:tolerances:
+
 Tolerances
 ==========
 
@@ -172,6 +204,12 @@ equations during a simulation.  Typically, the smaller the tolerance
 is, the more accurate the results will be.  However, if the tolerance
 is too small, the code may run for too long, the ODE solver will
 never converge, or it might require at timestep that underflows.
+
+.. tip::
+
+   The `SUNDIALS CVODE documentation on tolerances
+   <https://sundials.readthedocs.io/en/latest/cvode/Usage/index.html#general-advice-on-choice-of-tolerances>`_
+   provides a good discussion on tolerances that apply here.
 
 .. index:: integrator.rtol_spec, integrator.rtol_enuc, integrator.atol_spec, integrator.atol_enuc
 
@@ -221,7 +259,7 @@ Some suggestions when setting tolerances:
 * The VODE integrator has additional logic meant to ensure that
   species don't change too much per timestep.  This is controlled by
   ``integrator.X_reject_buffer``.  If a species $k$, has a mass
-  fraction $X_k > \mbox{X_reject_buffer} \cdot \mbox{atol_spec}$ then
+  fraction $X_k > \mbox{X\_reject\_buffer} \cdot \mbox{atol\_spec}$ then
   we reject a VODE timestep if the mass fraction changes by more than
   a factor of 4 in a single VODE timestep and we try again.  This is
   all done internally to VODE.  Making ``X_reject_buffer`` larger will
@@ -288,6 +326,7 @@ constraint on the intermediate states during the integration.
   ``integrator.do_species_clip`` is disabled.  Note: this is not
   implemented for every integrator.
 
+.. _sec:retry:
 
 Retry Mechanism
 ===============

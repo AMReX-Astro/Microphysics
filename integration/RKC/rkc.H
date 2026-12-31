@@ -148,7 +148,7 @@ int rkclow (BurnT& state, RkcT& rstate)
 
     rstate.n_rhs++;
     amrex::Real tdir = std::copysign(1.0_rt, rstate.tout - rstate.t);
-    rstate.hmax = std::abs(rstate.tout - rstate.t);
+    rstate.hmax = std::min(std::abs(rstate.tout - rstate.t), integrator_rp::ode_max_dt());
 
     amrex::Real hmin{};
     amrex::Real sprad{};
@@ -158,13 +158,13 @@ int rkclow (BurnT& state, RkcT& rstate)
     amrex::Real hold{};
 
     // Start of loop for taking one step.
-    while (rstate.n_step < integrator_rp::ode_max_steps) {
+    while (rstate.n_step < integrator_rp::ode_max_steps()) {
 
         // Estimate the spectral radius of the Jacobian
         // when newspc = .true..
 
         if (newspc) {
-            if (integrator_rp::use_circle_theorem) {
+            if (integrator_rp::use_circle_theorem()) {
                 circle_theorem_sprad(rstate.t, state, rstate, sprad);
             } else {
                 int ierr = rkcrho(state, rstate, rstate.hmax, sprad);
@@ -233,30 +233,6 @@ int rkclow (BurnT& state, RkcT& rstate)
 
         err = std::sqrt(err / int_neqs);
 
-        // before we accept or reject the step, let's check if we've entered
-        // NSE
-
-#ifdef NSE
-       // check if, during the course of integration, we hit NSE, and
-       // if so, bail out we rely on the state being consistent after
-       // the call to dvstep, even if the step failed.
-
-       // we only do this after MIN_NSE_BAILOUT_STEPS to prevent us
-       // from hitting this right at the start when VODE might do so
-       // wild exploration.  Also ensure we are not working > tmax,
-       // so we don't need to worry about extrapolating back in time.
-
-       if (rstate.n_step > MIN_NSE_BAILOUT_STEPS && rstate.t <= rstate.tout) {
-           // first we need to make the burn_t in sync
-
-           int_to_burn(rstate.t, rstate, state);
-
-           if (in_nse(state)) {
-               return IERR_ENTERED_NSE;
-           }
-       }
-#endif
-
         if (err > 1.0_rt) {
             // Step is rejected.
             rstate.nrejct++;
@@ -280,15 +256,26 @@ int rkclow (BurnT& state, RkcT& rstate)
             newspc = ! jacatt;
         }
 
-        // Update the data for interpolation stored in work(*).
+        // Keep the accepted solution and its slope for the next step.
         for (int i = 1; i <= int_neqs; ++i) {
-            amrex::Real ylast = rstate.yn(i);
-            amrex::Real yplast = rstate.fn(i);
             rstate.yn(i) = rstate.y(i);
             rstate.fn(i) = rstate.yjm1(i);
-            rstate.yjm1(i) = ylast;
-            rstate.yjm2(i) = yplast;
         }
+#ifdef NSE
+        // Check for NSE only after accepting the step, so the state
+        // and time are consistent.
+        // Wait until after MIN_NSE_BAILOUT_STEPS and avoid checking
+        // beyond tout, where we would need to extrapolate back in time.
+
+        if (rstate.n_step > MIN_NSE_BAILOUT_STEPS && rstate.t <= rstate.tout) {
+            int_to_burn(rstate.t, rstate, state);
+
+            if (in_nse(state)) {
+                return IERR_ENTERED_NSE;
+            }
+        }
+#endif
+
         amrex::Real fac = 10.0_rt;
         if (rstate.naccpt == 1) {
             amrex::Real temp2 = std::cbrt(err);

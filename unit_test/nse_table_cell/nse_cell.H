@@ -17,14 +17,14 @@ void nse_cell_c()
 
 
     std::cout << "rho, T, Ye = "
-              << unit_test_rp::density << " "
-              << unit_test_rp::temperature << " "
-              << unit_test_rp::ye << std::endl;
+              << unit_test_rp::density() << " "
+              << unit_test_rp::temperature() << " "
+              << unit_test_rp::ye() << std::endl;
 
     nse_table_t nse_state;
-    nse_state.T = unit_test_rp::temperature;
-    nse_state.rho = unit_test_rp::density;
-    nse_state.Ye = unit_test_rp::ye;
+    nse_state.T = unit_test_rp::temperature();
+    nse_state.rho = unit_test_rp::density();
+    nse_state.Ye = unit_test_rp::ye();
 
     nse_interp(nse_state);
 

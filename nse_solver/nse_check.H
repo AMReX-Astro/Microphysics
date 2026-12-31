@@ -14,7 +14,7 @@
 #include <nse_solver.H>
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void check_nse_molar(const amrex::Array1D<amrex::Real, 1, NumSpec>& Y,
                      const amrex::Array1D<amrex::Real, 1, NumSpec>& Y_nse,
                      bool& nse_check) {
@@ -57,7 +57,7 @@ void check_nse_molar(const amrex::Array1D<amrex::Real, 1, NumSpec>& Y,
     // Do overall molar fraction check if the ratio check failed.
 
     for (int n = 1; n <= NumSpec; ++n) {
-        if (std::abs(Y(n) - Y_nse(n)) > nse_rel_tol * Y_nse(n)) {
+        if (std::abs(Y(n) - Y_nse(n)) > nse_rp::nse_rel_tol() * Y_nse(n)) {
             return;
         }
     }
@@ -65,7 +65,7 @@ void check_nse_molar(const amrex::Array1D<amrex::Real, 1, NumSpec>& Y,
 }
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 int get_root_index(const int nuc_idx, amrex::Array1D<int, 1, NumSpec>& group_idx) {
     // Returns the root index of the nuclei given the nuclei index [1, NumSpec]
     // Also updates all parent indices to point to the root index in group_idx
@@ -95,7 +95,7 @@ int get_root_index(const int nuc_idx, amrex::Array1D<int, 1, NumSpec>& group_idx
 }
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void nse_union(const int nuc_idx_a, const int nuc_idx_b,
                amrex::Array1D<int, 1, NumSpec>& group_idx,
                amrex::Array1D<int, 1, NumSpec>& group_size) {
@@ -126,7 +126,7 @@ void nse_union(const int nuc_idx_a, const int nuc_idx_b,
 }
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 bool in_single_group(amrex::Array1D<int, 1, NumSpec>& group_idx) {
 
     // This function checks whether all isotopes are either in the LIG group
@@ -146,7 +146,7 @@ bool in_single_group(amrex::Array1D<int, 1, NumSpec>& group_idx) {
 
 
 template <typename T>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void fill_reaction_timescale(amrex::Array1D<T, 1, NSE_INDEX::NumNSERatePairs>& reaction_timescales,
                              const int current_rate_pair, const amrex::Real rho,
                              const amrex::Array1D<amrex::Real, 1, NumSpec>& Y,
@@ -231,14 +231,14 @@ void fill_reaction_timescale(amrex::Array1D<T, 1, NSE_INDEX::NumNSERatePairs>& r
     // See Equation 17 in Kushnir Paper
     //
 
-    if ((std::abs(b_f - b_r) < 0.5_rt * ase_tol * (b_f + b_r)) &&
-        (t_i < ase_tol * t_s)) {
+    if ((std::abs(b_f - b_r) < 0.5_rt * nse_rp::ase_tol() * (b_f + b_r)) &&
+        (t_i < nse_rp::ase_tol() * t_s)) {
         reaction_timescales(current_rate_pair) = t_i;
     }
 }
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void fill_merge_indices(int& merge_idx1, int& merge_idx2,
                         const int current_rate_pair,
                         amrex::Array1D<int, 1, NumSpec>& group_idx) {
@@ -288,7 +288,7 @@ void fill_merge_indices(int& merge_idx1, int& merge_idx2,
 }
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void nse_grouping(amrex::Array1D<int, 1, NumSpec>& group_idx, const amrex::Real rho,
                   const amrex::Array1D<amrex::Real, 1, NumSpec>& Y,
                   const amrex::Array1D<amrex::Real, 1, Rates::NumRates>& screened_rates,
@@ -374,7 +374,7 @@ void nse_grouping(amrex::Array1D<int, 1, NumSpec>& group_idx, const amrex::Real 
 }
 
 
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
 
     // This function returns the boolean that tells whether we're in nse or not
@@ -388,7 +388,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
     // Or if we enable direct by a simple temperature threshold,
     // so T_nse_net > 0.0 but T_in < T_nse_net, we abort early to avoid computing cost.
 
-    if ((T_in < T_min_nse) || (T_nse_net > 0.0_rt && T_in < T_nse_net)) {
+    if ((T_in < nse_rp::T_min_nse()) || (nse_rp::T_nse_net() > 0.0_rt && T_in < nse_rp::T_nse_net())) {
         return current_state.nse;
     }
 
@@ -430,7 +430,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
     // By default, T_nse_net = -1.0
     // So this is only enabled if the user provides value in the input file
 
-    if (T_nse_net > 0.0_rt && T_in > T_nse_net) {
+    if (nse_rp::T_nse_net() > 0.0_rt && T_in > nse_rp::T_nse_net()) {
         current_state.nse = true;
         return current_state.nse;
     }
@@ -441,7 +441,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
     // Note we only do this after the first check, which should tell us whether
     // our current mass fractions are in the ballpark of NSE mass fractions.
 
-    if (nse_molar_independent || skip_molar_check) {
+    if (nse_rp::nse_molar_independent() || skip_molar_check) {
         for (int n = 1; n <= NumSpec; ++n) {
             Y(n) = Y_nse(n);
         }
@@ -474,7 +474,7 @@ bool in_nse(burn_t& current_state, bool skip_molar_check=false) {
 
     // If we care about checking the reaction timescale to be smaller than t_s,
 
-    if (!nse_dx_independent) {
+    if (!nse_rp::nse_dx_independent()) {
         burn_to_eos(state, eos_state);
         eos(eos_input_rt, eos_state);
         t_s = state.dx / eos_state.cs;

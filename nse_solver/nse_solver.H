@@ -20,8 +20,6 @@
 #include <algorithm>
 #include <nse_eqns.H>
 
-using namespace nse_rp;
-
 // Two different input mode for NSE solver
 // nse_input_rty: (rho, T, Ye)
 // nse_input_rey: (rho, e, Ye)
@@ -165,24 +163,21 @@ void nse_hybrid_solver(nse_solver_data<T>& state_data,
 // A newton-raphson solver for finding nse state used for calibrating
 // chemical potential of proton and neutron
 
-template <int neqs, typename T>
+template <typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void nse_nr_solver(nse_solver_data<T>& state_data,
                    amrex::Real eps=1.0e-10_rt) {
 
-    // Currently NR solver only works for (rho, T, Ye) input
-
-    if constexpr (neqs != 2) {
-        amrex::Error("NR solver currently doesn't solve for (rho, e, Ye) input. Please use hybrid solver with nse.use_hybrid_solver=1.");
-    }
+    // Solve the two constraints for (rho, T, Ye) input.
+    constexpr int nConstraintEqns = 2;
 
     // whether nse solver converged or not
 
     bool converged = false;
 
-    amrex::Array1D<amrex::Real, 1, neqs> f;
-    amrex::Array2D<amrex::Real, 1, neqs, 1, neqs> jac;
-    amrex::Array1D<amrex::Real, 1, neqs> x;
+    amrex::Array1D<amrex::Real, 1, nConstraintEqns> f;
+    amrex::Array2D<amrex::Real, 1, nConstraintEqns, 1, nConstraintEqns> jac;
+    amrex::Array1D<amrex::Real, 1, nConstraintEqns> x;
     int flag = 0;
 
     x(1) = state_data.state.mu_p;
@@ -195,14 +190,14 @@ void nse_nr_solver(nse_solver_data<T>& state_data,
     amrex::Real det;
 
     // store inverse jacobian
-    amrex::Array2D<amrex::Real, 1, neqs, 1, neqs> inverse_jac;
+    amrex::Array2D<amrex::Real, 1, nConstraintEqns, 1, nConstraintEqns> inverse_jac;
 
     // difference in chemical potential of proton and neutron
     amrex::Real d_mu_p = std::numeric_limits<amrex::Real>::max();
     amrex::Real d_mu_n = std::numeric_limits<amrex::Real>::max();
 
     // begin newton-raphson
-    for (int i = 0; i < max_nse_iters; ++i) {
+    for (int i = 0; i < nse_rp::max_nse_iters(); ++i) {
 
         // check if current state fulfills constraint equation
 
@@ -279,12 +274,12 @@ template <int neqs, typename T>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void nse_solve(nse_solver_data<T>& state_data,
                const amrex::Real eps=1.0e-10_rt) {
-    // Interface for calling the Hybrid-Powell or Netwon-Raphson Solver
+    // Interface for calling the Hybrid-Powell or Newton-Raphson Solver
 
-    if (use_hybrid_solver) {
+    if (nse_rp::use_hybrid_solver()) {
         nse_hybrid_solver<neqs, T>(state_data, eps);
     }
-    else {
+    else if constexpr (neqs == 2) {
         bool singular_network = true;
         for (int n = 0; n < NumSpec; ++n) {
             if (zion[n] != aion[n] - zion[n]) {
@@ -296,7 +291,10 @@ void nse_solve(nse_solver_data<T>& state_data,
             amrex::Error("This network always results in singular jacobian matrix, thus can't find nse mass fraction using nr!");
         }
 
-        nse_nr_solver<neqs, T>(state_data, eps);
+        nse_nr_solver(state_data, eps);
+    }
+    else {
+        amrex::Error("NR solver currently doesn't solve for (rho, e, Ye) input. Please use hybrid solver with nse.use_hybrid_solver=1.");
     }
 }
 
@@ -513,6 +511,10 @@ nse_T_from_e(const amrex::Real rho, const amrex::Real e_in,
 
     }
 
+    if (! converged) {
+        amrex::Abort("convergence failure in nse_T_from_e");
+    }
+
 }
 
 
@@ -530,7 +532,7 @@ T get_nse_state_rey(T& state,
     // where now we have an additional constraint equation on e.
     // So there are three constraint equations and a 3x3 Jacobian.
 
-    if (solve_nse_e_mode == 1) {
+    if (nse_rp::solve_nse_e_mode() == 1) {
         // Option 1
 
         // Get T0 such that it is consistent with e.

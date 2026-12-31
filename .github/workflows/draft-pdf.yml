@@ -1,5 +1,5 @@
 name: Draft PDF
-on: [push, pull_request]
+on: [pull_request]
 permissions:
   contents: read
 
@@ -9,7 +9,7 @@ jobs:
     name: Paper Draft
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Build draft PDF
         uses: openjournals/openjournals-draft-action@master
         with:
@@ -24,5 +24,6 @@ jobs:
           # PDF. Note, this should be the same directory as the input
           # paper.md
           path: paper/paper.pdf
+          archive: false
 
 # see https://github.com/marketplace/actions/open-journals-pdf-generator

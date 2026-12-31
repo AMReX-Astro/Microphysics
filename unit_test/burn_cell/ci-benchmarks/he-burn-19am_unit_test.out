@@ -1,5 +1,5 @@
-Initializing AMReX (26.01-18-ga27e2e958050)...
-AMReX (26.01-18-ga27e2e958050) initialized
+Initializing AMReX (26.09-188-g2ceecb347bea)...
+AMReX (26.09-188-g2ceecb347bea) initialized
 starting the single zone burn...
 Maximum Time (s): 1e-05
 State Density (g/cm^3): 1000000
@@ -45,53 +45,53 @@ RHS at t = 0
   Ni56 2.574224319e-29
 ------------------------------------
 successful? 1
- - Hnuc = 1.324537212e+23
- - added e = 1.324537212e+18
- - final T = 3539821035
+ - Hnuc = 1.324543169e+23
+ - added e = 1.324543169e+18
+ - final T = 3539822947
 ------------------------------------
 e initial = 1.396711859e+18
-e final =   2.721249071e+18
+e final =   2.721255028e+18
 ------------------------------------
 new mass fractions: 
-H1 0.06140716902
-He4 0.00141110889
-C12 1.189367399e-07
-N13 7.917164285e-11
-N14 0.001128175455
-O16 6.952331934e-06
-Ne20 0.001271202478
-Na23 5.875948966e-09
-Mg24 0.001850241148
-Al27 1.115090322e-07
-Si28 0.302514308
-P31 2.230315956e-06
-S32 0.3484711567
-Ar36 0.1639376475
-Ca40 0.117062903
-Ti44 0.0008754603526
-Cr48 6.057669296e-05
-Fe52 6.303856855e-07
-Ni56 1.36064436e-09
+H1 0.06140774023
+He4 0.001405146926
+C12 1.188485827e-07
+N13 7.911342023e-11
+N14 0.001127384128
+O16 6.930663525e-06
+Ne20 0.001267235992
+Na23 5.829052147e-09
+Mg24 0.001846551229
+Al27 1.107973971e-07
+Si28 0.3024906655
+P31 2.220676506e-06
+S32 0.3485131808
+Ar36 0.1639564767
+Ca40 0.1170402337
+Ti44 0.0008748725006
+Cr48 6.049514185e-05
+Fe52 6.289512417e-07
+Ni56 1.356017374e-09
 ------------------------------------
 species creation rates: 
-omegadot(H1): -3859.283098
-omegadot(He4): -49858.88911
-omegadot(C12): -9999.988106
+omegadot(H1): -3859.225977
+omegadot(He4): -49859.48531
+omegadot(C12): -9999.988115
 omegadot(N13): -9999.999992
-omegadot(N14): -9887.182454
-omegadot(O16): -9999.304767
-omegadot(Ne20): 127.1202478
-omegadot(Na23): 0.0005875948966
-omegadot(Mg24): 185.0241148
-omegadot(Al27): 0.01115090322
-omegadot(Si28): 30251.4308
-omegadot(P31): 0.2230315956
-omegadot(S32): 34847.11567
-omegadot(Ar36): 16393.76475
-omegadot(Ca40): 11706.2903
-omegadot(Ti44): 87.54603526
-omegadot(Cr48): 6.057669296
-omegadot(Fe52): 0.06303856855
-omegadot(Ni56): 0.000136064436
-number of steps taken: 684
-AMReX (26.01-18-ga27e2e958050) finalized
+omegadot(N14): -9887.261587
+omegadot(O16): -9999.306934
+omegadot(Ne20): 126.7235992
+omegadot(Na23): 0.0005829052147
+omegadot(Mg24): 184.6551229
+omegadot(Al27): 0.01107973971
+omegadot(Si28): 30249.06655
+omegadot(P31): 0.2220676506
+omegadot(S32): 34851.31808
+omegadot(Ar36): 16395.64767
+omegadot(Ca40): 11704.02337
+omegadot(Ti44): 87.48725006
+omegadot(Cr48): 6.049514185
+omegadot(Fe52): 0.06289512417
+omegadot(Ni56): 0.0001356017374
+number of steps taken: 687
+AMReX (26.09-188-g2ceecb347bea) finalized

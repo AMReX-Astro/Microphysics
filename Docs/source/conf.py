@@ -21,9 +21,11 @@ import re
 import shlex
 import subprocess
 import sys
-
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath('.'))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
+
 
 def get_version():
     prog = shlex.split("git describe --tags --abbrev=0")
@@ -56,7 +58,8 @@ extensions = ['sphinx.ext.autodoc',
               'sphinx_prompt',
               'sphinx_mdinclude',
               'sphinx_rtd_theme',
-              'breathe']
+              'breathe',
+              'cpp_source']
 
 breathe_projects = {
     "microphysics": "../doxy_files/xml",
@@ -226,9 +229,28 @@ man_pages = [
 linkcheck_retries = 3
 linkcheck_timeout = 100
 linkcheck_allow_unauthorized = True
-linkcheck_ignore = [r"https://doi.org/10.1103/[Pp]hys[Rr]ev*"]
-user_agent = "Mozilla/5.0 (X11; Linux x86_64; rv:25.0) Gecko/20100101 Firefox/25.0"
+linkcheck_workers = 5
+linkcheck_rate_limit_timeout = 60
+user_agent = "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0"
 
+linkcheck_request_headers = {
+    "*": {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64; rv:120.0) "
+            "Gecko/20100101 Firefox/120.0"
+        )
+    }
+}
+linkcheck_ignore = [r"https://doi.org/10.1103/[Pp]hys[Rr]ev*",
+                    "https://www.sciencedirect.com/science/article/pii/S016892741200133X",
+                    "https://iopscience.iop.org/article/*",
+                    "https://cococubed.com/*",
+                    r"https://ui.adsabs.harvard.edu/abs/*",
+                    r"https://adsabs.harvard.edu/*",
+                    "https://www.ams.org/*",
+                    "https://doi.org/10.1002/ctpp.201010017",
+                    "https://doi.org/10.1145/641876.641877",
+                    "https://doi.org/10.1137/S1064827597326651"]
 
 # -- Options for Texinfo output -------------------------------------------
 

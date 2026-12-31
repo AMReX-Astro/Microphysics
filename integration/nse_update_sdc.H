@@ -33,7 +33,7 @@ using namespace amrex::literals;
 /// on input, *_source are the reactive sources at time t0 and on output
 /// they are the sources at time t0+dt
 ///
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0, const amrex::Real *rhoaux0,
                 const amrex::Real dt, const amrex::Real *ydot_a,
                 amrex::Real& drhoedt, amrex::Real* drhoauxdt, const amrex::Real T_fixed) {
@@ -86,7 +86,7 @@ void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0, const amrex::Re
     // construct initial sources at t0
 
     amrex::Real rhoe_source{};
-    if (integrator_rp::nse_include_enu_weak == 1) {
+    if (integrator_rp::nse_include_enu_weak() == 1) {
         rhoe_source = -rho0 * (nse_state.e_nu + snu);
     } else {
         rhoe_source = -rho0 * snu;
@@ -101,7 +101,7 @@ void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0, const amrex::Re
 
     // evolve for eps * dt;
 
-    amrex::Real tau = integrator_rp::nse_deriv_dt_factor * dt;
+    amrex::Real tau = integrator_rp::nse_deriv_dt_factor() * dt;
 
     amrex::Real rho1 = rho0 + tau * ydot_a[SRHO];
     amrex::Real rhoe1 = rhoe0 + tau * ydot_a[SEINT] + tau * rhoe_source;
@@ -152,7 +152,7 @@ void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0, const amrex::Re
 
     drhoedt = rho_dBEA * C::MeV2eV * C::ev2erg * C::n_A / tau;
     drhoedt += C::n_A * (C::m_n - (C::m_p + C::m_e)) * C::c_light * C::c_light * rho0 * dyedt0;
-    if (integrator_rp::nse_include_enu_weak == 1) {
+    if (integrator_rp::nse_include_enu_weak() == 1) {
         drhoedt -= rho0 * (nse_state.e_nu + snu);
     } else {
         drhoedt -= rho0 * snu;
@@ -168,7 +168,7 @@ void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0, const amrex::Re
 /// this version works with the tabulated NSE and requires AUX_THERMO
 ///
 template <typename BurnT>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void sdc_nse_burn(BurnT& state, const amrex::Real dt) {
 
     using namespace AuxZero;
@@ -271,7 +271,7 @@ void sdc_nse_burn(BurnT& state, const amrex::Real dt) {
 
     amrex::Real sum_X{0.0_rt};
     for (auto & xn : nse_state.X) {
-        xn = amrex::Clamp(xn, small_x, 1.0_rt);
+        xn = amrex::Clamp(xn, network_rp::small_x(), 1.0_rt);
         sum_X += xn;
     }
 
@@ -307,7 +307,7 @@ void sdc_nse_burn(BurnT& state, const amrex::Real dt) {
 ///
 /// This computes drhoedt and drhoyedt_weak for a given (rho, rho e, and rho Ye)
 ///
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0,
                 const amrex::Real rhoYe0, amrex::Real &T0,
                 amrex::Real &mu_p, amrex::Real &mu_n,
@@ -403,7 +403,7 @@ void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0,
     // include neutrino loss terms from weak rates
     // Note that e_nu here is already negative so we add here.
 
-    if (integrator_rp::nse_include_enu_weak == 1) {
+    if (integrator_rp::nse_include_enu_weak() == 1) {
         drhoedt += rho0 * e_nu;
     }
 }
@@ -415,7 +415,7 @@ void nse_derivs(const amrex::Real rho0, const amrex::Real rhoe0,
 ///
 
 template <typename BurnT>
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
+AMREX_GPU_DEVICE AMREX_INLINE
 void sdc_nse_burn(BurnT& state, const amrex::Real dt) {
 
     state.success = true;

@@ -37,10 +37,10 @@ void cond_test_C(const amrex::Box& bx,
     eos_state.xn[ih1] = 0.75 - 0.5*metalicity;
     eos_state.xn[ihe4] = 0.25 - 0.5*metalicity;
 
-    amrex::Real temp_zone = std::pow(10.0, std::log10(unit_test_rp::temp_min) + static_cast<amrex::Real>(j)*dlogT);
+    amrex::Real temp_zone = std::pow(10.0, std::log10(unit_test_rp::temp_min()) + static_cast<amrex::Real>(j)*dlogT);
     eos_state.T = temp_zone;
 
-    amrex::Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min) + static_cast<amrex::Real>(i)*dlogrho);
+    amrex::Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min()) + static_cast<amrex::Real>(i)*dlogrho);
     eos_state.rho = dens_zone;
 
     // store default state

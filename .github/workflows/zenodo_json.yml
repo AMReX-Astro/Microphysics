@@ -1,12 +1,12 @@
 name: Zenodo JSON
 
-on: [push, pull_request]
+on: [pull_request]
 
 jobs:
   json_verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |

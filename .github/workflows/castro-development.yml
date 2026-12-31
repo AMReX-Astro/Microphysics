@@ -1,6 +1,6 @@
 name: Castro development
 
-on: [push, pull_request]
+on: [pull_request]
 
 concurrency:
   group: ${{ github.ref }}-${{ github.head_ref }}-apps-dev
@@ -11,15 +11,15 @@ jobs:
     name: Castro development
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Download Castro
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: 'AMReX-Astro/Castro'
         ref: development
         path: 'Castro'
     - name: Download AMReX
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: 'AMReX-Codes/amrex'
         ref: development
@@ -29,7 +29,7 @@ jobs:
         .github/workflows/dependencies/dependencies.sh
         .github/workflows/dependencies/dependencies_ccache.sh
     - name: Set Up Cache
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: ~/.cache/ccache
         key: ccache-${{ github.workflow }}-${{ github.job }}-git-${{ github.sha }}
@@ -68,18 +68,3 @@ jobs:
 
         ccache -s
         du -hs ~/.cache/ccache
-
-  save_pr_number:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Save PR number
-        env:
-          PR_NUMBER: ${{ github.event.number }}
-        run: |
-          echo $PR_NUMBER > pr_number.txt
-      - uses: actions/upload-artifact@v7
-        with:
-          name: pr_number
-          path: pr_number.txt
-          retention-days: 1

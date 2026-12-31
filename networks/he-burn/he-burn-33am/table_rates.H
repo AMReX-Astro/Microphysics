@@ -21,7 +21,7 @@ using namespace amrex::literals;
 // Log(g/cm^3)   Log(K)   erg   erg   erg   Log(1/s)          Log(erg/s)           Log(erg/s)
 //
 
-const int num_tables = 12;
+constexpr int num_tables = 12;
 
 enum TableVars : std::uint8_t
 {
@@ -40,26 +40,27 @@ struct table_t
     int nheader;
 };
 
-// we add an additional index, k_index_dlogr_dlogt used for computing
-// the derivative of Log(rate) with respect of Log(temperature) by
-// using the table values. It isn't an index into the table but into
-// the 'entries' array. Is important to mention that although we
-// compute dlogr/dlogT as the computed quantity in 'entries', we
-// pursue ultimately dr/dt as the final desired quantity to be
-// computed for this index.
 
-constexpr int k_index_dlogr_dlogt = num_vars + 1;
-constexpr int add_vars = 1;  // 1 Additional Var in entries
+struct weak_rate_t
+{
+    amrex::Real rate;
+    amrex::Real drate_dT;
+    amrex::Real drate_drhoye;
+    amrex::Real enu;
+    amrex::Real denu_dT;
+    amrex::Real denu_drhoye;
+    amrex::Real gamma;
+};
 
 
 namespace rate_tables
 {
     // Co55 --> Fe55
-    inline AMREX_GPU_MANAGED table_t j_Co55_Fe55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Co55_Fe55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Co55_Fe55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Co55_Fe55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Co55_Fe55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Co55_Fe55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Co55_Fe55_data{
 -5.121806,       -5.121938,       -5.121955,       -5.121967,        -5.12188,       -5.119711,       -5.091033,       -4.982213,       -4.404988,       -3.029783,       -0.975611,        1.855007,        4.619042,  // RATE
 -5.120151,       -5.121377,        -5.12155,       -5.121665,       -5.121688,       -5.119592,       -5.090962,       -4.982213,       -4.404988,       -3.029783,       -0.975611,        1.855007,        4.619042,
@@ -97,11 +98,11 @@ namespace rate_tables
          };
 
     // Fe55 --> Co55
-    inline AMREX_GPU_MANAGED table_t j_Fe55_Co55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Fe55_Co55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Fe55_Co55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Fe55_Co55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Fe55_Co55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Fe55_Co55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Fe55_Co55_data{
 -99.69797,       -99.69797,      -92.415981,      -47.517995,      -28.342991,      -21.427754,      -15.876279,      -12.929251,       -9.569698,       -6.204919,       -3.169744,        0.133879,        2.923101,  // RATE
 -99.69797,       -99.69797,      -93.415809,      -48.517953,      -28.756976,      -21.448741,      -15.878248,      -12.929251,       -9.569698,       -6.204919,       -3.169744,        0.133879,        2.923101,
@@ -139,11 +140,11 @@ namespace rate_tables
          };
 
     // Fe55 --> Mn55
-    inline AMREX_GPU_MANAGED table_t j_Fe55_Mn55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Fe55_Mn55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Fe55_Mn55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Fe55_Mn55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Fe55_Mn55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Fe55_Mn55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Fe55_Mn55_data{
 -10.838,         -11.304,         -11.414,         -11.473,      -10.806998,       -9.418944,       -8.076893,       -7.179361,       -5.859274,       -4.119889,         -1.7138,         1.54065,        4.430056,  // RATE
 -9.859,         -10.305,         -10.414,         -10.473,      -10.393999,       -9.396946,       -8.075898,       -7.179361,       -5.859274,       -4.119889,         -1.7138,         1.54065,        4.430056,
@@ -181,11 +182,11 @@ namespace rate_tables
          };
 
     // Mn55 --> Fe55
-    inline AMREX_GPU_MANAGED table_t j_Mn55_Fe55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Mn55_Fe55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Mn55_Fe55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Mn55_Fe55_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Mn55_Fe55_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Mn55_Fe55_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Mn55_Fe55_data{
 -99.69797,         -58.417,         -31.324,         -17.186,      -11.321961,       -9.778006,       -8.382286,       -7.447206,        -6.06547,       -4.263135,        -2.12613,        0.580074,        3.227136,  // RATE
 -99.69797,         -59.418,         -32.325,      -18.186998,        -11.7349,       -9.798907,       -8.384149,       -7.447206,        -6.06547,       -4.263135,        -2.12613,        0.580074,        3.227136,
@@ -223,11 +224,11 @@ namespace rate_tables
          };
 
     // Co56 --> Fe56
-    inline AMREX_GPU_MANAGED table_t j_Co56_Fe56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Co56_Fe56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Co56_Fe56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Co56_Fe56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Co56_Fe56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Co56_Fe56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Co56_Fe56_data{
 -7.705836,       -7.707962,       -7.692263,       -7.032866,       -6.284874,       -5.970341,       -5.642062,       -5.178082,       -4.093715,       -2.791284,       -1.100233,        1.756545,        4.567038,  // RATE
 -7.679753,       -7.698752,       -7.685687,        -7.03166,       -6.284674,       -5.970255,       -5.642021,       -5.178082,       -4.093715,       -2.791284,       -1.100233,        1.756545,        4.567038,
@@ -265,11 +266,11 @@ namespace rate_tables
          };
 
     // Co56 --> Ni56
-    inline AMREX_GPU_MANAGED table_t j_Co56_Ni56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Co56_Ni56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Co56_Ni56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Co56_Ni56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Co56_Ni56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Co56_Ni56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Co56_Ni56_data{
 -99.69797,       -99.69797,      -69.758981,      -37.768387,      -23.052703,       -17.76895,        -13.4835,      -11.090722,       -8.426201,       -6.028675,       -3.404715,        0.008204,        2.897241,  // RATE
 -99.69797,       -99.69797,      -69.758998,       -37.91085,      -23.428328,      -17.788058,       -13.48505,      -11.090722,       -8.426201,       -6.028675,       -3.404715,        0.008204,        2.897241,
@@ -307,11 +308,11 @@ namespace rate_tables
          };
 
     // Fe56 --> Co56
-    inline AMREX_GPU_MANAGED table_t j_Fe56_Co56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Fe56_Co56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Fe56_Co56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Fe56_Co56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Fe56_Co56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Fe56_Co56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Fe56_Co56_data{
 -99.69797,       -99.69797,       -99.69797,      -62.854802,      -37.268611,      -27.644755,      -19.855923,      -15.693996,      -11.062186,        -6.68628,       -2.996418,        0.330264,        3.050101,  // RATE
 -99.69797,       -99.69797,       -99.69797,      -63.853019,      -37.680995,      -27.666587,      -19.856877,      -15.693996,      -11.062186,        -6.68628,       -2.996418,        0.330264,        3.050101,
@@ -349,11 +350,11 @@ namespace rate_tables
          };
 
     // Ni56 --> Co56
-    inline AMREX_GPU_MANAGED table_t j_Ni56_Co56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Ni56_Co56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Ni56_Co56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Ni56_Co56_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Ni56_Co56_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Ni56_Co56_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Ni56_Co56_data{
 -8.684,          -9.164,          -9.291,          -9.387,          -8.777,          -7.439,       -6.183988,       -5.405627,       -4.316341,       -2.714602,       -0.608944,        2.014581,        4.728024,  // RATE
 -7.705,          -8.165,          -8.291,          -8.387,          -8.364,          -7.418,       -6.181989,       -5.405627,       -4.316341,       -2.714602,       -0.608944,        2.014581,        4.728024,
@@ -391,11 +392,11 @@ namespace rate_tables
          };
 
     // Co57 --> Ni57
-    inline AMREX_GPU_MANAGED table_t j_Co57_Ni57_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Co57_Ni57_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Co57_Ni57_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Co57_Ni57_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Co57_Ni57_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Co57_Ni57_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Co57_Ni57_data{
 -99.69797,       -99.69797,         -88.234,      -45.683999,      -27.505989,      -20.983704,      -15.721981,      -12.875118,       -9.537559,       -6.213974,       -3.030172,        0.374366,        3.150063,  // RATE
 -99.69797,       -99.69797,         -89.234,      -46.683994,      -27.919971,       -21.00469,      -15.722965,      -12.875118,       -9.537559,       -6.213974,       -3.030172,        0.374366,        3.150063,
@@ -433,11 +434,11 @@ namespace rate_tables
          };
 
     // Ni57 --> Co57
-    inline AMREX_GPU_MANAGED table_t j_Ni57_Co57_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_Ni57_Co57_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_Ni57_Co57_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_Ni57_Co57_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_Ni57_Co57_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_Ni57_Co57_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_Ni57_Co57_data{
 -5.642091,       -5.642707,       -5.642788,       -5.642842,       -5.641432,       -5.616587,       -5.325434,       -4.866623,       -4.134766,       -2.886975,       -0.825863,        1.962988,        4.710039,  // RATE
 -5.6344,        -5.64008,       -5.640888,       -5.641426,       -5.640531,       -5.616078,       -5.325076,       -4.866306,       -4.134766,       -2.886975,       -0.825863,        1.962988,        4.710039,
@@ -475,11 +476,11 @@ namespace rate_tables
          };
 
     // n --> p
-    inline AMREX_GPU_MANAGED table_t j_n_p_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_n_p_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_n_p_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_n_p_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_n_p_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_n_p_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_n_p_data{
 -2.959,          -2.959,          -2.959,          -2.959,       -2.958959,       -2.957841,       -2.941107,       -2.874417,       -2.540055,       -1.720786,        -0.41411,        1.802004,           4.347,  // RATE
 -2.959,          -2.959,          -2.959,          -2.959,       -2.958984,       -2.957898,       -2.941192,       -2.874417,       -2.540055,       -1.720786,        -0.41411,        1.802004,           4.347,
@@ -517,11 +518,11 @@ namespace rate_tables
          };
 
     // p --> n
-    inline AMREX_GPU_MANAGED table_t j_p_n_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 11> j_p_n_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
-    inline AMREX_GPU_MANAGED amrex::Array1D<amrex::Real, 1, 13> j_p_n_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
+    inline AMREX_GPU_DEVICE table_t j_p_n_meta{.ntemp=13, .nrhoy=11, .nvars=3, .nheader=5};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 11> j_p_n_rhoy{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0};
+    inline AMREX_GPU_DEVICE amrex::Array1D<amrex::Real, 1, 13> j_p_n_temp{7.0, 8.0, 8.30103, 8.60206, 8.845098, 9.0, 9.176091, 9.30103, 9.477121, 9.69897, 10.0, 10.477121, 11.0};
     // Array3D is column-major (Fortran-ordering).  T varies fastest, then rho Ye, then the component
-    inline AMREX_GPU_MANAGED amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
+    inline AMREX_GPU_DEVICE amrex::Array3D<amrex::Real, 1, 13, 1, 11, 1, num_vars>
          j_p_n_data{
 -99.69797,          -49.75,          -29.58,         -19.262,         -14.019,         -10.766,           -7.99,          -6.458,          -4.715,          -2.968,          -1.035,             1.6,           4.293,  // RATE
 -99.69797,         -48.749,          -28.58,         -18.262,         -13.606,         -10.744,          -7.989,          -6.458,          -4.715,          -2.968,          -1.035,             1.6,           4.293,
@@ -561,7 +562,7 @@ namespace rate_tables
 }
 
 
-AMREX_INLINE AMREX_GPU_HOST_DEVICE
+AMREX_INLINE AMREX_GPU_DEVICE
 amrex::Real
 evaluate_linear_1d(const amrex::Real fhi, const amrex::Real flo, const amrex::Real xhi, const amrex::Real xlo, const amrex::Real x)
 {
@@ -574,7 +575,7 @@ evaluate_linear_1d(const amrex::Real fhi, const amrex::Real flo, const amrex::Re
     return f;
 }
 
-AMREX_INLINE AMREX_GPU_HOST_DEVICE
+AMREX_INLINE AMREX_GPU_DEVICE
 amrex::Real
 evaluate_linear_2d(const amrex::Real fip1jp1, const amrex::Real fip1j, const amrex::Real fijp1, const amrex::Real fij,
           const amrex::Real xhi, const amrex::Real xlo, const amrex::Real yhi, const amrex::Real ylo,
@@ -582,31 +583,20 @@ evaluate_linear_2d(const amrex::Real fip1jp1, const amrex::Real fip1j, const amr
 {
     // This is the 2-D linear interpolator, as an extension of evaluate_linear_1d.
 
-    amrex::Real f;
-    amrex::Real dx = xhi - xlo;
-    amrex::Real dxinv = 1.0_rt / dx;
-    amrex::Real dy = yhi - ylo;
-    amrex::Real dyinv = 1.0_rt / dy;
+    const amrex::Real u = (amrex::Clamp(x, xlo, xhi) - xlo) / (xhi - xlo);
+    const amrex::Real v = (amrex::Clamp(y, ylo, yhi) - ylo) / (yhi - ylo);
 
-    amrex::Real E =  fij;
-    amrex::Real C = (fijp1 - fij) * dyinv;
-    amrex::Real B = (fip1j - fij) * dxinv;
-    amrex::Real A = (fip1jp1 - B * dx - C * dy - E) * (dxinv * dyinv);
+    const amrex::Real E = fij;
+    const amrex::Real C = fijp1 - fij;
+    const amrex::Real B = fip1j - fij;
+    const amrex::Real A = fip1jp1 - fip1j - fijp1 + fij;
 
-    amrex::Real xx = amrex::Clamp(x, xlo, xhi);
-    amrex::Real yy = amrex::Clamp(y, ylo, yhi);
-
-    f =  A * (xx - xlo) * (yy - ylo) +
-         B * (xx - xlo) +
-         C * (yy - ylo) +
-         E;
-
-    return f;
+    return A * u * v + B * u + C * v + E;
 }
 
 
 template<typename R, typename T, typename D>
-AMREX_INLINE AMREX_GPU_HOST_DEVICE
+AMREX_INLINE AMREX_GPU_DEVICE
 amrex::Real
 evaluate_vars(const int irhoy_lo, const int jtemp_lo,
               const R& log_rhoy_table, const T& log_temp_table, const D& data,
@@ -636,185 +626,148 @@ evaluate_vars(const int irhoy_lo, const int jtemp_lo,
 
 
 template<typename R, typename T, typename D>
-AMREX_INLINE AMREX_GPU_HOST_DEVICE
+AMREX_INLINE AMREX_GPU_DEVICE
 amrex::Real
 evaluate_dr_dtemp(const int irhoy_lo, const int jtemp_lo,
                   const table_t& table_meta, const R& log_rhoy_table, const T& log_temp_table, const D& data,
-                  const amrex::Real log_rhoy, const amrex::Real log_temp)
+                  const amrex::Real log_rhoy, const amrex::Real log_temp, const int component)
 {
-    // The main objective of this function is compute dlogr_dlogt.
+
+    // Differentiate the same bilinear log-rate interpolant as evaluate_vars.
+    // At temperature knots, use the cell selected by find_index_extrap:
+    // the cell to the right, except at the upper endpoint (the last cell).
 
     const int irhoy_hi = irhoy_lo + 1;
     const int jtemp_hi = jtemp_lo + 1;
 
-    amrex::Real dlogr_dlogt;
+    const amrex::Real log_temp_lo = log_temp_table(jtemp_lo);
+    const amrex::Real log_temp_hi = log_temp_table(jtemp_hi);
 
-    //Now we compute the forward finite difference on the boundary
-
-    if ((jtemp_lo - 1 < 1) || (jtemp_hi + 1 > table_meta.ntemp)) {
-
-        // In this case we are in the boundaries of the table.
-        // At the boundary, we compute the forward-j finite difference
-        // to compute dlogr_dlogt_i and dlogr_dlogt_ip1, using the
-        // following stencil:
-        //
-        //
-        //             fijp1-----------fip1jp1
-        //              |                 |
-        //              |                 |
-        //              |                 |
-        //              |                 |
-        //              |                 |
-        //              |                 |
-        //              |                 |
-        //             fij-------------fip1j
-        //
-        // with the following result:
-        //
-        //            dlogr_dlogt_i --------dlogr_dlogt_ip1
-        //
-        // Finally, we perform a 1d-linear interpolation between dlogr_dlogt_ip1
-        // and dlogr_dlogt_i to compute dlogr_dlogt
-
-        const amrex::Real log_rhoy_lo = log_rhoy_table(irhoy_lo);
-        const amrex::Real log_rhoy_hi = log_rhoy_table(irhoy_hi);
-
-        const amrex::Real log_temp_lo = log_temp_table(jtemp_lo);
-        const amrex::Real log_temp_hi = log_temp_table(jtemp_hi);
-
-        const amrex::Real fij     = data(jtemp_lo, irhoy_lo, jtab_rate);
-        const amrex::Real fip1j   = data(jtemp_lo, irhoy_hi, jtab_rate);
-        const amrex::Real fijp1   = data(jtemp_hi, irhoy_lo, jtab_rate);
-        const amrex::Real fip1jp1 = data(jtemp_hi, irhoy_hi, jtab_rate);
-
-        const amrex::Real dlogr_dlogt_i   = (fijp1 - fij) / (log_temp_hi - log_temp_lo);
-        const amrex::Real dlogr_dlogt_ip1 = (fip1jp1 - fip1j) / (log_temp_hi - log_temp_lo);
-
-        if ((log_temp < log_temp_lo) || (log_temp > log_temp_hi)) {
-            dlogr_dlogt = 0.0_rt;
-        } else {
-            dlogr_dlogt = evaluate_linear_1d(dlogr_dlogt_ip1, dlogr_dlogt_i, log_rhoy_hi, log_rhoy_lo, log_rhoy);
-        }
-
-    } else {
-
-        // In this case, we use a bigger stencil to reconstruct the
-        // temperature derivatives in the j and j+1 temperature positions,
-        // using the cetral-j finite differences:
-        //
-        //              fijp2 ------------fip1jp2
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //               fijp1------------fip1jp1
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //               fij------------- fip1j
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //               fijm1------------fip1jm1
-        //
-        // with the following result:
-        //
-        //
-        //            dr_dt_ijp1 --------dr_dt_ip1jp1
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //                |                 |
-        //            dr_dt_ij-----------dr_dt_ip1j
-        //
-        // Finally, we perform a 2d-linear interpolation to
-        // compute dlogr_dlogt.
-
-        const amrex::Real log_temp_jm1  = log_temp_table(jtemp_lo-1);
-        const amrex::Real log_temp_j    = log_temp_table(jtemp_lo);
-        const amrex::Real log_temp_jp1  = log_temp_table(jtemp_hi);
-        const amrex::Real log_temp_jp2  = log_temp_table(jtemp_hi+1);
-
-        const amrex::Real log_rhoy_lo = log_rhoy_table(irhoy_lo);
-        const amrex::Real log_rhoy_hi = log_rhoy_table(irhoy_hi);
-
-        const amrex::Real fijm1   = data(jtemp_lo-1, irhoy_lo, jtab_rate);
-        const amrex::Real fij     = data(jtemp_lo, irhoy_lo, jtab_rate);
-        const amrex::Real fijp1   = data(jtemp_hi, irhoy_lo, jtab_rate);
-        const amrex::Real fijp2   = data(jtemp_hi+1, irhoy_lo, jtab_rate);
-
-        const amrex::Real fip1jm1 = data(jtemp_lo-1, irhoy_hi, jtab_rate);
-        const amrex::Real fip1j   = data(jtemp_lo, irhoy_hi, jtab_rate);
-        const amrex::Real fip1jp1 = data(jtemp_hi, irhoy_hi, jtab_rate);
-        const amrex::Real fip1jp2 = data(jtemp_hi+1, irhoy_hi, jtab_rate);
-
-        const amrex::Real dlogTinv1 = 1.0_rt / (log_temp_jp1 - log_temp_jm1);
-        const amrex::Real dlogTinv2 = 1.0_rt / (log_temp_jp2 - log_temp_j);
-        const amrex::Real dlogr_dlogt_ij     = (fijp1 - fijm1) * dlogTinv1;
-        const amrex::Real dlogr_dlogt_ijp1   = (fijp2 - fij) * dlogTinv2;
-        const amrex::Real dlogr_dlogt_ip1j   = (fip1jp1 - fip1jm1) * dlogTinv1;
-        const amrex::Real dlogr_dlogt_ip1jp1 = (fip1jp2 - fip1j) * dlogTinv2;
-
-        dlogr_dlogt = evaluate_linear_2d(dlogr_dlogt_ip1jp1,  dlogr_dlogt_ip1j, dlogr_dlogt_ijp1, dlogr_dlogt_ij,
-                                         log_rhoy_hi, log_rhoy_lo, log_temp_jp1, log_temp_j,
-                                         log_rhoy, log_temp);
-
+    // The interpolated rate is constant outside the temperature table.
+    if (log_temp < log_temp_lo || log_temp > log_temp_hi) {
+        return 0.0_rt;
     }
-    return dlogr_dlogt;
+
+    const amrex::Real log_rhoy_lo = log_rhoy_table(irhoy_lo);
+    const amrex::Real log_rhoy_hi = log_rhoy_table(irhoy_hi);
+
+    const amrex::Real fij     = data(jtemp_lo, irhoy_lo, component);
+    const amrex::Real fip1j   = data(jtemp_lo, irhoy_hi, component);
+    const amrex::Real fijp1   = data(jtemp_hi, irhoy_lo, component);
+    const amrex::Real fip1jp1 = data(jtemp_hi, irhoy_hi, component);
+
+    // compute the gradients in the T direction: dlog(r)/dlog(T) |_i and
+    // dlog(r)/dlog(T) |_{i+1}
+
+    const amrex::Real dlogT = log_temp_hi - log_temp_lo;
+    const amrex::Real dlogr_dlogT_i = (fijp1 - fij) / dlogT;
+    const amrex::Real dlogr_dlogT_ip1 = (fip1jp1 - fip1j) / dlogT;
+
+    return evaluate_linear_1d(dlogr_dlogT_ip1, dlogr_dlogT_i,
+                              log_rhoy_hi, log_rhoy_lo, log_rhoy);
 }
 
 
-template <typename R, typename T, typename D>
-AMREX_INLINE AMREX_GPU_HOST_DEVICE
+template<typename R, typename T, typename D>
+AMREX_INLINE AMREX_GPU_DEVICE
+amrex::Real
+evaluate_dr_drhoYe(const int irhoy_lo, const int jtemp_lo,
+                   [[maybe_unused]] const table_t& table_meta,
+                   const R& log_rhoy_table, const T& log_temp_table, const D& data,
+                   const amrex::Real log_rhoy, const amrex::Real log_temp, const int component)
+{
+
+    // Differentiate the same bilinear log-rate interpolant as evaluate_vars.
+    // At (rho Ye) knots, use the cell selected by find_index_extrap:
+    // the cell to the right, except at the upper endpoint (the last cell).
+
+    const int irhoy_hi = irhoy_lo + 1;
+    const int jtemp_hi = jtemp_lo + 1;
+
+    const amrex::Real log_rhoy_lo = log_rhoy_table(irhoy_lo);
+    const amrex::Real log_rhoy_hi = log_rhoy_table(irhoy_hi);
+
+    // The interpolated rate is constant outside the density table.
+    if (log_rhoy < log_rhoy_lo || log_rhoy > log_rhoy_hi) {
+        return 0.0_rt;
+    }
+
+    const amrex::Real log_temp_lo = log_temp_table(jtemp_lo);
+    const amrex::Real log_temp_hi = log_temp_table(jtemp_hi);
+
+    const amrex::Real fij     = data(jtemp_lo, irhoy_lo, component);
+    const amrex::Real fip1j   = data(jtemp_lo, irhoy_hi, component);
+    const amrex::Real fijp1   = data(jtemp_hi, irhoy_lo, component);
+    const amrex::Real fip1jp1 = data(jtemp_hi, irhoy_hi, component);
+
+    // compute the gradients in the rhoY direction: dlog(r)/dlog(ρY_e) |_j and
+    // dlog(r)/dlog(ρY_e) |_{j+1}
+
+    const amrex::Real dlogrhoy = log_rhoy_hi - log_rhoy_lo;
+    const amrex::Real dlogr_dlogrhoy_j = (fip1j - fij) / dlogrhoy;
+    const amrex::Real dlogr_dlogrhoy_jp1 = (fip1jp1 - fijp1) / dlogrhoy;
+
+    return evaluate_linear_1d(dlogr_dlogrhoy_jp1, dlogr_dlogrhoy_j,
+                              log_temp_hi, log_temp_lo, log_temp);
+}
+
+
+template <int do_T_derivatives, typename R, typename T, typename D>
+AMREX_INLINE AMREX_GPU_DEVICE
 void
 get_entries(const int irhoy_lo, const int jtemp_lo,
             const table_t& table_meta, const R& log_rhoy_table, const T& log_temp_table, const D& data,
-            const amrex::Real log_rhoy, const amrex::Real log_temp, amrex::Array1D<amrex::Real, 1, num_vars+add_vars>& entries)
+            const amrex::Real log_rhoy, const amrex::Real log_temp,
+            weak_rate_t& entries)
 {
 
     // only interpolate the quantities we currently use
 
-    entries(jtab_rate) = evaluate_vars(irhoy_lo, jtemp_lo,
-                                       log_rhoy_table, log_temp_table, data,
-                                       log_rhoy, log_temp, jtab_rate);
+    entries.rate = evaluate_vars(irhoy_lo, jtemp_lo,
+                                 log_rhoy_table, log_temp_table, data,
+                                 log_rhoy, log_temp, jtab_rate);
 
-    entries(jtab_nuloss) = evaluate_vars(irhoy_lo, jtemp_lo,
-                                         log_rhoy_table, log_temp_table, data,
-                                         log_rhoy, log_temp, jtab_nuloss);
+    entries.enu = evaluate_vars(irhoy_lo, jtemp_lo,
+                                log_rhoy_table, log_temp_table, data,
+                                log_rhoy, log_temp, jtab_nuloss);
 
-    entries(jtab_gamma) = evaluate_vars(irhoy_lo, jtemp_lo,
-                                        log_rhoy_table, log_temp_table, data,
-                                        log_rhoy, log_temp, jtab_gamma);
+    entries.gamma = evaluate_vars(irhoy_lo, jtemp_lo,
+                                  log_rhoy_table, log_temp_table, data,
+                                  log_rhoy, log_temp, jtab_gamma);
 
-    entries(k_index_dlogr_dlogt) =
-        evaluate_dr_dtemp(irhoy_lo, jtemp_lo,
-                          table_meta, log_rhoy_table, log_temp_table, data,
-                          log_rhoy, log_temp);
+    if constexpr (do_T_derivatives) {
+        entries.drate_dT =
+            evaluate_dr_dtemp(irhoy_lo, jtemp_lo,
+                              table_meta, log_rhoy_table, log_temp_table, data,
+                              log_rhoy, log_temp, jtab_rate);
+
+        entries.drate_drhoye =
+            evaluate_dr_drhoYe(irhoy_lo, jtemp_lo,
+                               table_meta, log_rhoy_table, log_temp_table, data,
+                               log_rhoy, log_temp, jtab_rate);
+
+        entries.denu_dT =
+            evaluate_dr_dtemp(irhoy_lo, jtemp_lo,
+                              table_meta, log_rhoy_table, log_temp_table, data,
+                              log_rhoy, log_temp, jtab_nuloss);
+
+        entries.denu_drhoye =
+            evaluate_dr_drhoYe(irhoy_lo, jtemp_lo,
+                               table_meta, log_rhoy_table, log_temp_table, data,
+                               log_rhoy, log_temp, jtab_nuloss);
+
+    }
 }
 
-template <typename R, typename T, typename D>
-AMREX_INLINE AMREX_GPU_HOST_DEVICE
+template <int do_T_derivatives, typename R, typename T, typename D>
+AMREX_INLINE AMREX_GPU_DEVICE
 void
 tabular_evaluate(const table_t& table_meta,
                  const R& log_rhoy_table, const T& log_temp_table, const D& data,
-                 const amrex::Real log_rhoy, const amrex::Real log_temp, const amrex::Real temp,
-                 amrex::Real& rate, amrex::Real& drate_dt, amrex::Real& edot_nu, amrex::Real& edot_gamma)
+                 const amrex::Real log_rhoy, const amrex::Real rhoy,
+                 const amrex::Real log_temp, const amrex::Real temp,
+                 weak_rate_t& entries)
 {
-    amrex::Array1D<amrex::Real, 1, num_vars+add_vars> entries;
 
     // Get the table entries at this rhoy, temp
 
@@ -824,17 +777,30 @@ tabular_evaluate(const table_t& table_meta,
     const int irhoy_lo = interp_net::find_index_extrap(log_rhoy, log_rhoy_table);
     const int jtemp_lo = interp_net::find_index_extrap(log_temp, log_temp_table);
 
-    get_entries(irhoy_lo, jtemp_lo,
-                table_meta, log_rhoy_table, log_temp_table, data,
-                log_rhoy, log_temp, entries);
+    get_entries<do_T_derivatives>(irhoy_lo, jtemp_lo,
+                                  table_meta, log_rhoy_table, log_temp_table, data,
+                                  log_rhoy, log_temp, entries);
 
-    // Fill outputs: rate, d(rate)/d(temperature), and
-    // (negative) neutrino loss contribution to energy generation
+    // Fill outputs: rate, d(rate)/dT, and (negative) neutrino loss
+    // contribution to energy generation
 
-    rate       = amrex::Math::exp10(entries(jtab_rate));
-    drate_dt   = rate * entries(k_index_dlogr_dlogt) / temp;
-    edot_nu    = -amrex::Math::exp10(entries(jtab_nuloss));
-    edot_gamma = amrex::Math::exp10(entries(jtab_gamma));
+    entries.rate = amrex::Math::exp10(entries.rate);
+    if constexpr (do_T_derivatives) {
+        entries.drate_dT = entries.rate * entries.drate_dT / temp;
+        entries.drate_drhoye = entries.rate * entries.drate_drhoye / rhoy;
+    } else {
+        entries.drate_dT = 0.0;
+        entries.drate_drhoye = 0.0;
+    }
+    entries.enu = -amrex::Math::exp10(entries.enu);
+    if constexpr (do_T_derivatives) {
+        entries.denu_dT = entries.enu * entries.denu_dT / temp;
+        entries.denu_drhoye = entries.enu * entries.denu_drhoye / rhoy;
+    } else {
+        entries.denu_dT = 0.0;
+        entries.denu_drhoye = 0.0;
+    }
+    entries.gamma = amrex::Math::exp10(entries.gamma);
 }
 
 #endif
