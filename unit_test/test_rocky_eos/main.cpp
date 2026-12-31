@@ -399,9 +399,10 @@ void check_parallel()
 {
     const auto& data = rocky::model_data_view();
     constexpr int count = 384;
-    amrex::Gpu::ManagedVector<eos_t> states(count);
+    std::vector<eos_t> states(count);
+    amrex::Gpu::NonManagedDeviceVector<eos_t> device_states(count);
     std::vector<eos_t> expected(count);
-    auto* q = states.data();
+    auto* q = device_states.data();
     for (int i = 0; i < count; ++i) {
         const Real x = Real(i % 5)/4;
         auto& s = expected[i];
@@ -414,7 +415,7 @@ void check_parallel()
     for (auto input : {eos_input_rt, eos_input_re, eos_input_rp}) {
         for (int i = 0; i < count; ++i) {
             const auto& a = expected[i];
-            auto& b = q[i];
+            auto& b = states[i];
             b = eos_t{};
             b.xn[data.mantle_index] = a.xn[data.mantle_index];
             b.xn[data.core_index] = a.xn[data.core_index];
@@ -423,13 +424,14 @@ void check_parallel()
             if (input == eos_input_re) { b.e = a.e; }
             if (input == eos_input_rp) { b.p = a.p; }
         }
+        amrex::Gpu::copy(amrex::Gpu::hostToDevice, states.begin(), states.end(), device_states.begin());
         amrex::ParallelFor(count, [=] AMREX_GPU_DEVICE (int i) noexcept {
             eos(input,q[i]);
         });
-        amrex::Gpu::streamSynchronize();
+        amrex::Gpu::copy(amrex::Gpu::deviceToHost, device_states.begin(), device_states.end(), states.begin());
         for (int i = 0; i < count; ++i) {
             const auto& a = expected[i];
-            const auto& b = q[i];
+            const auto& b = states[i];
             const Real scale = a.cs*a.cs+a.T*a.cv;
             AMREX_ALWAYS_ASSERT(std::abs(b.T/a.T-1) < 3.e-8);
             AMREX_ALWAYS_ASSERT(std::abs(b.p-a.p) < 1.e-7*a.rho*scale);
