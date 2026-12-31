@@ -20,13 +20,13 @@ void burn_cell_c()
 
     state.dx = 1.0e6_rt;
 
-    amrex::Real dlogrho = (std::log10(unit_test_rp::rho_max) - std::log10(unit_test_rp::rho_min)) / static_cast<amrex::Real>(unit_test_rp::nrho-1);
-    amrex::Real dlogT = (std::log10(unit_test_rp::T_max) - std::log10(unit_test_rp::T_min)) / static_cast<amrex::Real>(unit_test_rp::nT-1);
-    amrex::Real dYe = (unit_test_rp::Ye_max - unit_test_rp::Ye_min) / static_cast<amrex::Real>(unit_test_rp::nye-1);
+    amrex::Real dlogrho = (std::log10(unit_test_rp::rho_max()) - std::log10(unit_test_rp::rho_min())) / static_cast<amrex::Real>(unit_test_rp::nrho()-1);
+    amrex::Real dlogT = (std::log10(unit_test_rp::T_max()) - std::log10(unit_test_rp::T_min())) / static_cast<amrex::Real>(unit_test_rp::nT()-1);
+    amrex::Real dYe = (unit_test_rp::Ye_max() - unit_test_rp::Ye_min()) / static_cast<amrex::Real>(unit_test_rp::nye()-1);
 
-    for (int iye = 0; iye < unit_test_rp::nye; ++iye) {
-        amrex::Real Ye = unit_test_rp::Ye_min + iye * dYe;
-        for (int irho = 0; irho < unit_test_rp::nrho; ++irho) {
+    for (int iye = 0; iye < unit_test_rp::nye(); ++iye) {
+        amrex::Real Ye = unit_test_rp::Ye_min() + iye * dYe;
+        for (int irho = 0; irho < unit_test_rp::nrho(); ++irho) {
             if (state.y_e >= 0.63_rt) {
                 state.mu_p = -3.0_rt;
                 state.mu_n = -14.9_rt;
@@ -43,9 +43,9 @@ void burn_cell_c()
                 state.mu_p = -15.0_rt;
                 state.mu_n = -5.0_rt;
             }
-            for (int itemp = 0; itemp < unit_test_rp::nT; ++itemp) {
-                amrex::Real T = std::pow(10.0, std::log10(unit_test_rp::T_min) + itemp * dlogT);
-                amrex::Real rho = std::pow(10.0, std::log10(unit_test_rp::rho_min) + irho * dlogrho);
+            for (int itemp = 0; itemp < unit_test_rp::nT(); ++itemp) {
+                amrex::Real T = std::pow(10.0, std::log10(unit_test_rp::T_min()) + itemp * dlogT);
+                amrex::Real rho = std::pow(10.0, std::log10(unit_test_rp::rho_min()) + irho * dlogrho);
 
                 if (rho >= 1e10 && Ye >= 0.55_rt) {
                     state.mu_p = -2.0_rt;
@@ -61,7 +61,7 @@ void burn_cell_c()
                 const bool assume_ye_is_valid = true;
                 amrex::Real eps = 1.e-10_rt;
 
-                use_hybrid_solver = 1;
+                nse_rp::set_use_hybrid_solver(1);
 
                 auto nse_state = get_actual_nse_state(nse_input_rty, state,
                                                       eps, assume_ye_is_valid);

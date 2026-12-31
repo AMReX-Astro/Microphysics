@@ -28,6 +28,9 @@ public:
   int ierr_rho_eos_ph = -1;
   int ierr_T_eos_ph = -1;
   int ierr_rho_eos_th = -1;
+  int ierr_rho_eos_tg = -1;
+  int ierr_rho_eos_sh = -1;
+  int ierr_T_eos_sh = -1;
 
   int icv = -1;
   int icp = -1;

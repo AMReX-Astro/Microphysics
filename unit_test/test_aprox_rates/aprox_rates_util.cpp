@@ -15,8 +15,6 @@
 #include <cmath>
 
 using namespace amrex;
-using namespace unit_test_rp;
-
 void aprox_rates_test(const Box& bx,
                       const amrex::Real dlogrho, const amrex::Real dlogT, const amrex::Real dNi,
                       const plot_t& vars,
@@ -30,11 +28,11 @@ void aprox_rates_test(const Box& bx,
 
     eos_extra_t eos_state;
 
-    autodiff::dual temp_zone = std::pow(10.0_rt, std::log10(temp_min) + static_cast<amrex::Real>(j)*dlogT);
+    autodiff::dual temp_zone = std::pow(10.0_rt, std::log10(unit_test_rp::temp_min()) + static_cast<amrex::Real>(j)*dlogT);
     autodiff::seed(temp_zone);
     eos_state.T = autodiff::val(temp_zone);
 
-    amrex::Real dens_zone = std::pow(10.0, std::log10(dens_min) + static_cast<amrex::Real>(i)*dlogrho);
+    amrex::Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min()) + static_cast<amrex::Real>(i)*dlogrho);
     eos_state.rho = dens_zone;
 
     amrex::Real ni56 = amrex::Real(k) * dNi;
@@ -451,11 +449,11 @@ void aprox_rates_extra_c12ag(const Box& bx,
 
         eos_extra_t eos_state;
 
-        autodiff::dual temp_zone = std::pow(10.0_rt, std::log10(temp_min) + static_cast<amrex::Real>(j)*dlogT);
+        autodiff::dual temp_zone = std::pow(10.0_rt, std::log10(unit_test_rp::temp_min()) + static_cast<amrex::Real>(j)*dlogT);
         autodiff::seed(temp_zone);
         eos_state.T = autodiff::val(temp_zone);
 
-        amrex::Real dens_zone = std::pow(10.0, std::log10(dens_min) + static_cast<amrex::Real>(i)*dlogrho);
+        amrex::Real dens_zone = std::pow(10.0, std::log10(unit_test_rp::dens_min()) + static_cast<amrex::Real>(i)*dlogrho);
         eos_state.rho = dens_zone;
 
         amrex::Real ni56 = amrex::Real(k) * dNi;
@@ -474,9 +472,7 @@ void aprox_rates_extra_c12ag(const Box& bx,
         autodiff::dual rr;
 
         // override to get the other rate
-        use_c12ag_deboer17 = 1;
-
-        rate_c12ag(tf, dens_zone, fr, rr);
+        rate_c12ag(tf, dens_zone, fr, rr, true);
 
         sp(i, j, k, vars.ic12ag_deboer17) = autodiff::val(fr);
         sp(i, j, k, vars.ic12ag_deboer17+1) = autodiff::derivative(fr);

@@ -12,7 +12,7 @@ system.  A few alternatives, including first order implicit and explicit integra
 provided.  Internally, the integrators use different data structures
 to store the integration progress, and each integrator needs to
 provide a routine to convert from the integrator’s internal
-representation to the ``burn_t`` type required by the ``actual_rhs``
+representation to the :cpp-source:`burn_t` type required by the ``actual_rhs``
 and ``actual_jac`` routine.
 
 .. index:: INTEGRATOR_DIR
@@ -69,6 +69,10 @@ Presently, allowed integrators are:
   these).
 
   The H211b error-history timestep controller from :cite:`h211b` (see Eq. 31) is used.
+
+  For SDC coupling, Rodas5P includes partial time derivatives of the RHS,
+  needed when the prescribed density changes during integration. These are
+  estimated via finite-differencing.
 
 .. index:: integrator.use_jacobian_caching
 
@@ -131,7 +135,7 @@ is done using ``consexpr`` loops over the equations and no pivoting is allowed.
 .. index:: integrator.linalg_do_pivoting
 
 For the other networks (usually pynucastro networks), the implementation is
-provided in ``Microphysics/util/linpack.H`` and is templated on the number
+provided in :cpp-source:`Microphysics/util/linpack.H <util/linpack.H>` and is templated on the number
 of equations.  Pivoting can be disabled by setting ``integrator.linalg_do_pivoting=0``.
 
 .. index:: USE_SINGLE_PRECISION_JACOBIAN
@@ -159,10 +163,10 @@ Integration errors
 .. important::
 
    The integrator will not abort if it encounters trouble.  Instead it will
-   set ``burn_t burn_state.success = false`` on exit.  It is up to the
+   set the ``success`` field of :cpp-source:`burn_t` to ``false`` on exit.  It is up to the
    application code to handle the failure.
 
-The ``burn_t`` ``error_code`` field will provide an error code that can be
+The :cpp-source:`burn_t` ``error_code`` field will provide an error code that can be
 used to interpret the failure.  The current codes are:
 
 +-------+----------------------------------------------------------+

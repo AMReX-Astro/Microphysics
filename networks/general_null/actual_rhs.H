@@ -5,8 +5,6 @@
 #include <actual_network.H>
 #include <jacobian_utilities.H>
 
-using namespace network_rp;
-
 inline
 void actual_rhs_init () {};
 

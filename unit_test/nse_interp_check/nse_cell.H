@@ -99,20 +99,20 @@ void nse_cell_c()
     std::cout << std::endl;
 
     std::cout << "rho, T, Ye = "
-              << unit_test_rp::density << " "
-              << unit_test_rp::temperature << " "
-              << unit_test_rp::ye << std::endl << std::endl;
+              << unit_test_rp::density() << " "
+              << unit_test_rp::temperature() << " "
+              << unit_test_rp::ye() << std::endl << std::endl;
 
     // check the indices
 
     std::cout << "testing the indices\n\n";
 
-    amrex::Real logrho = std::log10(unit_test_rp::density);
-    amrex::Real logT = std::log10(unit_test_rp::temperature);
+    amrex::Real logrho = std::log10(unit_test_rp::density());
+    amrex::Real logT = std::log10(unit_test_rp::temperature());
 
     int ir0 = nse_get_logrho_index(logrho);
     int it0 = nse_get_logT_index(logT);
-    int ic0 = nse_get_ye_index(unit_test_rp::ye);
+    int ic0 = nse_get_ye_index(unit_test_rp::ye());
 
     std::cout << "    density value brackets: "
               << nse_table_logrho(ir0) << " < " << logrho << " < "
@@ -123,7 +123,7 @@ void nse_cell_c()
               << nse_table_logT(it0+1) << std::endl;
 
     std::cout << "    Ye value brackets: "
-              << nse_table_ye(ic0) << " < " << unit_test_rp::ye << " < "
+              << nse_table_ye(ic0) << " < " << unit_test_rp::ye() << " < "
               << nse_table_ye(ic0+1) << std::endl;
 
     std::cout << std::endl;
@@ -145,10 +145,10 @@ void nse_cell_c()
 
         std::cout << "    4 rho values: " << std::endl;
 
-        amrex::Real _d[] = {nse_table::abartab(nse_idx(ir0-1, it0, ic0)),
-                            nse_table::abartab(nse_idx(ir0, it0, ic0)),
-                            nse_table::abartab(nse_idx(ir0+1, it0, ic0)),
-                            nse_table::abartab(nse_idx(ir0+2, it0, ic0))};
+        amrex::Real _d[] = {nse_table::get().abartab(nse_idx(ir0-1, it0, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0, it0, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0+1, it0, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0+2, it0, ic0))};
 
         for (int ii = 0; ii < 4; ++ii) {
             std::cout << std::format("    {:5.3f} {:15.10g}\n", rhos[ii], _d[ii]);
@@ -171,10 +171,10 @@ void nse_cell_c()
 
         std::cout << "    4 T values: " << std::endl;
 
-        amrex::Real _d[] = {nse_table::abartab(nse_idx(ir0, it0-1, ic0)),
-                            nse_table::abartab(nse_idx(ir0, it0, ic0)),
-                            nse_table::abartab(nse_idx(ir0, it0+1, ic0)),
-                            nse_table::abartab(nse_idx(ir0, it0+2, ic0))};
+        amrex::Real _d[] = {nse_table::get().abartab(nse_idx(ir0, it0-1, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0, it0, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0, it0+1, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0, it0+2, ic0))};
 
         for (int ii = 0; ii < 4; ++ii) {
             std::cout << std::format("    {:5.3f} {:15.10g}\n", Ts[ii], _d[ii]);
@@ -197,17 +197,17 @@ void nse_cell_c()
 
         std::cout << "    4 Ye values: " << std::endl;
 
-        amrex::Real _d[] = {nse_table::abartab(nse_idx(ir0, it0, ic0-1)),
-                            nse_table::abartab(nse_idx(ir0, it0, ic0)),
-                            nse_table::abartab(nse_idx(ir0, it0, ic0+1)),
-                            nse_table::abartab(nse_idx(ir0, it0, ic0+2))};
+        amrex::Real _d[] = {nse_table::get().abartab(nse_idx(ir0, it0, ic0-1)),
+                            nse_table::get().abartab(nse_idx(ir0, it0, ic0)),
+                            nse_table::get().abartab(nse_idx(ir0, it0, ic0+1)),
+                            nse_table::get().abartab(nse_idx(ir0, it0, ic0+2))};
 
         for (int ii = 0; ii < 4; ++ii) {
             std::cout << std::format("    {:5.3f} {:15.10g}\n", yes[ii], _d[ii]);
         }
         std::cout << std::endl;
 
-        const auto [fv, dfdx] = cubic(yes, _d, -nse_table_size::dye, unit_test_rp::ye, false, false);
+        const auto [fv, dfdx] = cubic(yes, _d, -nse_table_size::dye, unit_test_rp::ye(), false, false);
 
         std::cout << "    cubic interpolated value: " << fv << std::endl << std::endl;
 
@@ -223,9 +223,9 @@ void nse_cell_c()
         std::cout << "trilinear interpolated values at input state\n\n";
 
         nse_table_t nse_state;
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -248,9 +248,9 @@ void nse_cell_c()
 
         std::cout << "        first finite-difference derivatives\n";
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -269,11 +269,11 @@ void nse_cell_c()
         std::cout << std::endl;
         std::cout << "        now using derivative of the interpolant" << std::endl;
 
-        amrex::Real dabardT = nse_interp_dT(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                     nse_table::abartab);
+        amrex::Real dabardT = nse_interp_dT(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                     nse_table::get().abartab);
 
-        amrex::Real dbeadT = nse_interp_dT(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                     nse_table::beatab);
+        amrex::Real dbeadT = nse_interp_dT(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                     nse_table::get().beatab);
 
         std::cout << "            dAbar/dT = " << dabardT << std::endl;
         std::cout << "            dbea/dT = " << dbeadT << std::endl;
@@ -286,9 +286,9 @@ void nse_cell_c()
 
         std::cout << "        first finite-difference derivatives" << std::endl;
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -304,11 +304,11 @@ void nse_cell_c()
         std::cout << std::endl;
         std::cout << "        now using derivative of the interpolant" << std::endl;
 
-        amrex::Real dabardrho = nse_interp_drho(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                         nse_table::abartab);
+        amrex::Real dabardrho = nse_interp_drho(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                         nse_table::get().abartab);
 
-        amrex::Real dbeadrho = nse_interp_drho(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                        nse_table::beatab);
+        amrex::Real dbeadrho = nse_interp_drho(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                        nse_table::get().beatab);
 
         std::cout << "            dAbar/drho = " << dabardrho << std::endl;
         std::cout << "            dbea/drho = " << dbeadrho << std::endl;
@@ -323,16 +323,16 @@ void nse_cell_c()
     {
 
         // override the runtime parameter
-        network_rp::nse_table_interp_linear = 1;
+        network_rp::set_nse_table_interp_linear(1);
 
         std::cout << std::endl;
 
         std::cout << "trilinear interpolated values at input state\n\n";
 
         nse_table_t nse_state;
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -355,9 +355,9 @@ void nse_cell_c()
 
         std::cout << "        first finite-difference derivatives\n";
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -376,11 +376,11 @@ void nse_cell_c()
         std::cout << std::endl;
         std::cout << "        now using derivative of the interpolant" << std::endl;
 
-        amrex::Real dabardT = nse_interp_dT(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                            nse_table::abartab);
+        amrex::Real dabardT = nse_interp_dT(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                            nse_table::get().abartab);
 
-        amrex::Real dbeadT = nse_interp_dT(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                           nse_table::beatab);
+        amrex::Real dbeadT = nse_interp_dT(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                           nse_table::get().beatab);
 
         std::cout << "            dAbar/dT = " << dabardT << std::endl;
         std::cout << "            dbea/dT = " << dbeadT << std::endl;
@@ -393,9 +393,9 @@ void nse_cell_c()
 
         std::cout << "        first finite-difference derivatives" << std::endl;
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -411,11 +411,11 @@ void nse_cell_c()
         std::cout << std::endl;
         std::cout << "        now using derivative of the interpolant" << std::endl;
 
-        amrex::Real dabardrho = nse_interp_drho(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                                nse_table::abartab);
+        amrex::Real dabardrho = nse_interp_drho(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                                nse_table::get().abartab);
 
-        amrex::Real dbeadrho = nse_interp_drho(unit_test_rp::temperature, unit_test_rp::density, unit_test_rp::ye,
-                                               nse_table::beatab);
+        amrex::Real dbeadrho = nse_interp_drho(unit_test_rp::temperature(), unit_test_rp::density(), unit_test_rp::ye(),
+                                               nse_table::get().beatab);
 
         std::cout << "            dAbar/drho = " << dabardrho << std::endl;
         std::cout << "            dbea/drho = " << dbeadrho << std::endl;
@@ -424,7 +424,7 @@ void nse_cell_c()
         std::cout << std::endl;
 
         // restore the runtime parameter
-        network_rp::nse_table_interp_linear = 0;
+        network_rp::set_nse_table_interp_linear(0);
 
     }
 
@@ -460,9 +460,9 @@ void nse_cell_c()
 
         // first get the abar consistent with our inputs and find e
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -470,8 +470,8 @@ void nse_cell_c()
 
         eos_t eos_state;
 
-        eos_state.T = unit_test_rp::temperature;
-        eos_state.rho = unit_test_rp::density;
+        eos_state.T = unit_test_rp::temperature();
+        eos_state.rho = unit_test_rp::density();
         eos_state.aux[iye] = nse_state.Ye;
         eos_state.aux[iabar] = nse_state.abar;
 
@@ -500,10 +500,10 @@ void nse_cell_c()
         // now we try the new interface.  This effectively does:
         // e', rho, Ye -> Abar', T'
 
-        eos_state.T = unit_test_rp::temperature;
+        eos_state.T = unit_test_rp::temperature();
         eos_state.e = e_new;
-        eos_state.rho = unit_test_rp::density;
-        eos_state.aux[iye] = unit_test_rp::ye;
+        eos_state.rho = unit_test_rp::density();
+        eos_state.aux[iye] = unit_test_rp::ye();
         eos_state.aux[iabar] = abar_orig;
 
         amrex::Real abar_start = eos_state.aux[iabar];
@@ -531,9 +531,9 @@ void nse_cell_c()
 
         std::cout << "EOS T from p consistency check (p should remain unchanged)" << std::endl << std::endl;
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -541,8 +541,8 @@ void nse_cell_c()
 
         eos_t eos_state;
 
-        eos_state.T = unit_test_rp::temperature;
-        eos_state.rho = unit_test_rp::density;
+        eos_state.T = unit_test_rp::temperature();
+        eos_state.rho = unit_test_rp::density();
         eos_state.aux[iye] = nse_state.Ye;
         eos_state.aux[iabar] = nse_state.abar;
 
@@ -571,10 +571,10 @@ void nse_cell_c()
         // now we try the new interface.  This effectively does:
         // p', rho, Ye -> Abar', T'
 
-        eos_state.T = unit_test_rp::temperature;
+        eos_state.T = unit_test_rp::temperature();
         eos_state.p = p_new;
-        eos_state.rho = unit_test_rp::density;
-        eos_state.aux[iye] = unit_test_rp::ye;
+        eos_state.rho = unit_test_rp::density();
+        eos_state.aux[iye] = unit_test_rp::ye();
         eos_state.aux[iabar] = abar_orig;
 
         amrex::Real abar_start = eos_state.aux[iabar];
@@ -604,9 +604,9 @@ void nse_cell_c()
 
         std::cout << "EOS rho from p consistency check (p should remain unchanged)" << std::endl << std::endl;
 
-        nse_state.T = unit_test_rp::temperature;
-        nse_state.rho = unit_test_rp::density;
-        nse_state.Ye = unit_test_rp::ye;
+        nse_state.T = unit_test_rp::temperature();
+        nse_state.rho = unit_test_rp::density();
+        nse_state.Ye = unit_test_rp::ye();
 
         nse_interp(nse_state);
 
@@ -614,8 +614,8 @@ void nse_cell_c()
 
         eos_t eos_state;
 
-        eos_state.T = unit_test_rp::temperature;
-        eos_state.rho = unit_test_rp::density;
+        eos_state.T = unit_test_rp::temperature();
+        eos_state.rho = unit_test_rp::density();
         eos_state.aux[iye] = nse_state.Ye;
         eos_state.aux[iabar] = nse_state.abar;
 
@@ -644,10 +644,10 @@ void nse_cell_c()
         // now we try the new interface.  This effectively does:
         // p', T, Ye -> Abar', rho'
 
-        eos_state.T = unit_test_rp::temperature;
+        eos_state.T = unit_test_rp::temperature();
         eos_state.p = p_new;
-        eos_state.rho = unit_test_rp::density;
-        eos_state.aux[iye] = unit_test_rp::ye;
+        eos_state.rho = unit_test_rp::density();
+        eos_state.aux[iye] = unit_test_rp::ye();
         eos_state.aux[iabar] = abar_orig;
 
         amrex::Real abar_start = eos_state.aux[iabar];
@@ -718,7 +718,7 @@ void nse_cell_c()
             for (int jt = it0; jt < it0 + 4; ++jt) {
                 for (int ky = ic0; ky < ic0 + 4; ++ky) {
 
-                    auto _enu = nse_table::enutab(nse_idx(ir, jt, ky));
+                    auto _enu = nse_table::get().enutab(nse_idx(ir, jt, ky));
 
                     enu_min = std::min(enu_min, _enu);
                     enu_max = std::max(enu_max, _enu);

@@ -73,14 +73,14 @@ void numerical_jac(const BurnT& state, const jac_info_t& jac_info, JacNetArray2D
     amrex::Real w;
     for (int i = 1; i <= NumSpec; i++) {
         // the weight is 1 / EWT defined in VODE
-        w = 1.0_rt / (integrator_rp::rtol_spec * std::abs(state.xn[i-1]) + integrator_rp::atol_spec);
+        w = 1.0_rt / (integrator_rp::rtol_spec() * std::abs(state.xn[i-1]) + integrator_rp::atol_spec());
         fac += (ydotm(i) * w) * (ydotm(i) * w);
     }
 
     // even though we difference wrt T below, for |f|, we want to use
     // energy to get the units correct
 
-    w = 1.0_rt / (integrator_rp::rtol_enuc * std::abs(state.e) + integrator_rp::atol_enuc);
+    w = 1.0_rt / (integrator_rp::rtol_enuc() * std::abs(state.e) + integrator_rp::atol_enuc());
     fac += (ydotm(net_ienuc) * w) * (ydotm(net_ienuc) * w);
     fac = std::sqrt(fac / int_neqs);
 
@@ -102,7 +102,7 @@ void numerical_jac(const BurnT& state, const jac_info_t& jac_info, JacNetArray2D
 
         amrex::Real yj = state_delp.xn[n-1];
 
-        w = integrator_rp::rtol_spec * std::abs(yj) + integrator_rp::atol_spec;
+        w = integrator_rp::rtol_spec() * std::abs(yj) + integrator_rp::atol_spec();
 
         // the increment we use in the derivative is defined in the LSODE paper, Eq. 3.35
 
@@ -129,13 +129,13 @@ void numerical_jac(const BurnT& state, const jac_info_t& jac_info, JacNetArray2D
 
     // T derivative
 
-    w = integrator_rp::rtol_enuc * std::abs(state.T) + integrator_rp::atol_enuc;
+    w = integrator_rp::rtol_enuc() * std::abs(state.T) + integrator_rp::atol_enuc();
 
     amrex::Real dy = amrex::max(std::sqrt(U) * std::abs(state.T), r0 * w);
 
     state_delp.T += dy;
 
-    if (state_delp.T <= EOSData::mintemp || state_delp.T >= integrator_rp::MAX_TEMP) {
+    if (state_delp.T <= EOSData::mintemp() || state_delp.T >= integrator_rp::MAX_TEMP()) {
         jac.zero();
         return;
     }
@@ -195,7 +195,7 @@ void numerical_jac(const BurnT& state, const jac_info_t& jac_info, JacNetArray2D
     }
 
     // scale the energy derivatives
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         // first the de/dX row
         for (int n = 1; n <= INT_NEQS; ++n) {
             jac(net_ienuc, n) /= state.e_scale;
@@ -209,19 +209,9 @@ void numerical_jac(const BurnT& state, const jac_info_t& jac_info, JacNetArray2D
 
     // apply boosting factor:
 
-    if (integrator_rp::react_boost > 0.0_rt) {
-        jac.mul(integrator_rp::react_boost);
+    if (integrator_rp::react_boost() > 0.0_rt) {
+        jac.mul(integrator_rp::react_boost());
     }
-
-    // Allow temperature and energy integration to be disabled.
-
-    if (! integrator_rp::integrate_energy) {
-        for (int n = 1; n <= int_neqs; ++n) {
-            jac(net_ienuc, n) = 0.0_rt;
-        }
-    }
-
-
 
 }
 #endif

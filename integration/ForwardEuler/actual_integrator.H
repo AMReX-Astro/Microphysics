@@ -31,13 +31,13 @@ amrex::Real calculate_dt (IntT& int_state, BurnT& state, amrex::Array1D<amrex::R
 
     for (int n = 1; n <= NumSpec; ++n) {
 
-        if (state.xn[n-1] >= integrator_rp::atol_spec) {
+        if (state.xn[n-1] >= integrator_rp::atol_spec()) {
 
             amrex::Real target_dX;
             if (spec_rhs(n) > 0.0) {
-                target_dX = (integrator_rp::maximum_timestep_change_factor - 1.0_rt) * state.xn[n-1];
+                target_dX = (integrator_rp::maximum_timestep_change_factor() - 1.0_rt) * state.xn[n-1];
             } else {
-                target_dX = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor) * state.xn[n-1];
+                target_dX = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor()) * state.xn[n-1];
             }
 
             amrex::Real dXdt = amrex::max(std::abs(spec_rhs(n)), 1.0e-30_rt);
@@ -48,26 +48,22 @@ amrex::Real calculate_dt (IntT& int_state, BurnT& state, amrex::Array1D<amrex::R
 
     }
 
-    if (integrator_rp::integrate_energy) {
-
-        amrex::Real target_de;
-        if (ener_rhs > 0.0) {
-            target_de = (integrator_rp::maximum_timestep_change_factor - 1.0_rt) * int_state.y(net_ienuc);
-        } else {
-            target_de = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor) * int_state.y(net_ienuc);
-        }
-
-        amrex::Real dedt_floor = 1.0e-30_rt;
-        if (integrator_rp::scale_system) {
-            dedt_floor /= state.e_scale;
-        }
-        amrex::Real dedt = amrex::max(std::abs(ener_rhs), dedt_floor);
-
-        dt = amrex::min(dt, target_de / dedt);
-
+    amrex::Real target_de;
+    if (ener_rhs > 0.0) {
+        target_de = (integrator_rp::maximum_timestep_change_factor() - 1.0_rt) * int_state.y(net_ienuc);
+    } else {
+        target_de = (1.0_rt - 1.0_rt / integrator_rp::maximum_timestep_change_factor()) * int_state.y(net_ienuc);
     }
 
-    dt = amrex::min(dt, integrator_rp::ode_max_dt);
+    amrex::Real dedt_floor = 1.0e-30_rt;
+    if (integrator_rp::scale_system()) {
+        dedt_floor /= state.e_scale;
+    }
+    amrex::Real dedt = amrex::max(std::abs(ener_rhs), dedt_floor);
+
+    dt = amrex::min(dt, target_de / dedt);
+
+    dt = amrex::min(dt, integrator_rp::ode_max_dt());
 
     return dt;
 }
@@ -84,13 +80,13 @@ void clean_state (const amrex::Real time, IntT& int_state, BurnT& state)
 
     // Evaluate the EOS to get T from e.
 
-    if (integrator_rp::call_eos_in_rhs) {
+    if (integrator_rp::call_eos_in_rhs()) {
         eos(eos_input_re, state);
     }
 
     // Ensure that the temperature always stays within reasonable limits.
 
-    state.T = amrex::Clamp(state.T, EOSData::mintemp, integrator_rp::MAX_TEMP);
+    state.T = amrex::Clamp(state.T, EOSData::mintemp(), integrator_rp::MAX_TEMP());
 
 }
 
@@ -115,7 +111,7 @@ void evaluate_rhs (IntT& int_state, BurnT& state, amrex::Array1D<amrex::Real, 1,
     }
 
     ener_rhs = ydot(net_ienuc);
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         ener_rhs /= state.e_scale;
     }
 }
@@ -149,11 +145,11 @@ void initialize_int_state (IntT& int_state)
 
     // Set the tolerances.
 
-    int_state.atol_spec = integrator_rp::atol_spec;  // mass fractions
-    int_state.atol_enuc = integrator_rp::atol_enuc;  // energy generated
+    int_state.atol_spec = integrator_rp::atol_spec();  // mass fractions
+    int_state.atol_enuc = integrator_rp::atol_enuc();  // energy generated
 
-    int_state.rtol_spec = integrator_rp::rtol_spec;  // mass fractions
-    int_state.rtol_enuc = integrator_rp::rtol_enuc;  // energy generated
+    int_state.rtol_spec = integrator_rp::rtol_spec();  // mass fractions
+    int_state.rtol_enuc = integrator_rp::rtol_enuc();  // energy generated
 
     // Initialize the integration time.
 
@@ -183,7 +179,7 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
         fe.y(n) = state.xn[n-1];
     }
     fe.y(net_ienuc) = state.e;
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         fe.y(net_ienuc) /= state.e_scale;
         fe.atol_enuc /= state.e_scale;
     }
@@ -198,7 +194,7 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
     }
 
     while (fe.t < (1.0_rt - timestep_safety_factor) * dt &&
-           fe.n_step < integrator_rp::ode_max_steps) {
+           fe.n_step < integrator_rp::ode_max_steps()) {
 
         // Evaluate the RHS.
 
@@ -224,12 +220,10 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
             state.xn[n-1] += spec_rhs(n) * dt_sub;
         }
 
-        if (integrator_rp::integrate_energy) {
-            fe.y(net_ienuc) += ener_rhs * dt_sub;
-            state.e = fe.y(net_ienuc);
-            if (integrator_rp::scale_system) {
-                state.e *= state.e_scale;
-            }
+        fe.y(net_ienuc) += ener_rhs * dt_sub;
+        state.e = fe.y(net_ienuc);
+        if (integrator_rp::scale_system()) {
+            state.e *= state.e_scale;
         }
 
         fe.t += dt_sub;
@@ -239,12 +233,12 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
 
         // The EOS may adjust the energy when cleaning the state.
         fe.y(net_ienuc) = state.e;
-        if (integrator_rp::scale_system) {
+        if (integrator_rp::scale_system()) {
             fe.y(net_ienuc) /= state.e_scale;
         }
     }
 
-    if (fe.n_step >= integrator_rp::ode_max_steps) {
+    if (fe.n_step >= integrator_rp::ode_max_steps()) {
         state.success = false;
         state.error_code = IERR_TOO_MANY_STEPS;
     }
@@ -254,17 +248,17 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
     state.n_rhs = fe.n_rhs;
     state.n_jac = 0;
 
-    if (integrator_rp::subtract_internal_energy) {
+    if (integrator_rp::subtract_internal_energy()) {
         state.e -= e_in;
     }
 
 
 #ifndef AMREX_USE_GPU
-    if (integrator_rp::burner_verbose) {
+    if (integrator_rp::burner_verbose()) {
         // Print out some integration statistics, if desired.
         std::cout <<  "integration summary: " << std::endl;
         std::cout <<  "dens: " << state.rho << " temp: " << state.T << std::endl;
-        if (integrator_rp::subtract_internal_energy) {
+        if (integrator_rp::subtract_internal_energy()) {
             std::cout <<  "energy released: " << state.e << std::endl;
         } else {
             std::cout <<  "energy released: " << state.e - e_in << std::endl;
@@ -293,7 +287,7 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
             std::cout << state.xn[n] << " ";
         }
         std::cout << std::endl;
-        if (integrator_rp::subtract_internal_energy) {
+        if (integrator_rp::subtract_internal_energy()) {
             std::cout << "energy generated = " << state.e << std::endl;
         } else {
             std::cout << "energy generated = " << state.e - e_in << std::endl;

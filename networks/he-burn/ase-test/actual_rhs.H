@@ -416,7 +416,7 @@ void evaluate_rates(const burn_t& state,
     derived_rates::fill_rates(tfactors, rate_eval);
 
 
-    if (disable_C12_p_to_N13_reaclib) {
+    if (network_rp::disable_C12_p_to_N13_reaclib()) {
         rate_eval.screened_rates(k_C12_p_to_N13_reaclib) = 0.0;
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             rate_eval.dscreened_rates_dT(k_C12_p_to_N13_reaclib) = 0.0;
@@ -427,7 +427,7 @@ void evaluate_rates(const burn_t& state,
         }
     }
 
-    if (disable_N13_He4_to_p_O16_reaclib) {
+    if (network_rp::disable_N13_He4_to_p_O16_reaclib()) {
         rate_eval.screened_rates(k_N13_He4_to_p_O16_reaclib) = 0.0;
         if constexpr (std::is_same_v<T, rate_derivs_t>) {
             rate_eval.dscreened_rates_dT(k_N13_He4_to_p_O16_reaclib) = 0.0;

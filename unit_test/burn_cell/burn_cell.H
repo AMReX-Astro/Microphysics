@@ -19,7 +19,7 @@ void burn_cell_c()
     // Make sure user set all the mass fractions to values in the interval [0, 1]
     for (int n = 1; n <= NumSpec; ++n) {
 
-        massfractions[n-1] = get_xn(n, unit_test_rp::uniform_xn);
+        massfractions[n-1] = get_xn(n, unit_test_rp::uniform_xn());
 
         if (massfractions[n-1] < 0 || massfractions[n-1] > 1) {
             amrex::Error("mass fraction for " + short_spec_names_cxx[n-1] + " not initialized in the interval [0,1]!");
@@ -28,9 +28,9 @@ void burn_cell_c()
 
     // Echo initial conditions at burn and fill burn state input
 
-    std::cout << "Maximum Time (s): " << unit_test_rp::tmax << std::endl;
-    std::cout << "State Density (g/cm^3): " << unit_test_rp::density << std::endl;
-    std::cout << "State Temperature (K): " << unit_test_rp::temperature << std::endl;
+    std::cout << "Maximum Time (s): " << unit_test_rp::tmax() << std::endl;
+    std::cout << "State Density (g/cm^3): " << unit_test_rp::density() << std::endl;
+    std::cout << "State Temperature (K): " << unit_test_rp::temperature() << std::endl;
     for (int n = 0; n < NumSpec; ++n) {
         std::cout << "Mass Fraction (" << short_spec_names_cxx[n] << "): " << massfractions[n] << std::endl;
     }
@@ -38,8 +38,8 @@ void burn_cell_c()
     burn_t burn_state;
 
     eos_t eos_state;
-    eos_state.rho = unit_test_rp::density;
-    eos_state.T = unit_test_rp::temperature;
+    eos_state.rho = unit_test_rp::density();
+    eos_state.T = unit_test_rp::temperature();
     for (int n = 0; n < NumSpec; n++) {
         eos_state.xn[n] = massfractions[n];
     }
@@ -68,7 +68,7 @@ void burn_cell_c()
 
     // normalize -- just in case
 
-    if (! unit_test_rp::skip_initial_normalization) {
+    if (! unit_test_rp::skip_initial_normalization()) {
         normalize_abundances_burn(burn_state);
     }
 
@@ -95,18 +95,18 @@ void burn_cell_c()
     // we will divide the total integration time into nsteps that are
     // logarithmically spaced
 
-    if (unit_test_rp::tfirst == 0.0_rt) {
-        if (unit_test_rp::nsteps == 1) {
-            unit_test_rp::tfirst = unit_test_rp::tmax;
+    if (unit_test_rp::tfirst() == 0.0_rt) {
+        if (unit_test_rp::nsteps() == 1) {
+            unit_test_rp::set_tfirst(unit_test_rp::tmax());
         } else {
-            unit_test_rp::tfirst = unit_test_rp::tmax / static_cast<amrex::Real>(unit_test_rp::nsteps);
+            unit_test_rp::set_tfirst(unit_test_rp::tmax() / static_cast<amrex::Real>(unit_test_rp::nsteps()));
         }
     }
     amrex::Real dlogt = 0.0_rt;
-    if (unit_test_rp::nsteps == 1) {
-        dlogt = (std::log10(unit_test_rp::tmax) - std::log10(unit_test_rp::tfirst));
+    if (unit_test_rp::nsteps() == 1) {
+        dlogt = (std::log10(unit_test_rp::tmax()) - std::log10(unit_test_rp::tfirst()));
     } else {
-        dlogt = (std::log10(unit_test_rp::tmax) - std::log10(unit_test_rp::tfirst)) / static_cast<amrex::Real>(unit_test_rp::nsteps - 1);
+        dlogt = (std::log10(unit_test_rp::tmax()) - std::log10(unit_test_rp::tfirst())) / static_cast<amrex::Real>(unit_test_rp::nsteps() - 1);
     }
 
     // save the initial state -- we'll use this to determine
@@ -151,11 +151,11 @@ void burn_cell_c()
 
     int nstep_int = 0;
 
-    for (int n = 0; n < unit_test_rp::nsteps; n++){
+    for (int n = 0; n < unit_test_rp::nsteps(); n++){
 
         // compute the time we wish to integrate to
 
-        amrex::Real tend = std::pow(10.0_rt, std::log10(unit_test_rp::tfirst) + dlogt * n);
+        amrex::Real tend = std::pow(10.0_rt, std::log10(unit_test_rp::tfirst()) + dlogt * n);
         amrex::Real dt = tend - t;
 
         burner(burn_state, dt);
@@ -166,7 +166,7 @@ void burn_cell_c()
 
         nstep_int += burn_state.n_step;
 
-        if (integrator_rp::subtract_internal_energy) {
+        if (integrator_rp::subtract_internal_energy()) {
             // state.e represents the change in energy over the burn (for
             // just this sybcycle), so turn it back into a physical energy
 
@@ -179,7 +179,7 @@ void burn_cell_c()
 
         // get the updated T
 
-        if (integrator_rp::call_eos_in_rhs) {
+        if (integrator_rp::call_eos_in_rhs()) {
             eos(eos_input_re, burn_state);
         }
 
@@ -202,7 +202,7 @@ void burn_cell_c()
 
     std::cout << "------------------------------------" << std::endl;
     std::cout << "successful? " << burn_state.success << std::endl;
-    std::cout << " - Hnuc = " << (burn_state.e - burn_state_in.e) / unit_test_rp::tmax << std::endl;
+    std::cout << " - Hnuc = " << (burn_state.e - burn_state_in.e) / unit_test_rp::tmax() << std::endl;
     std::cout << " - added e = " << burn_state.e - burn_state_in.e << std::endl;
     std::cout << " - final T = " << burn_state.T << std::endl;
 
@@ -223,7 +223,7 @@ void burn_cell_c()
     std::cout << "species creation rates: " << std::endl;
     for (int n = 0; n < NumSpec; ++n) {
         std::cout << "omegadot(" << short_spec_names_cxx[n] << "): "
-                  << (burn_state.xn[n] - burn_state_in.xn[n]) / unit_test_rp::tmax << std::endl;
+                  << (burn_state.xn[n] - burn_state_in.xn[n]) / unit_test_rp::tmax() << std::endl;
     }
 
     std::cout << "number of steps taken: " << nstep_int << std::endl;
