@@ -42,6 +42,8 @@ void initialize_state (BurnT& state)
 
     eos(eos_input_rt, state);
 
+    state.e_scale = state.e;
+
     state.success = true;
     state.error_code = IERR_SUCCESS;
 
@@ -77,6 +79,9 @@ void evaluate_rhs (BurnT& state, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minu
     }
 
     dedt = ydot(2 * net_ienuc - 1) - ydot(2 * net_ienuc);
+    if (integrator_rp::scale_system()) {
+        dedt /= state.e_scale;
+    }
 
     state.n_rhs += 1;
 }
@@ -128,7 +133,16 @@ bool predictor (BurnT& state_0, amrex::Array1D<amrex::Real, 1, NumSpec>& f_minus
         }
     }
 
-    state.e = state_0.e + dt * dedt_0;
+    // Update the ODE energy in scaled units, then restore physical units
+    // for the EOS and subsequent reaction-network evaluations.
+    amrex::Real e_0 = state_0.e;
+    if (integrator_rp::scale_system()) {
+        e_0 /= state_0.e_scale;
+    }
+    state.e = e_0 + dt * dedt_0;
+    if (integrator_rp::scale_system()) {
+        state.e *= state_0.e_scale;
+    }
 
     clean_state(state);
 
@@ -177,12 +191,17 @@ bool corrector (const BurnT& state_0, const amrex::Array1D<amrex::Real, 1, NumSp
     }
 
     amrex::Real e_0 = state_0.e;
-    amrex::Real e_p = state.e;
+    if (integrator_rp::scale_system()) {
+        e_0 /= state_0.e_scale;
+    }
 
     amrex::Real dedt = 0.5_rt * (dedt_0 + dedt_p);
     amrex::Real e_c = e_0 + dt * dedt;
 
     state.e = e_c;
+    if (integrator_rp::scale_system()) {
+        state.e *= state_0.e_scale;
+    }
 
     clean_state(state);
 
