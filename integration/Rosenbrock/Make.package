@@ -1,4 +1,6 @@
 CEXE_headers += rosenbrock_type.H
+CEXE_headers += rosenbrock_stiffness.H
+CEXE_headers += rosenbrock_rejection.H
 CEXE_headers += rosenbrock_tableau.H
 CEXE_headers += rosenbrock_integrator.H
 ifeq ($(USE_ALL_SDC), TRUE)

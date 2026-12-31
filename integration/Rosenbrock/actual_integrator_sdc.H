@@ -23,6 +23,13 @@ void actual_integrator (BurnT& state, amrex::Real dt, bool is_retry=false)
     int istate = rosenbrock_integrator(state, rosenbrock_state);
 
     integrator_cleanup(rosenbrock_state, state, istate, state_save, dt);
+
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+    if (!state.success && istate != IERR_ENTERED_NSE && integrator_rp::detailed_failure_report()) {
+        rosenbrock_state.stiffness.print_on_failure(rosenbrock_state.n_jac);
+        rosenbrock_state.rejections.print(istate, rosenbrock_state.t, rosenbrock_state.dt);
+    }
+#endif
 }
 
 #endif

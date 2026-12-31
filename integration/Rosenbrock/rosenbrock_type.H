@@ -8,6 +8,11 @@
 #include <network.H>
 #include <integrator_data.H>
 
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+#include <rosenbrock_rejection.H>
+#include <rosenbrock_stiffness.H>
+#endif
+
 #ifdef STRANG
 #include <integrator_type_strang.H>
 #endif
@@ -53,6 +58,13 @@ struct rosenbrock_t {
     IArray1D pivot;
 
     short jacobian_type;
+
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+    // Keep these per-burn records out of GPU threads when printing is disabled.
+    // The most recent Jacobian and the last rejection can be from different steps.
+    rosenbrock::stiffness_t stiffness;
+    rosenbrock::rejection_stats rejections;
+#endif
 };
 
 #endif

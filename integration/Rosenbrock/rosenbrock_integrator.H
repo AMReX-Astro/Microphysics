@@ -119,21 +119,40 @@ amrex::Real atol_for (const RosenbrockT& rstate, const int n)
 
 template <int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-amrex::Real error_norm (const rosenbrock_t<int_neqs>& rstate)
+amrex::Real error_norm (rosenbrock_t<int_neqs>& rstate)
 {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+    const bool diagnose = integrator_rp::detailed_failure_report();
+    amrex::Real largest = 0.0_rt;
+    int component = 1;
+#endif
     amrex::Real err = 0.0_rt;
     for (int n = 1; n <= int_neqs; ++n) {
         const amrex::Real sk = atol_for(rstate, n) +
             rtol_for(rstate, n) * amrex::max(std::abs(rstate.y(n)), std::abs(rstate.ynew(n)));
         const amrex::Real term = rstate.work(n) / sk;
         err += term * term;
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+        if (diagnose && (std::abs(term) > largest || std::isnan(term))) {
+            largest = std::abs(term);
+            component = n;
+        }
+#endif
     }
-    return std::sqrt(err / static_cast<amrex::Real>(int_neqs));
+    const auto norm = std::sqrt(err / static_cast<amrex::Real>(int_neqs));
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+    if (diagnose) {
+        rstate.rejections.last_error = norm;
+        rstate.rejections.error_component = component;
+        rstate.rejections.max_weighted_error = largest;
+    }
+#endif
+    return norm;
 }
 
 template <int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-bool species_change_valid ([[maybe_unused]] const rosenbrock_t<int_neqs>& rstate)
+bool species_change_valid ([[maybe_unused]] rosenbrock_t<int_neqs>& rstate)
 {
 #ifdef STRANG
     constexpr amrex::Real increase_change_factor = 4.0_rt;
@@ -146,6 +165,10 @@ bool species_change_valid ([[maybe_unused]] const rosenbrock_t<int_neqs>& rstate
         if (y_abs > reject_threshold && ynew_abs > reject_threshold &&
             (ynew_abs > increase_change_factor * y_abs ||
              ynew_abs < decrease_change_factor * y_abs)) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+            const auto factor = ynew_abs > y_abs ? increase_change_factor : decrease_change_factor;
+            rstate.rejections.last = {rejection::species_change, i, factor * y_abs};
+#endif
             return false;
         }
     }
@@ -173,52 +196,90 @@ bool matrix_is_finite (const MatrixType& matrix)
 template <typename BurnT, int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 bool valid_integrator_state ([[maybe_unused]] amrex::Real time, [[maybe_unused]] const BurnT& state,
-                             const amrex::Array1D<amrex::Real, 1, int_neqs>& y)
+                             rosenbrock_t<int_neqs>& rstate)
 {
+    const auto& y = rstate.ynew;
     for (int n = 1; n <= int_neqs; ++n) {
         const amrex::Real yn = y(n);
         if (std::isnan(yn) || std::isinf(yn)) {
-            return false;
-        }
-    }
-
-#ifdef STRANG
-    for (int n = 1; n <= NumSpec; ++n) {
-        if (y(n) < -integrator_rp::reject_scale() * integrator_rp::atol_spec()) {
-            return false;
-        }
-
-        if (y(n) > 1.0_rt) {
-            return false;
-        }
-    }
-
-    if (y(net_ienuc) <= 0.0_rt) {
-        return false;
-    }
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+            rstate.rejections.last = {rejection::nonfinite, n};
 #endif
+            return false;
+        }
+    }
 
+    const amrex::Real mod_tol = integrator_rp::reject_scale() * integrator_rp::atol_spec();
 #ifdef SDC
-    amrex::Real rho_current = state.rho_orig + time * state.ydot_a[SRHO];
-    amrex::Real mod_tol = integrator_rp::reject_scale() * integrator_rp::atol_spec();
+    const amrex::Real rho_current = state.rho_orig + time * state.ydot_a[SRHO];
+    const amrex::Real upper = 1.0_rt + mod_tol;
+#else
+    constexpr amrex::Real rho_current = 1.0_rt;
+    constexpr amrex::Real upper = 1.0_rt;
+#endif
 
     for (int n = 1; n <= NumSpec; ++n) {
         if (y(n) < -mod_tol * rho_current) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+            rstate.rejections.last = {rejection::lower_bound, n, -mod_tol};
+#endif
             return false;
         }
-
-        if (y(n) > (1.0_rt + mod_tol) * rho_current) {
+        if (y(n) > upper * rho_current) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+            rstate.rejections.last = {rejection::upper_bound, n, upper};
+#endif
             return false;
         }
     }
 
     if (y(net_ienuc) <= 0.0_rt) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+        rstate.rejections.last = {rejection::energy, net_ienuc};
+#endif
         return false;
     }
-#endif
 
     return true;
 }
+
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+template <typename BurnT, int int_neqs>
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+void record_rejection (rosenbrock_t<int_neqs>& rstate, const BurnT& state,
+                       amrex::Real time, amrex::Real trial_time, int stage = 0)
+{
+    amrex::ignore_unused(state, trial_time);
+    if (integrator_rp::detailed_failure_report()) {
+        auto& stats = rstate.rejections;
+        auto& check = stats.last;
+        if (check.reason == rejection::error) {
+            check.component = stats.error_component;
+            stats.rejected_norm = stats.last_error;
+            stats.rejected_term = stats.max_weighted_error;
+        }
+        stats.counts[static_cast<int>(check.reason)]++;
+        stats.stage = stage;
+        stats.time = time;
+        stats.h = rstate.dt;
+        const int n = check.component;
+        if (n > 0) {
+            stats.current = rstate.y(n);
+            stats.trial = rstate.ynew(n);
+#ifdef SDC
+            // The two conserved states correspond to different densities.
+            if (n <= NumSpec) {
+                const auto rho = state.rho_orig + time * state.ydot_a[SRHO];
+                const auto rho_trial = state.rho_orig + trial_time * state.ydot_a[SRHO];
+                constexpr auto nan = std::numeric_limits<amrex::Real>::quiet_NaN();
+                stats.current = rho > 0 ? stats.current / rho : nan;
+                stats.trial = rho_trial > 0 ? stats.trial / rho_trial : nan;
+            }
+#endif
+        }
+    }
+}
+#endif
 
 template <typename BurnT, int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
@@ -534,6 +595,14 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
 
             const amrex::Real fac = 1.0_rt / (h * C::gamma);
             rosenbrock::evaluate_jacobian(state, rstate, x);
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+            if (integrator_rp::stiffness_diagnostics() || integrator_rp::detailed_failure_report()) {
+                rstate.stiffness.template update<int_neqs>(rstate.jac, x, h);
+                if (integrator_rp::stiffness_diagnostics()) {
+                    rstate.stiffness.print();
+                }
+            }
+#endif
 #ifdef SDC
             if constexpr (std::is_same_v<C, rosenbrock::rodas5p_tableau>) {
                 if (!rosenbrock::time_derivative(x, state, rstate, dfdt)) {
@@ -548,6 +617,10 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             int ierr_linpack = rosenbrock::decompose(rstate, fac);
 
             if (ierr_linpack != 0) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+                rstate.rejections.last = {rosenbrock::rejection::lu};
+                rosenbrock::record_rejection(rstate, state, x, x);
+#endif
                 nsing += 1;
                 if (nsing >= 5) {
                     rstate.t = x;
@@ -575,7 +648,10 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
                 // intermediate stage time
                 amrex::Real _time = x + C::ct(istage) * h;
 
-                if (! rosenbrock::valid_integrator_state(_time, state, rstate.ynew)) {
+                if (!rosenbrock::valid_integrator_state(_time, state, rstate)) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+                    rosenbrock::record_rejection(rstate, state, x, _time, istage);
+#endif
                     h *= 0.25_rt;
                     reject = true;
                     n_reject += 1;
@@ -623,8 +699,10 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             rstate.n_step += 1;
 
             amrex::Real _time = x + h;
-            const bool valid_state = rosenbrock::valid_integrator_state(_time, state, rstate.ynew);
-            if (! valid_state) {
+            if (!rosenbrock::valid_integrator_state(_time, state, rstate)) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+                rosenbrock::record_rejection(rstate, state, x, _time);
+#endif
                 reject = true;
                 n_reject += 1;
                 last = false;
@@ -649,6 +727,11 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             // and predict the next timestep
 
             if (err <= 1.0_rt && valid_update) {
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+                if (integrator_rp::detailed_failure_report()) {
+                    rstate.rejections.accepted_error = err;
+                }
+#endif
                 for (int n = 1; n <= int_neqs; ++n) {
                     rstate.y(n) = rstate.ynew(n);
                 }
@@ -669,6 +752,12 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             // if we made it here, then we've failed
             // cut the timestep in prep for trying again
 
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
+            if (valid_update) {
+                rstate.rejections.last = {rosenbrock::rejection::error};
+            }
+            rosenbrock::record_rejection(rstate, state, x, _time);
+#endif
             reject = true;
             n_reject += 1;
             last = false;
