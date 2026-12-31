@@ -27,6 +27,7 @@
 using namespace amrex::literals;
 
 constexpr std::string_view eos_name = "ztwd";
+constexpr bool EOS_NEEDS_INVERSION{};
 
 const amrex::Real A = M_PI * amrex::Math::powi<4>(C::m_e) * amrex::Math::powi<5>(C::c_light) / (3.0_rt * amrex::Math::powi<3>(C::hplanck));
 const amrex::Real B2 = 8.0_rt * M_PI * amrex::Math::powi<3>(C::m_e) * amrex::Math::powi<3>(C::c_light) * C::m_p  / (3.0_rt * amrex::Math::powi<3>(C::hplanck));
@@ -44,8 +45,12 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool is_input_valid (I input)
 {
   static_assert(std::is_same_v<I, eos_input_t>, "input must be an eos_input_t");
-  amrex::ignore_unused(input);
+
   bool valid = true;
+
+  if (input == eos_input_tg || input == eos_input_sh) {
+    valid = false;
+  }
 
   return valid;
 }

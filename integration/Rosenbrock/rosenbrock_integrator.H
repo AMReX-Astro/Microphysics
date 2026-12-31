@@ -2,9 +2,11 @@
 #define ROSENBROCK_INTEGRATOR_H
 
 #include <AMReX_Algorithm.H>
+#include <AMReX_ConstexprFor.H>
 
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 #include <network.H>
 #include <burn_type.H>
@@ -29,97 +31,76 @@
 
 namespace rosenbrock {
 
-template <int int_neqs>
+// A compile-time stage index avoids runtime selection between stage vectors.
+template <int i, int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-amrex::Real& stage (rosenbrock_t<int_neqs>& rstate, const int i, const int n)
+amrex::Array1D<amrex::Real, 1, int_neqs>& stage_vector (rosenbrock_t<int_neqs>& rstate)
 {
-    if (i == 1) {
-        return rstate.ak1(n);
-    }
-    if (i == 2) {
-        return rstate.ak2(n);
-    }
-    if (i == 3) {
-        return rstate.ak3(n);
-    }
-    if (i == 4) {
-        return rstate.ak4(n);
-    }
-    if (i == 5) {
-        return rstate.ak5(n);
-    }
-    if (i == 6) {
-        return rstate.ak6(n);
-    }
-    if (i == 7) {
-        return rstate.ak7(n);
-    }
-    if (i == 8) {
-        return rstate.ak8(n);
-    }
-    return rstate.work(n);
-}
+    static_assert(i >= 1 && i <= 8, "Invalid Rosenbrock stage");
 
-template <int int_neqs>
-AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-amrex::Real stage (const rosenbrock_t<int_neqs>& rstate, const int i, const int n)
-{
-    if (i == 1) {
-        return rstate.ak1(n);
-    }
-    if (i == 2) {
-        return rstate.ak2(n);
-    }
-    if (i == 3) {
-        return rstate.ak3(n);
-    }
-    if (i == 4) {
-        return rstate.ak4(n);
-    }
-    if (i == 5) {
-        return rstate.ak5(n);
-    }
-    if (i == 6) {
-        return rstate.ak6(n);
-    }
-    if (i == 7) {
-        return rstate.ak7(n);
-    }
-    if (i == 8) {
-        return rstate.ak8(n);
-    }
-    return rstate.work(n);
-}
-
-template <int int_neqs>
-AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-RArray1D& stage_vector (rosenbrock_t<int_neqs>& rstate, const int i)
-{
-    if (i == 1) {
+    if constexpr (i == 1) {
         return rstate.ak1;
-    }
-    if (i == 2) {
+    } else if constexpr (i == 2) {
         return rstate.ak2;
-    }
-    if (i == 3) {
+    } else if constexpr (i == 3) {
         return rstate.ak3;
-    }
-    if (i == 4) {
+    } else if constexpr (i == 4) {
         return rstate.ak4;
-    }
-    if (i == 5) {
+    } else if constexpr (i == 5) {
         return rstate.ak5;
-    }
-    if (i == 6) {
+    } else if constexpr (i == 6) {
         return rstate.ak6;
-    }
-    if (i == 7) {
+    } else if constexpr (i == 7) {
         return rstate.ak7;
-    }
-    if (i == 8) {
+    } else {
         return rstate.ak8;
     }
-    return rstate.work;
+}
+
+// Runtime stage selection keeps the RHS and solve in a shared stage loop.
+template <int int_neqs>
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+amrex::Array1D<amrex::Real, 1, int_neqs>& stage_vector (rosenbrock_t<int_neqs>& rstate,
+                                                    const int i)
+{
+    switch (i) {
+    case 1: return rstate.ak1;
+    case 2: return rstate.ak2;
+    case 3: return rstate.ak3;
+    case 4: return rstate.ak4;
+    case 5: return rstate.ak5;
+    case 6: return rstate.ak6;
+    case 7: return rstate.ak7;
+    case 8: return rstate.ak8;
+    default: return rstate.work;
+    }
+}
+
+// A compile-time stage index lets the compiler select stage vectors and
+// tableau coefficients directly, eliminating runtime selection in the sums.
+// Specialize only these sums: unrolling the entire stage loop also duplicates
+// the inlined RHS and linear solve, which slowed the GPU benchmark.  The
+// caller keeps those operations in a runtime loop with one shared stage body.
+template <int istage, typename C, int int_neqs>
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+void prepare_stage (rosenbrock_t<int_neqs>& rstate, const amrex::Real h)
+{
+    auto& aki = stage_vector<istage>(rstate);
+    for (int n = 1; n <= int_neqs; ++n) {
+        amrex::Real y = rstate.y(n);
+        amrex::Real k = 0.0_rt;
+        amrex::constexpr_for<1, istage>([&] (auto jstage) {
+            const amrex::Real akj = stage_vector<jstage>(rstate)(n);
+            if constexpr (C::a(istage, jstage) != 0.0_rt) {
+                y += C::a(istage, jstage) * akj;
+            }
+            if constexpr (C::c(istage, jstage) != 0.0_rt) {
+                k += (C::c(istage, jstage) / h) * akj;
+            }
+        });
+        rstate.ynew(n) = y;
+        aki(n) = k;
+    }
 }
 
 template <typename RosenbrockT>
@@ -157,12 +138,14 @@ bool species_change_valid ([[maybe_unused]] const rosenbrock_t<int_neqs>& rstate
 #ifdef STRANG
     constexpr amrex::Real increase_change_factor = 4.0_rt;
     constexpr amrex::Real decrease_change_factor = 0.25_rt;
+    const amrex::Real reject_threshold = integrator_rp::X_reject_buffer() * rstate.atol_spec;
 
     for (int i = 1; i <= NumSpec; ++i) {
-        if (std::abs(rstate.y(i)) > integrator_rp::X_reject_buffer * rstate.atol_spec &&
-            std::abs(rstate.ynew(i)) > integrator_rp::X_reject_buffer * rstate.atol_spec &&
-            (std::abs(rstate.ynew(i)) > increase_change_factor * std::abs(rstate.y(i)) ||
-             std::abs(rstate.ynew(i)) < decrease_change_factor * std::abs(rstate.y(i)))) {
+        const amrex::Real y_abs = std::abs(rstate.y(i));
+        const amrex::Real ynew_abs = std::abs(rstate.ynew(i));
+        if (y_abs > reject_threshold && ynew_abs > reject_threshold &&
+            (ynew_abs > increase_change_factor * y_abs ||
+             ynew_abs < decrease_change_factor * y_abs)) {
             return false;
         }
     }
@@ -187,9 +170,10 @@ bool matrix_is_finite (const MatrixType& matrix)
     return true;
 }
 
-template <int int_neqs>
+template <typename BurnT, int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
-bool valid_integrator_state (const amrex::Array1D<amrex::Real, 1, int_neqs>& y)
+bool valid_integrator_state ([[maybe_unused]] amrex::Real time, [[maybe_unused]] const BurnT& state,
+                             const amrex::Array1D<amrex::Real, 1, int_neqs>& y)
 {
     for (int n = 1; n <= int_neqs; ++n) {
         const amrex::Real yn = y(n);
@@ -200,11 +184,30 @@ bool valid_integrator_state (const amrex::Array1D<amrex::Real, 1, int_neqs>& y)
 
 #ifdef STRANG
     for (int n = 1; n <= NumSpec; ++n) {
-        if (y(n) < -integrator_rp::atol_spec) {
+        if (y(n) < -integrator_rp::reject_scale() * integrator_rp::atol_spec()) {
             return false;
         }
 
-        if (! integrator_rp::use_number_densities && y(n) > 1.0_rt) {
+        if (y(n) > 1.0_rt) {
+            return false;
+        }
+    }
+
+    if (y(net_ienuc) <= 0.0_rt) {
+        return false;
+    }
+#endif
+
+#ifdef SDC
+    amrex::Real rho_current = state.rho_orig + time * state.ydot_a[SRHO];
+    amrex::Real mod_tol = integrator_rp::reject_scale() * integrator_rp::atol_spec();
+
+    for (int n = 1; n <= NumSpec; ++n) {
+        if (y(n) < -mod_tol * rho_current) {
+            return false;
+        }
+
+        if (y(n) > (1.0_rt + mod_tol) * rho_current) {
             return false;
         }
     }
@@ -236,6 +239,7 @@ void evaluate_jacobian (BurnT& state, rosenbrock_t<int_neqs>& rstate, const amre
     }
 
     constexpr amrex::Real UROUND = std::numeric_limits<amrex::Real>::epsilon();
+    const amrex::Real sqrt_roundoff = std::sqrt(UROUND);
     amrex::Array1D<amrex::Real, 1, int_neqs> ewt;
     amrex::Array1D<amrex::Real, 1, int_neqs> ybase;
 
@@ -259,7 +263,7 @@ void evaluate_jacobian (BurnT& state, rosenbrock_t<int_neqs>& rstate, const amre
 
     for (int j = 1; j <= int_neqs; ++j) {
         const amrex::Real yj = ybase(j);
-        const amrex::Real R = amrex::max(std::sqrt(UROUND) * std::abs(yj), R0 / ewt(j));
+        const amrex::Real R = amrex::max(sqrt_roundoff * std::abs(yj), R0 / ewt(j));
         for (int n = 1; n <= int_neqs; ++n) {
             rstate.y(n) = ybase(n);
         }
@@ -301,6 +305,76 @@ void rhs_at (const amrex::Real time, BurnT& state, rosenbrock_t<int_neqs>& rstat
     }
 }
 
+#ifdef SDC
+// Evaluate the partial time derivative at fixed integrator variables.
+// Probe toward tout so prescribed density evolution stays inside the burn
+// interval. Use a second-order difference where two probe times are available.
+template <typename BurnT, int int_neqs>
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
+bool time_derivative (const amrex::Real time, const BurnT& state,
+                      rosenbrock_t<int_neqs>& rstate,
+                      amrex::Array1D<amrex::Real, 1, int_neqs>& dfdt)
+{
+    const amrex::Real remaining = rstate.tout - time;
+    const amrex::Real direction = remaining >= 0.0_rt ? 1.0_rt : -1.0_rt;
+    const amrex::Real scale = amrex::max(std::abs(time), std::abs(remaining));
+    const amrex::Real delta = amrex::min(
+        std::cbrt(std::numeric_limits<amrex::Real>::epsilon()) * scale,
+        0.5_rt * std::abs(remaining));
+    amrex::Real t1 = time + direction * delta;
+    if (t1 == time) {
+        t1 = std::nextafter(time, rstate.tout);
+    }
+    const amrex::Real dt1 = t1 - time;
+    if (dt1 == 0.0_rt) {
+        return false;
+    }
+    const amrex::Real t2 = direction > 0.0_rt ?
+        amrex::min(time + direction * (2.0_rt * delta), rstate.tout) :
+        amrex::max(time + direction * (2.0_rt * delta), rstate.tout);
+    const amrex::Real dt2 = t2 - time;
+
+    // rhs() cleans rstate.y and updates burn-state thermodynamics. Keep each
+    // probe independent and leave the caller's baseline state untouched.
+    const auto ybase = rstate.y;
+    BurnT probe_state = state;
+    amrex::Array1D<amrex::Real, 1, int_neqs> fbase;
+    amrex::Array1D<amrex::Real, 1, int_neqs> fprobe;
+    constexpr bool in_jacobian = true;
+    // Evaluate the baseline with the same EOS initial guess as the probes.
+    // Reusing ak1 would differentiate EOS iteration/cleaning differences
+    // introduced by the intervening Jacobian evaluation as well as time.
+    rhs(time, probe_state, rstate, fbase, in_jacobian);
+    rstate.y = ybase;
+    ++rstate.n_rhs;
+    probe_state = state;
+    rhs(t1, probe_state, rstate, fprobe, in_jacobian);
+    rstate.y = ybase;
+    ++rstate.n_rhs;
+    for (int n = 1; n <= int_neqs; ++n) {
+        dfdt(n) = (fprobe(n) - fbase(n)) / dt1;
+    }
+
+    if (std::abs(dt2) > std::abs(dt1)) {
+        probe_state = state;
+        rhs(t2, probe_state, rstate, fprobe, in_jacobian);
+        rstate.y = ybase;
+        ++rstate.n_rhs;
+        for (int n = 1; n <= int_neqs; ++n) {
+            const amrex::Real slope2 = (fprobe(n) - fbase(n)) / dt2;
+            dfdt(n) += (dfdt(n) - slope2) * dt1 / (dt2 - dt1);
+        }
+    }
+
+    for (int n = 1; n <= int_neqs; ++n) {
+        if (!std::isfinite(dfdt(n))) {
+            return false;
+        }
+    }
+    return true;
+}
+#endif
+
 template <int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 int decompose (rosenbrock_t<int_neqs>& rstate, const amrex::Real fac)
@@ -313,7 +387,7 @@ int decompose (rosenbrock_t<int_neqs>& rstate, const amrex::Real fac)
     }
 
     int ierr_linpack = 0;
-    if (integrator_rp::linalg_do_pivoting == 1) {
+    if (integrator_rp::linalg_do_pivoting() == 1) {
         constexpr bool allow_pivot{true};
         dgefa<int_neqs, allow_pivot>(rstate.jac, rstate.pivot, ierr_linpack);
     } else {
@@ -328,7 +402,7 @@ template <int int_neqs>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 void solve (rosenbrock_t<int_neqs>& rstate, RArray1D& b)
 {
-    if (integrator_rp::linalg_do_pivoting == 1) {
+    if (integrator_rp::linalg_do_pivoting() == 1) {
         constexpr bool allow_pivot{true};
         dgesl<int_neqs, allow_pivot>(rstate.jac, rstate.pivot, b);
     } else {
@@ -365,12 +439,9 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     rstate.dt = rstate.tout - rstate.t;
 
     const amrex::Real posneg = rstate.tout >= rstate.t ? 1.0_rt : -1.0_rt;
-    const amrex::Real hmax = amrex::min(integrator_rp::ode_max_dt,
+    const amrex::Real hmax = amrex::min(integrator_rp::ode_max_dt(),
                                         std::abs(rstate.tout - rstate.t));
     amrex::Real h = amrex::min(std::abs(rstate.dt), hmax) * posneg;
-    if (std::abs(h) <= 10.0_rt * std::numeric_limits<amrex::Real>::epsilon()) {
-        h = 1.e-6_rt * posneg;
-    }
 
     bool reject = false;
     bool last = false;
@@ -381,6 +452,12 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
     amrex::Real hopt = h;
     amrex::Real x = rstate.t;
     amrex::Array1D<amrex::Real, 1, int_neqs> rhs_tmp;
+#ifdef SDC
+    amrex::Array1D<amrex::Real, 1, int_neqs> dfdt;
+#endif
+
+    const amrex::Real error_exponent = 1.0_rt / (integrator_rp::h211b_b() * integrator_rp::h211b_k());
+    const amrex::Real history_exponent = -1.0_rt / integrator_rp::h211b_b();
 
     // main evolution loop
 
@@ -390,7 +467,7 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
 
     while (true) {
 
-        if (rstate.n_step > integrator_rp::ode_max_steps) {
+        if (rstate.n_step > integrator_rp::ode_max_steps()) {
             rstate.t = x;
             rstate.dt = h;
             return IERR_TOO_MANY_STEPS;
@@ -409,9 +486,15 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
         }
 
         hopt = h;
+        const amrex::Real remaining = rstate.tout - x;
         if ((x + h * (1.0_rt + timestep_safety_factor) - rstate.tout) * posneg >= 0.0_rt) {
-            h = rstate.tout - x;
-            last = true;
+            if (std::abs(remaining) <= hmax) {
+                h = remaining;
+                last = true;
+            } else {
+                // Split the remaining interval to avoid a tiny final step.
+                h = posneg * amrex::min(std::abs(h), 0.5_rt * std::abs(remaining));
+            }
         }
 
 #ifdef NSE
@@ -451,6 +534,17 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
 
             const amrex::Real fac = 1.0_rt / (h * C::gamma);
             rosenbrock::evaluate_jacobian(state, rstate, x);
+#ifdef SDC
+            if constexpr (std::is_same_v<C, rosenbrock::rodas5p_tableau>) {
+                if (!rosenbrock::time_derivative(x, state, rstate, dfdt)) {
+                    rstate.t = x;
+                    return IERR_BAD_STATE_IN_CORRECTOR;
+                }
+                for (int n = 1; n <= int_neqs; ++n) {
+                    rstate.ak1(n) += h * C::d(1) * dfdt(n);
+                }
+            }
+#endif
             int ierr_linpack = rosenbrock::decompose(rstate, fac);
 
             if (ierr_linpack != 0) {
@@ -470,19 +564,18 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
 
             bool valid_stage_state = true;
             for (int istage = 2; istage <= C::stages; ++istage) {
-                for (int n = 1; n <= int_neqs; ++n) {
-                    rstate.ynew(n) = rstate.y(n);
-                    rosenbrock::stage(rstate, istage, n) = 0.0_rt;
+                auto& aki = rosenbrock::stage_vector(rstate, istage);
 
-                    for (int jstage = 1; jstage < istage; ++jstage) {
-                        const amrex::Real akj = rosenbrock::stage(rstate, jstage, n);
-                        rstate.ynew(n) += C::a(istage, jstage) * akj;
-                        rosenbrock::stage(rstate, istage, n) +=
-                            (C::c(istage, jstage) / h) * akj;
+                amrex::constexpr_for<2, C::stages + 1>([&] (auto stage_index) {
+                    if (istage == stage_index) {
+                        rosenbrock::prepare_stage<stage_index, C>(rstate, h);
                     }
-                }
+                });
 
-                if (! rosenbrock::valid_integrator_state(rstate.ynew)) {
+                // intermediate stage time
+                amrex::Real _time = x + C::ct(istage) * h;
+
+                if (! rosenbrock::valid_integrator_state(_time, state, rstate.ynew)) {
                     h *= 0.25_rt;
                     reject = true;
                     n_reject += 1;
@@ -495,9 +588,14 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
                 rstate.n_rhs += 1;
 
                 for (int n = 1; n <= int_neqs; ++n) {
-                    rosenbrock::stage(rstate, istage, n) += rhs_tmp(n);
+                    aki(n) += rhs_tmp(n);
+#ifdef SDC
+                    if constexpr (std::is_same_v<C, rosenbrock::rodas5p_tableau>) {
+                        aki(n) += h * C::d(istage) * dfdt(n);
+                    }
+#endif
                 }
-                rosenbrock::solve(rstate, rosenbrock::stage_vector(rstate, istage));
+                rosenbrock::solve(rstate, aki);
             }
 
             if (! valid_stage_state) {
@@ -508,11 +606,15 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
                 amrex::Real y_update = 0.0_rt;
                 amrex::Real err = 0.0_rt;
 
-                for (int istage = 1; istage <= C::stages; ++istage) {
-                    const amrex::Real aki = rosenbrock::stage(rstate, istage, n);
-                    y_update += C::b(istage) * aki;
-                    err += C::e(istage) * aki;
-                }
+                amrex::constexpr_for<1, C::stages + 1>([&] (auto istage) {
+                    const amrex::Real aki = rosenbrock::stage_vector<istage>(rstate)(n);
+                    if constexpr (C::b(istage) != 0.0_rt) {
+                        y_update += C::b(istage) * aki;
+                    }
+                    if constexpr (C::e(istage) != 0.0_rt) {
+                        err += C::e(istage) * aki;
+                    }
+                });
 
                 rstate.ynew(n) = rstate.y(n) + y_update;
                 rstate.work(n) = err;
@@ -520,7 +622,8 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
 
             rstate.n_step += 1;
 
-            const bool valid_state = rosenbrock::valid_integrator_state(rstate.ynew);
+            amrex::Real _time = x + h;
+            const bool valid_state = rosenbrock::valid_integrator_state(_time, state, rstate.ynew);
             if (! valid_state) {
                 reject = true;
                 n_reject += 1;
@@ -533,12 +636,10 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             constexpr amrex::Real err_min = 1.e-10_rt;
             amrex::Real err = rosenbrock::error_norm(rstate);
             amrex::Real controller_fac = amrex::Clamp(
-                std::pow(1.0_rt / amrex::max(err, err_min),
-                         1.0_rt / (integrator_rp::h211b_b * integrator_rp::h211b_k)) *
-                std::pow(1.0_rt / amrex::max(errold, err_min),
-                         1.0_rt / (integrator_rp::h211b_b * integrator_rp::h211b_k)) *
-                std::pow(facold, -1.0_rt / integrator_rp::h211b_b),
-                integrator_rp::h211b_fac_min, integrator_rp::h211b_fac_max);
+                std::pow(1.0_rt / amrex::max(err, err_min), error_exponent) *
+                std::pow(1.0_rt / amrex::max(errold, err_min), error_exponent) *
+                std::pow(facold, history_exponent),
+                integrator_rp::h211b_fac_min(), integrator_rp::h211b_fac_max());
             facold = controller_fac;
             errold = err;
 
@@ -572,11 +673,11 @@ int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>&
             n_reject += 1;
             last = false;
             if (n_reject >= 2) {
-                hnew *= integrator_rp::h211b_reduction_fac;
+                hnew *= integrator_rp::h211b_reduction_fac();
             }
             if (valid_update) {
                 h = posneg * amrex::min(std::abs(hnew),
-                                         integrator_rp::h211b_reduction_fac * std::abs(h));
+                                         integrator_rp::h211b_reduction_fac() * std::abs(h));
             } else {
                 h *= 0.25_rt;
             }
@@ -588,7 +689,7 @@ template <typename BurnT>
 AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
 int rosenbrock_integrator (BurnT& state, rosenbrock_t<integrator_neqs<BurnT>()>& rstate)
 {
-    if (integrator_rp::rosenbrock_tableau == 1) {
+    if (integrator_rp::rosenbrock_tableau() == 1) {
         return rosenbrock_integrator<BurnT, rosenbrock::ros2s_tableau>(state, rstate);
     }
 

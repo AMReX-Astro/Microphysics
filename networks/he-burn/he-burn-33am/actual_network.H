@@ -512,8 +512,8 @@ namespace Rates
         k_He4_Co56 = 38,
         k_He4_Si28 = 39,
         k_He4_Fe54 = 40,
-        k_He4_Ni57 = 41,
-        k_p_Cl35 = 42,
+        k_p_Cl35 = 41,
+        k_He4_Ni57 = 42,
         k_O16_O16 = 43,
         k_He4_Be8 = 44,
         k_He4_N13 = 45,
@@ -729,7 +729,7 @@ namespace NSE_INDEX
     constexpr int He4_index = 3;
     constexpr int NumNSERatePairs = 60;
 
-    inline AMREX_GPU_MANAGED amrex::Array2D<short, 1, NumNSERatePairs, 1, 10, amrex::Order::C> rate_pair_data {
+    MICROPHYSICS_NETWORK_CONSTANT amrex::Array2D<short, 1, NumNSERatePairs, 1, 10, amrex::Order::C> rate_pair_data {
         H1, C12, -1, N13, -1, -1, C12, N13, k_C12_p_to_N13_reaclib, k_N13_to_p_C12_derived,
         He4, C12, -1, O16, -1, -1, C12, O16, k_C12_He4_to_O16_reaclib, k_O16_to_He4_C12_derived,
         He4, O16, -1, Ne20, -1, -1, O16, Ne20, k_O16_He4_to_Ne20_reaclib, k_Ne20_to_He4_O16_derived,

@@ -148,7 +148,7 @@ int rkclow (BurnT& state, RkcT& rstate)
 
     rstate.n_rhs++;
     amrex::Real tdir = std::copysign(1.0_rt, rstate.tout - rstate.t);
-    rstate.hmax = std::min(std::abs(rstate.tout - rstate.t), integrator_rp::ode_max_dt);
+    rstate.hmax = std::min(std::abs(rstate.tout - rstate.t), integrator_rp::ode_max_dt());
 
     amrex::Real hmin{};
     amrex::Real sprad{};
@@ -158,13 +158,13 @@ int rkclow (BurnT& state, RkcT& rstate)
     amrex::Real hold{};
 
     // Start of loop for taking one step.
-    while (rstate.n_step < integrator_rp::ode_max_steps) {
+    while (rstate.n_step < integrator_rp::ode_max_steps()) {
 
         // Estimate the spectral radius of the Jacobian
         // when newspc = .true..
 
         if (newspc) {
-            if (integrator_rp::use_circle_theorem) {
+            if (integrator_rp::use_circle_theorem()) {
                 circle_theorem_sprad(rstate.t, state, rstate, sprad);
             } else {
                 int ierr = rkcrho(state, rstate, rstate.hmax, sprad);
@@ -256,14 +256,10 @@ int rkclow (BurnT& state, RkcT& rstate)
             newspc = ! jacatt;
         }
 
-        // Update the data for interpolation stored in work(*).
+        // Keep the accepted solution and its slope for the next step.
         for (int i = 1; i <= int_neqs; ++i) {
-            amrex::Real ylast = rstate.yn(i);
-            amrex::Real yplast = rstate.fn(i);
             rstate.yn(i) = rstate.y(i);
             rstate.fn(i) = rstate.yjm1(i);
-            rstate.yjm1(i) = ylast;
-            rstate.yjm2(i) = yplast;
         }
 #ifdef NSE
         // Check for NSE only after accepting the step, so the state

@@ -13,7 +13,7 @@ utilities that are used by the different components of Microphysics.
 * ``autodiff/`` : this is a clone of the C++ autodiff library from
   https://github.com/autodiff/autodiff
 
-  The header ``microphysics_autodiff.H`` provides a set of interfaces
+  The header :cpp-source:`microphysics_autodiff.H <util/microphysics_autodiff.H>` provides a set of interfaces
   for working with the AMReX datatypes and interfacing with the
   autodiff library.
 
@@ -23,7 +23,7 @@ utilities that are used by the different components of Microphysics.
 * ``cj_detonation/`` : a simple routine to compute the Chapman-Jouguet
   detonation speed for one of our networks.
 
-* ``esum.H`` : an implementation of the exact sum algorithm based on the
+* :cpp-source:`esum.H <util/esum.H>` : an implementation of the exact sum algorithm based on the
   msum algorithm by Raymond Hettinger.  It is generated automatically
   by the ``esum_cxx.py`` script and creates implementations for exact
   numbers of terms (``esum3()``, ``esum4()``, ...)
@@ -33,14 +33,14 @@ utilities that are used by the different components of Microphysics.
   expressions.  This is from https://github.com/kthohr/gcem
 
   Some of the constants are redefined in 64-bit floating point in
-  ``microphysics_math.H`` to avoid ``long double`` issues on some
+  :cpp-source:`microphysics_math.H <util/microphysics_math.H>` to avoid ``long double`` issues on some
   architectures.
 
 * ``hybrj/`` : a C++ port of the MINPACK hybrid Powell minimization function
   to zero a set of functions.
 
-* ``linpack.H`` : a C++ port of the LINPACK ``dgesl`` and ``dgefa`` LU
+* :cpp-source:`linpack.H <util/linpack.H>` : a C++ port of the LINPACK ``dgesl`` and ``dgefa`` LU
   decomposition Gaussian elimination routines.
 
-* ``microphysics_sort.H`` : a set of sorting routines for
+* :cpp-source:`microphysics_sort.H <util/microphysics_sort.H>` : a set of sorting routines for
   ``amrex::Array1D`` data.

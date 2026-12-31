@@ -21,12 +21,12 @@ AMREX_GPU_HOST_DEVICE AMREX_INLINE
 bool in_nse(T& state, const bool relax = false) {
     using namespace Species;
 
-    amrex::Real f = relax ? network_rp::nse_relax_factor : 1.0_rt;
+    amrex::Real f = relax ? network_rp::nse_relax_factor() : 1.0_rt;
     bool nse_check = false;
 
-    if (state.rho > f * network_rp::rho_nse && state.T > f * network_rp::T_nse) {
+    if (state.rho > f * network_rp::rho_nse() && state.T > f * network_rp::T_nse()) {
 
-        if (state.T > network_rp::T_always_nse) {
+        if (state.T > network_rp::T_always_nse()) {
             nse_check = true;
 
         } else {
@@ -89,10 +89,10 @@ bool in_nse(T& state, const bool relax = false) {
                 add_to_group(Si_group, 14, 14);
             }
 
-            if (Fe_group + He_group > f * network_rp::He_Fe_nse &&
-                C_group < network_rp::C_nse / f &&
-                O_group < network_rp::O_nse / f &&
-                Si_group < network_rp::Si_nse / f) {
+            if (Fe_group + He_group > f * network_rp::He_Fe_nse() &&
+                C_group < network_rp::C_nse() / f &&
+                O_group < network_rp::O_nse() / f &&
+                Si_group < network_rp::Si_nse() / f) {
                 nse_check = true;
             }
         }

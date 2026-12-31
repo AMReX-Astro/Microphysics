@@ -32,7 +32,7 @@ bool do_react (int i, int j, int k, amrex::Array4<amrex::Real> const& state,
     // energy.
     burn_state.e = 0.0_rt;
 
-    amrex::Real dt = unit_test_rp::tmax;
+    amrex::Real dt = unit_test_rp::tmax();
 
     burn_state.i = i;
     burn_state.j = j;

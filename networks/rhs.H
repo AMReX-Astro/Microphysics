@@ -28,7 +28,9 @@ namespace RHS
 {
 
 // Rate tabulation data.
-extern AMREX_GPU_MANAGED amrex::Array3D<autodiff::dual, 1, Rates::NumRates, 1, 2, 1, nrattab> rattab;
+struct RateTable {
+    amrex::Array3D<autodiff::dual, 1, Rates::NumRates, 1, 2, 1, nrattab> rattab;
+};
 
 // Calculate an integer factorial.
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
@@ -128,8 +130,12 @@ locate_intermediate_rate_index (int intermediate_rate)
 {
     constexpr int num_intermediate = num_intermediate_reactions();
 
-    // num_intermediate may be 0, so use amrex::Array instead of a C-style array
-    amrex::Array<int, num_intermediate> indices = {};
+    // num_intermediate may be 0, so give the array at least one element:
+    // indexing std::array<T, 0> fails to compile in device code with
+    // libstdc++ >= 13 (its operator[] is a non-constexpr host function
+    // there). The loops below only touch the first num_intermediate elements.
+    constexpr int indices_size = num_intermediate > 0 ? num_intermediate : 1;
+    amrex::Array<int, indices_size> indices = {};
 
     // We loop through all rates and add their intermediate
     // rates to the temporary storage array, skipping ones
@@ -560,8 +566,8 @@ void apply_branching (rate_t<number_t>& rates)
 
 // Do the initial tabulation of rates. We loop over various
 // temperatures and evaluate all the rates at each temperature.
-AMREX_GPU_HOST_DEVICE AMREX_INLINE
-void tabulate_rates ()
+AMREX_INLINE
+void tabulate_rates (Temperatures& temperatures, RateTable& table)
 {
     using namespace Rates;
 
@@ -569,7 +575,7 @@ void tabulate_rates ()
         amrex::Real temp = tab_tlo + static_cast<amrex::Real>(i-1) * tab_tstp;
         temp = std::pow(10.0e0_rt, temp);
 
-        ttab(i) = temp;
+        temperatures.ttab(i) = temp;
 
         rhs_state_t<autodiff::dual> state;
 
@@ -598,8 +604,8 @@ void tabulate_rates ()
                 evaluate_analytical_rate<rate>(state, rates);
             }
 
-            rattab(rate, 1, i)    = rates.fr;
-            rattab(rate, 2, i)    = rates.rr;
+            table.rattab(rate, 1, i)    = rates.fr;
+            table.rattab(rate, 2, i)    = rates.rr;
        });
     }
 }
@@ -609,6 +615,7 @@ template<int rate, typename number_t>
 AMREX_GPU_HOST_DEVICE AMREX_INLINE
 void evaluate_tabulated_rate (const rhs_state_t<number_t>& state, rate_t<number_t>& rates)
 {
+    auto const& rattab = microphysics::Data<RateTable>::get().rattab;
     rates.fr = (state.tab.alfa * static_cast<number_t>(rattab(rate, 1, state.tab.iat  )) +
                 state.tab.beta * static_cast<number_t>(rattab(rate, 1, state.tab.iat+1)) +
                 state.tab.gama * static_cast<number_t>(rattab(rate, 1, state.tab.iat+2)) +
@@ -1131,7 +1138,7 @@ void construct_rate (const rhs_state_t<number_t>& state, rate_t<number_t>& rates
 
     constexpr rhs_t data = RHS::rhs_data(rate);
 
-    if (use_tables && data.rate_can_be_tabulated) {
+    if (network_rp::use_tables() && data.rate_can_be_tabulated) {
         evaluate_tabulated_rate<rate>(state, rates);
     }
     else {
@@ -1195,10 +1202,14 @@ void rhs_init ()
     rates_init();
 #endif
 
-    if (use_tables)
+    if (network_rp::use_tables())
     {
         amrex::Print() << std::endl << " Initializing rate table" << std::endl;
-        tabulate_rates();
+        microphysics::Data<Temperatures>::initialize([] (auto& temperatures) {
+            microphysics::Data<RateTable>::initialize([&] (auto& table) {
+                tabulate_rates(temperatures, table);
+            });
+        });
     }
 }
 
@@ -1230,7 +1241,7 @@ void rhs (const burn_t& burn_state, amrex::Array1D<amrex::Real, 1, nrhs>& ydot)
 
     // Initialize the rate temperature term.
     rhs_state.tf = get_tfactors(burn_state.T);
-    if (use_tables) {
+    if (network_rp::use_tables()) {
         rhs_state.tab.initialize(burn_state.T);
     }
 
@@ -1376,7 +1387,7 @@ void jac (const burn_t& burn_state, ArrayUtil::MathArray2D<jac_t, 1, neqs, 1, ne
 
     // Initialize the rate temperature term.
     rhs_state.tf = get_tfactors(dual_temp);
-    if (use_tables) {
+    if (network_rp::use_tables()) {
         rhs_state.tab.initialize(burn_state.T);
     }
 

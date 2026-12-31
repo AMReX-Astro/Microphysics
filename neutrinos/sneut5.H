@@ -860,7 +860,7 @@ number_t sneut5(const number_t& temp, const amrex::Real den,
     number_t sphot = nu_photo(sf);
     number_t sbrem = nu_brem(sf);
     number_t sreco = 0.0_rt;
-    if (neutrino_cooling_rp::include_recomb) {
+    if (neutrino_cooling_rp::include_recomb()) {
         sreco = nu_recomb(sf);
     }
 
@@ -880,7 +880,7 @@ number_t sneut5(const number_t& temp, const amrex::Real den,
 
     // the total neutrino loss rate
     number_t snu = splas + spair + sphot + sbrem;
-    if (neutrino_cooling_rp::include_recomb) {
+    if (neutrino_cooling_rp::include_recomb()) {
         snu += sreco;
     }
     return snu;

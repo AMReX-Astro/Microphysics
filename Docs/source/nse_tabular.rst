@@ -18,7 +18,7 @@ Interface
 
 .. index:: nse_table_t, nse_interp
 
-The main interface for the NSE table is defined in ``nse_table.H``:
+The main interface for the NSE table is defined in :cpp-source:`nse_table.H <nse_tabular/nse_table.H>`:
 
 .. code:: c++
 

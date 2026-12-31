@@ -68,9 +68,15 @@ by options in the input file.
   input (``eos_input_rt``), and then test each of the other EOS modes
   (``eos_input_rh``, ``eos_input_tp``, ``eos_input_rp``,
   ``eos_input_re``, ``eos_input_ps``, ``eos_input_ph``,
-  ``eos_input_th``) and for each of these modes, we compute the error
+  ``eos_input_th``, ``eos_input_tg``, ``eos_input_sh``) and for each supported mode, we compute the error
   in the recovered $T$ and/or $\rho$ (as appropriate).  The full
   thermodynamic state and errors are stored in a plotfile.
+
+  Use ``input_eos.inversion`` to check the Gibbs and entropy inversions
+  from perturbed density and temperature guesses.  A positive
+  ``unit_test.inversion_tol`` sets the maximum relative error for these
+  checks.  Use ``NETWORK_DIR=aprox13`` with the PC EOS to avoid free
+  neutrons in the test composition.
 
 * ``test_jac`` :
 
@@ -117,16 +123,12 @@ by options in the input file.
 One-zone tests
 ==============
 
-.. index:: burn_cell, burn_cell_primordial_chem, burn_cell_sdc, eos_cell, jac_cell, nse_table_cell, nse_net_cell, part_func_cell, interp_cell
+.. index:: burn_cell, burn_cell_sdc, eos_cell, jac_cell, nse_table_cell, nse_net_cell, part_func_cell, interp_cell
 
 * ``burn_cell`` :
 
   given a $\rho$, $T$, and $X_k$, integrate a reaction network through a specified time
   and output the new state.  See :ref:`sec:burn_cell` for more information.
-
-* ``burn_cell_primordial_chem`` :
-
-  similar to ``burn_cell`` except specific for the primordial chemistry network.
 
 * ``burn_cell_sdc`` :
 
@@ -185,6 +187,10 @@ Infrastructure tests
 * ``nse_interp_check`` :
 
   run various tests of the tabular NSE interpolation routines.
+
+* ``screen_derivs_check`` :
+
+  test the autodiff temperature and composition interfaces to the screening routines.
 
 * ``test_parameters`` :
 

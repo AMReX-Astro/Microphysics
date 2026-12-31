@@ -617,8 +617,8 @@ void find_ignition_condition() {
 
     // Read in input parameters: X, Z, F_b, and mdot
 
-    state.X0 = unit_test_rp::X;
-    state.Z0 = unit_test_rp::Z;
+    state.X0 = unit_test_rp::X();
+    state.Z0 = unit_test_rp::Z();
 
     // Compute the Eddington Accretion Rate
     // mdot_Edd = 2 m_p c / [(1 + X) R σ_th ]
@@ -627,7 +627,7 @@ void find_ignition_condition() {
     amrex::Real mdot_Edd = 8.8e4_rt;  // Come back later
 
     // Input mdot should be in eddington unit.
-    state.mdot = unit_test_rp::mdot * mdot_Edd;
+    state.mdot = unit_test_rp::mdot() * mdot_Edd;
 
     // Input Fb is MeV/nucleon/mdot.
     // Brown & Bildstein showed that electron capture rates can
@@ -637,7 +637,7 @@ void find_ignition_condition() {
     // to account for compressional heating. They use ~1.5 MeV/nucleon
     // Convert to CGS.
     // Here they used mdot in Eddington unit
-    state.Fb = unit_test_rp::Fb * unit_test_rp::mdot * 14.62_rt * 5.8e21_rt; // Not sure why multiplied by these constants, supposedly it is to convert to CGS...
+    state.Fb = unit_test_rp::Fb() * unit_test_rp::mdot() * 14.62_rt * 5.8e21_rt; // Not sure why multiplied by these constants, supposedly it is to convert to CGS...
 
     // Get the initial helium mass fraction
     state.Y0 = 1.0_rt - state.X0 - state.Z0;
@@ -653,11 +653,11 @@ void find_ignition_condition() {
     state.yd = state.X0 * state.mdot * E_H / epsilon_H;
 
     // Display input parameters to stdout
-    std::cout << "Base flux is " << unit_test_rp::Fb << std::endl;
+    std::cout << "Base flux is " << unit_test_rp::Fb() << std::endl;
     std::cout << "In CGS, base flux is " << state.Fb << std::endl;
-    std::cout << "Metallicity is " << unit_test_rp::Z << std::endl;
-    std::cout << "Accreted H fraction is " << unit_test_rp::X << std::endl;
-    std::cout << "mdot/Edd is " << unit_test_rp::mdot << std::endl;
+    std::cout << "Metallicity is " << unit_test_rp::Z() << std::endl;
+    std::cout << "Accreted H fraction is " << unit_test_rp::X() << std::endl;
+    std::cout << "mdot/Edd is " << unit_test_rp::mdot() << std::endl;
     std::cout << std::scientific << "Depletion column depth is " << state.yd << std::endl;
 
     // Now compute the base column depth: yb via root find.

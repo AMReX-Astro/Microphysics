@@ -56,7 +56,7 @@ the ODE system but we will be able to access their properties (like
 network.
 
 At build
-time, a file ``network_properties.H`` is automatically generated which contains
+time, a file :cpp-source:`network_properties.H` is automatically generated which contains
 a number of variables, including:
 
 * ``NumSpec`` : the number of species evolved in the network
@@ -87,9 +87,9 @@ a number of variables, including:
    binding energies and a routine to compute the energy yield from the
    reaction rates.
 
-There are two primary files within each network directory.
+The CNO_extras network illustrates the two primary network headers.
 
-* ``actual_network.H`` (as well as ``actual_network_data.H`` and ``actual_network_data.cpp``):
+* :cpp-source:`actual_network.H <networks/CNO_extras/actual_network.H>`:
 
    This header defines data for the network such as enumerators for the reaction rates
    and the binding energies. The header must define the following function, which can be
@@ -97,7 +97,7 @@ There are two primary files within each network directory.
 
    * ``actual_network_init()``
 
-* ``actual_rhs.H`` (as well as ``actual_rhs_data.H`` and ``actual_rhs_data.cpp``):
+* :cpp-source:`actual_rhs.H <networks/CNO_extras/actual_rhs.H>`:
 
    This header defines the functions which are used in the integrator for a burn:
 
@@ -110,7 +110,7 @@ There are two primary files within each network directory.
    This supplies an interface for computing the right-hand-side of the
    network, the time-derivative of each species (and the temperature
    and nuclear energy release), as well as the analytic Jacobian.
-   Both ``actual_rhs`` and ``actual_jac`` take as arguments a burn_t
+   Both ``actual_rhs`` and ``actual_jac`` take as arguments a :cpp-source:`burn_t`
    state and (respectively) the time-derivatives and Jacobian
    elements to fill in.
 

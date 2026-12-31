@@ -18,8 +18,6 @@ using namespace amrex;
 #include <actual_rhs.H>
 #endif
 
-using namespace unit_test_rp;
-
 int main(int argc, char *argv[]) {
 
   amrex::Initialize(argc, argv);
@@ -30,7 +28,11 @@ int main(int argc, char *argv[]) {
 
   // C++ EOS initialization (must be done after Fortran eos_init and
   // init_extern_parameters)
-  eos_init(cj_rp::small_temp, cj_rp::small_dens);
+  auto temp_floor = cj_rp::small_temp();
+  auto dens_floor = cj_rp::small_dens();
+  eos_init(temp_floor, dens_floor);
+  cj_rp::set_small_temp(temp_floor);
+  cj_rp::set_small_dens(dens_floor);
 
   // C++ Network, RHS, screening, rates initialization
 
@@ -39,8 +41,6 @@ int main(int argc, char *argv[]) {
   const Real rho_min_fac = 0.9_rt;
   const Real rho_max_fac = 10.0_rt;
   const int npts_ad = 150;
-  const int npts = 100;
-
 
   // set the unburned (fuel) state
 
@@ -49,9 +49,9 @@ int main(int argc, char *argv[]) {
   eos_state_fuel.rho = 1.e7_rt;
   eos_state_fuel.T = 1.e8_rt;
   for (int n = 0; n < NumSpec; n++) {
-      eos_state_fuel.xn[n] = cj_rp::smallx;
+      eos_state_fuel.xn[n] = cj_rp::smallx();
   }
-  eos_state_fuel.xn[0] = 1.0_rt - (NumSpec - 1) * cj_rp::smallx;
+  eos_state_fuel.xn[0] = 1.0_rt - (NumSpec - 1) * cj_rp::smallx();
 
   eos(eos_input_rt, eos_state_fuel);
 
@@ -60,9 +60,9 @@ int main(int argc, char *argv[]) {
 
   eos_t eos_state_ash = eos_state_fuel;
   for (int n = 0; n < NumSpec; n++) {
-      eos_state_ash.xn[n] = cj_rp::smallx;
+      eos_state_ash.xn[n] = cj_rp::smallx();
   }
-  eos_state_ash.xn[NumSpec-1] = 1.0_rt - (NumSpec - 1) * cj_rp::smallx;
+  eos_state_ash.xn[NumSpec-1] = 1.0_rt - (NumSpec - 1) * cj_rp::smallx();
 
   // get the q value -- we need the change in molar fractions
   Array1D<Real, 1, NumSpec> dymol;
@@ -92,9 +92,9 @@ int main(int argc, char *argv[]) {
 
   // store the shock adiabat and the detonation adiabat
 
-  Real rho_min = rho_min_fac * eos_state_fuel.rho;
-  Real rho_max = rho_max_fac * eos_state_fuel.rho;
-  Real dlogrho = (std::log10(rho_max) - std::log10(rho_min)) / static_cast<Real>(npts-1);
+  const Real rho_min = rho_min_fac * eos_state_fuel.rho;
+  const Real rho_max = rho_max_fac * eos_state_fuel.rho;
+  Real dlogrho = (std::log10(rho_max) - std::log10(rho_min)) / static_cast<Real>(npts_ad-1);
 
   // initial guess
 
@@ -156,6 +156,7 @@ int main(int argc, char *argv[]) {
 
   hout.close();
 
+  amrex::Finalize();
   return 0;
 
 }

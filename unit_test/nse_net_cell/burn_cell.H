@@ -18,21 +18,21 @@ void burn_cell_c()
 
     // // Echo initial conditions at burn and fill burn state input
 
-    state.T = unit_test_rp::temperature;
-    state.rho = unit_test_rp::density;
-    state.y_e = unit_test_rp::ye;
+    state.T = unit_test_rp::temperature();
+    state.rho = unit_test_rp::density();
+    state.y_e = unit_test_rp::ye();
 
     // set initial chemical potential of proton and neutron
 
-    state.mu_p = unit_test_rp::mu_p;
-    state.mu_n = unit_test_rp::mu_n;
+    state.mu_p = unit_test_rp::mu_p();
+    state.mu_n = unit_test_rp::mu_n();
 
     // set a reference cell size.
 
     state.dx = 1.0e6_rt;
 
-    std::cout << "chemical potential of proton is " << unit_test_rp::mu_p << std::endl;
-    std::cout << "chemical potential of neutron is " << unit_test_rp::mu_n << std::endl;
+    std::cout << "chemical potential of proton is " << unit_test_rp::mu_p() << std::endl;
+    std::cout << "chemical potential of neutron is " << unit_test_rp::mu_n() << std::endl;
 
     // find the nse state using (rho, T, Ye)
 
@@ -101,7 +101,7 @@ void burn_cell_c()
 
     for (int m = 1; m <= 2; ++m) {
 
-        solve_nse_e_mode = m;
+        nse_rp::set_solve_nse_e_mode(m);
 
         auto nse_state = get_actual_nse_state(nse_input_rey, state, 1.e-10, true);
 

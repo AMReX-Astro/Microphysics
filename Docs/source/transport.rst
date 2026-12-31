@@ -21,8 +21,8 @@ directory.  The main interface has the form:
    AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE
    void conductivity (T& state)
 
-where currently, the input type needs to be the full EOS type, ``eos_t``.  The conductivity
-is then available as ``eos_t eos_state.conductivity``.
+where currently, the input type needs to be the full EOS type, :cpp-source:`eos_t`.  The conductivity
+is then available in its ``conductivity`` field.
 
 .. important::
 

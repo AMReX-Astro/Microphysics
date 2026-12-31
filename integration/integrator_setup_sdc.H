@@ -15,10 +15,16 @@
 
 #include <extern_parameters.H>
 
+#include <AMReX_GpuAtomic.H>
+
+#if defined(ALLOW_GPU_PRINTF) && (defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP))
+inline AMREX_GPU_DEVICE int failure_printing = 0;
+#endif
+
 struct state_backup_t {
     amrex::Real T_in{};
     amrex::Real rhoe_in{};
-#ifndef AMREX_USE_GPU
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
     amrex::Real xn_in[NumSpec]{};
 #ifdef AUX_THERMO
     amrex::Real aux_in[NumAux]{};
@@ -44,10 +50,10 @@ IntegratorT integrator_setup (BurnT& state, amrex::Real dt, bool is_retry)
 
 
     // set the Jacobian type
-    if (is_retry && integrator_rp::retry_swap_jacobian) {
-        int_state.jacobian_type = (integrator_rp::jacobian == 1) ? 2 : 1;
+    if (is_retry && integrator_rp::retry_swap_jacobian()) {
+        int_state.jacobian_type = (integrator_rp::jacobian() == 1) ? 2 : 1;
     } else {
-        int_state.jacobian_type = integrator_rp::jacobian;
+        int_state.jacobian_type = integrator_rp::jacobian();
     }
 
     // Fill in the initial integration state.
@@ -62,39 +68,39 @@ IntegratorT integrator_setup (BurnT& state, amrex::Real dt, bool is_retry)
 
     if (!is_retry) {
 
-        int_state.atol_enuc = sdc_min_density * integrator_rp::atol_enuc;
-        int_state.rtol_enuc = integrator_rp::rtol_enuc;
+        int_state.atol_enuc = sdc_min_density * integrator_rp::atol_enuc();
+        int_state.rtol_enuc = integrator_rp::rtol_enuc();
 
         // Note: we define the input atol for species to refer only to the
         // mass fraction part, and we multiply by a representative density
         // so that atol becomes an absolutely tolerance on (rho X)
 
-        int_state.atol_spec = sdc_min_density * integrator_rp::atol_spec;
-        int_state.rtol_spec = integrator_rp::rtol_spec;
+        int_state.atol_spec = sdc_min_density * integrator_rp::atol_spec();
+        int_state.rtol_spec = integrator_rp::rtol_spec();
 
     } else {
 
-        int_state.atol_enuc = integrator_rp::retry_atol_enuc > 0 ?
-            sdc_min_density * integrator_rp::retry_atol_enuc :
-            sdc_min_density * integrator_rp::atol_enuc;
+        int_state.atol_enuc = integrator_rp::retry_atol_enuc() > 0 ?
+            sdc_min_density * integrator_rp::retry_atol_enuc() :
+            sdc_min_density * integrator_rp::atol_enuc();
 
-        int_state.rtol_enuc = integrator_rp::retry_rtol_enuc > 0 ?
-            integrator_rp::retry_rtol_enuc : integrator_rp::rtol_enuc;
+        int_state.rtol_enuc = integrator_rp::retry_rtol_enuc() > 0 ?
+            integrator_rp::retry_rtol_enuc() : integrator_rp::rtol_enuc();
 
         // Note: we define the input atol for species to refer only to the
         // mass fraction part, and we multiply by a representative density
         // so that atol becomes an absolutely tolerance on (rho X)
 
-        int_state.atol_spec = integrator_rp::retry_atol_spec > 0 ?
-            sdc_min_density * integrator_rp::retry_atol_spec :
-            sdc_min_density * integrator_rp::atol_spec;
+        int_state.atol_spec = integrator_rp::retry_atol_spec() > 0 ?
+            sdc_min_density * integrator_rp::retry_atol_spec() :
+            sdc_min_density * integrator_rp::atol_spec();
 
-        int_state.rtol_spec = integrator_rp::retry_rtol_spec > 0 ?
-            integrator_rp::retry_rtol_spec : integrator_rp::rtol_spec;
+        int_state.rtol_spec = integrator_rp::retry_rtol_spec() > 0 ?
+            integrator_rp::retry_rtol_spec() : integrator_rp::rtol_spec();
 
     }
 
-    if (integrator_rp::scale_system) {
+    if (integrator_rp::scale_system()) {
         // the absolute tol for energy needs to reflect the scaled
         // energy the integrator sees
         int_state.atol_enuc /= state.e_scale;
@@ -113,7 +119,7 @@ state_backup_t integrator_backup (const BurnT& state) {
 
     state_backup_t state_save;
 
-#ifndef AMREX_USE_GPU
+#if !defined(AMREX_USE_GPU) || defined(ALLOW_GPU_PRINTF)
     for (int n = 0; n < NumSpec; ++n) {
         state_save.xn_in[n] = state.y[SFS+n] / state.y[SRHO];
     }
@@ -168,15 +174,9 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
     state.y[SMY] += state.time * state.ydot_a[SMY];
     state.y[SMZ] += state.time * state.ydot_a[SMZ];
 
-    // normalize the abundances on exit.  We'll assume that the driver
-    // calling this is making use of the conserved state (state.y[]),
-    // so that is what will be normalized.
-
-    normalize_abundances_sdc_burn(state);
-
     // The integrator may not always fail even though it can lead to
     // unphysical states.  Add some checks that indicate a burn fail
-    // even if Vthe integrator thinks the integration was successful.
+    // even if the integrator thinks the integration was successful.
 
     if (istate != IERR_SUCCESS) {
         state.success = false;
@@ -187,21 +187,20 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
     }
 
     const amrex::Real final_state_species_failure_tolerance =
-        final_state_species_failure_tolerance_factor * state.rho * integrator_rp::species_failure_tolerance;
+        final_state_species_failure_tolerance_factor * state.rho * integrator_rp::species_failure_tolerance();
 
     for (int n = 0; n < NumSpec; ++n) {
         if (state.y[SFS+n] < -final_state_species_failure_tolerance) {
             state.success = false;
         }
 
-        if (state.y[SFS+n] > state.rho * (1.0_rt + integrator_rp::species_failure_tolerance)) {
+        if (state.y[SFS+n] > state.rho * (1.0_rt + integrator_rp::species_failure_tolerance())) {
             state.success = false;
         }
     }
 
-
 #ifndef AMREX_USE_GPU
-    if (integrator_rp::burner_verbose) {
+    if (integrator_rp::burner_verbose()) {
         // Print out some integration statistics, if desired.
         std::cout <<  "integration summary: " << std::endl;
         std::cout <<  "dens: " << state.rho << " temp: " << state.T << std::endl;
@@ -268,15 +267,76 @@ void integrator_cleanup (IntegratorT& int_state, BurnT& state,
             std::cout << std::endl;
 #endif
 #elif defined(ALLOW_GPU_PRINTF)
-            AMREX_DEVICE_PRINTF("[ERROR] integration failed in net, istate = %d, time = %g, dt = %g, dens_start = %g, temp_start = %g\n",
-                                istate, state.time, dt, state.rho_orig, state_save.T_in);
+            bool print_failure = true;
+
+#if defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP)
+            AMREX_IF_ON_DEVICE((
+                print_failure = (amrex::Gpu::Atomic::CAS(&failure_printing, 0, 1) == 0);
+            ))
+#endif
+
+            if (print_failure) {
+                AMREX_DEVICE_PRINTF(
+                    "[ERROR] integration failed in net\n"
+                    "istate = %d\nzone = (%d, %d, %d)\n"
+                    "time = %.17g\ndt = %.17g\n"
+                    "dens start = %.17g\ntemp start = %.17g\nrhoe start = %.17g\n",
+                    istate, state.i, state.j, state.k,
+                    state.time, dt,
+                    state.rho_orig, state_save.T_in,
+                    state_save.rhoe_in);
+
+                AMREX_DEVICE_PRINTF("xn start =%c", ' ');
+                for (int n = 0; n < NumSpec; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state_save.xn_in[n],
+                                        n + 1 == NumSpec ? '\n' : ' ');
+                }
+
+#ifdef AUX_THERMO
+                AMREX_DEVICE_PRINTF("aux start =%c", ' ');
+                for (int n = 0; n < NumAux; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state_save.aux_in[n],
+                                        n + 1 == NumAux ? '\n' : ' ');
+                }
+#endif
+
+                AMREX_DEVICE_PRINTF("A(rho) = %.17g\nA(rho e) = %.17g\n",
+                                    state.ydot_a[SRHO],
+                                    state.ydot_a[SEINT]);
+
+                AMREX_DEVICE_PRINTF("A(rho X_k) =%c", ' ');
+                for (int n = 0; n < NumSpec; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state.ydot_a[SFS+n],
+                                        n + 1 == NumSpec ? '\n' : ' ');
+                }
+
+#ifdef AUX_THERMO
+                AMREX_DEVICE_PRINTF("A(rho aux_k) =%c", ' ');
+                for (int n = 0; n < NumAux; ++n) {
+                    AMREX_DEVICE_PRINTF("%.17g%c", state.ydot_a[SFX+n],
+                                        n + 1 == NumAux ? '\n' : ' ');
+                }
+#endif
+#if defined(AMREX_USE_CUDA) || defined(AMREX_USE_HIP)
+                AMREX_IF_ON_DEVICE((
+                    amrex::Gpu::Atomic::Exch(&failure_printing, 0);
+                ))
+#endif
+            }
 #endif
         } else {
 #ifndef AMREX_USE_GPU
             std::cout << "burn entered NSE during integration (after " << state.n_step << " steps), zone = (" << state.i << ", " << state.j << ", " << state.k << ")" << std::endl;
 #endif
         }
+
     }
+
+    // normalize the abundances on exit.  We'll assume that the driver
+    // calling this is making use of the conserved state (state.y[]),
+    // so that is what will be normalized.
+
+    normalize_abundances_sdc_burn(state);
 
 }
 #endif

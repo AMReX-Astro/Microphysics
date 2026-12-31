@@ -16,35 +16,37 @@
 #include <actual_eos_data.H>
 
 constexpr std::string_view eos_name = "multigamma";
+constexpr bool EOS_NEEDS_INVERSION{};
 
 inline
 void actual_eos_init ()
 {
+    microphysics::Data<MultigammaData>::initialize([] (auto& data) {
 
-    // Set the gammas for the species -- we have some runtime parameters
-    // that can override the default gammas for a few named species.
+        // Set the gammas for the species -- we have some runtime parameters
+        // that can override the default gammas for a few named species.
 
-    for (int n = 0; n < NumSpec; ++n) {
-        gammas[n] = eos_rp::eos_gamma_default;
-    }
+        for (int n = 0; n < NumSpec; ++n) {
+            data.gammas[n] = eos_rp::eos_gamma_default();
+        }
 
-    int idx;
+        int idx;
 
-    idx = network_spec_index(eos_rp::species_a_name);
-    if (idx >= 0) {
-        gammas[idx] = eos_rp::species_a_gamma;
-    }
+        idx = network_spec_index(eos_rp::species_a_name());
+        if (idx >= 0) {
+            data.gammas[idx] = eos_rp::species_a_gamma();
+        }
 
-    idx = network_spec_index(eos_rp::species_b_name);
-    if (idx >= 0) {
-        gammas[idx] = eos_rp::species_b_gamma;
-    }
+        idx = network_spec_index(eos_rp::species_b_name());
+        if (idx >= 0) {
+            data.gammas[idx] = eos_rp::species_b_gamma();
+        }
 
-    idx = network_spec_index(eos_rp::species_c_name);
-    if (idx >= 0) {
-        gammas[idx] = eos_rp::species_c_gamma;
-    }
-
+        idx = network_spec_index(eos_rp::species_c_name());
+        if (idx >= 0) {
+            data.gammas[idx] = eos_rp::species_c_gamma();
+        }
+    });
 }
 
 
@@ -57,7 +59,9 @@ bool is_input_valid (I input)
   bool valid = true;
 
   if (input == eos_input_ps ||
-      input == eos_input_th) {
+      input == eos_input_th ||
+      input == eos_input_tg ||
+      input == eos_input_sh) {
     valid = false;
   }
 
@@ -78,8 +82,8 @@ void actual_eos (I input, T& state)
     amrex::Real sumY_gm1 = 0.0_rt;
     amrex::Real sumYg_gm1 = 0.0_rt;
     for (int n = 0; n < NumSpec; ++n) {
-        sumY_gm1 = sumY_gm1 + state.xn[n] * aion_inv[n] / (gammas[n] - 1.0_rt);
-        sumYg_gm1 = sumYg_gm1 + state.xn[n] * gammas[n] * aion_inv[n] / (gammas[n] - 1.0_rt);
+        sumY_gm1 = sumY_gm1 + state.xn[n] * aion_inv[n] / (multigamma_data().gammas[n] - 1.0_rt);
+        sumYg_gm1 = sumYg_gm1 + state.xn[n] * multigamma_data().gammas[n] * aion_inv[n] / (multigamma_data().gammas[n] - 1.0_rt);
     }
 
     //-------------------------------------------------------------------------

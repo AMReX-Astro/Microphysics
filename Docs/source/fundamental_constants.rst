@@ -2,7 +2,7 @@
 Fundamental Constants
 *********************
 
-Fundamental constants are defined in ``constants/fundamental_constants.H``.
+Fundamental constants are defined in :cpp-source:`constants/fundamental_constants.H`.
 This file contains physical constants and unit conversion factors, such as
 Boltzmann’s constant, $k_B$, and is **automatically generated** by the
 Python script ``write_fundamental_constants.py``.
