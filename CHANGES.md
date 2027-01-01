@@ -2,11 +2,6 @@
 
 ## 27.01
 
-  * runtime parameters
-
-    * use getters and host setters for runtime parameters and EOS
-      limits, with read-only GPU storage (#2173)
-
   * EOS
 
     * add the Potekhin and Chabrier EOS (#2134)
@@ -44,6 +39,9 @@
     * only run most actions on pull-request, no push (#2151)
     * build CI `nse_interp_check` with `TEST=TRUE` (#2152)
     * fix linkcheck (#2159)
+    * use getters and host setters for runtime parameters and EOS
+      limits, with read-only GPU storage (#2173)
+    * reduce padding for runtime parameter storage (#2180)
 
 ## 26.12
 
