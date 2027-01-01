@@ -1,16 +1,48 @@
 # Changelog
 
-## Unreleased
+## 27.01
 
-  * runtime parameters
+  * EOS
 
-    * use getters and host setters for runtime parameters and EOS limits,
-      catch missing parentheses at compile time, and copy initialized
-      tables to GPU storage (#2173)
+    * add the Potekhin and Chabrier EOS (#2134)
+    * move EOS Newton inversion functions out of `helmholtz` (#2140)
+    * add temperature-Gibbs and entropy-enthalpy EOS inversions
+      (#2166)
 
-  * eos
+  * integrators
 
-    * add temperature–Gibbs and entropy–enthalpy inversions with optional Gibbs storage and convergence reporting (#2166)
+    * `Rosenbrock`:
+      * fix the 5th order convergence with SDC (#2127)
+      * fix minor issues in enforcing timestep cap (#2147)
+      * set `integrator.scale_system=1` by default (#2156)
+    * `BackwardEuler`:
+      * use a better timestep prediction (#2155)
+    * remove the `integrate_energy` option (#2161)
+    * output burn failures in SDC on GPUs with `USE_GPU_PRINTF=TRUE`
+      (#2164)
+
+  * NSE
+
+    * zero derivatives of NSE table outside of table boundary (#2158)
+    * make the NSE table generation more user-friendly (#2169)
+
+  * docs
+
+    * remove some stray changes by codex (#2149)
+    * dd a plot of Γ₁ to the helmholtz EOS docs (#2160)
+    * remove incorrect changelog entries (#2163)
+    * include API links to github sources (#2165)
+
+  * infrastructure
+
+    * add tool to output grid of EOS data (#2137)
+    * remove gfortran + bump ROCm version in CI (#2150)
+    * only run most actions on pull-request, no push (#2151)
+    * build CI `nse_interp_check` with `TEST=TRUE` (#2152)
+    * fix linkcheck (#2159)
+    * use getters and host setters for runtime parameters and EOS
+      limits, with read-only GPU storage (#2173)
+    * reduce padding for runtime parameter storage (#2180)
 
 ## 26.12
 
