@@ -141,7 +141,7 @@ These can be much faster than the C++ library versions, especially
 on GPUs.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">autodiff/</span></code> : this is a clone of the C++ autodiff library from
 <a class="reference external" href="https://github.com/autodiff/autodiff">https://github.com/autodiff/autodiff</a></p>
-<p>The header <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/util/microphysics_autodiff.H"><code class="docutils literal notranslate"><span class="pre">microphysics_autodiff.H</span></code></a> provides a set of interfaces
+<p>The header <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/util/microphysics_autodiff.H"><code class="docutils literal notranslate"><span class="pre">microphysics_autodiff.H</span></code></a> provides a set of interfaces
 for working with the AMReX datatypes and interfacing with the
 autodiff library.</p>
 </li>
@@ -149,7 +149,7 @@ autodiff library.</p>
 process to parse the runtime parameters.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cj_detonation/</span></code> : a simple routine to compute the Chapman-Jouguet
 detonation speed for one of our networks.</p></li>
-<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/util/esum.H"><code class="docutils literal notranslate"><span class="pre">esum.H</span></code></a> : an implementation of the exact sum algorithm based on the
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/util/esum.H"><code class="docutils literal notranslate"><span class="pre">esum.H</span></code></a> : an implementation of the exact sum algorithm based on the
 msum algorithm by Raymond Hettinger.  It is generated automatically
 by the <code class="docutils literal notranslate"><span class="pre">esum_cxx.py</span></code> script and creates implementations for exact
 numbers of terms (<code class="docutils literal notranslate"><span class="pre">esum3()</span></code>, <code class="docutils literal notranslate"><span class="pre">esum4()</span></code>, …)</p></li>
@@ -157,14 +157,14 @@ numbers of terms (<code class="docutils literal notranslate"><span class="pre">e
 the standard library math functions that can be used in <code class="docutils literal notranslate"><span class="pre">constexpr</span></code>
 expressions.  This is from <a class="reference external" href="https://github.com/kthohr/gcem">https://github.com/kthohr/gcem</a></p>
 <p>Some of the constants are redefined in 64-bit floating point in
-<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/util/microphysics_math.H"><code class="docutils literal notranslate"><span class="pre">microphysics_math.H</span></code></a> to avoid <code class="docutils literal notranslate"><span class="pre">long</span> <span class="pre">double</span></code> issues on some
+<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/util/microphysics_math.H"><code class="docutils literal notranslate"><span class="pre">microphysics_math.H</span></code></a> to avoid <code class="docutils literal notranslate"><span class="pre">long</span> <span class="pre">double</span></code> issues on some
 architectures.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">hybrj/</span></code> : a C++ port of the MINPACK hybrid Powell minimization function
 to zero a set of functions.</p></li>
-<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/util/linpack.H"><code class="docutils literal notranslate"><span class="pre">linpack.H</span></code></a> : a C++ port of the LINPACK <code class="docutils literal notranslate"><span class="pre">dgesl</span></code> and <code class="docutils literal notranslate"><span class="pre">dgefa</span></code> LU
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/util/linpack.H"><code class="docutils literal notranslate"><span class="pre">linpack.H</span></code></a> : a C++ port of the LINPACK <code class="docutils literal notranslate"><span class="pre">dgesl</span></code> and <code class="docutils literal notranslate"><span class="pre">dgefa</span></code> LU
 decomposition Gaussian elimination routines.</p></li>
-<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/10f9fe1560bcd1307d3ce173596cc0a691e38f30/util/microphysics_sort.H"><code class="docutils literal notranslate"><span class="pre">microphysics_sort.H</span></code></a> : a set of sorting routines for
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/util/microphysics_sort.H"><code class="docutils literal notranslate"><span class="pre">microphysics_sort.H</span></code></a> : a set of sorting routines for
 <code class="docutils literal notranslate"><span class="pre">amrex::Array1D</span></code> data.</p></li>
 </ul>
 </section>
