@@ -11,11 +11,12 @@
 
   * integrators
 
-    * fix the `Rosenbrock` 5th order convergence with SDC (#2127)
-    * fix minor issues in `Rosenbrock` enforcing timestep cap (#2147)
-    * use a better timestep prediction for `BackwardEuler` (#2155)
-    * set `integrator.scale_system=1` by default for Rosenbrock
-      (#2156)
+    * `Rosenbrock`:
+      * fix the 5th order convergence with SDC (#2127)
+      * fix minor issues in enforcing timestep cap (#2147)
+      * set `integrator.scale_system=1` by default (#2156)
+    * `BackwardEuler`:
+      * use a better timestep prediction (#2155)
     * remove the `integrate_energy` option (#2161)
     * output burn failures in SDC on GPUs with `USE_GPU_PRINTF=TRUE`
       (#2164)
