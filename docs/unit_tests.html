@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -191,9 +191,14 @@ cell in the data cube. We first call it with <span class="math notranslate nohig
 input (<code class="docutils literal notranslate"><span class="pre">eos_input_rt</span></code>), and then test each of the other EOS modes
 (<code class="docutils literal notranslate"><span class="pre">eos_input_rh</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_input_tp</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_input_rp</span></code>,
 <code class="docutils literal notranslate"><span class="pre">eos_input_re</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_input_ps</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_input_ph</span></code>,
-<code class="docutils literal notranslate"><span class="pre">eos_input_th</span></code>) and for each of these modes, we compute the error
+<code class="docutils literal notranslate"><span class="pre">eos_input_th</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_input_tg</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_input_sh</span></code>) and for each supported mode, we compute the error
 in the recovered <span class="math notranslate nohighlight">\(T\)</span> and/or <span class="math notranslate nohighlight">\(\rho\)</span> (as appropriate).  The full
 thermodynamic state and errors are stored in a plotfile.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">input_eos.inversion</span></code> to check the Gibbs and entropy inversions
+from perturbed density and temperature guesses.  A positive
+<code class="docutils literal notranslate"><span class="pre">unit_test.inversion_tol</span></code> sets the maximum relative error for these
+checks.  Use <code class="docutils literal notranslate"><span class="pre">NETWORK_DIR=aprox13</span></code> with the PC EOS to avoid free
+neutrons in the test composition.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">test_jac</span></code> :</p>
 <p>for each cell in the data cube, and for a specific network (set via

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -197,7 +197,7 @@ the ODE system but we will be able to access their properties (like
 <span class="math notranslate nohighlight">\(A\)</span> and <span class="math notranslate nohighlight">\(Z\)</span>) while constructing the righthand side of the
 network.</p>
 <p>At build
-time, a file <code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code> is automatically generated which contains
+time, a file <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/networks/general_null/network_header.template"><code class="docutils literal notranslate"><span class="pre">network_properties.H</span></code></a> is automatically generated which contains
 a number of variables, including:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">NumSpec</span></code> : the number of species evolved in the network</p></li>
@@ -219,9 +219,9 @@ composition. Most networks will provide an array of the species
 binding energies and a routine to compute the energy yield from the
 reaction rates.</p>
 </div>
-<p>There are two primary files within each network directory.</p>
+<p>The CNO_extras network illustrates the two primary network headers.</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">actual_network.H</span></code> (as well as <code class="docutils literal notranslate"><span class="pre">actual_network_data.H</span></code> and <code class="docutils literal notranslate"><span class="pre">actual_network_data.cpp</span></code>):</p>
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/networks/CNO_extras/actual_network.H"><code class="docutils literal notranslate"><span class="pre">actual_network.H</span></code></a>:</p>
 <blockquote>
 <div><p>This header defines data for the network such as enumerators for the reaction rates
 and the binding energies. The header must define the following function, which can be
@@ -231,7 +231,7 @@ used to initialize any of the network’s internal data at runtime.</p>
 </ul>
 </div></blockquote>
 </li>
-<li><p><code class="docutils literal notranslate"><span class="pre">actual_rhs.H</span></code> (as well as <code class="docutils literal notranslate"><span class="pre">actual_rhs_data.H</span></code> and <code class="docutils literal notranslate"><span class="pre">actual_rhs_data.cpp</span></code>):</p>
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/networks/CNO_extras/actual_rhs.H"><code class="docutils literal notranslate"><span class="pre">actual_rhs.H</span></code></a>:</p>
 <blockquote>
 <div><p>This header defines the functions which are used in the integrator for a burn:</p>
 <ul class="simple">
@@ -242,7 +242,7 @@ used to initialize any of the network’s internal data at runtime.</p>
 <p>This supplies an interface for computing the right-hand-side of the
 network, the time-derivative of each species (and the temperature
 and nuclear energy release), as well as the analytic Jacobian.
-Both <code class="docutils literal notranslate"><span class="pre">actual_rhs</span></code> and <code class="docutils literal notranslate"><span class="pre">actual_jac</span></code> take as arguments a burn_t
+Both <code class="docutils literal notranslate"><span class="pre">actual_rhs</span></code> and <code class="docutils literal notranslate"><span class="pre">actual_jac</span></code> take as arguments a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a>
 state and (respectively) the time-derivatives and Jacobian
 elements to fill in.</p>
 <div class="admonition important">

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -151,8 +151,8 @@ directory.  The main interface has the form:</p>
 <span class="kt">void</span><span class="w"> </span><span class="n">conductivity</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="o">&amp;</span><span class="w"> </span><span class="n">state</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>where currently, the input type needs to be the full EOS type, <code class="docutils literal notranslate"><span class="pre">eos_t</span></code>.  The conductivity
-is then available as <code class="docutils literal notranslate"><span class="pre">eos_t</span> <span class="pre">eos_state.conductivity</span></code>.</p>
+<p>where currently, the input type needs to be the full EOS type, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>.  The conductivity
+is then available in its <code class="docutils literal notranslate"><span class="pre">conductivity</span></code> field.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <p>It is assumed that the state is thermodynamically consistent
@@ -183,7 +183,7 @@ is set as:</p>
 <code class="docutils literal notranslate"><span class="pre">conductivity.cond_exponent</span></code>.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">stellar</span></code> :</p>
-<p>This is a general stellar conductivity based on <span class="bibtex-citation" id="id1">[<a class="reference internal" href="zreferences.html#id47" title="F. X. Timmes. Physical Properties of Laminar Helium Deflagrations. APJ, 528(2):913-945, January 2000. doi:10.1086/308203.">11</a>]</span>.
+<p>This is a general stellar conductivity based on <span class="bibtex-citation" id="id1">[<a class="reference internal" href="zreferences.html#id48" title="F. X. Timmes. Physical Properties of Laminar Helium Deflagrations. APJ, 528(2):913-945, January 2000. doi:10.1086/308203.">12</a>]</span>.
 It combines radiative opacities and thermal conductivities into a
 single expression.  This conductivity is suitable for modeling
 laminar flames.</p>

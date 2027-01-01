@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -145,7 +145,7 @@ we summarize some wisdom on how to avoid integrator failures.</p>
 <section id="error-codes">
 <h2>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading"></a></h2>
 <p>The error code that is output when the integrator fails can be
-interpreted from the <code class="docutils literal notranslate"><span class="pre">enum</span></code> in <code class="docutils literal notranslate"><span class="pre">integrator_data.H</span></code>.  See
+interpreted from the <code class="docutils literal notranslate"><span class="pre">enum</span></code> in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/integration/integrator_data.H"><code class="docutils literal notranslate"><span class="pre">integrator_data.H</span></code></a>.  See
 <a class="reference internal" href="ode_integrators.html#sec-error-codes"><span class="std std-ref">Integration errors</span></a> for a list of the possible codes.</p>
 <p>The most common errors are <code class="docutils literal notranslate"><span class="pre">-2</span></code> (timestep underflow) and <code class="docutils literal notranslate"><span class="pre">-4</span></code> (too
 many steps required).  A timestep underflow usually means that
@@ -273,7 +273,8 @@ cause the integrator to have to abruptly burn from
 <code class="docutils literal notranslate"><span class="pre">integrator.SMALL_X_SAFE</span></code> or <code class="docutils literal notranslate"><span class="pre">network.small_x</span></code> to much smaller
 values leading to an underflow in computing the timestep.</p>
 <p>In such cases, reducing <code class="docutils literal notranslate"><span class="pre">integrator.SMALL_X_SAFE</span></code> and/or
-<code class="docutils literal notranslate"><span class="pre">network.small_x</span></code> can help.</p>
+<code class="docutils literal notranslate"><span class="pre">network.small_x</span></code> can help. To avoid errors at start up, the initial
+model should be prepared with the same small x as <code class="docutils literal notranslate"><span class="pre">network.small_x</span></code>.</p>
 </li>
 </ul>
 <p>Things we no longer recommend:</p>
@@ -294,12 +295,11 @@ cause numerical instabilities.</p></li>
 </section>
 <section id="debugging-a-burn-failure">
 <h2>Debugging a burn failure<a class="headerlink" href="#debugging-a-burn-failure" title="Link to this heading"></a></h2>
-<p>When a burn fails, the entire <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> state will be output to
+<p>When a burn fails, the entire <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> state will be output to
 stdout (CPU runs only).  This state can then be used with
 <code class="docutils literal notranslate"><span class="pre">burn_cell_sdc</span></code> to reproduce the burn failure outside of a
 simulation.  For SDC, see the discussion at <a class="reference internal" href="burn_cell_sdc.html#sec-redo-burn-fail"><span class="std std-ref">Rerunning a burn fail</span></a>.</p>
-<p id="index-2">For GPU runs, some diagnostic information can be obtained by compiling
-with <code class="docutils literal notranslate"><span class="pre">USE_GPU_PRINTF=TRUE</span></code></p>
+<p id="index-2">For GPU runs, the failed burn states can be printed to the output using <code class="docutils literal notranslate"><span class="pre">USE_GPU_PRINTF=TRUE</span></code>.</p>
 </section>
 </section>
 

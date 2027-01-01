@@ -9,7 +9,7 @@ Error codes
 ===========
 
 The error code that is output when the integrator fails can be
-interpreted from the ``enum`` in ``integrator_data.H``.  See
+interpreted from the ``enum`` in :cpp-source:`integrator_data.H <integration/integrator_data.H>`.  See
 :ref:`sec:error_codes` for a list of the possible codes.
 
 The most common errors are ``-2`` (timestep underflow) and ``-4`` (too
@@ -158,7 +158,8 @@ Some tips for helping the integrator:
   values leading to an underflow in computing the timestep.
 
   In such cases, reducing ``integrator.SMALL_X_SAFE`` and/or
-  ``network.small_x`` can help.
+  ``network.small_x`` can help. To avoid errors at start up, the initial
+  model should be prepared with the same small x as ``network.small_x``.
 
 Things we no longer recommend:
 
@@ -181,12 +182,11 @@ Things we no longer recommend:
 Debugging a burn failure
 ========================
 
-When a burn fails, the entire ``burn_t`` state will be output to
+When a burn fails, the entire :cpp-source:`burn_t` state will be output to
 stdout (CPU runs only).  This state can then be used with
 ``burn_cell_sdc`` to reproduce the burn failure outside of a
 simulation.  For SDC, see the discussion at :ref:`sec:redo_burn_fail`.
 
 .. index:: USE_GPU_PRINTF
 
-For GPU runs, some diagnostic information can be obtained by compiling
-with ``USE_GPU_PRINTF=TRUE``
+For GPU runs, the failed burn states can be printed to the output using ``USE_GPU_PRINTF=TRUE``.

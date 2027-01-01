@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=2e394b92" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=5904a916" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -66,7 +66,10 @@
 <p class="caption" role="heading"><span class="caption-text">EOS and transport</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Equations of State</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#interface-and-modes">Interface and modes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#interface-and-modes">Interface and modes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#gibbs-and-entropy-inversions">Gibbs and entropy inversions</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#composition">Composition</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#auxiliary-composition">Auxiliary composition</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#composition-derivatives">Composition derivatives</a></li>
@@ -159,7 +162,7 @@ thermodynamic information.</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">eos</span><span class="p">(</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="n">eos_type</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>where <em>mode</em> determines which thermodynamic quantities are inputs,
+<p>where <em>mode</em> (<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L308"><code class="docutils literal notranslate"><span class="pre">eos_input_t</span></code></a>) determines which thermodynamic quantities are inputs,
 and is one of:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">eos_input_rt</span></code> : density and temperature are inputs</p></li>
@@ -170,15 +173,17 @@ and is one of:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">eos_input_ps</span></code> : pressure and entropy are inputs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">eos_input_ph</span></code> : pressure and specific enthalpy are inputs</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">eos_input_th</span></code> : temperature and specific enthalpy are inputs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eos_input_tg</span></code> : temperature and specific Gibbs free energy are inputs</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eos_input_sh</span></code> : specific entropy and specific enthalpy are inputs</p></li>
 </ul>
 <p>The <em>eos_type</em> passed in is one of</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">eos_t</span></code> : provides access to all available thermodynamic information,
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a> : provides the standard thermodynamic quantities,
 including derivatives.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">eos_re_t</span></code> : only provides the energy-based thermodynamic information, including
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L55"><code class="docutils literal notranslate"><span class="pre">eos_re_t</span></code></a> : only provides the energy-based thermodynamic information, including
 energy derivatives.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">eos_rep_t</span></code> : expands on <code class="docutils literal notranslate"><span class="pre">eos_re_t</span></code> to include pressure information</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">eos_rh_t</span></code> : expands on <code class="docutils literal notranslate"><span class="pre">eos_rep_t</span></code> to include enthalpy information</p></li>
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L82"><code class="docutils literal notranslate"><span class="pre">eos_rep_t</span></code></a> : expands on <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L55"><code class="docutils literal notranslate"><span class="pre">eos_re_t</span></code></a> to include pressure information</p></li>
+<li><p><a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L118"><code class="docutils literal notranslate"><span class="pre">eos_rh_t</span></code></a> : expands on <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L82"><code class="docutils literal notranslate"><span class="pre">eos_rep_t</span></code></a> to include enthalpy information</p></li>
 </ul>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
@@ -186,21 +191,64 @@ energy derivatives.</p></li>
 “compile-out” the thermodynamic quantities that are not needed
 (depending on the input type).  This can greatly increase
 performance.  As such, you should pick the smallest EOS structure
-(<code class="docutils literal notranslate"><span class="pre">eos_re_t</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_rep_t</span></code>, …) that contains the thermodynamic
+(<a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L55"><code class="docutils literal notranslate"><span class="pre">eos_re_t</span></code></a>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L82"><code class="docutils literal notranslate"><span class="pre">eos_rep_t</span></code></a>, …) that contains the thermodynamic
 information you need.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>You can also pass a <code class="docutils literal notranslate"><span class="pre">burn_t</span></code> struct into the EOS, although this
+<p>You can also pass a <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/burn_type.H#L67"><code class="docutils literal notranslate"><span class="pre">burn_t</span></code></a> struct into the EOS, although this
 will give you access to a much smaller range of data.</p>
 </div>
+<section id="gibbs-and-entropy-inversions">
+<h3>Gibbs and entropy inversions<a class="headerlink" href="#gibbs-and-entropy-inversions" title="Link to this heading"></a></h3>
+<p>Check <code class="docutils literal notranslate"><span class="pre">is_input_valid(mode)</span></code> for the selected EOS.  Helmholtz and the
+monatomic gamma-law EOS (<span class="math notranslate nohighlight">\(\gamma = 5/3\)</span>) support both modes.
+The Potekhin–Chabrier EOS supports <code class="docutils literal notranslate"><span class="pre">eos_input_tg</span></code> only.</p>
+<p>At fixed composition, the specific Gibbs free energy is
+<span class="math notranslate nohighlight">\(g = h - Ts\)</span> and <span class="math notranslate nohighlight">\(dg = dP/\rho - s\,dT\)</span>.  On an isotherm,
+a difference in <span class="math notranslate nohighlight">\(g\)</span> gives the integral of <span class="math notranslate nohighlight">\(dP/\rho\)</span>.
+On an isentrope, the same integral is a difference in <span class="math notranslate nohighlight">\(h\)</span>.</p>
+<ul class="simple">
+<li><p>For <code class="docutils literal notranslate"><span class="pre">eos_input_tg</span></code>, supply <code class="docutils literal notranslate"><span class="pre">T</span></code> and <code class="docutils literal notranslate"><span class="pre">g</span></code> (erg/g, either sign)
+and an initial guess for <code class="docutils literal notranslate"><span class="pre">rho</span></code>.  Define <code class="docutils literal notranslate"><span class="pre">amrex::Real</span> <span class="pre">g{}</span></code> in a state
+derived from <code class="docutils literal notranslate"><span class="pre">eos_t</span></code> or <code class="docutils literal notranslate"><span class="pre">eos_extra_t</span></code>.  The <code class="docutils literal notranslate"><span class="pre">has_gibbs</span></code> concept
+detects this field at compile time.  The base states do not store or
+compute <code class="docutils literal notranslate"><span class="pre">g</span></code>.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">eos_input_sh</span></code>, supply <code class="docutils literal notranslate"><span class="pre">s</span></code> and <code class="docutils literal notranslate"><span class="pre">h</span></code> and initial guesses for
+both <code class="docutils literal notranslate"><span class="pre">rho</span></code> and <code class="docutils literal notranslate"><span class="pre">T</span></code>.  This mode works with <code class="docutils literal notranslate"><span class="pre">eos_t</span></code> or <code class="docutils literal notranslate"><span class="pre">eos_extra_t</span></code>
+directly.  The usual entropy and enthalpy floors apply.</p></li>
+</ul>
+<p>To inspect convergence, define an application state with a
+<code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">converged</span></code> member.  The <code class="docutils literal notranslate"><span class="pre">has_converged</span></code> concept detects it at
+compile time.</p>
+<div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">scf_eos_t</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">eos_t</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">amrex</span><span class="o">::</span><span class="n">Real</span><span class="w"> </span><span class="n">g</span><span class="p">{};</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">converged</span><span class="p">{};</span>
+<span class="p">};</span>
+
+<span class="n">scf_eos_t</span><span class="w"> </span><span class="n">state</span><span class="p">;</span>
+<span class="c1">// Set composition, temperature, Gibbs free energy and a density guess.</span>
+<span class="n">eos</span><span class="p">(</span><span class="n">eos_input_tg</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">state</span><span class="p">.</span><span class="n">converged</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Handle the failed inversion.</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The optional <code class="docutils literal notranslate"><span class="pre">converged</span></code> field records the Newton solver’s convergence
+flag.  Direct evaluations set it to true.  A fallback to density and
+temperature or an unsupported <code class="docutils literal notranslate"><span class="pre">tg</span></code> or <code class="docutils literal notranslate"><span class="pre">sh</span></code> request sets it to false.
+Convergence does not guarantee a unique solution or a small residual
+at an EOS floor.  Use a nearby initial guess and take particular care
+with hot, dilute matter where subtracting <span class="math notranslate nohighlight">\(Ts\)</span> from <span class="math notranslate nohighlight">\(h\)</span>
+can lose precision.</p>
+</section>
 </section>
 <section id="composition">
 <h2>Composition<a class="headerlink" href="#composition" title="Link to this heading"></a></h2>
 <p>All input modes for <code class="docutils literal notranslate"><span class="pre">eos()</span></code> require a composition.  Usually this is
-via the set of mass fractions, <code class="docutils literal notranslate"><span class="pre">eos_t</span> <span class="pre">xn[]</span></code>, but if <code class="docutils literal notranslate"><span class="pre">USE_AUX_THERMO</span></code>
+via the <code class="docutils literal notranslate"><span class="pre">xn[]</span></code> mass fractions in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>, but if <code class="docutils literal notranslate"><span class="pre">USE_AUX_THERMO</span></code>
 is set to <code class="docutils literal notranslate"><span class="pre">TRUE</span></code>, then we instead use the auxiliary quantities
-stored in <code class="docutils literal notranslate"><span class="pre">eos_t.aux[]</span></code>.</p>
+stored in its <code class="docutils literal notranslate"><span class="pre">aux[]</span></code> array.</p>
 <section id="auxiliary-composition">
 <span id="aux-eos-comp"></span><h3>Auxiliary composition<a class="headerlink" href="#auxiliary-composition" title="Link to this heading"></a></h3>
 <div class="admonition note" id="index-1">
@@ -209,7 +257,7 @@ stored in <code class="docutils literal notranslate"><span class="pre">eos_t.aux
 network together with the tabulated NSE state—see <a class="reference internal" href="nse_tabular.html#tabulated-nse"><span class="std std-ref">Tabulated NSE and aprox19</span></a>.</p>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">USE_AUX_THERMO=TRUE</span></code>, we interpret the composition from the auxiliary variables.
-For <code class="docutils literal notranslate"><span class="pre">eos_t</span> <span class="pre">eos_state</span></code>, the auxiliary variables are</p>
+For an <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a> named <code class="docutils literal notranslate"><span class="pre">eos_state</span></code>, the auxiliary variables are</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">eos_state.aux[AuxZero::iye]</span></code> : electron fraction, defined as</p>
 <div class="math notranslate nohighlight">
@@ -242,10 +290,10 @@ MeV), defined as</p>
 <h3>Composition derivatives<a class="headerlink" href="#composition-derivatives" title="Link to this heading"></a></h3>
 <p id="index-2">The derivatives <span class="math notranslate nohighlight">\(\partial p/\partial A\)</span>, <span class="math notranslate nohighlight">\(\partial p/\partial Z\)</span>,
 and <span class="math notranslate nohighlight">\(\partial e/\partial A\)</span>, <span class="math notranslate nohighlight">\(\partial e/\partial Z\)</span> are available via
-the <code class="docutils literal notranslate"><span class="pre">eos_extra_t</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_re_extra_t</span></code>, <code class="docutils literal notranslate"><span class="pre">eos_rep_extra_t</span></code>, which
+the <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L124"><code class="docutils literal notranslate"><span class="pre">eos_extra_t</span></code></a>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L131"><code class="docutils literal notranslate"><span class="pre">eos_re_extra_t</span></code></a>, <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L136"><code class="docutils literal notranslate"><span class="pre">eos_rep_extra_t</span></code></a>, which
 extends the non-“extra” variants with these additional fields.</p>
 <p>The composition derivatives can be used via the <code class="docutils literal notranslate"><span class="pre">composition_derivatives()</span></code> function
-in <code class="docutils literal notranslate"><span class="pre">eos_composition.H</span></code>
+in <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/EOS/eos_composition.H"><code class="docutils literal notranslate"><span class="pre">eos_composition.H</span></code></a>
 to compute <span class="math notranslate nohighlight">\(\partial p/\partial X_k |_{\rho, T, X_j}\)</span>, <span class="math notranslate nohighlight">\(\partial e/\partial X_k |_{\rho, T, X_j}\)</span>, and <span class="math notranslate nohighlight">\(\partial h/\partial X_k |_{\rho, T, X_j}\)</span>.  This has the interface:</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="k">template</span><span class="w"> </span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
 <span class="n">AMREX_GPU_HOST_DEVICE</span><span class="w"> </span><span class="n">AMREX_INLINE</span>
@@ -282,8 +330,8 @@ main EOS module of the code calling these routines.</p>
 and initialize the memory they are stored in.</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">actual_eos()</span></code> : this is the main evaluation routine.  It should
-accept an <code class="docutils literal notranslate"><span class="pre">eos_input_t</span></code> specifying the thermodynamic inputs and a
-struct (like <code class="docutils literal notranslate"><span class="pre">eos_t</span></code>) that stores the thermodynamic quantities.</p></li>
+accept an <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L308"><code class="docutils literal notranslate"><span class="pre">eos_input_t</span></code></a> specifying the thermodynamic inputs and a
+struct (like <a class="reference external" href="https://github.com/AMReX-Astro/Microphysics/blob/44b68acf732f7f38b26b90ab8edadcbb856f7abb/interfaces/eos_type.H#L9"><code class="docutils literal notranslate"><span class="pre">eos_t</span></code></a>) that stores the thermodynamic quantities.</p></li>
 </ul>
 </section>
 </section>
