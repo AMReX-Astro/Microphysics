@@ -402,7 +402,6 @@ void nse_jcn(amrex::Array1D<amrex::Real, 1, 3>& x,
     const amrex::Real T_in = nse_state.T;
     const amrex::Real T9i = 1.0_rt / x(3);
     const amrex::Real e_inv = 1.0_rt / state_data.state.e;
-    const amrex::Real Ye = state_data.state.y_e;
     constexpr amrex::Real ikMeV_GK = 1.0e-9_rt / C::k_MeV;
     const amrex::Real ikTMeV = ikMeV_GK * T9i;
 
@@ -454,16 +453,22 @@ void nse_jcn(amrex::Array1D<amrex::Real, 1, 3>& x,
     eos_state.T = T_in;
     eos(eos_input_rt, eos_state);
 
-    // de/dT9 normalize by input energy.
+    // de/dT9 normalized by input energy.
     amrex::Real de_dT9_norm = 1.0e9_rt * eos_state.dedT * e_inv;
 
-    // -abar^2 * (de/dabar + Ye de/dzbar) normalized by input energy
+    // From abar = 1 / S and zbar = abar * Ye_trial (with S = sum(X/A) and
+    // Ye_trial = eos_state.y_e = sum(Z X/A)), the composition contribution to
+    // de/dx_j / e_in is:
+    //   -abar^2 * (dedA + Ye_trial * dedZ) / e_in * dS/dx_j
+    //   + abar * dedZ / e_in * dYe_trial/dx_j
+    // where dS/dx_j is currently stored in fjac(3, j) and dYe_trial/dx_j in fjac(2, j).
     amrex::Real common_term = -eos_state.abar * eos_state.abar *
-        (eos_state.dedA + Ye * eos_state.dedZ) * e_inv;
+        (eos_state.dedA + eos_state.y_e * eos_state.dedZ) * e_inv;
+    amrex::Real d_ye_term = eos_state.abar * eos_state.dedZ * e_inv;
 
-    fjac(3, 1) *= common_term;
-    fjac(3, 2) *= common_term;
-    fjac(3, 3) = de_dT9_norm + common_term * fjac(3, 3);
+    fjac(3, 1) = common_term * fjac(3, 1) + d_ye_term * fjac(2, 1);
+    fjac(3, 2) = common_term * fjac(3, 2) + d_ye_term * fjac(2, 2);
+    fjac(3, 3) = de_dT9_norm + common_term * fjac(3, 3) + d_ye_term * fjac(2, 3);
 }
 
 #endif
